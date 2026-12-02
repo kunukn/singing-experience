@@ -54,7 +54,6 @@ export type GameSummary = {
 
 type UseSingFlyOptions = {
   noteInfo: Ref<NoteInfo | null>
-  isClean: Ref<boolean>
   midiMin: Ref<number>
   midiMax: Ref<number>
   voiceRange: Ref<VoiceRange>

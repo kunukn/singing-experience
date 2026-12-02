@@ -155,7 +155,6 @@ const {
   setElapsedMs,
 } = useSingFly({
   noteInfo: smoothNoteInfo,
-  isClean,
   midiMin: gameMidiMin,
   midiMax: gameMidiMax,
   voiceRange: selectedRange,

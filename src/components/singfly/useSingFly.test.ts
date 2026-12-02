@@ -56,7 +56,6 @@ function setup(
     setup() {
       api = useSingFly({
         noteInfo,
-        isClean: ref(true),
         midiMin: ref(RANGE.midiMin),
         midiMax: ref(RANGE.midiMax),
         voiceRange: ref(RANGE),
