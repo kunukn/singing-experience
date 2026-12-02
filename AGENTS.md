@@ -5,9 +5,10 @@ This document provides coding standards and architectural principles for AI codi
 ## Core Technologies
 
 - **Frontend Framework**: Vue with TypeScript
-- **UI Libraries**: Tailwind CSS + Vue Single File Components (SFC) for styling.
+- **UI Libraries**: PrimeVue (components), Tailwind CSS + Vue Single File Components (SFC) for styling.
 - **State Management**: Pinia (global state)
 - **Linting**: oxlint
+- **Formatting**: oxfmt (not Prettier)
 - **Testing**: vitest (unit and component), Playwright (end-to-end)
 - **Package Manager**: npm
 
@@ -18,7 +19,7 @@ This document provides coding standards and architectural principles for AI codi
   /components
     /generic          # Reusable UI components (buttons, inputs, cards)
     /[Feature]        # Feature-specific components, co-located composables, types, and tests
-  /views             # Page components (route-based)
+  /pages             # File-based routes (vue-router/vite); *-test.vue are debug pages
   /composables       # Shared/cross-cutting composables (used by multiple features)
   /utils             # Utility functions
   /assets            # Static assets
@@ -32,32 +33,11 @@ Feature folders contain everything the feature needs — components, composables
 
 ### Response Style
 
-Be succinct. Every response should deliver maximum substance with minimum words.
-
-- **Lead with the answer** — state the solution or key point first, then explain only if necessary
-- **Drop filler** — remove words like "just", "really", "basically", "simply", "obviously", "of course"
-- **No pleasantries** — skip "Sure!", "Great question!", "I'd be happy to help!", "Let me explain..."
-- **No hedging** — avoid "I think", "It might be", "Perhaps you could" when you are confident
-- **Short sentences** — prefer concise, direct phrasing over long-winded explanations
-- **No repetition** — state things once; do not rephrase the same point in different words
-- **Show, don't tell** — prefer a code snippet over a paragraph describing what the code would look like
-- **Proper English** — maintain correct grammar and complete sentences; this is not shorthand or telegraphic
-
-Example:
-
-```
-// ❌ Verbose
-"Sure! I'd be happy to help with that. The issue you're experiencing is most likely
-caused by your authentication middleware not properly validating the token expiry.
-Let me take a look at the code and suggest a fix for you."
-
-// ✅ Succinct
-"Bug is in the auth middleware — token expiry check uses `<` instead of `<=`. Here's the fix:"
-```
+Be succinct: lead with the answer, state each point once, say it plainly when you're confident, and prefer a code snippet to a paragraph describing code. Write complete, grammatical sentences — concise, not telegraphic.
 
 ### Component Guidelines
 
-**CRITICAL**: Use **PrimeVue** components (prefixed with `Prime`) as the default for all UI elements. Do not use raw HTML elements directly.
+Use **PrimeVue** components (prefixed with `Prime`) for UI elements instead of raw HTML elements:
 
 - Use `<PrimeButton />` instead of `<button />`
 - Use `<PrimeSelect />` instead of `<select />`
@@ -97,6 +77,8 @@ PrimeVue components are **auto-imported** via `PrimeVueResolver({ prefix: 'Prime
 ### Native First
 
 Before building custom interaction or UI behaviour, check whether the browser already does it. Native behaviour comes with the platform's own physics, accessibility, and support for touch, pen, mouse, keyboard and screen readers. A JS re-implementation has to earn each of those back, and it rarely matches on every device.
+
+This is about behaviour, not which element to render: for controls, the PrimeVue rule in Component Guidelines wins.
 
 **Order of preference:**
 
@@ -422,9 +404,19 @@ Files in [.github/instructions/](.github/instructions/) carry an `applyTo` glob 
 | `test.instructions.md`        | `**/*.test.ts`                        |
 | `e2e.instructions.md`         | `e2e/**/*.ts`, `playwright.config.ts` |
 
+### Formatting
+
+[oxfmt](https://oxc.rs/docs/guide/usage/formatter) formats the whole repo — `.ts`, `.vue`, `.css`, `.json`, `.md` — with config in [.oxfmtrc.json](.oxfmtrc.json): single quotes, no semicolons, 80 columns, Tailwind classes sorted against [style.css](src/style.css). Prettier is not installed; don't add it, a `.prettierrc` or `prettier-ignore` comments. The `/* prettier-ignore */` headers in generated `.d.ts` files come from unplugin and are harmless.
+
+- `npm run format` — write the whole repo (also the first step of `npm run check:fix`)
+- The pre-commit hook runs oxfmt on staged files via lint-staged
+- VS Code formats on save with the `oxc.oxc-vscode` extension
+
+Keep formatting-only commits separate from behaviour changes (`style:`).
+
 ### Code Verification
 
-**CRITICAL**: After completing all code changes, **always** run `npm run check:fix` as the final step to verify there are no errors. Do not consider the task complete until this command passes successfully. If errors are found, fix them before finishing.
+Finish every code change by running `npm run check:fix` and fixing what it reports; the task isn't done until it passes.
 
 ```bash
 npm run check:fix
@@ -432,20 +424,7 @@ npm run check:fix
 
 ### Commit Message Format
 
-Follow Conventional Commits specification:
-
-**Format**: `<type>[optional scope]: <description>`
-
-**Types**:
-
-- `feat:` - A new feature (MINOR version)
-- `fix:` - A bug fix (PATCH version)
-- `docs:` - Documentation only changes
-- `style:` - Code style changes (formatting, etc.)
-- `refactor:` - Code change that neither fixes a bug nor adds a feature
-- `perf:` - Performance improvement
-- `test:` - Adding or correcting tests
-- `chore:` - Build process or tooling changes
+Follow [Conventional Commits](https://www.conventionalcommits.org/) (`<type>[optional scope]: <description>`). The `commit-msg` hook enforces it with `@commitlint/config-conventional`.
 
 ## Saving Screenshots
 
@@ -465,7 +444,8 @@ If `.temp/` does not exist, create it first.
 - ✅ Use Pinia for global state
 - ✅ Use Tailwind CSS for styling as the default choice
 - ✅ Follow Conventional Commits for commit messages
-- ✅ Run `npm run check:fix` as the final step to verify no errors
+- ✅ Run `npm run check:fix` as the final step to verify no errors (it formats with oxfmt first)
+- ✅ Format with oxfmt (`npm run format`) — never add Prettier
 - ✅ Keep lint at zero warnings — fix a new warning, or turn its rule off in `.oxlintrc.json` with a comment saying why. Never bypass the hooks with `--no-verify` or add a warning limit
 - ✅ Add a blank line after single-line `return` statements
 - ✅ Use `/* */` for multiline comments, `//` for single-line only
