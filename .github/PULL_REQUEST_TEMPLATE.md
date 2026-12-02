@@ -4,10 +4,9 @@
 
 ## Category
 
-<!-- Check the one that applies. PRs that don't fit an accepted category will be closed. -->
+<!-- Only bug fixes are accepted; other PRs will be closed. See CONTRIBUTING.md. -->
 
 - [ ] 🐛 Bug fix
-- [ ] ✨ Improvement
 
 ## Checklist
 

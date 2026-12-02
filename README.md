@@ -88,8 +88,6 @@ npm run dev
 
 Then open the address shown in the terminal (usually `http://localhost:5555`). That's it — the app runs entirely in your browser.
 
-> Contributing? See [CONTRIBUTING.md](CONTRIBUTING.md) for the full list of npm scripts and the script naming convention.
-
 ## 🛡️ Dependency safety
 
 The committed `.npmrc` hardens `npm install` against supply-chain attacks:
