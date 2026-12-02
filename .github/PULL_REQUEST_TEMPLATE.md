@@ -1,6 +1,6 @@
 ## Description
 
-<!-- What does this PR do? Briefly describe the change. -->
+<!-- Which bug does this PR fix, and how? Briefly describe the change. -->
 
 ## Category
 

@@ -1,0 +1,62 @@
+name: 🐛 Bug report
+description: Something in the app is broken or behaves wrongly. This project only accepts bug reports.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! This project only accepts bug fixes — feature requests and enhancements will be closed. Have an idea? [Fork the project](https://github.com/kunukn/singing-experience/fork) and build it there.
+
+  - type: input
+    id: program
+    attributes:
+      label: Program
+      description: Which tool or game has the bug?
+      placeholder: e.g. Pitch Detector, DO RE MI, Instrument Tuner
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug. Screenshots or a screen recording help.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Tap …
+        3. Sing …
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      description: Include versions if you know them, and whether you use the installed app (Home Screen / PWA).
+      placeholder: e.g. iPhone 16, iOS 27, Safari, installed to Home Screen
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the [Troubleshooting](https://github.com/kunukn/singing-experience#troubleshooting) section of the README (microphone permission, silent mode, audio output).
+          required: true
+        - label: This is a bug, not a feature request or enhancement.
+          required: true
