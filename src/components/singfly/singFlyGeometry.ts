@@ -93,7 +93,7 @@ export function gapSide(
  * the wall recedes to the difficulty's gap half so an edge note's full opening
  * clears it), so the answer is identical at every canvas size and voice range.
  * The renderer draws the lethal wall exactly over this region
- * (getBoundaryRects), the collision test crashes the round on its truth, and
+ * (buildPlayfield's ceiling/floor), the collision test crashes the round on its truth, and
  * the debug hitbox strokes the same rects — drawn wall, crash band and hitbox
  * can never diverge. */
 export function isOutOfRange(
@@ -215,7 +215,7 @@ export function getBirdRect(
 }
 
 /* Y of the boundary wall's inner edges: the ceiling's bottom and the floor's
- * top — the same boundaryToleranceSemitones band getBoundaryRects fills and
+ * top — the same boundaryToleranceSemitones band the ceiling/floor rects fill and
  * isOutOfRange crashes on. Single source of truth so the pillars (which clamp
  * their solid columns to this) and the drawn wall meet on the exact same pixel
  * line at every canvas size and voice range. */
@@ -282,9 +282,15 @@ function boundaryBandY(
   }
 }
 
-/* The capped ceiling/floor rects, derived from one band description so
- * getBoundaryRects and buildPlayfield can never disagree (the "one span source"
- * invariant the tests assert). */
+/* The lethal ceiling/floor rectangles. Vertically: the pixel projection of the
+ * tolerance band (boundaryBandY), derived from the same midiToY so the drawn
+ * wall and the debug hitbox are one region. rangePadSemitones = tolerance +
+ * RANGE_PAD_BUFFER_SEMITONES keeps an empty buffer between the range-edge line
+ * and the wall, and the wall recedes to the difficulty's gap half so an edge
+ * note's full opening clears it. Horizontal span: see boundarySpan — the same
+ * drawn pillars the columns use. This span is purely cosmetic; the crash test
+ * is isOutOfRange, an X-independent semitone predicate, so "what you see is
+ * what you hit" holds. */
 function boundaryRectsFromSpan(
   span: { x: number; width: number },
   band: ReturnType<typeof boundaryBandY>,
@@ -378,7 +384,7 @@ export function getPipeRects(
   }
 }
 
-export type BoundaryRects = { ceiling: Rect; floor: Rect }
+type BoundaryRects = { ceiling: Rect; floor: Rect }
 
 /* Centers of the pillars actually drawn this frame — exactly the cull bounds
  * the renderer/hitbox use ([chartLeftX - PIPE_WIDTH, chartRightX + PIPE_WIDTH]).
@@ -426,30 +432,6 @@ function boundarySpan(
   /* width <= 0 only on a frozen post-game frame where every pillar has fully
    * exited far left — callers skip via their width <= 0 guard. */
   return { x: leftX, width: rightX - leftX }
-}
-
-/* The lethal ceiling/floor rectangles. Vertically: the pixel projection of the
- * tolerance band, derived from the same midiToY so the drawn wall and the debug
- * hitbox are one region. rangePadSemitones = tolerance +
- * RANGE_PAD_BUFFER_SEMITONES keeps an empty buffer between the range-edge line
- * and the wall, and the wall recedes to the difficulty's gap half so an edge
- * note's full opening clears it. Horizontal span: see boundarySpan — the same
- * drawn pillars the columns use. This span is purely cosmetic; the crash test
- * is isOutOfRange, an X-independent semitone predicate, so "what you see is
- * what you hit" holds. */
-export function getBoundaryRects(
-  geom: ChartGeometry,
-  height: number,
-  midiMin: number,
-  midiMax: number,
-  targets: GameTarget[],
-  now: number,
-  gapHalfSemitones: number,
-): BoundaryRects {
-  const span = boundarySpan(geom, drawnPipeCenters(targets, now, geom))
-  const band = boundaryBandY(height, midiMin, midiMax, gapHalfSemitones)
-
-  return boundaryRectsFromSpan(span, band)
 }
 
 export type PlayfieldPipe = {

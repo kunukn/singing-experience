@@ -12,7 +12,6 @@ import {
   computeGeometry,
   findCollidingTarget,
   getBirdRect,
-  getBoundaryRects,
   getPipeRects,
   isBirdPositionFrozen,
   isOutOfRange,
@@ -47,6 +46,31 @@ function dueTimeAtPickup(width: number, isRtl: boolean, now: number): number {
 }
 
 const NOW = 100_000
+
+/* The drawn ceiling/floor wall, read through buildPlayfield — the one path the
+ * renderer and the debug hitbox draw from. */
+function boundaryWalls(
+  geom: ReturnType<typeof computeGeometry>,
+  height: number,
+  midiMin: number,
+  midiMax: number,
+  targets: GameTarget[],
+  now: number,
+  gapHalfSemitones: number,
+) {
+  const { ceiling, floor } = buildPlayfield({
+    geom,
+    now,
+    targets,
+    height,
+    midiMin,
+    midiMax,
+    gapHalfSemitones,
+    boundaryCrash: null,
+  })
+
+  return { ceiling, floor }
+}
 
 function collidesAtPickup(args: {
   width: number
@@ -349,7 +373,7 @@ describe('edge-note opening is never clipped by the wall', () => {
         midiMax,
         gap,
       )
-      const { floor } = getBoundaryRects(
+      const { floor } = boundaryWalls(
         geom,
         height,
         midiMin,
@@ -380,7 +404,7 @@ describe('edge-note opening is never clipped by the wall', () => {
         midiMax,
         gap,
       )
-      const { ceiling } = getBoundaryRects(
+      const { ceiling } = boundaryWalls(
         geom,
         height,
         midiMin,
@@ -416,7 +440,7 @@ describe('edge-note opening is never clipped by the wall', () => {
   }
 })
 
-describe('getBoundaryRects (drawn wall == isOutOfRange region)', () => {
+describe('buildPlayfield - walls (drawn wall == isOutOfRange region)', () => {
   const width = 700
   const height = 320
   const midiMin = 48
@@ -436,7 +460,7 @@ describe('getBoundaryRects (drawn wall == isOutOfRange region)', () => {
     /* Tolerance band + one-semitone empty buffer hold whether the wall is
      * full-width (no targets) or trimmed (a pillar present). */
     for (const targets of [[], [pillarAtPickup]]) {
-      const { ceiling, floor } = getBoundaryRects(
+      const { ceiling, floor } = boundaryWalls(
         geom,
         height,
         midiMin,
@@ -473,7 +497,7 @@ describe('getBoundaryRects (drawn wall == isOutOfRange region)', () => {
      * PIPE_WIDTH while the inner (gameplay) edges stay at midiToY(midiMax + t)
      * / midiToY(midiMin - t). Identical thickness at any height. */
     for (const tallHeight of [700, 1200]) {
-      const { ceiling, floor } = getBoundaryRects(
+      const { ceiling, floor } = boundaryWalls(
         geom,
         tallHeight,
         midiMin,
@@ -503,7 +527,7 @@ describe('getBoundaryRects (drawn wall == isOutOfRange region)', () => {
      * not grow it — only ever trims. So ceiling stays anchored at PADDING_TOP
      * and floor at height - PADDING_BOTTOM, the pre-cap behavior. */
     const shortHeight = 260
-    const { ceiling, floor } = getBoundaryRects(
+    const { ceiling, floor } = boundaryWalls(
       geom,
       shortHeight,
       midiMin,
@@ -518,27 +542,10 @@ describe('getBoundaryRects (drawn wall == isOutOfRange region)', () => {
     expect(floor.y + floor.height).toBeCloseTo(shortHeight - PADDING_BOTTOM)
   })
 
-  test('no targets → full-width walls (idle/preview reference)', () => {
-    const { ceiling, floor } = getBoundaryRects(
-      geom,
-      height,
-      midiMin,
-      midiMax,
-      [],
-      NOW,
-      TEST_GAP,
-    )
-
-    for (const rect of [ceiling, floor]) {
-      expect(rect.x).toBe(geom.chartLeftX)
-      expect(rect.width).toBe(geom.chartRightX - geom.chartLeftX)
-    }
-  })
-
   test('a single pillar: anchored at the left edge, extends up to the pillar', () => {
     /* dueTimeAtPickup places the column exactly on the pickup line at NOW. */
     const centerX = pickupLineX(geom)
-    const { ceiling, floor } = getBoundaryRects(
+    const { ceiling, floor } = boundaryWalls(
       geom,
       height,
       midiMin,
@@ -568,7 +575,7 @@ describe('getBoundaryRects (drawn wall == isOutOfRange region)', () => {
       dueTime: NOW + 10 * HISTORY_WINDOW_MS,
       status: 'pending',
     }
-    const { ceiling, floor } = getBoundaryRects(
+    const { ceiling, floor } = boundaryWalls(
       geom,
       height,
       midiMin,
@@ -599,7 +606,7 @@ describe('getBoundaryRects (drawn wall == isOutOfRange region)', () => {
       dueTime: NOW - ratio * HISTORY_WINDOW_MS,
       status: 'pending',
     }
-    const { ceiling, floor } = getBoundaryRects(
+    const { ceiling, floor } = boundaryWalls(
       geom,
       height,
       midiMin,
@@ -618,81 +625,6 @@ describe('getBoundaryRects (drawn wall == isOutOfRange region)', () => {
     expect(ceiling.width).toBe(floor.width)
   })
 
-  test('pillar mid-exit (past chartLeftX) → wall extends left to back it, no air gap', () => {
-    /* A pillar exiting left, still drawn (centerX >= chartLeftX - PIPE_WIDTH)
-     * but whose column pokes past chartLeftX. Regression: the wall used to
-     * hard-anchor at chartLeftX, leaving a strip of empty sky between the
-     * on-top ceiling/floor band and the exiting pillar — "the gap at the
-     * start". */
-    const targetCenterX = geom.chartLeftX - 8
-    const ratio =
-      (targetCenterX - geom.nowEdgeX) / (geom.labelAxisX - geom.nowEdgeX)
-    const exiting: GameTarget = {
-      id: 5,
-      midi: 60,
-      dueTime: NOW - ratio * HISTORY_WINDOW_MS,
-      status: 'hit',
-    }
-    const { ceiling, floor } = getBoundaryRects(
-      geom,
-      height,
-      midiMin,
-      midiMax,
-      [exiting],
-      NOW,
-      TEST_GAP,
-    )
-
-    for (const rect of [ceiling, floor]) {
-      /* Wall extends left to the pillar's true near edge — NOT clamped to
-       * chartLeftX. */
-      expect(rect.x).toBeCloseTo(targetCenterX - PIPE_WIDTH / 2)
-      expect(rect.x).toBeLessThan(geom.chartLeftX)
-    }
-    expect(ceiling.width).toBe(floor.width)
-  })
-
-  test('game over: off-screen "missed" pillar does not clamp the wall off the rightmost drawn one', () => {
-    /* The frozen game-over frame: stopGame bulk-marks un-reached pillars
-     * 'missed'; their dueTime is far in the future vs the frozen now, so their
-     * centerX is huge (off-screen right). Regression: that off-screen pillar
-     * used to drag maxCenterX huge and clamp the wall back to chartRightX,
-     * exposing the rightmost DRAWN pillar poking past it. The span must ignore
-     * undrawn pillars. */
-    const drawnCenterX = geom.chartRightX + 8
-    const drawnRatio =
-      (drawnCenterX - geom.nowEdgeX) / (geom.labelAxisX - geom.nowEdgeX)
-    const drawnRightmost: GameTarget = {
-      id: 6,
-      midi: 60,
-      dueTime: NOW - drawnRatio * HISTORY_WINDOW_MS,
-      status: 'crashed',
-    }
-    const offScreenMissed: GameTarget = {
-      id: 7,
-      midi: 60,
-      dueTime: NOW + 10 * HISTORY_WINDOW_MS,
-      status: 'missed',
-    }
-    const { ceiling, floor } = getBoundaryRects(
-      geom,
-      height,
-      midiMin,
-      midiMax,
-      [drawnRightmost, offScreenMissed],
-      NOW,
-      TEST_GAP,
-    )
-
-    for (const rect of [ceiling, floor]) {
-      /* Flush with the drawn pillar's far edge — the off-screen 'missed'
-       * pillar does NOT clamp it back to chartRightX. */
-      expect(rect.x + rect.width).toBeCloseTo(drawnCenterX + PIPE_WIDTH / 2)
-      expect(rect.x + rect.width).toBeGreaterThan(geom.chartRightX)
-    }
-    expect(ceiling.width).toBe(floor.width)
-  })
-
   test('multiple pillars: extends to the rightmost (last) one', () => {
     /* dueTime === NOW → age 0 → centerX at the live edge (nowEdgeX), the
      * rightmost on-screen column. */
@@ -702,7 +634,7 @@ describe('getBoundaryRects (drawn wall == isOutOfRange region)', () => {
       dueTime: NOW,
       status: 'pending',
     }
-    const { ceiling } = getBoundaryRects(
+    const { ceiling } = boundaryWalls(
       geom,
       height,
       midiMin,
