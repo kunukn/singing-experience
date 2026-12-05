@@ -494,7 +494,12 @@ watch(
           <p class="text-sm">{{ t('generic.listening') }}</p>
         </div>
 
-        <div class="row-start-3 w-full">
+        <!--
+          h-0: the subtext overflows into the bottom track rather than adding to the readout's
+          min-content. Otherwise, on short viewports (iPad landscape), the hint appearing raises the
+          flex row's automatic min-height, and the self-stretched cents bar grows with it.
+        -->
+        <div class="row-start-3 h-0 w-full">
           <div
             v-if="shownNoteInfo && isShownClean"
             class="mt-1 flex items-center text-xs"
