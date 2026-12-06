@@ -26,19 +26,38 @@ test('the landing page leads into a game and back out', async ({ page }) => {
   await page.goto('/')
 
   await page.getByRole('link', { name: /^Singing Games/ }).click()
+  /* Focus lands on the new page's title, so a screen reader announces it */
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Singing Games' }),
-  ).toBeVisible()
+    page.getByRole('main').getByRole('heading', {
+      level: 1,
+      name: 'Singing Games',
+    }),
+  ).toBeFocused()
 
   await page.getByRole('link', { name: /^DO RE MI/ }).click()
   await expect(page).toHaveURL((url) => url.pathname === '/do-re-mi')
   await expect(
     page.getByRole('heading', { level: 1, name: 'DO RE MI' }),
-  ).toBeVisible()
+  ).toBeFocused()
   await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByRole('banner').getByRole('button', { name: 'Back' }).click()
   await expect(page).toHaveURL((url) => url.pathname === '/games')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Singing Games' }),
+  ).toBeFocused()
+})
+
+/* A query-only change is the same page: focus stays where the singer is */
+test('switching the tuner instrument keeps focus on the switch', async ({
+  page,
+}) => {
+  await page.goto('/tuner')
+  const ukulele = page.getByRole('button', { name: /Ukulele/ })
+  await ukulele.click()
+
+  await expect(page).toHaveURL((url) => url.search.includes('ukulele'))
+  await expect(ukulele).toBeFocused()
 })
 
 /*

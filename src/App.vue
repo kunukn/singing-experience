@@ -9,6 +9,7 @@ useConfettiStore().registerFireFireworks(fireFireworks)
 useDocumentDirection()
 useDocumentMeta()
 useFaviconPermissionColor()
+useRouteFocus(useTemplateRef<HTMLElement>('main'))
 
 const route = useRoute()
 /* Pages default to a centered max-w-3xl column; a page can opt into the full
@@ -38,9 +39,9 @@ const contentClass = computed(() =>
       class="pointer-events-none absolute inset-0 z-50 mx-auto h-full w-full max-w-3xl"
     />
     <TopBar class="mx-auto w-full max-w-3xl" />
-    <div :class="contentClass">
+    <main ref="main" :class="contentClass">
       <RouterView />
-    </div>
+    </main>
     <ErrorToast class="mx-auto max-w-3xl" />
   </div>
 </template>

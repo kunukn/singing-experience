@@ -22,6 +22,12 @@
     @apply relative flex min-h-full flex-col;
   }
 
+  /* The page heading that takes focus after a navigation (useRouteFocus). It
+   * isn't a control, so no focus ring. */
+  [data-route-focus]:focus {
+    outline: none;
+  }
+
   #app {
     @apply flex h-full w-full grow flex-col;
   }

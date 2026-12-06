@@ -137,6 +137,7 @@ declare global {
   const usePitchTakeStore: typeof import('./stores/usePitchTakeStore').usePitchTakeStore
   const useReferencePitch: typeof import('./composables/useReferencePitch').useReferencePitch
   const useRoute: typeof import('vue-router').useRoute
+  const useRouteFocus: typeof import('./composables/useRouteFocus').useRouteFocus
   const useRouter: typeof import('vue-router').useRouter
   const useScaleModeGroups: typeof import('./composables/useScaleModeGroups').useScaleModeGroups
   const useScaleModeLabel: typeof import('./composables/useScaleModeGroups').useScaleModeLabel
@@ -329,6 +330,7 @@ declare module 'vue' {
     readonly usePitchTakeStore: UnwrapRef<typeof import('./stores/usePitchTakeStore')['usePitchTakeStore']>
     readonly useReferencePitch: UnwrapRef<typeof import('./composables/useReferencePitch')['useReferencePitch']>
     readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>
+    readonly useRouteFocus: UnwrapRef<typeof import('./composables/useRouteFocus')['useRouteFocus']>
     readonly useRouter: UnwrapRef<typeof import('vue-router')['useRouter']>
     readonly useScaleModeGroups: UnwrapRef<typeof import('./composables/useScaleModeGroups')['useScaleModeGroups']>
     readonly useScaleModeLabel: UnwrapRef<typeof import('./composables/useScaleModeGroups')['useScaleModeLabel']>

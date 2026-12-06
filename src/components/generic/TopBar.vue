@@ -26,7 +26,7 @@ function goBack() {
 </script>
 
 <template>
-  <div class="flex items-center justify-between px-4 py-1.5 md:py-3 lg:py-4">
+  <header class="flex items-center justify-between px-4 py-1.5 md:py-3 lg:py-4">
     <div v-if="isHome"></div>
 
     <!-- Padding cancelled by a negative margin: a 40px tap target that takes
@@ -56,5 +56,5 @@ function goBack() {
       <ProgramHelpButton v-else-if="isRecordsPage" programKey="records" />
       <SettingsPanel />
     </div>
-  </div>
+  </header>
 </template>
