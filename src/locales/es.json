@@ -912,7 +912,7 @@
     }
   },
   "songAnalyser": {
-    "hint": "Canta una canción sin música de fondo, hasta {seconds} segundos, y la analizamos.\nTu grabación se queda en este dispositivo hasta que la borres o grabes otra vez.",
+    "hint": "Canta una canción sin música de fondo, entre {minSeconds} y {seconds} segundos, y la analizamos.\nTu grabación se queda en este dispositivo hasta que la borres o grabes otra vez.",
     "record": "Grabar",
     "recordAgain": "Grabar otra vez",
     "upload": {

@@ -912,7 +912,7 @@
     }
   },
   "songAnalyser": {
-    "hint": "Syng en sang uden baggrundsmusik, op til {seconds} sekunder, så analyserer vi den.\nDin optagelse bliver på denne enhed, indtil du rydder den eller optager igen.",
+    "hint": "Syng en sang uden baggrundsmusik i {minSeconds} til {seconds} sekunder, så analyserer vi den.\nDin optagelse bliver på denne enhed, indtil du rydder den eller optager igen.",
     "record": "Optag",
     "recordAgain": "Optag igen",
     "upload": {

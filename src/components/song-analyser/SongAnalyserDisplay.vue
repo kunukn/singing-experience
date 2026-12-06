@@ -81,6 +81,7 @@ watch(
 )
 
 const maxSeconds = MAX_RECORDING_MS / 1000
+const ratedSeconds = MIN_RATED_VOICED_MS / 1000
 const maxUploadMinutes = MAX_UPLOAD_MS / 60_000
 /* Only the upload errors use these; other messages ignore them. */
 const errorParams = {
@@ -89,7 +90,7 @@ const errorParams = {
 }
 const hint = computed(() =>
   [
-    t('songAnalyser.hint', { seconds: maxSeconds }),
+    t('songAnalyser.hint', { seconds: maxSeconds, minSeconds: ratedSeconds }),
     t('songAnalyser.upload.hint', { minutes: maxUploadMinutes }),
   ].join('\n'),
 )
@@ -104,7 +105,6 @@ fileDialog.onChange((files) => {
   const file = files?.[0]
   if (file) emit('upload', file)
 })
-const ratedSeconds = MIN_RATED_VOICED_MS / 1000
 const isBusy = computed(() => props.status === 'starting')
 const isRecording = computed(() => props.status === 'recording')
 /* Clear singing heard in this recording, so singers know when a rating is

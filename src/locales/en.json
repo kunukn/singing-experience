@@ -912,7 +912,7 @@
     }
   },
   "songAnalyser": {
-    "hint": "Sing a song without backing music, up to {seconds} seconds, and we'll analyse it.\nYour recording stays on this device until you clear it or record again.",
+    "hint": "Sing a song without backing music for {minSeconds} to {seconds} seconds, and we'll analyse it.\nYour recording stays on this device until you clear it or record again.",
     "record": "Record",
     "recordAgain": "Record again",
     "upload": {

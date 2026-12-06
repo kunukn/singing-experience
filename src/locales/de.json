@@ -912,7 +912,7 @@
     }
   },
   "songAnalyser": {
-    "hint": "Sing ein Lied ohne Hintergrundmusik, bis zu {seconds} Sekunden, und wir analysieren es.\nDeine Aufnahme bleibt auf diesem Gerät, bis du sie löschst oder neu aufnimmst.",
+    "hint": "Sing ein Lied ohne Hintergrundmusik, {minSeconds} bis {seconds} Sekunden lang, und wir analysieren es.\nDeine Aufnahme bleibt auf diesem Gerät, bis du sie löschst oder neu aufnimmst.",
     "record": "Aufnehmen",
     "recordAgain": "Nochmal aufnehmen",
     "upload": {

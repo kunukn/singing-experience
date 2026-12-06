@@ -912,7 +912,7 @@
     }
   },
   "songAnalyser": {
-    "hint": "Nyanyikan lagu tanpa musik latar, sampai {seconds} detik, lalu kami analisis.\nRekamanmu tetap di perangkat ini sampai kamu menghapusnya atau merekam lagi.",
+    "hint": "Nyanyikan lagu tanpa musik latar selama {minSeconds} sampai {seconds} detik, lalu kami analisis.\nRekamanmu tetap di perangkat ini sampai kamu menghapusnya atau merekam lagi.",
     "record": "Rekam",
     "recordAgain": "Rekam lagi",
     "upload": {

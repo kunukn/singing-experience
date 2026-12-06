@@ -912,7 +912,7 @@
     }
   },
   "songAnalyser": {
-    "hint": "Cante uma canção sem música de fundo, até {seconds} segundos, e a gente analisa.\nSua gravação fica neste aparelho até você limpar ou gravar de novo.",
+    "hint": "Cante uma canção sem música de fundo, entre {minSeconds} e {seconds} segundos, e a gente analisa.\nSua gravação fica neste aparelho até você limpar ou gravar de novo.",
     "record": "Gravar",
     "recordAgain": "Gravar de novo",
     "upload": {

@@ -8,8 +8,13 @@ import {
   DEFAULT_RECORDING_BIT_DEPTH,
   useRecordingBitDepth,
 } from './recordingQuality'
+import { MIN_RATED_VOICED_MS } from './takeRating'
 import { MAX_UPLOAD_MS } from './uploadedTake'
-import type { RecorderStatus, Take } from './useVoiceRecorder'
+import {
+  MAX_RECORDING_MS,
+  type RecorderStatus,
+  type Take,
+} from './useVoiceRecorder'
 import SongAnalyserDisplay from './SongAnalyserDisplay.vue'
 
 const fileDialog = vi.hoisted(() => ({
@@ -81,6 +86,17 @@ beforeEach(() => {
   localStorage.clear()
   useSettings().isPreviewEnabled.value = DEFAULT_PREVIEW_ENABLED
   useRecordingBitDepth().value = DEFAULT_RECORDING_BIT_DEPTH
+})
+
+describe('SongAnalyserDisplay - hint', () => {
+  /* Sets expectations before recording: shorter takes get notes but no rating */
+  test('should give the singing time a rating needs and the recording limit', () => {
+    const wrapper = mountDisplay()
+
+    expect(wrapper.text()).toContain(
+      `for ${MIN_RATED_VOICED_MS / 1000} to ${MAX_RECORDING_MS / 1000} seconds`,
+    )
+  })
 })
 
 describe('SongAnalyserDisplay toggles', () => {
