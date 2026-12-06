@@ -74,6 +74,10 @@
       "strict": "Strenger"
     },
     "celebrations": "Konfetti und Feuerwerk",
+    "saveRecordings": {
+      "label": "Aufnahmen speichern",
+      "description": "Wenn aus, sind Aufnahmen weg, sobald die Seite neu lädt."
+    },
     "resetToDefaults": "Auf Standard zurücksetzen",
     "resetConfirm": "Alle Einstellungen in allen Programmen zurücksetzen? Deine Sprache bleibt gleich.",
     "resetCancel": "Abbrechen",
@@ -912,7 +916,11 @@
     }
   },
   "songAnalyser": {
-    "hint": "Sing ein Lied ohne Hintergrundmusik, {minSeconds} bis {seconds} Sekunden lang, und wir analysieren es.\nDeine Aufnahme bleibt auf diesem Gerät, bis du sie löschst oder neu aufnimmst.",
+    "hint": "Sing ein Lied ohne Hintergrundmusik, {minSeconds} bis {seconds} Sekunden lang, und wir analysieren es.",
+    "storage": {
+      "saved": "Deine Aufnahme bleibt auf diesem Gerät, bis du sie löschst oder neu aufnimmst.",
+      "memoryOnly": "Deine Aufnahme bleibt nur, bis du die Seite verlässt oder neu lädst."
+    },
     "record": "Aufnehmen",
     "recordAgain": "Nochmal aufnehmen",
     "upload": {

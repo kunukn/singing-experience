@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
 
 import type { PitchTake } from '@/components/pitch-detector/pitchLaneRecorder'
 import {
@@ -7,6 +8,7 @@ import {
   loadPitchTake,
   savePitchTake,
 } from '@/components/pitch-detector/pitchTakePersistence'
+import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
 
 import { usePitchTakeStore } from './usePitchTakeStore'
 
@@ -38,6 +40,19 @@ function holdLoad() {
 
   return (take: PitchTake | null) => finish(take)
 }
+
+const { isSaveRecordingsEnabled } = useSettings()
+
+/* The setting is a module-level ref every store watches, so each test's store
+ * is disposed afterwards: a store left over from an earlier test must not
+ * react to the switch and make a later test pass. */
+beforeEach(() => {
+  isSaveRecordingsEnabled.value = DEFAULT_SAVE_RECORDINGS
+})
+
+afterEach(() => {
+  usePitchTakeStore().$dispose()
+})
 
 describe('usePitchTakeStore', () => {
   beforeEach(() => {
@@ -109,5 +124,61 @@ describe('usePitchTakeStore', () => {
     await restoring
 
     expect(store.take).toBeNull()
+  })
+})
+
+describe('usePitchTakeStore - Save recordings off', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.mocked(savePitchTake).mockReset().mockResolvedValue()
+    vi.mocked(deleteSavedPitchTake).mockReset().mockResolvedValue()
+    vi.mocked(loadPitchTake).mockReset().mockResolvedValue(null)
+  })
+
+  test('should keep a new take in memory only', () => {
+    isSaveRecordingsEnabled.value = false
+    const store = usePitchTakeStore()
+    const take = createTake()
+
+    store.setTake(take)
+
+    expect(store.take).toBe(take)
+    expect(savePitchTake).not.toHaveBeenCalled()
+  })
+
+  test('should not bring back a saved take, and should delete it', async () => {
+    isSaveRecordingsEnabled.value = false
+    vi.mocked(loadPitchTake).mockResolvedValue(createTake())
+    const store = usePitchTakeStore()
+
+    await store.restore()
+
+    expect(store.take).toBeNull()
+    expect(loadPitchTake).not.toHaveBeenCalled()
+    expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
+  })
+
+  test('should delete the saved copy when switched off, keeping the take on screen', async () => {
+    const store = usePitchTakeStore()
+    const take = createTake()
+    store.setTake(take)
+
+    isSaveRecordingsEnabled.value = false
+    await nextTick()
+
+    expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
+    expect(store.take).toBe(take)
+  })
+
+  test('should save the take on screen when switched back on', async () => {
+    isSaveRecordingsEnabled.value = false
+    const store = usePitchTakeStore()
+    const take = createTake()
+    store.setTake(take)
+
+    isSaveRecordingsEnabled.value = true
+    await nextTick()
+
+    expect(savePitchTake).toHaveBeenCalledExactlyOnceWith(take)
   })
 })

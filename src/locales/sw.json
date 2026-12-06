@@ -74,6 +74,10 @@
       "strict": "Kali zaidi"
     },
     "celebrations": "Vipande vya rangi na fataki",
+    "saveRecordings": {
+      "label": "Hifadhi rekodi",
+      "description": "Ikizimwa, rekodi zinapotea ukurasa ukipakiwa upya."
+    },
     "resetToDefaults": "Rejesha chaguomsingi",
     "resetConfirm": "Rejesha mipangilio yote katika programu zote? Lugha yako itabaki ile ile.",
     "resetCancel": "Ghairi",
@@ -912,7 +916,11 @@
     }
   },
   "songAnalyser": {
-    "hint": "Imba wimbo bila muziki wa nyuma kwa sekunde {minSeconds} hadi {seconds}, nasi tutauchambua.\nRekodi yako inabaki kwenye kifaa hiki hadi uifute au urekodi tena.",
+    "hint": "Imba wimbo bila muziki wa nyuma kwa sekunde {minSeconds} hadi {seconds}, nasi tutauchambua.",
+    "storage": {
+      "saved": "Rekodi yako inabaki kwenye kifaa hiki hadi uifute au urekodi tena.",
+      "memoryOnly": "Rekodi yako inabaki tu hadi utoke au upakie upya ukurasa."
+    },
     "record": "Rekodi",
     "recordAgain": "Rekodi tena",
     "upload": {

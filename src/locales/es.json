@@ -74,6 +74,10 @@
       "strict": "Más estricto"
     },
     "celebrations": "Confeti y fuegos artificiales",
+    "saveRecordings": {
+      "label": "Guardar grabaciones",
+      "description": "Si está desactivado, las grabaciones desaparecen al recargar la página."
+    },
     "resetToDefaults": "Restablecer todo",
     "resetConfirm": "¿Restablecer todos los ajustes de todos los programas? Tu idioma sigue igual.",
     "resetCancel": "Cancelar",
@@ -912,7 +916,11 @@
     }
   },
   "songAnalyser": {
-    "hint": "Canta una canción sin música de fondo, entre {minSeconds} y {seconds} segundos, y la analizamos.\nTu grabación se queda en este dispositivo hasta que la borres o grabes otra vez.",
+    "hint": "Canta una canción sin música de fondo, entre {minSeconds} y {seconds} segundos, y la analizamos.",
+    "storage": {
+      "saved": "Tu grabación se queda en este dispositivo hasta que la borres o grabes otra vez.",
+      "memoryOnly": "Tu grabación solo se guarda hasta que salgas de la página o la recargues."
+    },
     "record": "Grabar",
     "recordAgain": "Grabar otra vez",
     "upload": {

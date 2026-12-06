@@ -74,6 +74,10 @@
       "strict": "更严格"
     },
     "celebrations": "彩纸屑和烟花",
+    "saveRecordings": {
+      "label": "保存录音",
+      "description": "关闭后，页面一刷新录音就没了。"
+    },
     "resetToDefaults": "恢复默认",
     "resetConfirm": "重置所有程序的全部设置吗？语言保持不变。",
     "resetCancel": "取消",
@@ -912,7 +916,11 @@
     }
   },
   "songAnalyser": {
-    "hint": "不放伴奏，唱一首歌，{minSeconds} 到 {seconds} 秒，我们来帮你分析。\n录音会一直保存在这台设备上，直到你清除或重新录制。",
+    "hint": "不放伴奏，唱一首歌，{minSeconds} 到 {seconds} 秒，我们来帮你分析。",
+    "storage": {
+      "saved": "录音会一直保存在这台设备上，直到你清除或重新录制。",
+      "memoryOnly": "录音只会保留到你离开或刷新页面为止。"
+    },
     "record": "录音",
     "recordAgain": "再录一次",
     "upload": {

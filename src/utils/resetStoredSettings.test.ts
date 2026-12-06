@@ -29,10 +29,11 @@ describe('resetStoredSettings', () => {
     expect(storage.keys()).toEqual([])
   })
 
-  test('keeps the language, best scores and anything the app does not own', () => {
+  test('keeps the language, best scores, the Save recordings choice and anything the app does not own', () => {
     const storage = createStorage({
       'syng.locale': 'ar',
       'syng.highScores': '{}',
+      'syng.saveRecordings': 'false',
       'syng.bpm': '90',
       'other.app': 'x',
     })
@@ -43,6 +44,7 @@ describe('resetStoredSettings', () => {
       'other.app',
       'syng.highScores',
       'syng.locale',
+      'syng.saveRecordings',
     ])
   })
 })

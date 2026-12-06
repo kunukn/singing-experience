@@ -14,6 +14,7 @@ declare global {
   const DEFAULT_CELEBRATIONS_ENABLED: typeof import('./composables/useSettings').DEFAULT_CELEBRATIONS_ENABLED
   const DEFAULT_CLARITY_THRESHOLD: typeof import('./composables/useSettings').DEFAULT_CLARITY_THRESHOLD
   const DEFAULT_PREVIEW_ENABLED: typeof import('./composables/useSettings').DEFAULT_PREVIEW_ENABLED
+  const DEFAULT_SAVE_RECORDINGS: typeof import('./composables/useSettings').DEFAULT_SAVE_RECORDINGS
   const EffectScope: typeof import('vue').EffectScope
   const HIGH_SCORE_CONFIG_FIELDS: typeof import('./stores/useHighScoreStore').HIGH_SCORE_CONFIG_FIELDS
   const HIGH_SCORE_GAMES: typeof import('./stores/useHighScoreStore').HIGH_SCORE_GAMES
@@ -207,6 +208,7 @@ declare module 'vue' {
     readonly DEFAULT_CELEBRATIONS_ENABLED: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_CELEBRATIONS_ENABLED']>
     readonly DEFAULT_CLARITY_THRESHOLD: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_CLARITY_THRESHOLD']>
     readonly DEFAULT_PREVIEW_ENABLED: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_PREVIEW_ENABLED']>
+    readonly DEFAULT_SAVE_RECORDINGS: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_SAVE_RECORDINGS']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
     readonly HIGH_SCORE_CONFIG_FIELDS: UnwrapRef<typeof import('./stores/useHighScoreStore')['HIGH_SCORE_CONFIG_FIELDS']>
     readonly HIGH_SCORE_GAMES: UnwrapRef<typeof import('./stores/useHighScoreStore')['HIGH_SCORE_GAMES']>

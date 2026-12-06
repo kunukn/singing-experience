@@ -50,7 +50,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { isPreviewEnabled } = useSettings()
+const { isPreviewEnabled, isSaveRecordingsEnabled } = useSettings()
 
 const playerElement =
   useTemplateRef<InstanceType<typeof TakePlayer>>('playerElement')
@@ -91,6 +91,11 @@ const errorParams = {
 const hint = computed(() =>
   [
     t('songAnalyser.hint', { seconds: maxSeconds, minSeconds: ratedSeconds }),
+    t(
+      isSaveRecordingsEnabled.value
+        ? 'songAnalyser.storage.saved'
+        : 'songAnalyser.storage.memoryOnly',
+    ),
     t('songAnalyser.upload.hint', { minutes: maxUploadMinutes }),
   ].join('\n'),
 )

@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
 
 import type { TakeAnalysis } from '@/components/song-analyser/analyzeTake'
 import {
@@ -8,6 +9,7 @@ import {
   saveTake,
 } from '@/components/song-analyser/takePersistence'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
 
 import { useVoiceTakeStore } from './useVoiceTakeStore'
 
@@ -26,6 +28,19 @@ const createTake = (): Take => ({
   source: 'recorded',
 })
 const analysis = { durationMs: 1000 } as TakeAnalysis
+
+const { isSaveRecordingsEnabled } = useSettings()
+
+/* The setting is a module-level ref every store watches, so each test's store
+ * is disposed afterwards: a store left over from an earlier test must not
+ * react to the switch and make a later test pass. */
+beforeEach(() => {
+  isSaveRecordingsEnabled.value = DEFAULT_SAVE_RECORDINGS
+})
+
+afterEach(() => {
+  useVoiceTakeStore().$dispose()
+})
 
 describe('useVoiceTakeStore', () => {
   beforeEach(() => {
@@ -148,5 +163,61 @@ describe('useVoiceTakeStore', () => {
     await restoring
 
     expect(store.take).toBeNull()
+  })
+})
+
+describe('useVoiceTakeStore - Save recordings off', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.mocked(saveTake).mockReset().mockResolvedValue()
+    vi.mocked(deleteSavedTake).mockReset().mockResolvedValue()
+    vi.mocked(loadTake).mockReset().mockResolvedValue(null)
+  })
+
+  test('should keep a new take in memory only', () => {
+    isSaveRecordingsEnabled.value = false
+    const store = useVoiceTakeStore()
+    const take = createTake()
+
+    store.setTake(take)
+
+    expect(store.take).toBe(take)
+    expect(saveTake).not.toHaveBeenCalled()
+  })
+
+  test('should not bring back a saved take, and should delete it', async () => {
+    isSaveRecordingsEnabled.value = false
+    vi.mocked(loadTake).mockResolvedValue(createTake())
+    const store = useVoiceTakeStore()
+
+    await store.restore()
+
+    expect(store.take).toBeNull()
+    expect(loadTake).not.toHaveBeenCalled()
+    expect(deleteSavedTake).toHaveBeenCalledOnce()
+  })
+
+  test('should delete the saved copy when switched off, keeping the take on screen', async () => {
+    const store = useVoiceTakeStore()
+    const take = createTake()
+    store.setTake(take)
+
+    isSaveRecordingsEnabled.value = false
+    await nextTick()
+
+    expect(deleteSavedTake).toHaveBeenCalledOnce()
+    expect(store.take).toBe(take)
+  })
+
+  test('should save the take on screen when switched back on', async () => {
+    isSaveRecordingsEnabled.value = false
+    const store = useVoiceTakeStore()
+    const take = createTake()
+    store.setTake(take)
+
+    isSaveRecordingsEnabled.value = true
+    await nextTick()
+
+    expect(saveTake).toHaveBeenCalledExactlyOnceWith(take)
   })
 })

@@ -74,6 +74,10 @@
       "strict": "きびしめ"
     },
     "celebrations": "紙吹雪と花火",
+    "saveRecordings": {
+      "label": "録音を保存",
+      "description": "オフにすると、ページを再読み込みしたときに録音が消えるよ。"
+    },
     "resetToDefaults": "初期設定に戻す",
     "resetConfirm": "すべてのプログラムの設定をリセットしますか？言語はそのままです。",
     "resetCancel": "キャンセル",
@@ -912,7 +916,11 @@
     }
   },
   "songAnalyser": {
-    "hint": "伴奏なしで歌を歌ってね。{minSeconds}〜{seconds}秒録音すると分析するよ。\n録音は、消すかもう一度録音するまでこの端末に残るよ。",
+    "hint": "伴奏なしで歌を歌ってね。{minSeconds}〜{seconds}秒録音すると分析するよ。",
+    "storage": {
+      "saved": "録音は、消すかもう一度録音するまでこの端末に残るよ。",
+      "memoryOnly": "録音は、ページを離れるか再読み込みするまでしか残らないよ。"
+    },
     "record": "録音",
     "recordAgain": "もう一度録音",
     "upload": {

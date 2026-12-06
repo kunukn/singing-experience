@@ -74,6 +74,10 @@
       "strict": "Strengere"
     },
     "celebrations": "Konfetti og fyrværkeri",
+    "saveRecordings": {
+      "label": "Gem optagelser",
+      "description": "Når den er slået fra, forsvinder optagelser, når siden genindlæses."
+    },
     "resetToDefaults": "Nulstil til standard",
     "resetConfirm": "Nulstil alle indstillinger i alle programmer? Dit sprog bliver det samme.",
     "resetCancel": "Annuller",
@@ -912,7 +916,11 @@
     }
   },
   "songAnalyser": {
-    "hint": "Syng en sang uden baggrundsmusik i {minSeconds} til {seconds} sekunder, så analyserer vi den.\nDin optagelse bliver på denne enhed, indtil du rydder den eller optager igen.",
+    "hint": "Syng en sang uden baggrundsmusik i {minSeconds} til {seconds} sekunder, så analyserer vi den.",
+    "storage": {
+      "saved": "Din optagelse bliver på denne enhed, indtil du rydder den eller optager igen.",
+      "memoryOnly": "Din optagelse gemmes kun, indtil du forlader eller genindlæser siden."
+    },
     "record": "Optag",
     "recordAgain": "Optag igen",
     "upload": {

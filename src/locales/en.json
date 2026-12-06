@@ -74,6 +74,10 @@
       "strict": "Stricter"
     },
     "celebrations": "Confetti and fireworks",
+    "saveRecordings": {
+      "label": "Save recordings",
+      "description": "When off, recordings are gone once the page reloads."
+    },
     "resetToDefaults": "Reset to defaults",
     "resetConfirm": "Reset all settings in every program? Your language stays the same.",
     "resetCancel": "Cancel",
@@ -912,7 +916,11 @@
     }
   },
   "songAnalyser": {
-    "hint": "Sing a song without backing music for {minSeconds} to {seconds} seconds, and we'll analyse it.\nYour recording stays on this device until you clear it or record again.",
+    "hint": "Sing a song without backing music for {minSeconds} to {seconds} seconds, and we'll analyse it.",
+    "storage": {
+      "saved": "Your recording stays on this device until you clear it or record again.",
+      "memoryOnly": "Your recording is kept only until you leave or reload the page."
+    },
     "record": "Record",
     "recordAgain": "Record again",
     "upload": {

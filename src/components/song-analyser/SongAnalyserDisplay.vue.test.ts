@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
-import { DEFAULT_PREVIEW_ENABLED, useSettings } from '@/composables/useSettings'
+import {
+  DEFAULT_PREVIEW_ENABLED,
+  DEFAULT_SAVE_RECORDINGS,
+  useSettings,
+} from '@/composables/useSettings'
 import en from '@/locales/en.json'
 import { frequencyToNote } from '@/utils/noteUtils'
 import {
@@ -85,6 +89,7 @@ function mountDisplay({
 beforeEach(() => {
   localStorage.clear()
   useSettings().isPreviewEnabled.value = DEFAULT_PREVIEW_ENABLED
+  useSettings().isSaveRecordingsEnabled.value = DEFAULT_SAVE_RECORDINGS
   useRecordingBitDepth().value = DEFAULT_RECORDING_BIT_DEPTH
 })
 
@@ -97,6 +102,19 @@ describe('SongAnalyserDisplay - hint', () => {
       `for ${MIN_RATED_VOICED_MS / 1000} to ${MAX_RECORDING_MS / 1000} seconds`,
     )
   })
+
+  test.each([
+    { isSaving: true, shown: en.songAnalyser.storage.saved },
+    { isSaving: false, shown: en.songAnalyser.storage.memoryOnly },
+  ])(
+    'should say how long the recording is kept when saving is $isSaving',
+    ({ isSaving, shown }) => {
+      useSettings().isSaveRecordingsEnabled.value = isSaving
+      const wrapper = mountDisplay()
+
+      expect(wrapper.text()).toContain(shown)
+    },
+  )
 })
 
 describe('SongAnalyserDisplay toggles', () => {

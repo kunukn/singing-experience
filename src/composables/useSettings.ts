@@ -19,6 +19,11 @@ export const DEFAULT_CELEBRATIONS_ENABLED = !window.matchMedia(
   '(prefers-reduced-motion: reduce)',
 ).matches
 
+/* Song Analyser and Pitch Detector keep their last take on the device so it
+ * survives a reload. Off keeps it in memory only, for a singer who wants
+ * nothing about their voice left behind. Reset to defaults keeps this choice. */
+export const DEFAULT_SAVE_RECORDINGS = true
+
 const clarityThreshold = useLocalStorage(
   'syng.clarityThreshold',
   DEFAULT_CLARITY_THRESHOLD,
@@ -37,6 +42,11 @@ const isCelebrationsEnabled = useLocalStorage(
   { writeDefaults: false },
 )
 
+const isSaveRecordingsEnabled = useLocalStorage(
+  'syng.saveRecordings',
+  DEFAULT_SAVE_RECORDINGS,
+)
+
 /* Heal an out-of-range value persisted by an older/edited build. */
 if (
   clarityThreshold.value < MIN_CLARITY_THRESHOLD ||
@@ -46,5 +56,10 @@ if (
 }
 
 export function useSettings() {
-  return { clarityThreshold, isPreviewEnabled, isCelebrationsEnabled }
+  return {
+    clarityThreshold,
+    isPreviewEnabled,
+    isCelebrationsEnabled,
+    isSaveRecordingsEnabled,
+  }
 }

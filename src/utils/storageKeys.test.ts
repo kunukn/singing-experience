@@ -57,6 +57,7 @@ const STORAGE_KEYS = [
   'syng.pitchSnap',
   'syng.previewEnabled',
   'syng.rangeIndex',
+  'syng.saveRecordings',
   'syng.scaleDetectorInputMode',
   'syng.scaleMode',
   'syng.sensitivity',

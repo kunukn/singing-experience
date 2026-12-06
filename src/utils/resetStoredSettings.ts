@@ -4,8 +4,14 @@ const SETTINGS_PREFIX = 'syng.'
 
 /* Survive a reset. The language: dropping back to English could leave someone
  * unable to read the app to set it again. Best scores: they are progress, not
- * a setting, and have their own Clear button on the records page. */
-const KEPT_KEYS = new Set(['syng.locale', 'syng.highScores'])
+ * a setting, and have their own Clear button on the records page. Save
+ * recordings: a privacy choice, so a reset must not quietly start saving
+ * someone's voice again. */
+const KEPT_KEYS = new Set([
+  'syng.locale',
+  'syng.highScores',
+  'syng.saveRecordings',
+])
 
 /*
  * Removes every stored setting, including keys left behind by renames, so the

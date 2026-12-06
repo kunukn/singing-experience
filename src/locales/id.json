@@ -74,6 +74,10 @@
       "strict": "Lebih ketat"
     },
     "celebrations": "Konfeti dan kembang api",
+    "saveRecordings": {
+      "label": "Simpan rekaman",
+      "description": "Jika mati, rekaman hilang saat halaman dimuat ulang."
+    },
     "resetToDefaults": "Setel ulang ke bawaan",
     "resetConfirm": "Setel ulang semua pengaturan di semua program? Bahasamu tetap sama.",
     "resetCancel": "Batal",
@@ -912,7 +916,11 @@
     }
   },
   "songAnalyser": {
-    "hint": "Nyanyikan lagu tanpa musik latar selama {minSeconds} sampai {seconds} detik, lalu kami analisis.\nRekamanmu tetap di perangkat ini sampai kamu menghapusnya atau merekam lagi.",
+    "hint": "Nyanyikan lagu tanpa musik latar selama {minSeconds} sampai {seconds} detik, lalu kami analisis.",
+    "storage": {
+      "saved": "Rekamanmu tetap di perangkat ini sampai kamu menghapusnya atau merekam lagi.",
+      "memoryOnly": "Rekamanmu hanya disimpan sampai kamu meninggalkan atau memuat ulang halaman."
+    },
     "record": "Rekam",
     "recordAgain": "Rekam lagi",
     "upload": {

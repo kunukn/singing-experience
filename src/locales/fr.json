@@ -74,6 +74,10 @@
       "strict": "Plus strict"
     },
     "celebrations": "Confettis et feux d'artifice",
+    "saveRecordings": {
+      "label": "Garder les enregistrements",
+      "description": "Désactivé, les enregistrements disparaissent quand la page se recharge."
+    },
     "resetToDefaults": "Tout réinitialiser",
     "resetConfirm": "Réinitialiser tous les réglages de tous les programmes ? Ta langue reste la même.",
     "resetCancel": "Annuler",
@@ -912,7 +916,11 @@
     }
   },
   "songAnalyser": {
-    "hint": "Chante une chanson sans musique de fond, entre {minSeconds} et {seconds} secondes, et on l'analyse.\nTon enregistrement reste sur cet appareil jusqu'à ce que tu l'effaces ou que tu enregistres à nouveau.",
+    "hint": "Chante une chanson sans musique de fond, entre {minSeconds} et {seconds} secondes, et on l'analyse.",
+    "storage": {
+      "saved": "Ton enregistrement reste sur cet appareil jusqu'à ce que tu l'effaces ou que tu enregistres à nouveau.",
+      "memoryOnly": "Ton enregistrement est gardé seulement jusqu'à ce que tu quittes ou recharges la page."
+    },
     "record": "Enregistrer",
     "recordAgain": "Enregistrer encore",
     "upload": {

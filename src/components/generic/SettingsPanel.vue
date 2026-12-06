@@ -10,8 +10,12 @@ import { resetStoredSettings } from '@/utils/resetStoredSettings'
 import Drawer from 'primevue/drawer'
 
 const { t } = useI18n()
-const { clarityThreshold, isPreviewEnabled, isCelebrationsEnabled } =
-  useSettings()
+const {
+  clarityThreshold,
+  isPreviewEnabled,
+  isCelebrationsEnabled,
+  isSaveRecordingsEnabled,
+} = useSettings()
 const { state: micPermission } = useMicrophonePermission()
 const { isDark, toggleDark } = useDarkMode()
 const isRtl = useIsRtl()
@@ -141,6 +145,32 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
                 aria-hidden="true"
               />
             </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label for="save-recordings-toggle" class="font-medium">
+                {{ t('settings.saveRecordings.label') }}
+              </label>
+              <div class="flex items-center gap-2">
+                <PrimeToggleSwitch
+                  v-model="isSaveRecordingsEnabled"
+                  inputId="save-recordings-toggle"
+                  :aria-label="t('settings.saveRecordings.label')"
+                  data-testid="settings-save-recordings"
+                />
+                <i
+                  class="pi pi-save transition-opacity"
+                  :class="
+                    isSaveRecordingsEnabled ? 'opacity-100' : 'opacity-50'
+                  "
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+            <p class="text-sm text-(--p-text-muted-color)">
+              {{ t('settings.saveRecordings.description') }}
+            </p>
           </div>
 
           <div class="flex flex-col gap-2">
