@@ -250,7 +250,7 @@ export default defineConfig(({ command, mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          /* The WASM AAC encoder (~1.1 MB) only runs for a voice recorder
+          /* The WASM AAC encoder (~1.1 MB) only runs for a Song Analyser
            * "Small file" in browsers without native AAC, mainly Firefox, so
            * it's fetched on demand instead of by every visitor.
            * social-preview.png is the link-share card: crawlers fetch it, the

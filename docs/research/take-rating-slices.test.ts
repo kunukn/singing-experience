@@ -9,7 +9,7 @@
  *
  *   WAV=.temp/take.wav npx vitest run docs/research/take-rating-slices.test.ts --silent=false
  *
- * Expects 16-bit PCM WAV, as the voice recorder downloads.
+ * Expects 16-bit PCM WAV, as the Song Analyser downloads.
  */
 import { readFileSync } from 'node:fs'
 import { test } from 'vitest'

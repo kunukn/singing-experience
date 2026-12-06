@@ -36,7 +36,7 @@ The SD across slices answers: if a singer stopped after N seconds, how much woul
 
 ## Takes
 
-Three takes by one adult singer, on 2026-11-07, recorded in the voice recorder (48 kHz mono, no backing music):
+Three takes by one adult singer, on 2026-11-07, recorded in the Song Analyser, then called Voice Recorder (48 kHz mono, no backing music):
 
 | Take            | Length | Clear singing | Notes | Overall (old formula) | Centring / Steadiness / Key | Drift |
 | --------------- | ------ | ------------- | ----- | --------------------- | --------------------------- | ----- |

@@ -50,6 +50,7 @@ const router = createRouter({
     { path: '/pitch-game', redirect: '/note-rush' },
     /* Song Analyser lived at /voice-recorder */
     { path: '/voice-recorder', redirect: '/song-analyser' },
+    { path: '/voice-recorder-test', redirect: '/song-analyser-test' },
   ],
 })
 
