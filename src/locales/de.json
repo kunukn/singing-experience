@@ -179,7 +179,7 @@
       },
       "voiceRecorder": {
         "name": "Stimmrekorder",
-        "description": "Nimm deinen Gesang auf, hör ihn dir an und sieh, welche Töne du gesungen hast."
+        "description": "Nimm deinen Gesang auf und hör ihn dir an. Sieh deine Töne und wie sicher du gesungen hast, mit Tipps."
       }
     },
     "privacy": "Deine Privatsphäre ist geschützt – diese App läuft vollständig im Browser. Deine Stimme wird nirgendwohin gesendet. Aufnahmen, die du machst, bleiben auf deinem Gerät."
@@ -802,7 +802,7 @@
     "voiceRecorder": {
       "step1": "Drück auf Aufnehmen und sing. Die bewegte Linie zeigt, dass das Mikro dich hört.",
       "step2": "Drück auf Stopp und spiel deine Aufnahme ab oder lade sie herunter.",
-      "step3": "Tippe auf \"Sieh dir an, was du gesungen hast\", um deine Töne zu sehen und wie es klingt."
+      "step3": "Tippe auf \"Sieh dir an, was du gesungen hast\", um deine Töne zu sehen, wie es klingt und wie sicher du gesungen hast, mit Tipps."
     }
   },
   "glossary": {

@@ -164,7 +164,7 @@
       },
       "voiceRecorder": {
         "name": "Voice Recorder",
-        "description": "Record your singing, play it back and see the notes you sang."
+        "description": "Record your singing and play it back. See your notes and how steady you sang, with tips."
       }
     },
     "privacy": "Your privacy is safe — this app runs 100% in your browser. Your voice is never sent anywhere. Recordings you make stay on your device."
@@ -659,7 +659,7 @@
     "voiceRecorder": {
       "step1": "Press Record and sing. The moving line shows the mic can hear you.",
       "step2": "Press Stop, then play your recording or download it.",
-      "step3": "Tap \"See what you sang\" to see your notes and how it sounds."
+      "step3": "Tap \"See what you sang\" to see your notes, how it sounds and how steady you sang, with tips."
     }
   },
   "glossary": {
