@@ -179,7 +179,7 @@
       },
       "voiceRecorder": {
         "name": "Perekam Suara",
-        "description": "Rekam nyanyianmu dan putar lagi. Lihat nadamu dan seberapa stabil kamu bernyanyi, beserta tips."
+        "description": "Rekam nyanyianmu dan biarkan dianalisis: nadamu, seberapa stabil kamu bernyanyi, dan tips supaya makin bagus."
       }
     },
     "privacy": "Privasimu aman — aplikasi ini berjalan 100% di browser-mu. Suaramu tidak pernah dikirim ke mana pun. Rekaman yang kamu buat tetap di perangkatmu."
@@ -802,7 +802,7 @@
     "voiceRecorder": {
       "step1": "Tekan Rekam dan bernyanyilah. Garis yang bergerak menunjukkan mikrofon bisa mendengarmu.",
       "step2": "Tekan Berhenti, lalu putar rekamanmu atau unduh.",
-      "step3": "Ketuk \"Lihat apa yang kamu nyanyikan\" untuk melihat nadamu, seperti apa kedengarannya, dan seberapa stabil kamu bernyanyi, beserta tips."
+      "step3": "Ketuk \"Lihat apa yang kamu nyanyikan\" untuk menganalisis rekamanmu. Kamu akan melihat nadamu, seperti apa kedengarannya, dan seberapa stabil kamu bernyanyi, beserta tips supaya makin bagus."
     }
   },
   "glossary": {

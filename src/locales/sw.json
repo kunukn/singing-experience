@@ -179,7 +179,7 @@
       },
       "voiceRecorder": {
         "name": "Kinasa Sauti",
-        "description": "Rekodi uimbaji wako na usikilize tena. Ona noti zako na jinsi ulivyoimba kwa uthabiti, pamoja na vidokezo."
+        "description": "Rekodi uimbaji wako na uuchambue: noti zako, jinsi ulivyoimba kwa uthabiti na vidokezo vya kuboresha."
       }
     },
     "privacy": "Faragha yako ni salama — programu hii inafanya kazi 100% kwenye kivinjari chako. Sauti yako haitumwi popote. Rekodi unazofanya zinabaki kwenye kifaa chako."
@@ -802,7 +802,7 @@
     "voiceRecorder": {
       "step1": "Bonyeza Rekodi na uimbe. Mstari unaosogea unaonyesha kwamba maikrofoni inakusikia.",
       "step2": "Bonyeza Simamisha, kisha cheza rekodi yako au uipakue.",
-      "step3": "Gusa \"Tazama ulichoimba\" kuona noti zako, inavyosikika na jinsi ulivyoimba kwa uthabiti, pamoja na vidokezo."
+      "step3": "Gusa \"Tazama ulichoimba\" kuchambua rekodi yako. Utaona noti zako, inavyosikika na jinsi ulivyoimba kwa uthabiti, pamoja na vidokezo vya kuboresha."
     }
   },
   "glossary": {

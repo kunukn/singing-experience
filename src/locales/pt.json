@@ -179,7 +179,7 @@
       },
       "voiceRecorder": {
         "name": "Gravador de voz",
-        "description": "Grave seu canto e ouça de novo. Veja suas notas e quão estável você cantou, com dicas."
+        "description": "Grave seu canto e receba uma análise: suas notas, quão estável você cantou e dicas para melhorar."
       }
     },
     "privacy": "Sua privacidade está segura — este aplicativo funciona 100% no seu navegador. Sua voz nunca é enviada a lugar nenhum. As gravações que você faz ficam no seu aparelho."
@@ -802,7 +802,7 @@
     "voiceRecorder": {
       "step1": "Aperte Gravar e cante. A linha em movimento mostra que o microfone ouve você.",
       "step2": "Aperte Parar e depois ouça sua gravação ou baixe.",
-      "step3": "Toque em \"Veja o que você cantou\" para ver suas notas, como soa e quão estável você cantou, com dicas."
+      "step3": "Toque em \"Veja o que você cantou\" para analisar sua gravação. Você vai ver suas notas, como soa e quão estável você cantou, com dicas para melhorar."
     }
   },
   "glossary": {

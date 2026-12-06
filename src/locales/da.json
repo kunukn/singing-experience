@@ -179,7 +179,7 @@
       },
       "voiceRecorder": {
         "name": "Stemmeoptager",
-        "description": "Optag din sang, og hør den igen. Se dine toner, og hvor stabilt du sang, med tips."
+        "description": "Optag din sang, og få den analyseret: dine toner, hvor stabilt du sang, og tips til at blive bedre."
       }
     },
     "privacy": "Dit privatliv er sikkert — denne app kører 100% i din browser. Din stemme sendes aldrig nogen steder hen. Optagelser, du laver, bliver på din enhed."
@@ -802,7 +802,7 @@
     "voiceRecorder": {
       "step1": "Tryk på Optag, og syng. Den bevægelige streg viser, at mikrofonen kan høre dig.",
       "step2": "Tryk på Stop, og afspil så din optagelse, eller hent den.",
-      "step3": "Tryk på \"Se, hvad du sang\" for at se dine toner, hvordan det lyder, og hvor stabilt du sang, med tips."
+      "step3": "Tryk på \"Se, hvad du sang\" for at analysere din optagelse. Du ser dine toner, hvordan det lyder, og hvor stabilt du sang, med tips til at blive bedre."
     }
   },
   "glossary": {

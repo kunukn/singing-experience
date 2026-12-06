@@ -179,7 +179,7 @@
       },
       "voiceRecorder": {
         "name": "Grabadora de voz",
-        "description": "Graba tu canto y escúchalo. Mira tus notas y qué tan estable cantaste, con consejos."
+        "description": "Graba tu canto y analízalo: tus notas, qué tan estable cantaste y consejos para mejorar."
       }
     },
     "privacy": "Tu privacidad está segura — esta aplicación funciona 100% en tu navegador. Tu voz nunca se envía a ningún sitio. Tus grabaciones se quedan en tu dispositivo."
@@ -802,7 +802,7 @@
     "voiceRecorder": {
       "step1": "Pulsa Grabar y canta. La línea que se mueve muestra que el micrófono te oye.",
       "step2": "Pulsa Detener y luego reproduce tu grabación o descárgala.",
-      "step3": "Toca \"Mira lo que cantaste\" para ver tus notas, cómo suena y qué tan estable cantaste, con consejos."
+      "step3": "Toca \"Mira lo que cantaste\" para analizar tu grabación. Verás tus notas, cómo suena y qué tan estable cantaste, con consejos para mejorar."
     }
   },
   "glossary": {

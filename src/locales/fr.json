@@ -179,7 +179,7 @@
       },
       "voiceRecorder": {
         "name": "Enregistreur vocal",
-        "description": "Enregistre ton chant et réécoute-le. Regarde tes notes et si elles étaient stables, avec des conseils."
+        "description": "Enregistre ton chant et fais-le analyser : tes notes, si elles étaient stables et des conseils pour progresser."
       }
     },
     "privacy": "Ta vie privée est protégée — cette appli fonctionne à 100 % dans ton navigateur. Ta voix n'est jamais envoyée nulle part. Tes enregistrements restent sur ton appareil."
@@ -802,7 +802,7 @@
     "voiceRecorder": {
       "step1": "Appuie sur Enregistrer et chante. La ligne qui bouge montre que le micro t'entend.",
       "step2": "Appuie sur Arrêter, puis écoute ton enregistrement ou télécharge-le.",
-      "step3": "Touche \"Regarde ce que tu as chanté\" pour voir tes notes, comment ça sonne et si elles étaient stables, avec des conseils."
+      "step3": "Touche \"Regarde ce que tu as chanté\" pour analyser ton enregistrement. Tu verras tes notes, comment ça sonne et si elles étaient stables, avec des conseils pour progresser."
     }
   },
   "glossary": {
