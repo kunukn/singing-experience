@@ -1,5 +1,5 @@
 <template>
-  <ProgramIconTile hue="purple">
+  <ProgramIconTile hue="red">
     <!-- A mic beside a small bar chart: sing a song, then see how it went.
          Bars, not a pitch line, so it doesn't read as the Pitch Detector;
          uneven, so they don't read as signal strength -->
