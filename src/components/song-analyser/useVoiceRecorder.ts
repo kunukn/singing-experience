@@ -33,8 +33,8 @@ export type TakeOrigin = 'recorded' | 'uploaded'
 export type RecorderErrorKey =
   | 'errors.microphoneDenied'
   | 'errors.microphoneAccess'
-  | 'voiceRecorder.notSupported'
-  | 'voiceRecorder.emptyTake'
+  | 'songAnalyser.notSupported'
+  | 'songAnalyser.emptyTake'
 
 export type Take = {
   blob: Blob
@@ -123,7 +123,7 @@ export function useVoiceRecorder() {
     status.value = 'idle'
 
     if (samples.length === 0) {
-      errorKey.value = 'voiceRecorder.emptyTake'
+      errorKey.value = 'songAnalyser.emptyTake'
 
       return
     }
@@ -147,7 +147,7 @@ export function useVoiceRecorder() {
 
     errorKey.value = null
     if (!isCaptureSupported()) {
-      errorKey.value = 'voiceRecorder.notSupported'
+      errorKey.value = 'songAnalyser.notSupported'
 
       return
     }
@@ -192,7 +192,7 @@ export function useVoiceRecorder() {
 
     if (!isProcessorReady) {
       releaseResources()
-      errorKey.value = 'voiceRecorder.notSupported'
+      errorKey.value = 'songAnalyser.notSupported'
       status.value = 'idle'
 
       return

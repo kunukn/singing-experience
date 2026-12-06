@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-import type { TakeAnalysis } from '@/components/voice-recorder/analyzeTake'
+import type { TakeAnalysis } from '@/components/song-analyser/analyzeTake'
 import {
   deleteSavedTake,
   loadTake,
   saveTake,
-} from '@/components/voice-recorder/takePersistence'
-import type { Take } from '@/components/voice-recorder/useVoiceRecorder'
+} from '@/components/song-analyser/takePersistence'
+import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 
 import { useVoiceTakeStore } from './useVoiceTakeStore'
 
-vi.mock('@/components/voice-recorder/takePersistence', () => ({
+vi.mock('@/components/song-analyser/takePersistence', () => ({
   saveTake: vi.fn(),
   loadTake: vi.fn(),
   deleteSavedTake: vi.fn(),

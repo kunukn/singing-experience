@@ -177,7 +177,7 @@
         "name": "Círculo das quintas",
         "description": "Cante DO e depois SO para pular de tom em tom. Acenda os 12 tons do círculo das quintas."
       },
-      "voiceRecorder": {
+      "songAnalyser": {
         "name": "Analisador de canto",
         "description": "Cante uma canção e receba uma análise: suas notas, quão estável você cantou e dicas para melhorar."
       }
@@ -799,7 +799,7 @@
       "step3": "Suas pontuações ficam salvas só neste aparelho. Nada vai para a internet, então você não vai vê-las em outro celular ou computador.",
       "step4": "Elas somem se você limpar os dados do navegador ou tocar em Limpar aqui. Não dá para desfazer."
     },
-    "voiceRecorder": {
+    "songAnalyser": {
       "step1": "Aperte Gravar e cante. A linha em movimento mostra que o microfone ouve você.",
       "step2": "Aperte Parar e depois ouça sua gravação ou baixe.",
       "step3": "Toque em \"Veja o que você cantou\" para analisar sua gravação. Você vai ver suas notas, como soa e quão estável você cantou, com dicas para melhorar."
@@ -911,7 +911,7 @@
       "description": "Uma cópia menor da sua gravação, cerca de 1 MB por minuto, fácil de mandar numa mensagem. Baixar mantém a qualidade total."
     }
   },
-  "voiceRecorder": {
+  "songAnalyser": {
     "hint": "Cante uma canção sem música de fundo, até {seconds} segundos, e a gente analisa.\nSua gravação fica neste aparelho até você limpar ou gravar de novo.",
     "record": "Gravar",
     "recordAgain": "Gravar de novo",

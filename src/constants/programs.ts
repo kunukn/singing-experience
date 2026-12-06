@@ -18,7 +18,7 @@ import ProgramMelodyWriterIcon from '@/components/icons/program/ProgramMelodyWri
 import ProgramToneDetectorIcon from '@/components/icons/program/ProgramToneDetectorIcon.vue'
 import ProgramTunerIcon from '@/components/icons/program/ProgramTunerIcon.vue'
 import ProgramVoiceRangeFinderIcon from '@/components/icons/program/ProgramVoiceRangeFinderIcon.vue'
-import ProgramVoiceRecorderIcon from '@/components/icons/program/ProgramVoiceRecorderIcon.vue'
+import ProgramSongAnalyserIcon from '@/components/icons/program/ProgramSongAnalyserIcon.vue'
 import ProgramWarmUpIcon from '@/components/icons/program/ProgramWarmUpIcon.vue'
 
 /* Maturity of an unfinished program — shown as a tag on its card and in the top bar */
@@ -146,9 +146,9 @@ export const tools: Program[] = [
     section: 'learnMusic',
   },
   {
-    key: 'voiceRecorder',
-    icon: ProgramVoiceRecorderIcon,
-    route: '/voice-recorder',
+    key: 'songAnalyser',
+    icon: ProgramSongAnalyserIcon,
+    route: '/song-analyser',
     section: 'seeYourVoice',
     stage: 'beta',
   },

@@ -5,7 +5,7 @@ import {
   type SyntheticPresetName,
 } from './syntheticTake'
 import type { Take, TakeOrigin } from './useVoiceRecorder'
-import VoiceRecorderDisplay from './VoiceRecorderDisplay.vue'
+import SongAnalyserDisplay from './SongAnalyserDisplay.vue'
 import { encodeWav } from './wavEncoder'
 
 const presetOptions = [...SYNTHETIC_PRESET_NAMES]
@@ -42,26 +42,26 @@ watch(presetName, loadPreset, { immediate: true })
 <template>
   <div
     class="mx-auto flex w-full max-w-3xl flex-col gap-2 p-4"
-    data-testid="voice-recorder-test-page"
+    data-testid="song-analyser-test-page"
   >
-    <h1 class="text-2xl font-semibold">Voice Recorder (Test)</h1>
+    <h1 class="text-2xl font-semibold">Song Analyser (Test)</h1>
     <div class="flex flex-wrap items-center gap-3">
       <PrimeSelect
         v-model="presetName"
         :options="presetOptions"
         size="small"
-        data-testid="voice-recorder-preset"
+        data-testid="song-analyser-preset"
       />
       <PrimeFileUpload
         mode="basic"
         accept="audio/*"
         customUpload
         chooseLabel="Load a file"
-        data-testid="voice-recorder-file"
+        data-testid="song-analyser-file"
         @select="handleFileSelect"
       />
     </div>
-    <VoiceRecorderDisplay
+    <SongAnalyserDisplay
       status="idle"
       :elapsedMs="0"
       :take="take"

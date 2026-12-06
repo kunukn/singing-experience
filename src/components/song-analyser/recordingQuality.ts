@@ -13,6 +13,7 @@ export const DEFAULT_RECORDING_BIT_DEPTH: WavBitDepth = 16
 /* Most phones and laptops record at 48 kHz; some at 44.1 kHz. */
 const TYPICAL_SAMPLE_RATE = 48000
 
+/* Keeps its Voice Recorder name so saved settings survive the rename */
 const bitDepth = useLocalStorage<WavBitDepth>(
   'syng.voiceRecorderBitDepth',
   DEFAULT_RECORDING_BIT_DEPTH,

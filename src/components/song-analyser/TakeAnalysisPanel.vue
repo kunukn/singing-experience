@@ -40,15 +40,15 @@ const warningKeys = computed(() => {
   return [
     quality.isTooQuiet
       ? isUploaded.value
-        ? 'voiceRecorder.analysis.warnings.tooQuietFile'
-        : 'voiceRecorder.analysis.warnings.tooQuiet'
+        ? 'songAnalyser.analysis.warnings.tooQuietFile'
+        : 'songAnalyser.analysis.warnings.tooQuiet'
       : null,
     quality.isClipped
       ? isUploaded.value
-        ? 'voiceRecorder.analysis.warnings.clippedFile'
-        : 'voiceRecorder.analysis.warnings.clipped'
+        ? 'songAnalyser.analysis.warnings.clippedFile'
+        : 'songAnalyser.analysis.warnings.clipped'
       : null,
-    quality.isUnclear ? 'voiceRecorder.analysis.warnings.unclear' : null,
+    quality.isUnclear ? 'songAnalyser.analysis.warnings.unclear' : null,
   ].filter((key) => key !== null)
 })
 
@@ -74,7 +74,7 @@ async function analyse() {
   >
     <PrimeButton
       v-if="status === 'idle' || status === 'failed'"
-      :label="t('voiceRecorder.analysis.analyse')"
+      :label="t('songAnalyser.analysis.analyse')"
       size="small"
       rounded
       class="self-start"
@@ -87,12 +87,12 @@ async function analyse() {
       class="text-sm text-(--p-red-400)"
       data-testid="take-analysis-error"
     >
-      {{ t('voiceRecorder.analysis.failed') }}
+      {{ t('songAnalyser.analysis.failed') }}
     </p>
 
     <div v-if="status === 'analyzing'" class="flex flex-col gap-2">
       <p class="text-sm text-(--p-text-muted-color)">
-        {{ t('voiceRecorder.analysis.analyzing') }}
+        {{ t('songAnalyser.analysis.analyzing') }}
       </p>
       <PrimeProgressBar
         :value="progressPercent"
@@ -116,13 +116,13 @@ async function analyse() {
         class="text-sm text-(--p-text-muted-color)"
         data-testid="take-analysis-empty"
       >
-        {{ t('voiceRecorder.analysis.empty') }}
+        {{ t('songAnalyser.analysis.empty') }}
       </p>
 
       <template v-else>
         <section class="flex flex-col gap-2">
           <h2 class="text-sm font-semibold">
-            {{ t('voiceRecorder.melody.title') }}
+            {{ t('songAnalyser.melody.title') }}
           </h2>
           <MelodyMap
             :analysis="analysis"
@@ -130,7 +130,7 @@ async function analyse() {
             @seek="emit('seek', $event)"
           />
           <p class="text-xs text-(--p-text-muted-color)">
-            {{ t('voiceRecorder.melody.hint') }}
+            {{ t('songAnalyser.melody.hint') }}
           </p>
         </section>
 

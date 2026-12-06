@@ -177,7 +177,7 @@
         "name": "Quintenzirkel",
         "description": "Sing DO und dann SO, um von Tonart zu Tonart zu hüpfen. Bring alle 12 Tonarten des Quintenzirkels zum Leuchten."
       },
-      "voiceRecorder": {
+      "songAnalyser": {
         "name": "Gesangsanalyse",
         "description": "Sing ein Lied und lass es analysieren: deine Töne, wie sicher du gesungen hast und Tipps, wie du besser wirst."
       }
@@ -799,7 +799,7 @@
       "step3": "Deine Ergebnisse werden nur auf diesem Gerät gespeichert. Nichts geht ins Internet, deshalb siehst du sie nicht auf einem anderen Handy oder Computer.",
       "step4": "Sie verschwinden, wenn du deine Browserdaten löschst oder hier auf „Löschen“ tippst. Das lässt sich nicht rückgängig machen."
     },
-    "voiceRecorder": {
+    "songAnalyser": {
       "step1": "Drück auf Aufnehmen und sing. Die bewegte Linie zeigt, dass das Mikro dich hört.",
       "step2": "Drück auf Stopp und spiel deine Aufnahme ab oder lade sie herunter.",
       "step3": "Tippe auf \"Sieh dir an, was du gesungen hast\", um deine Aufnahme zu analysieren. Du siehst deine Töne, wie es klingt und wie sicher du gesungen hast, mit Tipps, wie du besser wirst."
@@ -911,7 +911,7 @@
       "description": "Eine kleinere Kopie deiner Aufnahme, etwa 1 MB pro Minute, die sich leicht in einer Nachricht verschicken lässt. Herunterladen behält die volle Qualität."
     }
   },
-  "voiceRecorder": {
+  "songAnalyser": {
     "hint": "Sing ein Lied ohne Hintergrundmusik, bis zu {seconds} Sekunden, und wir analysieren es.\nDeine Aufnahme bleibt auf diesem Gerät, bis du sie löschst oder neu aufnimmst.",
     "record": "Aufnehmen",
     "recordAgain": "Nochmal aufnehmen",

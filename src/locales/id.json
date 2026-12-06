@@ -177,7 +177,7 @@
         "name": "Lingkaran Kuint",
         "description": "Nyanyikan DO, lalu SO, untuk melompat dari nada dasar ke nada dasar. Nyalakan semua 12 nada dasar di lingkaran kuint."
       },
-      "voiceRecorder": {
+      "songAnalyser": {
         "name": "Penganalisis Lagu",
         "description": "Nyanyikan lagu dan biarkan dianalisis: nadamu, seberapa stabil kamu bernyanyi, dan tips supaya makin bagus."
       }
@@ -799,7 +799,7 @@
       "step3": "Skormu hanya disimpan di perangkat ini. Tidak ada yang dikirim ke internet, jadi skor itu tidak muncul di ponsel atau komputer lain.",
       "step4": "Skor akan hilang kalau kamu menghapus data browser atau menekan Hapus di sini. Ini tidak bisa dibatalkan."
     },
-    "voiceRecorder": {
+    "songAnalyser": {
       "step1": "Tekan Rekam dan bernyanyilah. Garis yang bergerak menunjukkan mikrofon bisa mendengarmu.",
       "step2": "Tekan Berhenti, lalu putar rekamanmu atau unduh.",
       "step3": "Ketuk \"Lihat apa yang kamu nyanyikan\" untuk menganalisis rekamanmu. Kamu akan melihat nadamu, seperti apa kedengarannya, dan seberapa stabil kamu bernyanyi, beserta tips supaya makin bagus."
@@ -911,7 +911,7 @@
       "description": "Salinan rekamanmu yang lebih kecil, sekitar 1 MB per menit, mudah dikirim lewat pesan. Unduh menyimpan kualitas penuh."
     }
   },
-  "voiceRecorder": {
+  "songAnalyser": {
     "hint": "Nyanyikan lagu tanpa musik latar, sampai {seconds} detik, lalu kami analisis.\nRekamanmu tetap di perangkat ini sampai kamu menghapusnya atau merekam lagi.",
     "record": "Rekam",
     "recordAgain": "Rekam lagi",

@@ -14,7 +14,7 @@ import { PITCH_LANE_IDS } from './pitchLanes'
  * when storage is missing, full, blocked or hanging, the take simply lasts until
  * the page reloads.
  *
- * A database of its own, not a second store in the Voice Recorder's: idb-keyval
+ * A database of its own, not a second store in the Song Analyser's: idb-keyval
  * only creates a store when the database is first created, so a new store name
  * would never appear for anyone who already has that database.
  */

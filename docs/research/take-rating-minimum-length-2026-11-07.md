@@ -1,4 +1,4 @@
-# Voice Recorder — How Much Singing a Take Rating Needs
+# Song Analyser — How Much Singing a Take Rating Needs
 
 ## Executive Summary
 
@@ -9,7 +9,7 @@ The take rating ("How steady it was") needed **15 s of clear singing**. That num
 - `MIN_RATED_VOICED_MS` lowered from 15 s to **10 s**.
 - The drift penalty **phases in linearly from 15 s to 30 s** of clear singing. It is zero below 15 s, full from 30 s, and takes of 30 s or more score exactly as before.
 
-Both are in [takeRating.ts](../../src/components/voice-recorder/takeRating.ts). The live "Clear singing" pill and the "X of Y seconds" message read the same constant.
+Both are in [takeRating.ts](../../src/components/song-analyser/takeRating.ts). The live "Clear singing" pill and the "X of Y seconds" message read the same constant.
 
 ---
 
@@ -19,7 +19,7 @@ Both are in [takeRating.ts](../../src/components/voice-recorder/takeRating.ts). 
 - The minimum is a gate, not a window: once it's met, the whole take (up to the 60 s recording cap) is scored.
 - Overall score = 0.5 × centring ("Middle of the note") + 0.3 × steadiness ("Steady notes") + 0.2 × key ("Staying in key").
   - The key score is the in-key share of note time minus `|drift| / 100¢`.
-  - Drift comes from `estimateTuningCurve` in [takeTuning.ts](../../src/components/voice-recorder/takeTuning.ts).
+  - Drift comes from `estimateTuningCurve` in [takeTuning.ts](../../src/components/song-analyser/takeTuning.ts).
 - The rating levels are about 0.15–0.20 wide (`TAKE_LEVEL_RULES`). A spread of ±0.07 is roughly a third to half a level.
 
 ## Method
@@ -111,7 +111,7 @@ Take 3 re-run with the shipped code, all lengths:
 
 - **`MIN_RATED_VOICED_MS = 10_000`.**
 - **Drift penalty weight = `ramp(voicedMs, 15 s, 30 s)`.** A linear ramp, so the score never steps down as a take grows: covered by `takeRating.test.ts`, "never drops the score sharply".
-- The live pill turns ready at 12 s of live count: the 10 s minimum plus `READY_MARGIN_MS` in [liveSingingTime.ts](../../src/components/voice-recorder/liveSingingTime.ts). It shows "10/10" at that moment.
+- The live pill turns ready at 12 s of live count: the 10 s minimum plus `READY_MARGIN_MS` in [liveSingingTime.ts](../../src/components/song-analyser/liveSingingTime.ts). It shows "10/10" at that moment.
 
 ### Alternatives rejected
 

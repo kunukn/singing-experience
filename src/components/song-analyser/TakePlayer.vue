@@ -39,7 +39,7 @@ const hasSmallFileFailed = ref(false)
 const durationSeconds = ref<number | null>(null)
 
 const downloadLabel = computed(() =>
-  t('voiceRecorder.downloadWithSize', {
+  t('songAnalyser.downloadWithSize', {
     size: formatFileSize(props.blob.size, locale.value),
   }),
 )
@@ -47,12 +47,12 @@ const downloadLabel = computed(() =>
 /* An estimate until the file is made, then its real size. */
 const smallFileLabel = computed(() => {
   if (smallFile.value) {
-    return t('voiceRecorder.smallFileWithSize', {
+    return t('songAnalyser.smallFileWithSize', {
       size: formatFileSize(smallFile.value.size, locale.value),
     })
   }
   if (durationSeconds.value !== null) {
-    return t('voiceRecorder.smallFileEstimate', {
+    return t('songAnalyser.smallFileEstimate', {
       size: formatFileSize(
         estimateSmallFileBytes(durationSeconds.value),
         locale.value,
@@ -60,7 +60,7 @@ const smallFileLabel = computed(() => {
     })
   }
 
-  return t('voiceRecorder.smallFile')
+  return t('songAnalyser.smallFile')
 })
 
 watch(
@@ -209,7 +209,7 @@ defineExpose({ seekTo, pause })
       class="basis-full text-sm text-(--p-red-400)"
       data-testid="take-download-small-error"
     >
-      {{ t('voiceRecorder.smallFileFailed') }}
+      {{ t('songAnalyser.smallFileFailed') }}
     </p>
   </div>
 </template>

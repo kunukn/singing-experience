@@ -177,7 +177,7 @@
         "name": "Mzunguko wa Tano",
         "description": "Imba DO, kisha SO, kuruka kutoka ufunguo mmoja hadi mwingine. Washa funguo zote 12 za mzunguko wa tano."
       },
-      "voiceRecorder": {
+      "songAnalyser": {
         "name": "Kichambuzi cha Wimbo",
         "description": "Imba wimbo na uuchambue: noti zako, jinsi ulivyoimba kwa uthabiti na vidokezo vya kuboresha."
       }
@@ -799,7 +799,7 @@
       "step3": "Alama zako zinahifadhiwa kwenye kifaa hiki tu. Hakuna kinachotumwa mtandaoni, kwa hiyo hutaziona kwenye simu au kompyuta nyingine.",
       "step4": "Zitapotea ukifuta data ya kivinjari au ukibonyeza Futa hapa. Huwezi kuzirudisha."
     },
-    "voiceRecorder": {
+    "songAnalyser": {
       "step1": "Bonyeza Rekodi na uimbe. Mstari unaosogea unaonyesha kwamba maikrofoni inakusikia.",
       "step2": "Bonyeza Simamisha, kisha cheza rekodi yako au uipakue.",
       "step3": "Gusa \"Tazama ulichoimba\" kuchambua rekodi yako. Utaona noti zako, inavyosikika na jinsi ulivyoimba kwa uthabiti, pamoja na vidokezo vya kuboresha."
@@ -911,7 +911,7 @@
       "description": "Nakala ndogo ya rekodi yako, takriban MB 1 kwa dakika, rahisi kutuma kwenye ujumbe. Pakua inahifadhi ubora kamili."
     }
   },
-  "voiceRecorder": {
+  "songAnalyser": {
     "hint": "Imba wimbo bila muziki wa nyuma, hadi sekunde {seconds}, nasi tutauchambua.\nRekodi yako inabaki kwenye kifaa hiki hadi uifute au urekodi tena.",
     "record": "Rekodi",
     "recordAgain": "Rekodi tena",

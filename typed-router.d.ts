@@ -241,6 +241,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/song-analyser': RouteRecordInfo<
+      '/song-analyser',
+      '/song-analyser',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/song-analyser-test': RouteRecordInfo<
+      '/song-analyser-test',
+      '/song-analyser-test',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/tone-detector': RouteRecordInfo<
       '/tone-detector',
       '/tone-detector',
@@ -300,20 +314,6 @@ declare module 'vue-router/auto-routes' {
     '/voice-range-finder-test': RouteRecordInfo<
       '/voice-range-finder-test',
       '/voice-range-finder-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/voice-recorder': RouteRecordInfo<
-      '/voice-recorder',
-      '/voice-recorder',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/voice-recorder-test': RouteRecordInfo<
-      '/voice-recorder-test',
-      '/voice-recorder-test',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -585,6 +585,22 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/song-analyser.vue': {
+      routes:
+        | '/song-analyser'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/song-analyser-test.vue': {
+      routes:
+        | '/song-analyser-test'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/tone-detector.vue': {
       routes:
         | '/tone-detector'
@@ -652,22 +668,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/voice-range-finder-test.vue': {
       routes:
         | '/voice-range-finder-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/voice-recorder.vue': {
-      routes:
-        | '/voice-recorder'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/voice-recorder-test.vue': {
-      routes:
-        | '/voice-recorder-test'
       views:
         | never
       pathParamNames:

@@ -79,7 +79,7 @@ export const ROUTE_META: Record<string, DocumentMeta> = {
     description:
       'Sing a melody to a metronome and see it written as sheet music. Play it back and copy the ABC notation.',
   },
-  '/voice-recorder': {
+  '/song-analyser': {
     title: 'Song Analyser — Sing a Song and Get Feedback',
     description:
       'Sing a song or open a recording and get it analysed: the notes you sang over time, the likely key, how steady your notes were and tips to improve. Your recording stays on your device.',

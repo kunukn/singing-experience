@@ -37,8 +37,8 @@ const progressPercent = computed(
     <span data-testid="recorder-clear-singing-text">
       {{
         isReady
-          ? t('voiceRecorder.clearSinging.ready')
-          : t('voiceRecorder.clearSinging.progress', {
+          ? t('songAnalyser.clearSinging.ready')
+          : t('songAnalyser.clearSinging.progress', {
               heard: seconds,
               seconds: targetSeconds,
             })
@@ -46,7 +46,7 @@ const progressPercent = computed(
     </span>
     <!-- Announced once, on reaching the target: a per-second count would talk over the singing. -->
     <span role="status" class="sr-only">
-      {{ isReady ? t('voiceRecorder.clearSinging.ready') : '' }}
+      {{ isReady ? t('songAnalyser.clearSinging.ready') : '' }}
     </span>
   </span>
 </template>

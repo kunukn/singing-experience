@@ -74,7 +74,7 @@ function toggleScale() {
       <div class="flex flex-col gap-1 text-(--p-text-muted-color)">
         <p class="text-sm" data-testid="notes-used-key">
           {{
-            t('voiceRecorder.notes.likelyKey', {
+            t('songAnalyser.notes.likelyKey', {
               key: scaleName(takeKey.root, takeKey.mode),
             })
           }}
@@ -99,7 +99,7 @@ function toggleScale() {
       />
       <PrimeButton
         v-else
-        :label="t('voiceRecorder.notes.playScale')"
+        :label="t('songAnalyser.notes.playScale')"
         size="small"
         severity="secondary"
         rounded
@@ -122,7 +122,7 @@ function toggleScale() {
       </li>
     </ol>
     <p class="text-xs text-(--p-text-muted-color)">
-      {{ t('voiceRecorder.notes.sungHint') }}
+      {{ t('songAnalyser.notes.sungHint') }}
     </p>
   </div>
 </template>

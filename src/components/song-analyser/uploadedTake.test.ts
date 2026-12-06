@@ -43,7 +43,7 @@ describe('createUploadedTake', () => {
       readDuration,
     })
 
-    expect(result).toEqual({ errorKey: 'voiceRecorder.upload.notAudio' })
+    expect(result).toEqual({ errorKey: 'songAnalyser.upload.notAudio' })
     expect(readDuration).not.toHaveBeenCalled()
   })
 
@@ -69,7 +69,7 @@ describe('createUploadedTake', () => {
       { readDuration: lastingSeconds(30) },
     )
 
-    expect(result).toEqual({ errorKey: 'voiceRecorder.upload.tooBig' })
+    expect(result).toEqual({ errorKey: 'songAnalyser.upload.tooBig' })
   })
 
   test('should refuse a file the browser cannot play', async () => {
@@ -77,7 +77,7 @@ describe('createUploadedTake', () => {
       readDuration: () => Promise.reject(new Error('unplayable')),
     })
 
-    expect(result).toEqual({ errorKey: 'voiceRecorder.upload.notAudio' })
+    expect(result).toEqual({ errorKey: 'songAnalyser.upload.notAudio' })
   })
 
   test('should refuse a recording longer than the limit', async () => {
@@ -85,7 +85,7 @@ describe('createUploadedTake', () => {
       readDuration: lastingSeconds(MAX_UPLOAD_MS / 1000 + 1),
     })
 
-    expect(result).toEqual({ errorKey: 'voiceRecorder.upload.tooLong' })
+    expect(result).toEqual({ errorKey: 'songAnalyser.upload.tooLong' })
   })
 
   test('should accept a recording exactly at the limit', async () => {

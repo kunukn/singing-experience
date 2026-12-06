@@ -1,13 +1,13 @@
-import type { TakeAnalysis } from '@/components/voice-recorder/analyzeTake'
+import type { TakeAnalysis } from '@/components/song-analyser/analyzeTake'
 import {
   deleteSavedTake,
   loadTake,
   saveTake,
-} from '@/components/voice-recorder/takePersistence'
-import type { Take } from '@/components/voice-recorder/useVoiceRecorder'
+} from '@/components/song-analyser/takePersistence'
+import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 
 /*
- * The Voice Recorder's one take. It lives here in memory so it survives
+ * The Song Analyser's one take. It lives here in memory so it survives
  * navigating around the app, and a copy is saved in the background to survive
  * reloads where the browser allows it. Saving is never awaited: memory stays the
  * source of truth, so a storage failure can't reach the singer.

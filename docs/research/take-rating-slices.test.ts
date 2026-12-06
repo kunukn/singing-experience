@@ -18,15 +18,15 @@ import {
   analyzeTake,
   commonScaleCoverage,
   type TakeAnalysis,
-} from '@/components/voice-recorder/analyzeTake'
+} from '@/components/song-analyser/analyzeTake'
 import {
   ANALYSIS_SAMPLE_RATE,
   frameTimeMs,
-} from '@/components/voice-recorder/pitchTrack'
+} from '@/components/song-analyser/pitchTrack'
 import {
   buildTakeRating,
   MIN_RATED_VOICED_MS,
-} from '@/components/voice-recorder/takeRating'
+} from '@/components/song-analyser/takeRating'
 import { pitchClassOf } from '@/utils/scaleHighlight'
 
 const WAV_PATH = process.env.WAV

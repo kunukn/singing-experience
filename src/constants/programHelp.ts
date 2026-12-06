@@ -60,7 +60,7 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
   guitar: { stepCount: 3, terms: ['note', 'octave', 'scale', 'key'] },
   scaleDetector: { stepCount: 3, terms: ['note', 'scale', 'key', 'chord'] },
   melodyWriter: { stepCount: 3, terms: ['note', 'staff', 'bpm'] },
-  voiceRecorder: {
+  songAnalyser: {
     stepCount: 3,
     terms: [
       'yourMelody',

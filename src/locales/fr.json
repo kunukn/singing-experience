@@ -177,7 +177,7 @@
         "name": "Cycle des quintes",
         "description": "Chante DO puis SO pour sauter de tonalité en tonalité. Allume les 12 tonalités du cycle des quintes."
       },
-      "voiceRecorder": {
+      "songAnalyser": {
         "name": "Analyseur de chant",
         "description": "Chante une chanson et fais-la analyser : tes notes, si elles étaient stables et des conseils pour progresser."
       }
@@ -799,7 +799,7 @@
       "step3": "Tes scores sont enregistrés sur cet appareil uniquement. Rien n'est envoyé en ligne, donc tu ne les verras pas sur un autre téléphone ou ordinateur.",
       "step4": "Ils disparaissent si tu effaces les données de ton navigateur ou si tu appuies sur Effacer ici. C'est définitif."
     },
-    "voiceRecorder": {
+    "songAnalyser": {
       "step1": "Appuie sur Enregistrer et chante. La ligne qui bouge montre que le micro t'entend.",
       "step2": "Appuie sur Arrêter, puis écoute ton enregistrement ou télécharge-le.",
       "step3": "Touche \"Regarde ce que tu as chanté\" pour analyser ton enregistrement. Tu verras tes notes, comment ça sonne et si elles étaient stables, avec des conseils pour progresser."
@@ -911,7 +911,7 @@
       "description": "Une copie plus légère de ton enregistrement, environ 1 Mo par minute, facile à envoyer dans un message. Télécharger garde toute la qualité."
     }
   },
-  "voiceRecorder": {
+  "songAnalyser": {
     "hint": "Chante une chanson sans musique de fond, jusqu'à {seconds} secondes, et on l'analyse.\nTon enregistrement reste sur cet appareil jusqu'à ce que tu l'effaces ou que tu enregistres à nouveau.",
     "record": "Enregistrer",
     "recordAgain": "Enregistrer encore",

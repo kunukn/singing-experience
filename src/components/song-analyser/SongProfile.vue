@@ -45,8 +45,8 @@ const axes = computed(() =>
 
     return {
       key: axis.key,
-      low: t(`voiceRecorder.profile.labels.${low}`),
-      high: t(`voiceRecorder.profile.labels.${high}`),
+      low: t(`songAnalyser.profile.labels.${low}`),
+      high: t(`songAnalyser.profile.labels.${high}`),
       percent: axis.value * 100,
     }
   }),
@@ -89,7 +89,7 @@ const closestVoiceKey = computed(() => {
 <template>
   <section class="flex flex-col gap-3" data-testid="song-profile">
     <h2 class="text-sm font-semibold">
-      {{ t('voiceRecorder.profile.title') }}
+      {{ t('songAnalyser.profile.title') }}
     </h2>
 
     <p
@@ -98,12 +98,12 @@ const closestVoiceKey = computed(() => {
       data-testid="song-profile-words"
     >
       <span class="text-sm text-(--p-text-muted-color)">
-        {{ t('voiceRecorder.profile.sounds') }}
+        {{ t('songAnalyser.profile.sounds') }}
       </span>
       <PrimeTag
         v-for="word in profile.words"
         :key="word"
-        :value="t(`voiceRecorder.profile.labels.${word}`)"
+        :value="t(`songAnalyser.profile.labels.${word}`)"
         severity="secondary"
       />
     </p>
@@ -136,7 +136,7 @@ const closestVoiceKey = computed(() => {
     <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
       <template v-if="hasPitch">
         <dt class="text-(--p-text-muted-color)">
-          {{ t('voiceRecorder.profile.range') }}
+          {{ t('songAnalyser.profile.range') }}
         </dt>
         <dd data-testid="song-profile-range">
           <span dir="ltr">{{ rangeLabel }}</span>
@@ -147,18 +147,18 @@ const closestVoiceKey = computed(() => {
       </template>
       <template v-if="profile.medianPhraseMs > 0">
         <dt class="text-(--p-text-muted-color)">
-          {{ t('voiceRecorder.profile.phrase') }}
+          {{ t('songAnalyser.profile.phrase') }}
         </dt>
         <dd>{{ secondsFormat.format(profile.medianPhraseMs / 1000) }}</dd>
       </template>
       <dt class="text-(--p-text-muted-color)">
-        {{ t('voiceRecorder.profile.vibrato') }}
+        {{ t('songAnalyser.profile.vibrato') }}
       </dt>
       <dd>{{ percentFormat.format(profile.vibratoShare) }}</dd>
     </dl>
 
     <p class="text-xs text-(--p-text-muted-color)">
-      {{ t('voiceRecorder.profile.guess') }}
+      {{ t('songAnalyser.profile.guess') }}
     </p>
   </section>
 </template>

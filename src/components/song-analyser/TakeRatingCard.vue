@@ -37,7 +37,7 @@ const meters = computed(() => {
       : [
           {
             key,
-            label: t(`voiceRecorder.rating.${key}`),
+            label: t(`songAnalyser.rating.${key}`),
             percent: score * 100,
             value: percentFormat.value.format(score),
           },
@@ -49,7 +49,7 @@ const meters = computed(() => {
 <template>
   <section class="flex flex-col gap-3" data-testid="take-rating">
     <h2 class="text-sm font-semibold">
-      {{ t('voiceRecorder.rating.title') }}
+      {{ t('songAnalyser.rating.title') }}
     </h2>
 
     <p
@@ -60,11 +60,11 @@ const meters = computed(() => {
     >
       {{
         isShortOfSinging
-          ? t('voiceRecorder.rating.notEnoughSinging', {
+          ? t('songAnalyser.rating.notEnoughSinging', {
               heard: heardSeconds,
               seconds: minSeconds,
             })
-          : t('voiceRecorder.rating.tooShort', { seconds: minSeconds })
+          : t('songAnalyser.rating.tooShort', { seconds: minSeconds })
       }}
     </p>
 
@@ -100,18 +100,18 @@ const meters = computed(() => {
       </ul>
 
       <p class="text-sm" data-testid="take-rating-tip">
-        {{ t(`voiceRecorder.rating.tips.${rating.tip}`) }}
+        {{ t(`songAnalyser.rating.tips.${rating.tip}`) }}
       </p>
 
       <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
         <dt class="text-(--p-text-muted-color)">
-          {{ t('voiceRecorder.rating.cleanStarts') }}
+          {{ t('songAnalyser.rating.cleanStarts') }}
         </dt>
         <dd>{{ percentFormat.format(rating.cleanStartShare) }}</dd>
       </dl>
 
       <p class="text-xs text-(--p-text-muted-color)">
-        {{ t('voiceRecorder.rating.note') }}
+        {{ t('songAnalyser.rating.note') }}
       </p>
     </template>
   </section>

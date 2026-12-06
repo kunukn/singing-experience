@@ -177,7 +177,7 @@
         "name": "Circle of Fifths",
         "description": "Sing DO, then SO, to hop from key to key. Light up all 12 keys of the circle of fifths."
       },
-      "voiceRecorder": {
+      "songAnalyser": {
         "name": "Song Analyser",
         "description": "Sing a song and get it analysed: your notes, how steady you sang and tips to improve."
       }
@@ -799,7 +799,7 @@
       "step3": "Your scores are saved on this device only. Nothing goes online, so you won't see them on another phone or computer.",
       "step4": "They go away if you clear your browser data or press Clear here. That can't be undone."
     },
-    "voiceRecorder": {
+    "songAnalyser": {
       "step1": "Press Record and sing. The moving line shows the mic can hear you.",
       "step2": "Press Stop, then play your recording or download it.",
       "step3": "Tap \"See what you sang\" to analyse your recording. You'll see your notes, how it sounds and how steady you sang, with tips to improve."
@@ -911,7 +911,7 @@
       "description": "A smaller copy of your recording, about 1 MB a minute, that is easy to send in a message. Download keeps the full quality."
     }
   },
-  "voiceRecorder": {
+  "songAnalyser": {
     "hint": "Sing a song without backing music, up to {seconds} seconds, and we'll analyse it.\nYour recording stays on this device until you clear it or record again.",
     "record": "Record",
     "recordAgain": "Record again",

@@ -55,17 +55,18 @@ const { isPreviewEnabled } = useSettings()
 const playerElement =
   useTemplateRef<InstanceType<typeof TakePlayer>>('playerElement')
 const playheadMs = ref(0)
+// Keeps its Voice Recorder name so saved settings survive the rename
 const showLiveNotes = useLocalStorage('syng.voiceRecorderLiveNotes', true)
 const bitDepth = useRecordingBitDepth()
 const qualityOptions = computed(() =>
   (
     [
-      { value: 16, label: t('voiceRecorder.quality.standard') },
-      { value: 24, label: t('voiceRecorder.quality.studio') },
+      { value: 16, label: t('songAnalyser.quality.standard') },
+      { value: 24, label: t('songAnalyser.quality.studio') },
     ] as const
   ).map((option) => ({
     ...option,
-    detail: t('voiceRecorder.quality.detail', {
+    detail: t('songAnalyser.quality.detail', {
       bits: option.value,
       megabytes: megabytesPerMinute(option.value),
     }),
@@ -88,8 +89,8 @@ const errorParams = {
 }
 const hint = computed(() =>
   [
-    t('voiceRecorder.hint', { seconds: maxSeconds }),
-    t('voiceRecorder.upload.hint', { minutes: maxUploadMinutes }),
+    t('songAnalyser.hint', { seconds: maxSeconds }),
+    t('songAnalyser.upload.hint', { minutes: maxUploadMinutes }),
   ].join('\n'),
 )
 
@@ -121,9 +122,9 @@ const timeLeft = computed(() =>
   formatClock(Math.max(0, MAX_RECORDING_MS - props.elapsedMs)),
 )
 const stopMessageKey = computed(() => {
-  if (props.take?.stopReason === 'limit') return 'voiceRecorder.stopped.limit'
+  if (props.take?.stopReason === 'limit') return 'songAnalyser.stopped.limit'
   if (props.take?.stopReason === 'interrupted') {
-    return 'voiceRecorder.stopped.interrupted'
+    return 'songAnalyser.stopped.interrupted'
   }
 
   return null
@@ -141,7 +142,7 @@ function formatClock(ms: number): string {
 <template>
   <div
     class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4"
-    data-testid="voice-recorder-display"
+    data-testid="song-analyser-display"
     :data-status="status"
   >
     <p
@@ -163,7 +164,7 @@ function formatClock(ms: number): string {
       />
       <PrimeButton
         v-else
-        :label="t(take ? 'voiceRecorder.recordAgain' : 'voiceRecorder.record')"
+        :label="t(take ? 'songAnalyser.recordAgain' : 'songAnalyser.record')"
         icon="pi pi-circle-fill"
         size="small"
         severity="danger"
@@ -182,7 +183,7 @@ function formatClock(ms: number): string {
         optionValue="value"
         :allowEmpty="false"
         size="small"
-        :aria-label="t('voiceRecorder.quality.label')"
+        :aria-label="t('songAnalyser.quality.label')"
         data-testid="recorder-quality"
         :data-bit-depth="bitDepth"
       >
@@ -215,7 +216,7 @@ function formatClock(ms: number): string {
           class="size-2.5 rounded-full bg-(--p-red-500) motion-safe:animate-pulse"
           aria-hidden="true"
         />
-        {{ t('voiceRecorder.timeLeft', { time: timeLeft }) }}
+        {{ t('songAnalyser.timeLeft', { time: timeLeft }) }}
       </span>
       <ClearSingingProgress
         v-if="isRecording && liveStream"
@@ -233,13 +234,13 @@ function formatClock(ms: number): string {
         v-model="showLiveNotes"
         iconOn="pi pi-hashtag"
         iconOff="pi pi-hashtag"
-        :label="t('voiceRecorder.liveNotes')"
+        :label="t('songAnalyser.liveNotes')"
         labelFrom="xs"
         data-testid="recorder-live-notes"
       />
       <PrimeButton
         v-if="!isRecording"
-        :label="t('voiceRecorder.upload.choose')"
+        :label="t('songAnalyser.upload.choose')"
         icon="pi pi-upload"
         size="small"
         severity="secondary"

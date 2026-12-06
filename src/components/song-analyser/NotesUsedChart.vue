@@ -68,7 +68,7 @@ const rows = computed(() =>
 <template>
   <section class="flex flex-col gap-2" data-testid="notes-used">
     <h2 class="text-sm font-semibold">
-      {{ t('voiceRecorder.notes.title') }}
+      {{ t('songAnalyser.notes.title') }}
     </h2>
     <TakeKeyScale
       v-if="takeKey"
@@ -91,8 +91,8 @@ const rows = computed(() =>
              tap area 20px tall; -my-0.5 keeps the row laid out at 16px -->
         <button
           type="button"
-          :aria-label="t('voiceRecorder.notes.playNote', { note: row.label })"
-          :title="t('voiceRecorder.notes.playNote', { note: row.label })"
+          :aria-label="t('songAnalyser.notes.playNote', { note: row.label })"
+          :title="t('songAnalyser.notes.playNote', { note: row.label })"
           class="-my-0.5 cursor-pointer justify-self-start text-sm tabular-nums underline decoration-dotted underline-offset-2"
           :class="
             soundingMidi === row.midi

@@ -43,7 +43,7 @@ const LANGUAGE_NEUTRAL_PREFIXES = ['singTheKeys.songs.']
 /* Words a language spells exactly like English — cognates and music terms */
 const COGNATES_BY_LOCALE: Record<string, string[]> = {
   da: [
-    'voiceRecorder.quality.standard',
+    'songAnalyser.quality.standard',
     'generic.start',
     'generic.stop',
     'generic.pause',
@@ -65,8 +65,8 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   de: [
-    'voiceRecorder.quality.standard',
-    'voiceRecorder.quality.studio',
+    'songAnalyser.quality.standard',
+    'songAnalyser.quality.studio',
     'generic.start',
     'generic.pause',
     'generic.difficulty_normal',
@@ -107,8 +107,8 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
   ],
   fr: [
     'tools.sections.instruments',
-    'voiceRecorder.quality.standard',
-    'voiceRecorder.quality.studio',
+    'songAnalyser.quality.standard',
+    'songAnalyser.quality.studio',
     'generic.pause',
     'generic.difficulty_normal',
     'generic.octave',
@@ -138,7 +138,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRangeFinder.widthOctaves',
   ],
   id: [
-    'voiceRecorder.quality.studio',
+    'songAnalyser.quality.studio',
     'generic.difficulty_normal',
     'generic.tempo',
     'sounds.keyboard',
@@ -185,7 +185,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   sw: [
-    'voiceRecorder.quality.studio',
+    'songAnalyser.quality.studio',
     'generic.tempo',
     'home.programs.piano.name',
     'warmUp.patterns.yodel',

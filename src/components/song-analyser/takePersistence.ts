@@ -10,6 +10,8 @@ import type { Take, TakeOrigin } from './useVoiceRecorder'
  * download remains the only copy a singer can rely on.
  */
 
+/* Named from when Song Analyser was Voice Recorder; renaming it would lose
+ * every saved take */
 const DATABASE_NAME = 'syng-voice-recorder'
 const STORE_NAME = 'takes'
 const CURRENT_TAKE_KEY = 'current'

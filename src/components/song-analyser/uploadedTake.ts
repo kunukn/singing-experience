@@ -12,9 +12,9 @@ export const MAX_UPLOAD_BYTES = 100_000_000
 const METADATA_TIMEOUT_MS = 10_000
 
 export type UploadErrorKey =
-  | 'voiceRecorder.upload.notAudio'
-  | 'voiceRecorder.upload.tooLong'
-  | 'voiceRecorder.upload.tooBig'
+  | 'songAnalyser.upload.notAudio'
+  | 'songAnalyser.upload.tooLong'
+  | 'songAnalyser.upload.tooBig'
 
 export type UploadResult = { take: Take } | { errorKey: UploadErrorKey }
 
@@ -67,18 +67,18 @@ export async function createUploadedTake(
   { readDuration = readMediaDuration } = {},
 ): Promise<UploadResult> {
   if (file.type !== '' && !isMediaType(file.type)) {
-    return { errorKey: 'voiceRecorder.upload.notAudio' }
+    return { errorKey: 'songAnalyser.upload.notAudio' }
   }
 
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { errorKey: 'voiceRecorder.upload.tooBig' }
+    return { errorKey: 'songAnalyser.upload.tooBig' }
   }
 
   let durationSeconds: number
   try {
     durationSeconds = await readDuration(file)
   } catch {
-    return { errorKey: 'voiceRecorder.upload.notAudio' }
+    return { errorKey: 'songAnalyser.upload.notAudio' }
   }
 
   /* An unknown length (Infinity) gets through: the size limit still holds. */
@@ -86,7 +86,7 @@ export async function createUploadedTake(
     Number.isFinite(durationSeconds) &&
     durationSeconds * 1000 > MAX_UPLOAD_MS
   ) {
-    return { errorKey: 'voiceRecorder.upload.tooLong' }
+    return { errorKey: 'songAnalyser.upload.tooLong' }
   }
 
   return {

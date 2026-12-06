@@ -2,7 +2,7 @@
 import { frequencyToNote } from '@/utils/noteUtils'
 
 import { createUploadedTake, type UploadErrorKey } from './uploadedTake'
-import VoiceRecorderDisplay from './VoiceRecorderDisplay.vue'
+import SongAnalyserDisplay from './SongAnalyserDisplay.vue'
 import { useVoiceRecorder } from './useVoiceRecorder'
 
 const recorder = useVoiceRecorder()
@@ -75,7 +75,7 @@ async function handleUpload(file: File) {
 </script>
 
 <template>
-  <VoiceRecorderDisplay
+  <SongAnalyserDisplay
     :status="recorder.status.value"
     :elapsedMs="recorder.elapsedMs.value"
     :take="takeStore.take"

@@ -48,6 +48,8 @@ const router = createRouter({
     { path: '/warmup', redirect: '/warm-up' },
     /* Note Rush lived at /pitch-game — keeps old links and bookmarks working */
     { path: '/pitch-game', redirect: '/note-rush' },
+    /* Song Analyser lived at /voice-recorder */
+    { path: '/voice-recorder', redirect: '/song-analyser' },
   ],
 })
 

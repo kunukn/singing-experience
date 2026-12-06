@@ -12,7 +12,7 @@ import {
 } from './recordingQuality'
 import { MAX_RECORDING_MS, useVoiceRecorder } from './useVoiceRecorder'
 
-vi.mock('@/components/voice-recorder/takePersistence', () => ({
+vi.mock('@/components/song-analyser/takePersistence', () => ({
   saveTake: vi.fn(() => Promise.resolve()),
   loadTake: vi.fn(() => Promise.resolve(null)),
   deleteSavedTake: vi.fn(() => Promise.resolve()),
@@ -241,7 +241,7 @@ describe('useVoiceRecorder', () => {
     await recorder.start()
     recorder.stop()
 
-    expect(recorder.errorKey.value).toBe('voiceRecorder.emptyTake')
+    expect(recorder.errorKey.value).toBe('songAnalyser.emptyTake')
     expect(useVoiceTakeStore().take).toBeNull()
   })
 
@@ -264,7 +264,7 @@ describe('useVoiceRecorder', () => {
 
     await recorder.start()
 
-    expect(recorder.errorKey.value).toBe('voiceRecorder.notSupported')
+    expect(recorder.errorKey.value).toBe('songAnalyser.notSupported')
     expect(acquireMicStream).not.toHaveBeenCalled()
   })
 
@@ -274,7 +274,7 @@ describe('useVoiceRecorder', () => {
 
     await recorder.start()
 
-    expect(recorder.errorKey.value).toBe('voiceRecorder.notSupported')
+    expect(recorder.errorKey.value).toBe('songAnalyser.notSupported')
     expect(recorder.status.value).toBe('idle')
     expect(releaseMicStream).toHaveBeenCalledWith(stream)
   })

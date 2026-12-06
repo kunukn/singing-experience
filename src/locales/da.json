@@ -177,7 +177,7 @@
         "name": "Kvintcirklen",
         "description": "Syng DO og så SO for at hoppe fra toneart til toneart. Tænd alle 12 tonearter i kvintcirklen."
       },
-      "voiceRecorder": {
+      "songAnalyser": {
         "name": "Sanganalyse",
         "description": "Syng en sang, og få den analyseret: dine toner, hvor stabilt du sang, og tips til at blive bedre."
       }
@@ -799,7 +799,7 @@
       "step3": "Dine resultater gemmes kun på denne enhed. Intet sendes online, så du kan ikke se dem på en anden telefon eller computer.",
       "step4": "De forsvinder, hvis du sletter dine browserdata eller trykker på Ryd her. Det kan ikke fortrydes."
     },
-    "voiceRecorder": {
+    "songAnalyser": {
       "step1": "Tryk på Optag, og syng. Den bevægelige streg viser, at mikrofonen kan høre dig.",
       "step2": "Tryk på Stop, og afspil så din optagelse, eller hent den.",
       "step3": "Tryk på \"Se, hvad du sang\" for at analysere din optagelse. Du ser dine toner, hvordan det lyder, og hvor stabilt du sang, med tips til at blive bedre."
@@ -911,7 +911,7 @@
       "description": "En mindre kopi af din optagelse, cirka 1 MB i minuttet, som er nem at sende i en besked. Hent beholder den fulde kvalitet."
     }
   },
-  "voiceRecorder": {
+  "songAnalyser": {
     "hint": "Syng en sang uden baggrundsmusik, op til {seconds} sekunder, så analyserer vi den.\nDin optagelse bliver på denne enhed, indtil du rydder den eller optager igen.",
     "record": "Optag",
     "recordAgain": "Optag igen",

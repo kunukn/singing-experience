@@ -10,7 +10,7 @@ import {
 } from './recordingQuality'
 import { MAX_UPLOAD_MS } from './uploadedTake'
 import type { RecorderStatus, Take } from './useVoiceRecorder'
-import VoiceRecorderDisplay from './VoiceRecorderDisplay.vue'
+import SongAnalyserDisplay from './SongAnalyserDisplay.vue'
 
 const fileDialog = vi.hoisted(() => ({
   open: vi.fn(),
@@ -58,7 +58,7 @@ function mountDisplay({
 } = {}) {
   useSettings().isPreviewEnabled.value = isPreviewOn
 
-  return mount(VoiceRecorderDisplay, {
+  return mount(SongAnalyserDisplay, {
     props: {
       status,
       take,
@@ -83,7 +83,7 @@ beforeEach(() => {
   useRecordingBitDepth().value = DEFAULT_RECORDING_BIT_DEPTH
 })
 
-describe('VoiceRecorderDisplay toggles', () => {
+describe('SongAnalyserDisplay toggles', () => {
   test.each<{
     state: string
     status: RecorderStatus
@@ -161,7 +161,7 @@ describe('VoiceRecorderDisplay toggles', () => {
   })
 })
 
-describe('VoiceRecorderDisplay - recording quality', () => {
+describe('SongAnalyserDisplay - recording quality', () => {
   test('should start on Standard and switch to Studio when picked', async () => {
     const wrapper = mountDisplay()
     const toggle = wrapper.get(QUALITY_TOGGLE)
@@ -196,7 +196,7 @@ describe('VoiceRecorderDisplay - recording quality', () => {
   })
 })
 
-describe('VoiceRecorderDisplay - opening a file', () => {
+describe('SongAnalyserDisplay - opening a file', () => {
   const UPLOAD_BUTTON = '[data-testid="recorder-upload"]'
   const RECORD_BUTTON = '[data-testid="recorder-record"]'
 

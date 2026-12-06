@@ -4,8 +4,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { useVoiceTakeStore } from '@/stores/useVoiceTakeStore'
 import type { RecorderStatus, Take } from './useVoiceRecorder'
-import VoiceRecorderDisplay from './VoiceRecorderDisplay.vue'
-import VoiceRecorderPage from './VoiceRecorderPage.vue'
+import SongAnalyserDisplay from './SongAnalyserDisplay.vue'
+import SongAnalyserPage from './SongAnalyserPage.vue'
 
 const mocks = vi.hoisted(() => ({
   isGameActive: null as unknown,
@@ -60,8 +60,8 @@ function isGameActive() {
 }
 
 function mountPage() {
-  return mount(VoiceRecorderPage, {
-    global: { stubs: { VoiceRecorderDisplay: true } },
+  return mount(SongAnalyserPage, {
+    global: { stubs: { SongAnalyserDisplay: true } },
   })
 }
 
@@ -72,7 +72,7 @@ beforeEach(() => {
   mocks.createUploadedTake.mockReset()
 })
 
-describe('VoiceRecorderPage preview', () => {
+describe('SongAnalyserPage preview', () => {
   test('should keep the mic closed until a saved take could have loaded', async () => {
     mountPage()
 
@@ -100,7 +100,7 @@ describe('VoiceRecorderPage preview', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    wrapper.getComponent(VoiceRecorderDisplay).vm.$emit('record')
+    wrapper.getComponent(SongAnalyserDisplay).vm.$emit('record')
     await flushPromises()
 
     expect(mocks.start).toHaveBeenCalledOnce()
@@ -112,14 +112,14 @@ describe('VoiceRecorderPage preview', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    wrapper.getComponent(VoiceRecorderDisplay).vm.$emit('record')
+    wrapper.getComponent(SongAnalyserDisplay).vm.$emit('record')
     await flushPromises()
 
     expect(isGameActive()).toBe(false)
   })
 })
 
-describe('VoiceRecorderPage - opening a file', () => {
+describe('SongAnalyserPage - opening a file', () => {
   const UPLOADED: Take = {
     ...TAKE,
     recordedAt: new Date(1),
@@ -131,7 +131,7 @@ describe('VoiceRecorderPage - opening a file', () => {
     const wrapper = mountPage()
     await flushPromises()
 
-    wrapper.getComponent(VoiceRecorderDisplay).vm.$emit('upload', file)
+    wrapper.getComponent(SongAnalyserDisplay).vm.$emit('upload', file)
     await flushPromises()
 
     return wrapper
@@ -148,29 +148,29 @@ describe('VoiceRecorderPage - opening a file', () => {
 
   test('should keep the current take when the file cannot be used', async () => {
     mocks.createUploadedTake.mockResolvedValue({
-      errorKey: 'voiceRecorder.upload.tooLong',
+      errorKey: 'songAnalyser.upload.tooLong',
     })
     useVoiceTakeStore().setTake(TAKE)
 
     const wrapper = await openFile()
 
     expect(useVoiceTakeStore().take).toEqual(TAKE)
-    expect(wrapper.getComponent(VoiceRecorderDisplay).props('errorKey')).toBe(
-      'voiceRecorder.upload.tooLong',
+    expect(wrapper.getComponent(SongAnalyserDisplay).props('errorKey')).toBe(
+      'songAnalyser.upload.tooLong',
     )
   })
 
   test('should clear the file error when recording starts', async () => {
     mocks.createUploadedTake.mockResolvedValue({
-      errorKey: 'voiceRecorder.upload.notAudio',
+      errorKey: 'songAnalyser.upload.notAudio',
     })
     const wrapper = await openFile()
 
-    wrapper.getComponent(VoiceRecorderDisplay).vm.$emit('record')
+    wrapper.getComponent(SongAnalyserDisplay).vm.$emit('record')
     await flushPromises()
 
     expect(
-      wrapper.getComponent(VoiceRecorderDisplay).props('errorKey'),
+      wrapper.getComponent(SongAnalyserDisplay).props('errorKey'),
     ).toBeNull()
   })
 

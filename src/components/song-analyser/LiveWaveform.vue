@@ -163,7 +163,7 @@ onBeforeUnmount(() => {
     <canvas
       ref="canvasElement"
       role="img"
-      :aria-label="t('voiceRecorder.waveformLabel')"
+      :aria-label="t('songAnalyser.waveformLabel')"
       class="block w-full rounded-lg border border-(--p-content-border-color) bg-(--p-content-background)"
       :style="{ height: `${HEIGHT_PX}px` }"
       data-testid="live-waveform"
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
       class="text-sm text-(--p-orange-400)"
       data-testid="live-waveform-no-sound"
     >
-      {{ t('voiceRecorder.noSoundYet') }}
+      {{ t('songAnalyser.noSoundYet') }}
     </p>
   </div>
 </template>
