@@ -111,24 +111,6 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
           </div>
 
           <div class="flex items-center justify-between">
-            <label for="dark-mode-toggle" class="font-medium">
-              {{ t('generic.toggleDarkMode') }}
-            </label>
-            <div class="flex items-center gap-2">
-              <PrimeToggleSwitch
-                :modelValue="isDark"
-                inputId="dark-mode-toggle"
-                :aria-label="t('generic.toggleDarkMode')"
-                @update:modelValue="toggleDark"
-              />
-              <i
-                :class="isDark ? 'pi pi-moon' : 'pi pi-sun'"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between">
             <label for="celebrations-toggle" class="font-medium">
               {{ t('settings.celebrations') }}
             </label>
@@ -171,6 +153,24 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
             <p class="text-sm text-(--p-text-muted-color)">
               {{ t('settings.saveRecordings.description') }}
             </p>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <label for="dark-mode-toggle" class="font-medium">
+              {{ t('generic.toggleDarkMode') }}
+            </label>
+            <div class="flex items-center gap-2">
+              <PrimeToggleSwitch
+                :modelValue="isDark"
+                inputId="dark-mode-toggle"
+                :aria-label="t('generic.toggleDarkMode')"
+                @update:modelValue="toggleDark"
+              />
+              <i
+                :class="isDark ? 'pi pi-moon' : 'pi pi-sun'"
+                aria-hidden="true"
+              />
+            </div>
           </div>
 
           <div class="flex flex-col gap-2">
