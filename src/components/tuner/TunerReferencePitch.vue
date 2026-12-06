@@ -245,6 +245,9 @@ const formattedEstimate = computed(() =>
       </template>
 
       <template v-else>
+        <!-- The back button keeps the 35px control floor, so it is a circle
+             and an easier tap; the negative margin keeps the row at its
+             32px height. -->
         <div class="flex items-center gap-1">
           <PrimeButton
             icon="pi pi-arrow-left rtl:rotate-180"
@@ -252,7 +255,7 @@ const formattedEstimate = computed(() =>
             variant="text"
             rounded
             size="small"
-            class="min-h-0"
+            class="-my-[1.5px]"
             :aria-label="t('generic.back')"
             @click="closeMatch"
           />

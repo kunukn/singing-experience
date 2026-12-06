@@ -29,10 +29,12 @@ function goBack() {
   <div class="flex items-center justify-between px-4 py-1.5 md:py-3 lg:py-4">
     <div v-if="isHome"></div>
 
+    <!-- Padding cancelled by a negative margin: a 40px tap target that takes
+         the layout space, and looks, like the 20px label. -->
     <button
       v-if="!isHome"
       type="button"
-      class="flex items-center gap-1 text-(--p-text-muted-color) transition-colors hover:text-(--p-text-color)"
+      class="-mx-2 -my-2.5 flex items-center gap-1 px-2 py-2.5 text-(--p-text-muted-color) transition-colors hover:text-(--p-text-color)"
       @click="goBack"
     >
       <BackIcon class="h-4 w-auto rtl:-scale-x-100" />

@@ -30,10 +30,11 @@ const previous = computed(() =>
     :data-new-record="previous !== undefined"
   >
     <!-- The link sits inside the status region: a role on the link itself
-         would replace its link semantics. -->
+         would replace its link semantics. Padding cancelled by a negative
+         margin enlarges the tap target without moving anything. -->
     <RouterLink
       to="/records"
-      class="flex items-center gap-2 rounded-sm text-inherit no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--p-primary-color)"
+      class="-mx-2 -my-1 flex items-center gap-2 rounded-sm px-2 py-1 text-inherit no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--p-primary-color)"
       data-testid="high-score-link"
     >
       <i class="pi pi-trophy" aria-hidden="true" />

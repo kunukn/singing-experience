@@ -229,11 +229,13 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
         class="mt-2 flex shrink-0 flex-col items-end justify-center gap-3 text-xs leading-none text-(--p-text-muted-color)"
       >
         <p>{{ t('settings.version') }}: {{ appVersion }}</p>
+        <!-- Padding cancelled by a negative margin: a 32px tap target with no
+             layout change. Only 8px of drawer padding below, so no taller. -->
         <a
           :href="REPO_URL"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex items-center gap-2 hover:text-(--p-text-color)"
+          class="-my-2 -ms-2 flex items-center gap-2 py-2 ps-2 hover:text-(--p-text-color)"
         >
           <GitHubIcon :size="16" />
           {{ t('settings.sourceCode') }}
