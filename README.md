@@ -72,7 +72,7 @@ English · 中文 · Español · हिन्दी · العربية · বা�
 - Most programs analyse your voice in real time and keep no audio
 - Song Analyser saves your recording on your device until you clear it or record again
 - Pitch Detector saves the pitch line of your last recording, without audio, on your device until you clear it or record again
-- Turn off **Save recordings** in App settings to keep recordings only until you leave or reload the page
+- Both follow **Save recordings** in App settings, on by default. Turn it off to keep recordings only until you leave or reload the page
 
 You'll be asked to allow microphone access when you start a program. That's a standard browser permission, and you can revoke it any time in your browser settings.
 
