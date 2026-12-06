@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue'
 import { CodeInspectorPlugin } from 'code-inspector-plugin'
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
+import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
@@ -74,6 +75,42 @@ function emitSitemap(env: Record<string, string>) {
   }
 }
 
+/*
+ * Short hash of the commit being built, so a deployed build can be matched to
+ * `git log`. Vercel builds have no .git folder, so read its env var first;
+ * GitHub Actions sets GITHUB_SHA. A local build from a working tree with
+ * uncommitted changes gets "-dirty". Empty when git isn't available.
+ */
+function commitHash(): string {
+  const fromCi = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA
+  if (fromCi) return fromCi.slice(0, 7)
+
+  try {
+    const git = (...args: string[]) =>
+      execFileSync('git', args, {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim()
+    const hash = git('rev-parse', '--short=7', 'HEAD')
+    const isDirty = git('status', '--porcelain') !== ''
+
+    return isDirty ? `${hash}-dirty` : hash
+  } catch {
+    return ''
+  }
+}
+
+/*
+ * UTC build stamp and commit shown in the Settings footer, e.g.
+ * `Y26-12-06_1458 · b53a809`.
+ */
+function buildVersion(): string {
+  const stamp = 'Y' + dayjs.utc().format('YY-MM-DD_HHmm')
+  const hash = commitHash()
+
+  return hash ? `${stamp} · ${hash}` : stamp
+}
+
 export default defineConfig(({ command, mode }) => {
   // Load env file based on `mode` in the current working directory.
   const env = loadEnv(mode, process.cwd(), '')
@@ -95,9 +132,7 @@ export default defineConfig(({ command, mode }) => {
      */
     base: env.VITE_BASE_PATH ?? '/',
     define: {
-      'import.meta.env.VITE_APP_VERSION': JSON.stringify(
-        'Y' + dayjs.utc().format('YY-MM-DD_HHmm'),
-      ),
+      'import.meta.env.VITE_APP_VERSION': JSON.stringify(buildVersion()),
       'import.meta.env.VITE_USE_HISTORY_ROUTING': JSON.stringify(
         env.VITE_USE_HISTORY_ROUTING ?? '1',
       ),
