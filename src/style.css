@@ -26,6 +26,23 @@
     @apply flex h-full w-full grow flex-col;
   }
 
+  /* Invisible strip that gives iOS 26+'s installed web app a solid status-bar
+   * colour instead of its scroll-edge blur (see index.html). WebKit's rules:
+   * fixed, ≥90% of the viewport wide, topmost at the top centre (its hit test
+   * ignores pointer-events), and taller than 10px so it reads the declared
+   * background-color rather than sampling pixels. background-clip: text with
+   * no text paints nothing, so the strip never covers content, but the colour
+   * still counts. Canvas is the page colour for the current color-scheme. */
+  #status-bar-fill {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 2147483647;
+    height: 11px;
+    pointer-events: none;
+    background-color: Canvas;
+    background-clip: text;
+  }
+
   [data-page] {
     @apply flex h-full w-full grow flex-col px-4;
   }

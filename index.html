@@ -21,10 +21,11 @@
     <meta name="apple-mobile-web-app-title" content="Singing Experience" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="black-translucent"
-    />
+    <!-- No apple-mobile-web-app-status-bar-style: with "black-translucent",
+         iOS 26+ always draws its scroll-edge blur over the top ~40pt of an
+         installed Home Screen app, smearing the top bar. Without the tag the
+         status bar is opaque and #status-bar-fill picks its colour. iOS reads
+         the tag at install time, so existing installs need a re-add. -->
     <link rel="canonical" href="https://www.syng.fun/" />
     <link rel="icon" type="image/svg+xml" href="/icons/voice.svg" />
     <link
@@ -113,6 +114,11 @@
     </script>
   </head>
   <body>
+    <!-- Hides iOS 26+'s status-bar blur in the installed Home Screen app: WebKit
+         paints a solid status bar when a hit test 4px below the top centre lands
+         on a fixed, near full-width element with a background colour. In the
+         HTML, not the Vue app, so it is there on first paint. Styled in style.css. -->
+    <div id="status-bar-fill" aria-hidden="true"></div>
     <noscript>This application requires JavaScript to run.</noscript>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
