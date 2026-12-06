@@ -178,8 +178,8 @@
         "description": "Nyanyikan DO, lalu SO, untuk melompat dari nada dasar ke nada dasar. Nyalakan semua 12 nada dasar di lingkaran kuint."
       },
       "voiceRecorder": {
-        "name": "Perekam Suara",
-        "description": "Rekam nyanyianmu dan biarkan dianalisis: nadamu, seberapa stabil kamu bernyanyi, dan tips supaya makin bagus."
+        "name": "Penganalisis Lagu",
+        "description": "Nyanyikan lagu dan biarkan dianalisis: nadamu, seberapa stabil kamu bernyanyi, dan tips supaya makin bagus."
       }
     },
     "privacy": "Privasimu aman — aplikasi ini berjalan 100% di browser-mu. Suaramu tidak pernah dikirim ke mana pun. Rekaman yang kamu buat tetap di perangkatmu."
@@ -912,7 +912,7 @@
     }
   },
   "voiceRecorder": {
-    "hint": "Bernyanyilah tanpa musik latar. Kamu bisa merekam sampai {seconds} detik.\nRekamanmu tetap di perangkat ini sampai kamu menghapusnya atau merekam lagi.",
+    "hint": "Nyanyikan lagu tanpa musik latar, sampai {seconds} detik, lalu kami analisis.\nRekamanmu tetap di perangkat ini sampai kamu menghapusnya atau merekam lagi.",
     "record": "Rekam",
     "recordAgain": "Rekam lagi",
     "upload": {

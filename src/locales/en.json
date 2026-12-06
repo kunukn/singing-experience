@@ -178,8 +178,8 @@
         "description": "Sing DO, then SO, to hop from key to key. Light up all 12 keys of the circle of fifths."
       },
       "voiceRecorder": {
-        "name": "Voice Recorder",
-        "description": "Record your singing and get it analysed: your notes, how steady you sang and tips to improve."
+        "name": "Song Analyser",
+        "description": "Sing a song and get it analysed: your notes, how steady you sang and tips to improve."
       }
     },
     "privacy": "Your privacy is safe — this app runs 100% in your browser. Your voice is never sent anywhere. Recordings you make stay on your device."
@@ -912,7 +912,7 @@
     }
   },
   "voiceRecorder": {
-    "hint": "Sing without backing music. You can record up to {seconds} seconds.\nYour recording stays on this device until you clear it or record again.",
+    "hint": "Sing a song without backing music, up to {seconds} seconds, and we'll analyse it.\nYour recording stays on this device until you clear it or record again.",
     "record": "Record",
     "recordAgain": "Record again",
     "upload": {

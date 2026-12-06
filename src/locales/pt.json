@@ -178,8 +178,8 @@
         "description": "Cante DO e depois SO para pular de tom em tom. Acenda os 12 tons do círculo das quintas."
       },
       "voiceRecorder": {
-        "name": "Gravador de voz",
-        "description": "Grave seu canto e receba uma análise: suas notas, quão estável você cantou e dicas para melhorar."
+        "name": "Analisador de canto",
+        "description": "Cante uma canção e receba uma análise: suas notas, quão estável você cantou e dicas para melhorar."
       }
     },
     "privacy": "Sua privacidade está segura — este aplicativo funciona 100% no seu navegador. Sua voz nunca é enviada a lugar nenhum. As gravações que você faz ficam no seu aparelho."
@@ -912,7 +912,7 @@
     }
   },
   "voiceRecorder": {
-    "hint": "Cante sem música de fundo. Você pode gravar até {seconds} segundos.\nSua gravação fica neste aparelho até você limpar ou gravar de novo.",
+    "hint": "Cante uma canção sem música de fundo, até {seconds} segundos, e a gente analisa.\nSua gravação fica neste aparelho até você limpar ou gravar de novo.",
     "record": "Gravar",
     "recordAgain": "Gravar de novo",
     "upload": {

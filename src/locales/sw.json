@@ -178,8 +178,8 @@
         "description": "Imba DO, kisha SO, kuruka kutoka ufunguo mmoja hadi mwingine. Washa funguo zote 12 za mzunguko wa tano."
       },
       "voiceRecorder": {
-        "name": "Kinasa Sauti",
-        "description": "Rekodi uimbaji wako na uuchambue: noti zako, jinsi ulivyoimba kwa uthabiti na vidokezo vya kuboresha."
+        "name": "Kichambuzi cha Wimbo",
+        "description": "Imba wimbo na uuchambue: noti zako, jinsi ulivyoimba kwa uthabiti na vidokezo vya kuboresha."
       }
     },
     "privacy": "Faragha yako ni salama — programu hii inafanya kazi 100% kwenye kivinjari chako. Sauti yako haitumwi popote. Rekodi unazofanya zinabaki kwenye kifaa chako."
@@ -912,7 +912,7 @@
     }
   },
   "voiceRecorder": {
-    "hint": "Imba bila muziki wa nyuma. Unaweza kurekodi hadi sekunde {seconds}.\nRekodi yako inabaki kwenye kifaa hiki hadi uifute au urekodi tena.",
+    "hint": "Imba wimbo bila muziki wa nyuma, hadi sekunde {seconds}, nasi tutauchambua.\nRekodi yako inabaki kwenye kifaa hiki hadi uifute au urekodi tena.",
     "record": "Rekodi",
     "recordAgain": "Rekodi tena",
     "upload": {

@@ -22,19 +22,19 @@ Everything is reachable from the home screen, split into <img src="docs/icons/to
 
 ### <img src="docs/icons/tools.svg" width="24" height="24" align="absmiddle" alt="" /> Music Tools
 
-| Tool                                                                                                               | What it does                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/icons/pitch-detector.svg" width="20" height="20" align="absmiddle" alt="" /> Pitch Detector         | Shows the note, frequency, and how sharp or flat you are — with a pitch history chart                                            |
-| <img src="docs/icons/warm-up.svg" width="20" height="20" align="absmiddle" alt="" /> Vocal Warm-Up                 | Guided pitch sequences that transpose up a half step each round                                                                  |
-| <img src="docs/icons/voice-range-finder.svg" width="20" height="20" align="absmiddle" alt="" /> Voice Range Finder | Sing your lowest and highest clean notes to save My range for every program, then compare it with voice types and famous singers |
-| <img src="docs/icons/notes.svg" width="20" height="20" align="absmiddle" alt="" /> Notes                           | Every note on the staff, with its name and sound                                                                                 |
-| <img src="docs/icons/piano.svg" width="20" height="20" align="absmiddle" alt="" /> Piano                           | Play the keys and watch your voice land on the keyboard                                                                          |
-| <img src="docs/icons/guitar.svg" width="20" height="20" align="absmiddle" alt="" /> Guitar                         | Play the fretboard and watch your voice land on it                                                                               |
-| <img src="docs/icons/scale-detector.svg" width="20" height="20" align="absmiddle" alt="" /> Chord & Scale Detector | Sing or play a few notes and see which chords and scales fit — plus twins with the same notes                                    |
-| <img src="docs/icons/voice-recorder.svg" width="20" height="20" align="absmiddle" alt="" /> Voice Recorder         | Record your singing, play it back and download it; see the notes you sang and how steady they were                               |
-| <img src="docs/icons/melody-writer.svg" width="20" height="20" align="absmiddle" alt="" /> Melody Writer           | Sing a tune to a metronome and see it as sheet music; copy the ABC notation                                                      |
-| <img src="docs/icons/tone-detector.svg" width="20" height="20" align="absmiddle" alt="" /> Tone Detector           | Picks up several notes at once — sing or play a harmony and see every tone                                                       |
-| <img src="docs/icons/tuner.svg" width="20" height="20" align="absmiddle" alt="" /> Instrument Tuner                | Guitar and ukulele tunings with a cents bar and an in-tune chime                                                                 |
+| Tool                                                                                                               | What it does                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/icons/pitch-detector.svg" width="20" height="20" align="absmiddle" alt="" /> Pitch Detector         | Shows the note, frequency, and how sharp or flat you are — with a pitch history chart                                              |
+| <img src="docs/icons/warm-up.svg" width="20" height="20" align="absmiddle" alt="" /> Vocal Warm-Up                 | Guided pitch sequences that transpose up a half step each round                                                                    |
+| <img src="docs/icons/voice-range-finder.svg" width="20" height="20" align="absmiddle" alt="" /> Voice Range Finder | Sing your lowest and highest clean notes to save My range for every program, then compare it with voice types and famous singers   |
+| <img src="docs/icons/notes.svg" width="20" height="20" align="absmiddle" alt="" /> Notes                           | Every note on the staff, with its name and sound                                                                                   |
+| <img src="docs/icons/piano.svg" width="20" height="20" align="absmiddle" alt="" /> Piano                           | Play the keys and watch your voice land on the keyboard                                                                            |
+| <img src="docs/icons/guitar.svg" width="20" height="20" align="absmiddle" alt="" /> Guitar                         | Play the fretboard and watch your voice land on it                                                                                 |
+| <img src="docs/icons/scale-detector.svg" width="20" height="20" align="absmiddle" alt="" /> Chord & Scale Detector | Sing or play a few notes and see which chords and scales fit — plus twins with the same notes                                      |
+| <img src="docs/icons/voice-recorder.svg" width="20" height="20" align="absmiddle" alt="" /> Song Analyser          | Sing a song or open a recording and get it analysed: your notes over time, the likely key, how steady you sang and tips to improve |
+| <img src="docs/icons/melody-writer.svg" width="20" height="20" align="absmiddle" alt="" /> Melody Writer           | Sing a tune to a metronome and see it as sheet music; copy the ABC notation                                                        |
+| <img src="docs/icons/tone-detector.svg" width="20" height="20" align="absmiddle" alt="" /> Tone Detector           | Picks up several notes at once — sing or play a harmony and see every tone                                                         |
+| <img src="docs/icons/tuner.svg" width="20" height="20" align="absmiddle" alt="" /> Instrument Tuner                | Guitar and ukulele tunings with a cents bar and an in-tune chime                                                                   |
 
 The tools all listen to your voice in real time and show you where it lands — on a chart, a staff, a keyboard, or a fretboard. Tap a note to hear it, sing it back, and compare. Each tool has its own settings — voice range, reference pitch, scale highlighting, note names, tuning, and more.
 
@@ -70,7 +70,7 @@ English · 中文 · Español · हिन्दी · العربية · বা�
 
 - Your voice data is **never sent anywhere**
 - Most programs analyze your voice in real time and keep no audio
-- Voice Recorder saves your recording on your device until you clear it or record again
+- Song Analyser saves your recording on your device until you clear it or record again
 - Pitch Detector saves the pitch line of your last recording, without audio, on your device until you clear it or record again
 
 You'll be asked to allow microphone access when you start a program. That's a standard browser permission, and you can revoke it any time in your browser settings.

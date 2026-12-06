@@ -178,8 +178,8 @@
         "description": "Syng DO og så SO for at hoppe fra toneart til toneart. Tænd alle 12 tonearter i kvintcirklen."
       },
       "voiceRecorder": {
-        "name": "Stemmeoptager",
-        "description": "Optag din sang, og få den analyseret: dine toner, hvor stabilt du sang, og tips til at blive bedre."
+        "name": "Sanganalyse",
+        "description": "Syng en sang, og få den analyseret: dine toner, hvor stabilt du sang, og tips til at blive bedre."
       }
     },
     "privacy": "Dit privatliv er sikkert — denne app kører 100% i din browser. Din stemme sendes aldrig nogen steder hen. Optagelser, du laver, bliver på din enhed."
@@ -912,7 +912,7 @@
     }
   },
   "voiceRecorder": {
-    "hint": "Syng uden baggrundsmusik. Du kan optage op til {seconds} sekunder.\nDin optagelse bliver på denne enhed, indtil du rydder den eller optager igen.",
+    "hint": "Syng en sang uden baggrundsmusik, op til {seconds} sekunder, så analyserer vi den.\nDin optagelse bliver på denne enhed, indtil du rydder den eller optager igen.",
     "record": "Optag",
     "recordAgain": "Optag igen",
     "upload": {

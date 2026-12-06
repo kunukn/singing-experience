@@ -178,8 +178,8 @@
         "description": "Chante DO puis SO pour sauter de tonalité en tonalité. Allume les 12 tonalités du cycle des quintes."
       },
       "voiceRecorder": {
-        "name": "Enregistreur vocal",
-        "description": "Enregistre ton chant et fais-le analyser : tes notes, si elles étaient stables et des conseils pour progresser."
+        "name": "Analyseur de chant",
+        "description": "Chante une chanson et fais-la analyser : tes notes, si elles étaient stables et des conseils pour progresser."
       }
     },
     "privacy": "Ta vie privée est protégée — cette appli fonctionne à 100 % dans ton navigateur. Ta voix n'est jamais envoyée nulle part. Tes enregistrements restent sur ton appareil."
@@ -912,7 +912,7 @@
     }
   },
   "voiceRecorder": {
-    "hint": "Chante sans musique de fond. Tu peux enregistrer jusqu'à {seconds} secondes.\nTon enregistrement reste sur cet appareil jusqu'à ce que tu l'effaces ou que tu enregistres à nouveau.",
+    "hint": "Chante une chanson sans musique de fond, jusqu'à {seconds} secondes, et on l'analyse.\nTon enregistrement reste sur cet appareil jusqu'à ce que tu l'effaces ou que tu enregistres à nouveau.",
     "record": "Enregistrer",
     "recordAgain": "Enregistrer encore",
     "upload": {

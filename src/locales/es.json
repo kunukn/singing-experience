@@ -178,8 +178,8 @@
         "description": "Canta DO y luego SO para saltar de tonalidad en tonalidad. Enciende las 12 tonalidades del círculo de quintas."
       },
       "voiceRecorder": {
-        "name": "Grabadora de voz",
-        "description": "Graba tu canto y analízalo: tus notas, qué tan estable cantaste y consejos para mejorar."
+        "name": "Analizador de canciones",
+        "description": "Canta una canción y analízala: tus notas, qué tan estable cantaste y consejos para mejorar."
       }
     },
     "privacy": "Tu privacidad está segura — esta aplicación funciona 100% en tu navegador. Tu voz nunca se envía a ningún sitio. Tus grabaciones se quedan en tu dispositivo."
@@ -912,7 +912,7 @@
     }
   },
   "voiceRecorder": {
-    "hint": "Canta sin música de fondo. Puedes grabar hasta {seconds} segundos.\nTu grabación se queda en este dispositivo hasta que la borres o grabes otra vez.",
+    "hint": "Canta una canción sin música de fondo, hasta {seconds} segundos, y la analizamos.\nTu grabación se queda en este dispositivo hasta que la borres o grabes otra vez.",
     "record": "Grabar",
     "recordAgain": "Grabar otra vez",
     "upload": {

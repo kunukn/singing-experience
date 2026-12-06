@@ -178,8 +178,8 @@
         "description": "Sing DO und dann SO, um von Tonart zu Tonart zu hüpfen. Bring alle 12 Tonarten des Quintenzirkels zum Leuchten."
       },
       "voiceRecorder": {
-        "name": "Stimmrekorder",
-        "description": "Nimm deinen Gesang auf und lass ihn analysieren: deine Töne, wie sicher du gesungen hast und Tipps, wie du besser wirst."
+        "name": "Gesangsanalyse",
+        "description": "Sing ein Lied und lass es analysieren: deine Töne, wie sicher du gesungen hast und Tipps, wie du besser wirst."
       }
     },
     "privacy": "Deine Privatsphäre ist geschützt – diese App läuft vollständig im Browser. Deine Stimme wird nirgendwohin gesendet. Aufnahmen, die du machst, bleiben auf deinem Gerät."
@@ -912,7 +912,7 @@
     }
   },
   "voiceRecorder": {
-    "hint": "Sing ohne Hintergrundmusik. Du kannst bis zu {seconds} Sekunden aufnehmen.\nDeine Aufnahme bleibt auf diesem Gerät, bis du sie löschst oder neu aufnimmst.",
+    "hint": "Sing ein Lied ohne Hintergrundmusik, bis zu {seconds} Sekunden, und wir analysieren es.\nDeine Aufnahme bleibt auf diesem Gerät, bis du sie löschst oder neu aufnimmst.",
     "record": "Aufnehmen",
     "recordAgain": "Nochmal aufnehmen",
     "upload": {
