@@ -294,6 +294,7 @@ const song = await songLibrary.fetchSong(songId)
 
 - Use Pinia for global state
 - Keep component state local when possible
+- **Stores are created on first use.** A store's `watch` runs only once something has used that store, so it stays silent while that feature's page has never been opened. Behaviour that must hold app-wide, such as a privacy setting or a cleanup, runs from `App.vue` or a composable started there, never inside a feature's store. Example: [useSavedRecordingsCleanup.ts](src/composables/useSavedRecordingsCleanup.ts).
 
 ### Testing
 
@@ -421,6 +422,11 @@ Finish every code change by running `npm run check:fix` and fixing what it repor
 ```bash
 npm run check:fix
 ```
+
+Two checks it can't do for you:
+
+- **Changed what a feature does?** Search `src/locales/en.json` and the README for text that describes the old behaviour, and update it in every locale.
+- **Renamed something?** Search for every spelling of the old name, ignoring case: kebab, camel, Pascal and plain words, e.g. `git grep -niE "voice[ -]?recorder"`.
 
 ### Commit Message Format
 
