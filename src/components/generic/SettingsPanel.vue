@@ -10,7 +10,8 @@ import { resetStoredSettings } from '@/utils/resetStoredSettings'
 import Drawer from 'primevue/drawer'
 
 const { t } = useI18n()
-const { clarityThreshold, isPreviewEnabled } = useSettings()
+const { clarityThreshold, isPreviewEnabled, isCelebrationsEnabled } =
+  useSettings()
 const { state: micPermission } = useMicrophonePermission()
 const { isDark, toggleDark } = useDarkMode()
 const isRtl = useIsRtl()
@@ -118,6 +119,25 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
               />
               <i
                 :class="isDark ? 'pi pi-moon' : 'pi pi-sun'"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <label for="celebrations-toggle" class="font-medium">
+              {{ t('settings.celebrations') }}
+            </label>
+            <div class="flex items-center gap-2">
+              <PrimeToggleSwitch
+                v-model="isCelebrationsEnabled"
+                inputId="celebrations-toggle"
+                :aria-label="t('settings.celebrations')"
+                data-testid="settings-celebrations"
+              />
+              <i
+                class="pi pi-sparkles transition-opacity"
+                :class="isCelebrationsEnabled ? 'opacity-100' : 'opacity-50'"
                 aria-hidden="true"
               />
             </div>

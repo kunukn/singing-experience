@@ -10,6 +10,7 @@ import { DARK_MODE_STORAGE_KEY } from '@/composables/useDarkMode'
  * update the list below to match.
  */
 const STORAGE_KEYS = [
+  'syng.celebrationsEnabled',
   'syng.circleOfFifthsDifficulty',
   'syng.circleOfFifthsDirection',
   'syng.circleOfFifthsHoldDurationSec',

@@ -12,6 +12,13 @@ export const CLARITY_STEP = 0.01
  * SettingsPanel via one localStorage key. */
 export const DEFAULT_PREVIEW_ENABLED = false
 
+/* Confetti and fireworks after a win. On by default, except for someone whose
+ * device asks for reduced motion; a singer who finds them distracting turns
+ * them off once, for every program. */
+export const DEFAULT_CELEBRATIONS_ENABLED = !window.matchMedia(
+  '(prefers-reduced-motion: reduce)',
+).matches
+
 const clarityThreshold = useLocalStorage(
   'syng.clarityThreshold',
   DEFAULT_CLARITY_THRESHOLD,
@@ -20,6 +27,14 @@ const clarityThreshold = useLocalStorage(
 const isPreviewEnabled = useLocalStorage(
   'syng.previewEnabled',
   DEFAULT_PREVIEW_ENABLED,
+)
+
+/* writeDefaults off: until the singer flips the switch, nothing is stored, so
+ * the default keeps following the device's reduced-motion setting. */
+const isCelebrationsEnabled = useLocalStorage(
+  'syng.celebrationsEnabled',
+  DEFAULT_CELEBRATIONS_ENABLED,
+  { writeDefaults: false },
 )
 
 /* Heal an out-of-range value persisted by an older/edited build. */
@@ -31,5 +46,5 @@ if (
 }
 
 export function useSettings() {
-  return { clarityThreshold, isPreviewEnabled }
+  return { clarityThreshold, isPreviewEnabled, isCelebrationsEnabled }
 }

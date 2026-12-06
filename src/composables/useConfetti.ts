@@ -31,6 +31,12 @@ export function useConfetti(canvasRef?: Ref<HTMLCanvasElement | null>) {
   let fireworksTimer: ReturnType<typeof setInterval> | null = null
   let noteShape: confetti.Shape | null = null
 
+  /* The settings toggle. Checked in fire(), which every effect goes through,
+   * so a new effect cannot slip past it. It also stands in for the library's
+   * disableForReducedMotion: the toggle starts off when the device asks for
+   * reduced motion, and a singer who turns it back on gets what they chose. */
+  const { isCelebrationsEnabled } = useSettings()
+
   function ensureScopedConfetti(): CreateTypes | null {
     if (scopedConfetti) return scopedConfetti
 
@@ -43,6 +49,8 @@ export function useConfetti(canvasRef?: Ref<HTMLCanvasElement | null>) {
   }
 
   function fire(opts: confetti.Options) {
+    if (!isCelebrationsEnabled.value) return
+
     const scoped = ensureScopedConfetti()
     if (scoped) {
       scoped(opts)
@@ -105,6 +113,8 @@ export function useConfetti(canvasRef?: Ref<HTMLCanvasElement | null>) {
    */
   function fireFireworks() {
     stopFireworks()
+    if (!isCelebrationsEnabled.value) return
+
     const endsAt = Date.now() + FIREWORKS_DURATION_MS
 
     /* angle 60/120 = angled inward, as in fireConfetti, but 80 stars at once
@@ -122,7 +132,6 @@ export function useConfetti(canvasRef?: Ref<HTMLCanvasElement | null>) {
         shapes: ['star'],
         colors: FIREWORK_COLORS,
         scalar: 1.2,
-        disableForReducedMotion: true,
       })
     }
 
@@ -153,7 +162,6 @@ export function useConfetti(canvasRef?: Ref<HTMLCanvasElement | null>) {
           origin: { x: randomBetween(minX, maxX), y: randomBetween(0.15, 0.5) },
           shapes: ['star', 'circle'],
           colors: FIREWORK_COLORS,
-          disableForReducedMotion: true,
         })
       }
 
@@ -169,7 +177,6 @@ export function useConfetti(canvasRef?: Ref<HTMLCanvasElement | null>) {
         shapes: [getNoteShape()],
         scalar: NOTE_SCALAR,
         flat: true,
-        disableForReducedMotion: true,
       })
     }, FIREWORKS_INTERVAL_MS)
   }
@@ -192,18 +199,25 @@ export function useConfetti(canvasRef?: Ref<HTMLCanvasElement | null>) {
       origin,
       scalar: 0.5,
       colors: ['#4ade80', '#22c55e', '#86efac'],
-      disableForReducedMotion: true,
     })
   }
 
-  onUnmounted(() => {
+  function clearAll() {
     stopFireworks()
     if (scopedConfetti) {
       scopedConfetti.reset()
     } else {
       confetti.reset()
     }
+  }
+
+  /* Turned off mid-show (the settings drawer opens over a finished game):
+   * clear what is still falling instead of letting it play out. */
+  watch(isCelebrationsEnabled, (isEnabled) => {
+    if (!isEnabled) clearAll()
   })
+
+  onUnmounted(clearAll)
 
   return { fireConfetti, fireFireworks, fireMicroConfetti }
 }
