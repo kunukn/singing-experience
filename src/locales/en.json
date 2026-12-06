@@ -79,7 +79,7 @@
       "description": "When off, recordings are gone once the page reloads."
     },
     "resetToDefaults": "Reset to defaults",
-    "resetConfirm": "Reset all settings in every program? Your language stays the same.",
+    "resetConfirm": "Reset all settings in every program? Your language and Save recordings stay the same.",
     "resetCancel": "Cancel",
     "reload": "Reload app",
     "version": "Version",

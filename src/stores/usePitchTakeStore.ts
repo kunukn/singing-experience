@@ -40,13 +40,8 @@ export const usePitchTakeStore = defineStore('pitchTake', () => {
 
     hasRestored = true
 
-    /* Also catches a copy the switch couldn't delete, or one saved by another
-     * tab before the switch went off there. */
-    if (!isSaveRecordingsEnabled.value) {
-      void deleteSavedPitchTake()
-
-      return
-    }
+    /* Off: any saved copy is deleted by useSavedRecordingsCleanup */
+    if (!isSaveRecordingsEnabled.value) return
 
     const changeCountAtStart = changeCount
     const saved = await loadPitchTake()
@@ -54,11 +49,11 @@ export const usePitchTakeStore = defineStore('pitchTake', () => {
     if (saved && changeCount === changeCountAtStart) take.value = saved
   }
 
-  /* The switch takes effect at once: off deletes the saved copy, on saves the
-   * take already on screen. The take in memory stays either way. */
+  /* Switching on saves the take already on screen. Switching off leaves it in
+   * memory; useSavedRecordingsCleanup deletes the saved copy for every
+   * program, opened or not. */
   watch(isSaveRecordingsEnabled, (isEnabled) => {
-    if (!isEnabled) void deleteSavedPitchTake()
-    else if (take.value) void savePitchTake(take.value)
+    if (isEnabled && take.value) void savePitchTake(take.value)
   })
 
   return { take, setTake, clear, restore }

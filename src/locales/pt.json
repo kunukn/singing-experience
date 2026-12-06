@@ -79,7 +79,7 @@
       "description": "Desligado, as gravações somem quando a página recarrega."
     },
     "resetToDefaults": "Restaurar padrões",
-    "resetConfirm": "Restaurar todas as configurações de todos os programas? Seu idioma continua o mesmo.",
+    "resetConfirm": "Restaurar todas as configurações de todos os programas? Seu idioma e Salvar gravações continuam os mesmos.",
     "resetCancel": "Cancelar",
     "reload": "Recarregar o app",
     "version": "Versão",

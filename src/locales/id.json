@@ -79,7 +79,7 @@
       "description": "Jika mati, rekaman hilang saat halaman dimuat ulang."
     },
     "resetToDefaults": "Setel ulang ke bawaan",
-    "resetConfirm": "Setel ulang semua pengaturan di semua program? Bahasamu tetap sama.",
+    "resetConfirm": "Setel ulang semua pengaturan di semua program? Bahasamu dan Simpan rekaman tetap sama.",
     "resetCancel": "Batal",
     "reload": "Muat ulang aplikasi",
     "version": "Versi",

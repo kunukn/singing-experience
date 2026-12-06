@@ -79,7 +79,7 @@
       "description": "Désactivé, les enregistrements disparaissent quand la page se recharge."
     },
     "resetToDefaults": "Tout réinitialiser",
-    "resetConfirm": "Réinitialiser tous les réglages de tous les programmes ? Ta langue reste la même.",
+    "resetConfirm": "Réinitialiser tous les réglages de tous les programmes ? Ta langue et « Garder les enregistrements » restent les mêmes.",
     "resetCancel": "Annuler",
     "reload": "Recharger l'appli",
     "version": "Version",

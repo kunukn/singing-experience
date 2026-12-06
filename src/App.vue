@@ -9,6 +9,7 @@ useConfettiStore().registerFireFireworks(fireFireworks)
 useDocumentDirection()
 useDocumentMeta()
 useFaviconPermissionColor()
+useSavedRecordingsCleanup()
 useRouteFocus(useTemplateRef<HTMLElement>('main'))
 
 const route = useRoute()

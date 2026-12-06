@@ -146,7 +146,7 @@ describe('usePitchTakeStore - Save recordings off', () => {
     expect(savePitchTake).not.toHaveBeenCalled()
   })
 
-  test('should not bring back a saved take, and should delete it', async () => {
+  test('should not bring back a saved take', async () => {
     isSaveRecordingsEnabled.value = false
     vi.mocked(loadPitchTake).mockResolvedValue(createTake())
     const store = usePitchTakeStore()
@@ -155,10 +155,9 @@ describe('usePitchTakeStore - Save recordings off', () => {
 
     expect(store.take).toBeNull()
     expect(loadPitchTake).not.toHaveBeenCalled()
-    expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
   })
 
-  test('should delete the saved copy when switched off, keeping the take on screen', async () => {
+  test('should keep the take on screen when switched off', async () => {
     const store = usePitchTakeStore()
     const take = createTake()
     store.setTake(take)
@@ -166,7 +165,6 @@ describe('usePitchTakeStore - Save recordings off', () => {
     isSaveRecordingsEnabled.value = false
     await nextTick()
 
-    expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
     expect(store.take).toBe(take)
   })
 

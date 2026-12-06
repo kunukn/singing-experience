@@ -79,7 +79,7 @@
       "description": "Si está desactivado, las grabaciones desaparecen al recargar la página."
     },
     "resetToDefaults": "Restablecer todo",
-    "resetConfirm": "¿Restablecer todos los ajustes de todos los programas? Tu idioma sigue igual.",
+    "resetConfirm": "¿Restablecer todos los ajustes de todos los programas? Tu idioma y «Guardar grabaciones» siguen igual.",
     "resetCancel": "Cancelar",
     "reload": "Recargar la app",
     "version": "Versión",

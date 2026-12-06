@@ -79,7 +79,7 @@
       "description": "Wenn aus, sind Aufnahmen weg, sobald die Seite neu lädt."
     },
     "resetToDefaults": "Auf Standard zurücksetzen",
-    "resetConfirm": "Alle Einstellungen in allen Programmen zurücksetzen? Deine Sprache bleibt gleich.",
+    "resetConfirm": "Alle Einstellungen in allen Programmen zurücksetzen? Deine Sprache und „Aufnahmen speichern“ bleiben gleich.",
     "resetCancel": "Abbrechen",
     "reload": "App neu laden",
     "version": "Version",

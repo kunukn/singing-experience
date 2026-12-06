@@ -140,6 +140,7 @@ declare global {
   const useRoute: typeof import('vue-router').useRoute
   const useRouteFocus: typeof import('./composables/useRouteFocus').useRouteFocus
   const useRouter: typeof import('vue-router').useRouter
+  const useSavedRecordingsCleanup: typeof import('./composables/useSavedRecordingsCleanup').useSavedRecordingsCleanup
   const useScaleModeGroups: typeof import('./composables/useScaleModeGroups').useScaleModeGroups
   const useScaleModeLabel: typeof import('./composables/useScaleModeGroups').useScaleModeLabel
   const useScrollEdgeMask: typeof import('./composables/useScrollEdgeMask').useScrollEdgeMask
@@ -334,6 +335,7 @@ declare module 'vue' {
     readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>
     readonly useRouteFocus: UnwrapRef<typeof import('./composables/useRouteFocus')['useRouteFocus']>
     readonly useRouter: UnwrapRef<typeof import('vue-router')['useRouter']>
+    readonly useSavedRecordingsCleanup: UnwrapRef<typeof import('./composables/useSavedRecordingsCleanup')['useSavedRecordingsCleanup']>
     readonly useScaleModeGroups: UnwrapRef<typeof import('./composables/useScaleModeGroups')['useScaleModeGroups']>
     readonly useScaleModeLabel: UnwrapRef<typeof import('./composables/useScaleModeGroups')['useScaleModeLabel']>
     readonly useScrollEdgeMask: UnwrapRef<typeof import('./composables/useScrollEdgeMask')['useScrollEdgeMask']>

@@ -39,9 +39,9 @@ function reloadPage() {
   window.location.reload()
 }
 
-/* Clears every stored setting (the language stays), then reloads so nothing
- * still held in memory writes an old value back. Dark mode falls back to the
- * OS preference on the fresh load. */
+/* Clears every stored setting (the language and Save recordings stay), then
+ * reloads so nothing still held in memory writes an old value back. Dark mode
+ * falls back to the OS preference on the fresh load. */
 function onReset() {
   resetStoredSettings()
   reloadPage()
@@ -139,6 +139,11 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
                   v-model="isSaveRecordingsEnabled"
                   inputId="save-recordings-toggle"
                   :aria-label="t('settings.saveRecordings.label')"
+                  :pt="{
+                    input: {
+                      'aria-describedby': 'save-recordings-description',
+                    },
+                  }"
                   data-testid="settings-save-recordings"
                 />
                 <i
@@ -150,7 +155,10 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
                 />
               </div>
             </div>
-            <p class="text-sm text-(--p-text-muted-color)">
+            <p
+              id="save-recordings-description"
+              class="text-sm text-(--p-text-muted-color)"
+            >
               {{ t('settings.saveRecordings.description') }}
             </p>
           </div>

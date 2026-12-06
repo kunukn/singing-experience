@@ -185,7 +185,7 @@ describe('useVoiceTakeStore - Save recordings off', () => {
     expect(saveTake).not.toHaveBeenCalled()
   })
 
-  test('should not bring back a saved take, and should delete it', async () => {
+  test('should not bring back a saved take', async () => {
     isSaveRecordingsEnabled.value = false
     vi.mocked(loadTake).mockResolvedValue(createTake())
     const store = useVoiceTakeStore()
@@ -194,10 +194,9 @@ describe('useVoiceTakeStore - Save recordings off', () => {
 
     expect(store.take).toBeNull()
     expect(loadTake).not.toHaveBeenCalled()
-    expect(deleteSavedTake).toHaveBeenCalledOnce()
   })
 
-  test('should delete the saved copy when switched off, keeping the take on screen', async () => {
+  test('should keep the take on screen when switched off', async () => {
     const store = useVoiceTakeStore()
     const take = createTake()
     store.setTake(take)
@@ -205,7 +204,6 @@ describe('useVoiceTakeStore - Save recordings off', () => {
     isSaveRecordingsEnabled.value = false
     await nextTick()
 
-    expect(deleteSavedTake).toHaveBeenCalledOnce()
     expect(store.take).toBe(take)
   })
 

@@ -79,7 +79,7 @@
       "description": "Når den er slået fra, forsvinder optagelser, når siden genindlæses."
     },
     "resetToDefaults": "Nulstil til standard",
-    "resetConfirm": "Nulstil alle indstillinger i alle programmer? Dit sprog bliver det samme.",
+    "resetConfirm": "Nulstil alle indstillinger i alle programmer? Dit sprog og Gem optagelser forbliver, som de er.",
     "resetCancel": "Annuller",
     "reload": "Genindlæs app",
     "version": "Version",
