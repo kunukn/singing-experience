@@ -79,187 +79,179 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
     blockScroll
     :pt="{ content: { class: 'pb-2!' } }"
   >
-    <div class="flex h-full flex-col">
-      <div class="min-h-0 flex-1 overflow-y-auto">
-        <div class="relative flex min-h-full flex-1 flex-col gap-6">
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">{{ t('settings.language') }}</label>
-            <LanguageSwitcher />
-          </div>
+    <!-- The drawer's own content box is the scroller, so the version and
+         source link at the end scroll with the settings rather than staying
+         pinned. mt-auto on the buttons keeps them at the bottom when short. -->
+    <div class="flex min-h-full flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <label class="font-medium">{{ t('settings.language') }}</label>
+        <LanguageSwitcher />
+      </div>
 
-          <div class="flex items-center justify-between">
-            <label
-              for="preview-sound-toggle"
-              class="font-medium"
-              :class="{ 'opacity-50': micPermission === 'denied' }"
-            >
-              {{ t('generic.previewSoundLabel') }}
-            </label>
-            <div class="flex items-center gap-2">
-              <PrimeToggleSwitch
-                v-model="isPreviewEnabled"
-                inputId="preview-sound-toggle"
-                :disabled="micPermission === 'denied'"
-                :aria-label="t('generic.previewSoundLabel')"
-              />
-              <i
-                class="pi pi-microphone transition-opacity"
-                :class="isPreviewEnabled ? 'opacity-100' : 'opacity-50'"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <label for="celebrations-toggle" class="font-medium">
-              {{ t('settings.celebrations') }}
-            </label>
-            <div class="flex items-center gap-2">
-              <PrimeToggleSwitch
-                v-model="isCelebrationsEnabled"
-                inputId="celebrations-toggle"
-                :aria-label="t('settings.celebrations')"
-                data-testid="settings-celebrations"
-              />
-              <i
-                class="pi pi-sparkles transition-opacity"
-                :class="isCelebrationsEnabled ? 'opacity-100' : 'opacity-50'"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <div class="flex items-center justify-between">
-              <label for="save-recordings-toggle" class="font-medium">
-                {{ t('settings.saveRecordings.label') }}
-              </label>
-              <div class="flex items-center gap-2">
-                <PrimeToggleSwitch
-                  v-model="isSaveRecordingsEnabled"
-                  inputId="save-recordings-toggle"
-                  :aria-label="t('settings.saveRecordings.label')"
-                  :pt="{
-                    input: {
-                      'aria-describedby': 'save-recordings-description',
-                    },
-                  }"
-                  data-testid="settings-save-recordings"
-                />
-                <i
-                  class="pi pi-save transition-opacity"
-                  :class="
-                    isSaveRecordingsEnabled ? 'opacity-100' : 'opacity-50'
-                  "
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
-            <p
-              id="save-recordings-description"
-              class="text-sm text-(--p-text-muted-color)"
-            >
-              {{ t('settings.saveRecordings.description') }}
-            </p>
-          </div>
-
-          <div class="flex items-center justify-between">
-            <label for="dark-mode-toggle" class="font-medium">
-              {{ t('generic.toggleDarkMode') }}
-            </label>
-            <div class="flex items-center gap-2">
-              <PrimeToggleSwitch
-                :modelValue="isDark"
-                inputId="dark-mode-toggle"
-                :aria-label="t('generic.toggleDarkMode')"
-                @update:modelValue="toggleDark"
-              />
-              <i
-                :class="isDark ? 'pi pi-moon' : 'pi pi-sun'"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-2">
-            <label class="font-medium">
-              {{ t('settings.micSensitivity.label') }}
-            </label>
-            <p class="text-sm text-(--p-text-muted-color)">
-              {{ t('settings.micSensitivity.description') }}
-            </p>
-            <PrimeSlider
-              v-model="clarityThreshold"
-              :min="MIN_CLARITY_THRESHOLD"
-              :max="MAX_CLARITY_THRESHOLD"
-              :step="CLARITY_STEP"
-              :aria-label="t('settings.micSensitivity.label')"
-              class="mt-2"
-            />
-            <div
-              class="flex justify-between text-xs text-(--p-text-muted-color)"
-            >
-              <span>{{ t('settings.micSensitivity.forgiving') }}</span>
-              <span class="font-medium text-(--p-text-color)"
-                >{{ clarityPercent }}%</span
-              >
-              <span>{{ t('settings.micSensitivity.strict') }}</span>
-            </div>
-          </div>
-
-          <FullscreenToggle />
-
-          <div class="mt-auto flex flex-col gap-2 pb-4">
-            <template v-if="isConfirmingReset">
-              <p class="text-sm text-(--p-text-muted-color)">
-                {{ t('settings.resetConfirm') }}
-              </p>
-              <div class="flex gap-2">
-                <PrimeButton
-                  severity="secondary"
-                  text
-                  size="small"
-                  class="flex-1"
-                  :label="t('settings.resetCancel')"
-                  @click="isConfirmingReset = false"
-                />
-                <PrimeButton
-                  severity="danger"
-                  size="small"
-                  class="flex-1"
-                  :label="t('settings.resetToDefaults')"
-                  data-testid="settings-reset-confirm"
-                  @click="onReset"
-                />
-              </div>
-            </template>
-
-            <PrimeButton
-              v-else
-              severity="secondary"
-              outlined
-              size="small"
-              data-testid="settings-reset"
-              @click="isConfirmingReset = true"
-            >
-              {{ t('settings.resetToDefaults') }}
-            </PrimeButton>
-
-            <PrimeButton
-              severity="secondary"
-              outlined
-              size="small"
-              icon="pi pi-refresh"
-              :label="t('settings.reload')"
-              :aria-label="t('settings.reload')"
-              @click="reloadPage"
-            />
-          </div>
+      <div class="flex items-center justify-between">
+        <label
+          for="preview-sound-toggle"
+          class="font-medium"
+          :class="{ 'opacity-50': micPermission === 'denied' }"
+        >
+          {{ t('generic.previewSoundLabel') }}
+        </label>
+        <div class="flex items-center gap-2">
+          <PrimeToggleSwitch
+            v-model="isPreviewEnabled"
+            inputId="preview-sound-toggle"
+            :disabled="micPermission === 'denied'"
+            :aria-label="t('generic.previewSoundLabel')"
+          />
+          <i
+            class="pi pi-microphone transition-opacity"
+            :class="isPreviewEnabled ? 'opacity-100' : 'opacity-50'"
+            aria-hidden="true"
+          />
         </div>
       </div>
 
+      <div class="flex items-center justify-between">
+        <label for="celebrations-toggle" class="font-medium">
+          {{ t('settings.celebrations') }}
+        </label>
+        <div class="flex items-center gap-2">
+          <PrimeToggleSwitch
+            v-model="isCelebrationsEnabled"
+            inputId="celebrations-toggle"
+            :aria-label="t('settings.celebrations')"
+            data-testid="settings-celebrations"
+          />
+          <i
+            class="pi pi-sparkles transition-opacity"
+            :class="isCelebrationsEnabled ? 'opacity-100' : 'opacity-50'"
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <label for="save-recordings-toggle" class="font-medium">
+            {{ t('settings.saveRecordings.label') }}
+          </label>
+          <div class="flex items-center gap-2">
+            <PrimeToggleSwitch
+              v-model="isSaveRecordingsEnabled"
+              inputId="save-recordings-toggle"
+              :aria-label="t('settings.saveRecordings.label')"
+              :pt="{
+                input: {
+                  'aria-describedby': 'save-recordings-description',
+                },
+              }"
+              data-testid="settings-save-recordings"
+            />
+            <i
+              class="pi pi-save transition-opacity"
+              :class="isSaveRecordingsEnabled ? 'opacity-100' : 'opacity-50'"
+              aria-hidden="true"
+            />
+          </div>
+        </div>
+        <p
+          id="save-recordings-description"
+          class="text-sm text-(--p-text-muted-color)"
+        >
+          {{ t('settings.saveRecordings.description') }}
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <label for="dark-mode-toggle" class="font-medium">
+          {{ t('generic.toggleDarkMode') }}
+        </label>
+        <div class="flex items-center gap-2">
+          <PrimeToggleSwitch
+            :modelValue="isDark"
+            inputId="dark-mode-toggle"
+            :aria-label="t('generic.toggleDarkMode')"
+            @update:modelValue="toggleDark"
+          />
+          <i :class="isDark ? 'pi pi-moon' : 'pi pi-sun'" aria-hidden="true" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="font-medium">
+          {{ t('settings.micSensitivity.label') }}
+        </label>
+        <p class="text-sm text-(--p-text-muted-color)">
+          {{ t('settings.micSensitivity.description') }}
+        </p>
+        <PrimeSlider
+          v-model="clarityThreshold"
+          :min="MIN_CLARITY_THRESHOLD"
+          :max="MAX_CLARITY_THRESHOLD"
+          :step="CLARITY_STEP"
+          :aria-label="t('settings.micSensitivity.label')"
+          class="mt-2"
+        />
+        <div class="flex justify-between text-xs text-(--p-text-muted-color)">
+          <span>{{ t('settings.micSensitivity.forgiving') }}</span>
+          <span class="font-medium text-(--p-text-color)"
+            >{{ clarityPercent }}%</span
+          >
+          <span>{{ t('settings.micSensitivity.strict') }}</span>
+        </div>
+      </div>
+
+      <FullscreenToggle />
+
+      <div class="mt-auto flex flex-col gap-2">
+        <template v-if="isConfirmingReset">
+          <p class="text-sm text-(--p-text-muted-color)">
+            {{ t('settings.resetConfirm') }}
+          </p>
+          <div class="flex gap-2">
+            <PrimeButton
+              severity="secondary"
+              text
+              size="small"
+              class="flex-1"
+              :label="t('settings.resetCancel')"
+              @click="isConfirmingReset = false"
+            />
+            <PrimeButton
+              severity="danger"
+              size="small"
+              class="flex-1"
+              :label="t('settings.resetToDefaults')"
+              data-testid="settings-reset-confirm"
+              @click="onReset"
+            />
+          </div>
+        </template>
+
+        <PrimeButton
+          v-else
+          severity="secondary"
+          outlined
+          size="small"
+          data-testid="settings-reset"
+          @click="isConfirmingReset = true"
+        >
+          {{ t('settings.resetToDefaults') }}
+        </PrimeButton>
+
+        <PrimeButton
+          severity="secondary"
+          outlined
+          size="small"
+          icon="pi pi-refresh"
+          :label="t('settings.reload')"
+          :aria-label="t('settings.reload')"
+          @click="reloadPage"
+        />
+      </div>
+
       <div
-        class="mt-2 flex shrink-0 flex-col items-end justify-center gap-3 text-xs leading-none text-(--p-text-muted-color)"
+        class="flex flex-col items-end justify-center gap-3 text-xs leading-none text-(--p-text-muted-color)"
       >
         <p>{{ t('settings.version') }}: {{ appVersion }}</p>
         <!-- Padding cancelled by a negative margin: a 32px tap target with no
