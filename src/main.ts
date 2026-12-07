@@ -50,7 +50,13 @@ const router = createRouter({
     { path: '/pitch-game', redirect: '/note-rush' },
     /* Song Analyser lived at /voice-recorder */
     { path: '/voice-recorder', redirect: '/song-analyser' },
-    { path: '/voice-recorder-test', redirect: '/song-analyser-test' },
+    { path: '/voice-recorder-test', redirect: '/_debug/song-analyser' },
+    /* Debug pages lived at /<page>-test before they moved under /_debug */
+    {
+      path: '/:page([a-z-]+)-test',
+      /* Sliced from the path: the typed router doesn't know this param */
+      redirect: (to) => `/_debug/${to.path.slice(1, -'-test'.length)}`,
+    },
   ],
 })
 

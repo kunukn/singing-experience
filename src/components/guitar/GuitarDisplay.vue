@@ -91,7 +91,7 @@ type Props = {
   /* Ring every cell sharing the last pressed fret's exact pitch. */
   shouldShowSameTones?: boolean
   /* px of extra chrome stacked above the board by the host page, beyond what
-   * BOARD_VERTICAL_CHROME accounts for. Only /guitar-test needs it. */
+   * BOARD_VERTICAL_CHROME accounts for. Only /_debug/guitar needs it. */
   extraVerticalChrome?: number
 }
 const props = defineProps<Props>()
@@ -352,7 +352,7 @@ useResizeObserver(
  * boardMaxHeight adds it back to the box, which is what lets it scroll away and
  * hand its height to the frets once you are past it.
  *
- * BOARD_VERTICAL_CHROME (plus the harness prop, for /guitar-test) covers only
+ * BOARD_VERTICAL_CHROME (plus the harness prop, for /_debug/guitar) covers only
  * the first frame, before the board is in the document to be measured; it
  * already carries HEADSTOCK_HEIGHT for the same reason.
  */

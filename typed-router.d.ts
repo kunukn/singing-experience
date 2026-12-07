@@ -38,6 +38,146 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/_debug/': RouteRecordInfo<
+      '/_debug/',
+      '/_debug',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/circle-of-fifths': RouteRecordInfo<
+      '/_debug/circle-of-fifths',
+      '/_debug/circle-of-fifths',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/do-re-mi': RouteRecordInfo<
+      '/_debug/do-re-mi',
+      '/_debug/do-re-mi',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/guitar': RouteRecordInfo<
+      '/_debug/guitar',
+      '/_debug/guitar',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/melody-writer': RouteRecordInfo<
+      '/_debug/melody-writer',
+      '/_debug/melody-writer',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/note-rush': RouteRecordInfo<
+      '/_debug/note-rush',
+      '/_debug/note-rush',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/notes-overview': RouteRecordInfo<
+      '/_debug/notes-overview',
+      '/_debug/notes-overview',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/piano': RouteRecordInfo<
+      '/_debug/piano',
+      '/_debug/piano',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/pitch-detector': RouteRecordInfo<
+      '/_debug/pitch-detector',
+      '/_debug/pitch-detector',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/program-icons': RouteRecordInfo<
+      '/_debug/program-icons',
+      '/_debug/program-icons',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/scale-detector': RouteRecordInfo<
+      '/_debug/scale-detector',
+      '/_debug/scale-detector',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/sing-the-keys': RouteRecordInfo<
+      '/_debug/sing-the-keys',
+      '/_debug/sing-the-keys',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/sing-tone': RouteRecordInfo<
+      '/_debug/sing-tone',
+      '/_debug/sing-tone',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/singfly': RouteRecordInfo<
+      '/_debug/singfly',
+      '/_debug/singfly',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/song-analyser': RouteRecordInfo<
+      '/_debug/song-analyser',
+      '/_debug/song-analyser',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/tone-detector': RouteRecordInfo<
+      '/_debug/tone-detector',
+      '/_debug/tone-detector',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/tone-icons': RouteRecordInfo<
+      '/_debug/tone-icons',
+      '/_debug/tone-icons',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/tuner': RouteRecordInfo<
+      '/_debug/tuner',
+      '/_debug/tuner',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/voice-range-finder': RouteRecordInfo<
+      '/_debug/voice-range-finder',
+      '/_debug/voice-range-finder',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/_debug/warm-up': RouteRecordInfo<
+      '/_debug/warm-up',
+      '/_debug/warm-up',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/[...pathMatch]': RouteRecordInfo<
       '/[...pathMatch]',
       '/:pathMatch(.*)',
@@ -52,23 +192,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/circle-of-fifths-test': RouteRecordInfo<
-      '/circle-of-fifths-test',
-      '/circle-of-fifths-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/do-re-mi': RouteRecordInfo<
       '/do-re-mi',
       '/do-re-mi',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/do-re-mi-test': RouteRecordInfo<
-      '/do-re-mi-test',
-      '/do-re-mi-test',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -94,23 +220,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/guitar-test': RouteRecordInfo<
-      '/guitar-test',
-      '/guitar-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/melody-writer': RouteRecordInfo<
       '/melody-writer',
       '/melody-writer',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/melody-writer-test': RouteRecordInfo<
-      '/melody-writer-test',
-      '/melody-writer-test',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -122,23 +234,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/note-rush-test': RouteRecordInfo<
-      '/note-rush-test',
-      '/note-rush-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/notes': RouteRecordInfo<
       '/notes',
       '/notes',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/notes-overview-test': RouteRecordInfo<
-      '/notes-overview-test',
-      '/notes-overview-test',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -150,30 +248,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/piano-test': RouteRecordInfo<
-      '/piano-test',
-      '/piano-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/pitch-detector': RouteRecordInfo<
       '/pitch-detector',
       '/pitch-detector',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/pitch-detector-test': RouteRecordInfo<
-      '/pitch-detector-test',
-      '/pitch-detector-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/program-icons-test': RouteRecordInfo<
-      '/program-icons-test',
-      '/program-icons-test',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -192,23 +269,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/scale-detector-test': RouteRecordInfo<
-      '/scale-detector-test',
-      '/scale-detector-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/sing-the-keys': RouteRecordInfo<
       '/sing-the-keys',
       '/sing-the-keys',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/sing-the-keys-test': RouteRecordInfo<
-      '/sing-the-keys-test',
-      '/sing-the-keys-test',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -220,23 +283,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/sing-tone-test': RouteRecordInfo<
-      '/sing-tone-test',
-      '/sing-tone-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/singfly': RouteRecordInfo<
       '/singfly',
       '/singfly',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/singfly-test': RouteRecordInfo<
-      '/singfly-test',
-      '/singfly-test',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -248,30 +297,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/song-analyser-test': RouteRecordInfo<
-      '/song-analyser-test',
-      '/song-analyser-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/tone-detector': RouteRecordInfo<
       '/tone-detector',
       '/tone-detector',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/tone-detector-test': RouteRecordInfo<
-      '/tone-detector-test',
-      '/tone-detector-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/tone-icons-test': RouteRecordInfo<
-      '/tone-icons-test',
-      '/tone-icons-test',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -290,13 +318,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/tuner-test': RouteRecordInfo<
-      '/tuner-test',
-      '/tuner-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/ukulele': RouteRecordInfo<
       '/ukulele',
       '/ukulele',
@@ -311,23 +332,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/voice-range-finder-test': RouteRecordInfo<
-      '/voice-range-finder-test',
-      '/voice-range-finder-test',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/warm-up': RouteRecordInfo<
       '/warm-up',
       '/warm-up',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/warm-up-test': RouteRecordInfo<
-      '/warm-up-test',
-      '/warm-up-test',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -353,6 +360,166 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/_debug/index.vue': {
+      routes:
+        | '/_debug/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/circle-of-fifths.vue': {
+      routes:
+        | '/_debug/circle-of-fifths'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/do-re-mi.vue': {
+      routes:
+        | '/_debug/do-re-mi'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/guitar.vue': {
+      routes:
+        | '/_debug/guitar'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/melody-writer.vue': {
+      routes:
+        | '/_debug/melody-writer'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/note-rush.vue': {
+      routes:
+        | '/_debug/note-rush'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/notes-overview.vue': {
+      routes:
+        | '/_debug/notes-overview'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/piano.vue': {
+      routes:
+        | '/_debug/piano'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/pitch-detector.vue': {
+      routes:
+        | '/_debug/pitch-detector'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/program-icons.vue': {
+      routes:
+        | '/_debug/program-icons'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/scale-detector.vue': {
+      routes:
+        | '/_debug/scale-detector'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/sing-the-keys.vue': {
+      routes:
+        | '/_debug/sing-the-keys'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/sing-tone.vue': {
+      routes:
+        | '/_debug/sing-tone'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/singfly.vue': {
+      routes:
+        | '/_debug/singfly'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/song-analyser.vue': {
+      routes:
+        | '/_debug/song-analyser'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/tone-detector.vue': {
+      routes:
+        | '/_debug/tone-detector'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/tone-icons.vue': {
+      routes:
+        | '/_debug/tone-icons'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/tuner.vue': {
+      routes:
+        | '/_debug/tuner'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/voice-range-finder.vue': {
+      routes:
+        | '/_debug/voice-range-finder'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/warm-up.vue': {
+      routes:
+        | '/_debug/warm-up'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/[...pathMatch].vue': {
       routes:
         | '/[...pathMatch]'
@@ -369,25 +536,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/circle-of-fifths-test.vue': {
-      routes:
-        | '/circle-of-fifths-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/do-re-mi.vue': {
       routes:
         | '/do-re-mi'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/do-re-mi-test.vue': {
-      routes:
-        | '/do-re-mi-test'
       views:
         | never
       pathParamNames:
@@ -417,25 +568,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/guitar-test.vue': {
-      routes:
-        | '/guitar-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/melody-writer.vue': {
       routes:
         | '/melody-writer'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/melody-writer-test.vue': {
-      routes:
-        | '/melody-writer-test'
       views:
         | never
       pathParamNames:
@@ -449,25 +584,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/note-rush-test.vue': {
-      routes:
-        | '/note-rush-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/notes.vue': {
       routes:
         | '/notes'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/notes-overview-test.vue': {
-      routes:
-        | '/notes-overview-test'
       views:
         | never
       pathParamNames:
@@ -481,33 +600,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/piano-test.vue': {
-      routes:
-        | '/piano-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/pitch-detector.vue': {
       routes:
         | '/pitch-detector'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/pitch-detector-test.vue': {
-      routes:
-        | '/pitch-detector-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/program-icons-test.vue': {
-      routes:
-        | '/program-icons-test'
       views:
         | never
       pathParamNames:
@@ -529,25 +624,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/scale-detector-test.vue': {
-      routes:
-        | '/scale-detector-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/sing-the-keys.vue': {
       routes:
         | '/sing-the-keys'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/sing-the-keys-test.vue': {
-      routes:
-        | '/sing-the-keys-test'
       views:
         | never
       pathParamNames:
@@ -561,25 +640,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/sing-tone-test.vue': {
-      routes:
-        | '/sing-tone-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/singfly.vue': {
       routes:
         | '/singfly'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/singfly-test.vue': {
-      routes:
-        | '/singfly-test'
       views:
         | never
       pathParamNames:
@@ -593,33 +656,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/song-analyser-test.vue': {
-      routes:
-        | '/song-analyser-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/tone-detector.vue': {
       routes:
         | '/tone-detector'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/tone-detector-test.vue': {
-      routes:
-        | '/tone-detector-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/tone-icons-test.vue': {
-      routes:
-        | '/tone-icons-test'
       views:
         | never
       pathParamNames:
@@ -641,14 +680,6 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/tuner-test.vue': {
-      routes:
-        | '/tuner-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/ukulele.vue': {
       routes:
         | '/ukulele'
@@ -665,25 +696,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/voice-range-finder-test.vue': {
-      routes:
-        | '/voice-range-finder-test'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/warm-up.vue': {
       routes:
         | '/warm-up'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/warm-up-test.vue': {
-      routes:
-        | '/warm-up-test'
       views:
         | never
       pathParamNames:

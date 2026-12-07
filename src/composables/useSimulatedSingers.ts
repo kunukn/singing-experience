@@ -3,8 +3,8 @@ import type { NoteName } from '@/utils/noteUtils'
 import { toAccidentalGlyph } from '@/utils/noteUtils'
 
 /*
- * The simulated-voice harness behind the board test pages (/piano-test,
- * /guitar-test). It stands in for useIdlePreview + useDuetPitchDetection: same
+ * The simulated-voice harness behind the board test pages (/_debug/piano,
+ * /_debug/guitar). It stands in for useIdlePreview + useDuetPitchDetection: same
  * lane shape, same gating, but driven by sliders instead of a microphone — so a
  * developer can exercise the duet split, the lane colours and the preview
  * geometry with no mic, no permission prompt and no second singer in the room.

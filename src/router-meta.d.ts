@@ -16,5 +16,8 @@ declare module 'vue-router' {
     /* Draw the drifting sound-wave backdrop (AmbientWaves) behind the page
      * (read in App.vue). Used by the landing and catalogue pages. */
     ambientBackground?: boolean
+    /* One line under the page's link on the /_debug index (read in
+     * pages/_debug/index.vue). Only debug pages set it. */
+    debugDescription?: string
   }
 }

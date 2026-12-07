@@ -19,7 +19,7 @@ This document provides coding standards and architectural principles for AI codi
   /components
     /generic          # Reusable UI components (buttons, inputs, cards)
     /[Feature]        # Feature-specific components, co-located composables, types, and tests
-  /pages             # File-based routes (vue-router/vite); *-test.vue are debug pages
+  /pages             # File-based routes (vue-router/vite); /pages/_debug are debug pages
   /composables       # Shared/cross-cutting composables (used by multiple features)
   /utils             # Utility functions
   /assets            # Static assets
@@ -98,7 +98,7 @@ This is about behaviour, not which element to render: for controls, the PrimeVue
 
 ### Test Pages
 
-Pages named `*Test*` / routes ending in `-test` exist for developer debugging — they let a developer drive a feature with synthetic inputs.
+Debug pages live in `src/pages/_debug/`, so their routes are `/_debug/<page>` (e.g. `/_debug/warm-up`), and each renders a `*TestPage` component. They exist for developer debugging — they let a developer drive a feature with synthetic inputs. `/_debug` lists every one: it reads them from the router, so a new page shows up there by itself. Give a new page a one-line `debugDescription` in its `<route lang="json">` meta block. Old `/<page>-test` URLs redirect to `/_debug/<page>` (see `src/main.ts`).
 
 **Test pages must never use the microphone.** All voice input must be simulated via [useSimulatedPitchDetection](src/composables/useSimulatedPitchDetection.ts) (or an equivalent simulation composable). This means:
 
@@ -303,7 +303,7 @@ const song = await songLibrary.fetchSong(songId)
 - Use Vitest for unit and integration tests (`*.test.ts`, `npm test`)
 - Use Playwright for flows that need a real browser: several pages, lazy loading, storage across a reload (`e2e/*.spec.ts`, `npm run e2e`, or `npm run e2e:ui` for UI mode)
 
-`npm run e2e` starts Vite on port 5555 or reuses a running `npm run dev`. It is not part of `npm run check`, the pre-push hook or CI, which only typecheck and lint the specs. Run it when you change a flow a spec covers. Specs never use the microphone: sung flows run on the `-test` routes (see "Test Pages").
+`npm run e2e` starts Vite on port 5555 or reuses a running `npm run dev`. It is not part of `npm run check`, the pre-push hook or CI, which only typecheck and lint the specs. Run it when you change a flow a spec covers. Specs never use the microphone: sung flows run on the `/_debug/` routes (see "Test Pages").
 
 A test earns its place when a real bug turns it red and a harmless refactor doesn't. The rules for both kinds are in the path-scoped instructions below.
 
@@ -467,5 +467,5 @@ If `.temp/` does not exist, create it first.
 - ✅ Wrap user-facing strings with `$t()` / `t()` for i18n — never hardcode display text
 - ✅ Keep translated copy informal and child-friendly — see "i18n Copy & Translations"
 - ✅ Save screenshot files to `.temp/` (see "Saving Screenshots" above)
-- ✅ E2E specs (`e2e/*.spec.ts`) drive sung flows through the `-test` routes — run `npm run e2e` when you change a flow they cover
-- ✅ Test pages (`*Test*` / `/-test` routes) must simulate all voice input — never the real microphone (see "Test Pages")
+- ✅ E2E specs (`e2e/*.spec.ts`) drive sung flows through the `/_debug/` routes — run `npm run e2e` when you change a flow they cover
+- ✅ Test pages (`*TestPage` / `/_debug/` routes) must simulate all voice input — never the real microphone (see "Test Pages")

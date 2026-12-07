@@ -62,4 +62,14 @@ export function useDocumentMeta() {
       },
     ],
   })
+
+  /* Debug pages are unlinked and left out of sitemap.xml; noindex keeps one
+   * out of search results if a crawler finds it anyway. */
+  useHead(
+    computed(() => ({
+      meta: route.path.startsWith('/_debug')
+        ? [{ name: 'robots', content: 'noindex' }]
+        : [],
+    })),
+  )
 }

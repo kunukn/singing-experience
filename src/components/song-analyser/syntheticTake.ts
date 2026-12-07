@@ -4,7 +4,7 @@ import { ANALYSIS_SAMPLE_RATE, type TakeSource } from './pitchTrack'
 
 /*
  * Made-up singing with known answers. Drives the analysis tests and the
- * /song-analyser-test page, so neither needs a microphone.
+ * /_debug/song-analyser page, so neither needs a microphone.
  */
 
 type Tone = {

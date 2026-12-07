@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /*
- * Sung flows run on the -test route: its simulated singer stands in for the
+ * Sung flows run on the /_debug/ route: its simulated singer stands in for the
  * microphone, so no permission prompt and no real audio (see "Test Pages" in
  * AGENTS.md).
  */
-const SIMULATED_GAME = '/do-re-mi-test'
+const SIMULATED_GAME = '/_debug/do-re-mi'
 
 function scaleStep(page: Page, index: number) {
   return page.getByTestId(`scale-step-${index}`)

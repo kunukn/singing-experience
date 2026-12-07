@@ -22,7 +22,7 @@ Use e2e for what happy-dom can't run: several pages in a row, lazy-loaded chunks
 
 ## No microphone
 
-Specs never use the microphone: no granted permission, no fake-media browser flags. A sung flow runs on the program's `-test` route, where a simulated singer stands in for the voice (see "Test Pages" in [AGENTS.md](../../AGENTS.md)). If a flow can't be driven there, extend the test page instead of reaching for the real mic.
+Specs never use the microphone: no granted permission, no fake-media browser flags. A sung flow runs on the program's `/_debug/` route, where a simulated singer stands in for the voice (see "Test Pages" in [AGENTS.md](../../AGENTS.md)). If a flow can't be driven there, extend the test page instead of reaching for the real mic.
 
 ## Tautologies: tests that can't fail
 

@@ -1,5 +1,10 @@
 <route lang="json">
-{ "meta": { "fullWidth": true } }
+{
+  "meta": {
+    "fullWidth": true,
+    "debugDescription": "Scale Detector singing preset runs and chord arpeggios."
+  }
+}
 </route>
 
 <script setup lang="ts"></script>

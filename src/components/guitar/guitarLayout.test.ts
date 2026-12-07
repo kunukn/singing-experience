@@ -337,7 +337,7 @@ describe('buildGuitarBoardScale', () => {
 
   it('gives a page with more chrome above it a shorter board', () => {
     /*
-     * /guitar-test stacks a simulated-singer panel above the board, so it has
+     * /_debug/guitar stacks a simulated-singer panel above the board, so it has
      * roughly 130px less to work with than /guitar at the same window height.
      * Sizing both from one constant is what used to hang the harness's last
      * frets off the bottom of the screen.

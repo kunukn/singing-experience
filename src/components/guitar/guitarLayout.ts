@@ -155,7 +155,7 @@ export type GuitarBoardScale = {
  * whose height moves: it is only right for /guitar at a width where the
  * settings row fits on one line, and a narrower window wraps that row and adds
  * ~40px the constant cannot know about — which is what used to hang the last
- * fret off the bottom of the page. /guitar-test is further out still, stacking
+ * fret off the bottom of the page. /_debug/guitar is further out still, stacking
  * a simulated-singer panel above the board.
  *
  * GuitarDisplay measures the board's real top offset and sizes from that; this
