@@ -210,11 +210,6 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
           <FullscreenToggle />
 
           <div class="mt-auto flex flex-col gap-2 pb-4">
-            <hr
-              v-if="false"
-              class="mb-4 border-0 border-t border-(--p-content-border-color)"
-            />
-
             <template v-if="isConfirmingReset">
               <p class="text-sm text-(--p-text-muted-color)">
                 {{ t('settings.resetConfirm') }}
