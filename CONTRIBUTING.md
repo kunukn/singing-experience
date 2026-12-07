@@ -2,25 +2,25 @@
 
 Thank you for your interest in contributing! This project only accepts bug fixes.
 
-## What We Accept
+## What Is Accepted
 
 ### Bug Fixes
 
-If you've found a bug — broken behavior, a crash, incorrect pitch detection, UI glitches, accessibility issues — we welcome a fix.
+If you've found a bug — broken behavior, a crash, incorrect pitch detection, UI glitches, accessibility issues — a fix is welcome.
 
-## What We Do Not Accept
+## What Is Not Accepted
 
 Anything that isn't a bug fix: new features, pages or game modes, enhancements to existing features, refactors, and redesigns. PRs like these will be closed — fork the project instead.
 
 ## Fork It!
 
-Have an idea for a new feature, game, or a different take on the app? **Fork the project and build it there** — that's what we encourage.
+Have an idea for a new feature, game, or a different take on the app? **Fork the project and build it there** — that's the encouraged path.
 
 This project is licensed under [0BSD](LICENSE) — essentially "do what you want, but don't blame me." No permission, credit, or upstream approval is needed: fork it, change anything, ship it under your own name. Make it your own!
 
 ## Before You Submit
 
-1. Open a [bug report](https://github.com/kunukn/singing-experience/issues/new/choose) first — this lets us confirm it's a bug and avoids wasted effort on PRs that won't be merged.
+1. Open a [bug report](https://github.com/kunukn/singing-experience/issues/new/choose) first — this confirms it's a bug and avoids wasted effort on PRs that won't be merged.
 2. Follow the existing code style and conventions (see `AGENTS.md` for details).
 3. Use [Conventional Commits](https://www.conventionalcommits.org/) for your commit messages (usually `fix:`, plus `test:` for a regression test). A `commit-msg` hook runs commitlint and rejects messages that don't follow the format.
 4. Run `npm run check` to verify your changes don't introduce errors. (Pre-commit auto-formats staged files and lints staged `src` files; pre-push runs `check` automatically. Lint allows zero warnings in both.)
