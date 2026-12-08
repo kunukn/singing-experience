@@ -3,6 +3,7 @@ import { useStableSungLabel } from '@/components/grace-kelly/useStableSungLabel'
 import type { ClefKey } from '@/components/notes/notesConstants'
 import type { PianoPreviewLaneId } from '@/components/piano/pianoPreview'
 import type { DuetLane } from '@/composables/useDuetPitchDetection'
+import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import {
   frequencyToMidi,
   midiToNoteLabel,
@@ -108,6 +109,19 @@ const isRealIdlePreviewEnabled = computed({
   },
 })
 
+/* A voice take closes the idle mic, as the recording mic takes over. Playback
+ * and a piano take open no mic, so the idle one stays open and is only not
+ * drawn from: closing it there stalls the sound a second later
+ * (docs/research/echo-cancelled-mic-stalls-audio-2026-12-08.md). iOS still
+ * closes it, or the melody would play at call level. */
+const isIdleMicClosed = computed(() => {
+  if (isTaking.value && !isPianoInput.value) return true
+
+  return (
+    (isTaking.value || isPlaybackRunning.value) && isPlaybackQuietWhileMicOpen()
+  )
+})
+
 const {
   previewMidi: idlePreviewMidi,
   previewFrequency: idlePreviewFrequency,
@@ -118,7 +132,7 @@ const {
   micPermission,
   triggerDeafPeriod,
 } = useIdlePreview({
-  isGameActive: computed(() => isTaking.value || isPlaybackRunning.value),
+  isGameActive: isIdleMicClosed,
   isEnabled: isRealIdlePreviewEnabled,
 })
 

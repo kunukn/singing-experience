@@ -8,7 +8,7 @@ The stall is heard as a hiccup: a held note sounds as if it is played twice, and
 
 Sing the Keys had this on every ♪ preview and every scored run while "See my voice" was on, because the idle mic (echo-cancelled) closed when the run started. The fix is to leave that mic open through the run.
 
-Of the other programs, Notes → Listen had the same audible stall and has the same fix. See "Other Programs".
+Of the other programs, Notes → Listen and Melody Writer (playback and piano takes) had the same audible stall and have the same fix. See "Other Programs".
 
 All measurements were made on 2026-12-08.
 
@@ -99,8 +99,9 @@ What this shows:
 - **SingFly and Grace Kelly "Sing live" use a raw mic**, so the idle mic closing leaves no echo-cancelled stream. They stall, but they were silent at that moment.
 - **Grace Kelly is safe by accident.** The "Sing live" tab's idle mic stays open while the other tabs play, so the page never drops to no echo-cancelled mic.
 - **With "See my voice" off**, a game's own mic is the first echo-cancelled stream, so the stall comes right at Start and pushes the first tone 0.3 to 0.5 s later.
+- **Melody Writer had the same bug in two places.** Playback and a take with piano input open no mic, so the idle mic closing left none: playback stalled 247 and 324 ms one second in, with sound, and a piano take stalled 307 ms during its count-in. `MelodyWriterDisplay.vue` now keeps the idle mic open for both; after that change two playbacks and a piano take had no stall above 46 ms. A voice take still closes it, as the recording mic takes over, and stays clean.
 
-Not measured: Melody Writer playback, which closes the idle mic with no mic taking over, as Notes does; Song Analyser, whose recording mic is raw; Pitch Detector, Scale Detector, Tuner, Tone Detector, Piano, Guitar and Ukulele.
+Not measured: Song Analyser, whose recording mic is raw; Pitch Detector, Scale Detector, Tuner, Tone Detector, Piano, Guitar and Ukulele.
 
 ## How to Measure It
 
