@@ -175,6 +175,9 @@ const blocks = computed(() =>
     return {
       note,
       hasRoomForCheck: height >= CHECK_MIN_BLOCK_HEIGHT_PX,
+      /* A block too short for the mark is barely taller than its label, so the
+       * label sits in the middle rather than on the bottom edge. */
+      isLabelCentered: height < CHECK_MIN_BLOCK_HEIGHT_PX,
       label: midiToNoteLabel(note.midi, {
         showOctave: false,
         preferFlats: props.accidentalStyle === 'flat',
@@ -448,8 +451,9 @@ const sungLineColorStyle = computed(() => {
       <div
         v-for="block in blocks"
         :key="block.note.index"
-        class="absolute flex flex-col items-center justify-end rounded-md pb-0.5 text-sm leading-none font-semibold select-none"
+        class="absolute flex flex-col items-center rounded-md text-sm leading-none font-semibold select-none"
         :class="[
+          block.isLabelCentered ? 'justify-center' : 'justify-end pb-0.5',
           STATUS_CLASS[statusOf(block.note)],
           isPlaying && statusOf(block.note) === 'correct' && 'lane-block-pop',
           areBlocksPressable &&
@@ -468,7 +472,15 @@ const sungLineColorStyle = computed(() => {
         >
           ✓
         </span>
-        {{ block.label }}
+        <!-- Trimmed to the capitals when centred: leading-none still keeps
+             the descender space below them, which sets the name visibly high
+             in a short block. Browsers without text-box centre the box. -->
+        <span
+          :class="
+            block.isLabelCentered && '[text-box:trim-both_cap_alphabetic]'
+          "
+          >{{ block.label }}</span
+        >
         <SingTheKeysHitBeam
           v-if="hitBeam?.noteIndex === block.note.index"
           :hitLineOffsetPx="hitBeam.hitLineOffsetPx"
