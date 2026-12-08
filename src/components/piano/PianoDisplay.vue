@@ -130,6 +130,13 @@ const TARGET_WASH_CLASS: Record<'active' | 'correct', string> = {
   correct: 'bg-(--pitch-clean)/60',
 }
 
+/* The same hues, stronger: at the white keys' opacity the wash only tinted a
+ * near-black key a dark navy, hard to tell from its neighbours. */
+const BLACK_TARGET_WASH_CLASS: Record<'active' | 'correct', string> = {
+  active: 'bg-(--p-blue-400)/75',
+  correct: 'bg-(--pitch-clean)/85',
+}
+
 /* The same switch the pitch detector's chart ribbon reads, so one toggle drives
  * the bars on every board. */
 const { isVoiceTypeRibbonVisible } = useVoiceTypeRibbon()
@@ -708,7 +715,7 @@ const PREVIEW_LABEL_ROW_HEIGHT = 12
             <span
               v-if="targetState(key)"
               class="pointer-events-none absolute inset-0 rounded-b-md"
-              :class="TARGET_WASH_CLASS[targetState(key)!]"
+              :class="BLACK_TARGET_WASH_CLASS[targetState(key)!]"
               aria-hidden="true"
             />
 
