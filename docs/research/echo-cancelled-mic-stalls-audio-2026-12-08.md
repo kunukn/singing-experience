@@ -8,6 +8,8 @@ The stall is heard as a hiccup: a held note sounds as if it is played twice, and
 
 Sing the Keys had this on every ♪ preview and every scored run while "See my voice" was on, because the idle mic (echo-cancelled) closed when the run started. The fix is to leave that mic open through the run.
 
+Of the other programs, Notes → Listen has the same audible stall and is not fixed. See "Other Programs".
+
 All measurements were made on 2026-12-08.
 
 ---
@@ -31,6 +33,17 @@ Measured on a page with nothing but an `AudioContext` playing a quiet oscillator
 | Echo-cancelled mic: close                                     | About 230 ms, 1.0 s later |
 | A second `AudioContext`: open, then close                     | None                      |
 | Raw mic opened and closed while an echo-cancelled mic is open | None                      |
+
+A second round, with one echo-cancelled mic already open, shows it is the **first** such stream opening and the **last** one closing that stall the output:
+
+| Operation, with one echo-cancelled mic already open               | Stall of the audio output |
+| ----------------------------------------------------------------- | ------------------------- |
+| Open and close a second echo-cancelled mic                        | None                      |
+| Open a second one, then close the first at once (a game starting) | None                      |
+| Close one, then open another 200 ms later (a game stopping)       | None                      |
+| Open and close a mic with default constraints (`audio: true`)     | None                      |
+
+So a stall needs the page to go from no echo-cancelled mic to one, or to stay at none for about a second after the last one closed.
 
 Why the system does this is not established. The pattern fits the output device being reconfigured when an echo-cancelled capture starts or ends.
 
@@ -63,6 +76,32 @@ Measured in the app with "See my voice" on, five runs each:
 
 Both columns were measured on the Bluetooth output.
 
+## Other Programs
+
+Measured in the same browser and on the same Bluetooth output, one start and stop each. "With sound" means the app's own output was above silence during the stall.
+
+| Program and action                                    | "See my voice" | Stall                                          | With sound |
+| ----------------------------------------------------- | -------------- | ---------------------------------------------- | ---------- |
+| Notes, Listen: Start                                  | On             | 477 ms, 1.0 s after Start; 509 ms at the end   | Yes        |
+| SingFly: Start                                        | On             | 334 ms, 1.0 s after Start                      | No         |
+| Grace Kelly, Sing live: Sing                          | On             | 257 ms at Stop                                 | No         |
+| Note Rush: Start, then Stop                           | On             | 312 ms, 1.0 s after Stop                       | No         |
+| Do Re Mi, Sing Tone, Warm-up, Circle of Fifths: Start | On             | 30–85 ms at the hand-over                      | No         |
+| Grace Kelly: Sing along, Harmony, Harmony chart, ♪    | On             | None above 45 ms                               | No         |
+| Sing Tone, Warm-up, Circle of Fifths: Start           | Off            | 210–400 ms at once; the first tone starts late | No         |
+| Do Re Mi, Note Rush, Voice Range Finder: Start        | Off            | 260–310 ms at once                             | No         |
+| The same six games: Stop                              | Off            | 280–340 ms, 1.0 s after Stop                   | No         |
+
+What this shows:
+
+- **Notes, Listen has the same bug as Sing the Keys had.** The idle mic closes when the melody starts and no other mic takes over.
+- **Games whose own mic is echo-cancelled hand over cleanly**, as the second table above predicts.
+- **SingFly and Grace Kelly "Sing live" use a raw mic**, so the idle mic closing leaves no echo-cancelled stream. They stall, but they were silent at that moment.
+- **Grace Kelly is safe by accident.** The "Sing live" tab's idle mic stays open while the other tabs play, so the page never drops to no echo-cancelled mic.
+- **With "See my voice" off**, a game's own mic is the first echo-cancelled stream, so the stall comes right at Start and pushes the first tone 0.3 to 0.5 s later.
+
+Not measured: Melody Writer playback, which closes the idle mic with no mic taking over, as Notes does; Song Analyser, whose recording mic is raw; Pitch Detector, Scale Detector, Tuner, Tone Detector, Piano, Guitar and Ukulele.
+
 ## How to Measure It
 
 Chrome's underrun counter (`AudioContext.playbackStats`) does not count these stalls, and a tap on the page's own output sees a perfect stream: the device stops asking for audio, so no sample is lost. Comparing the audio clock with the wall clock shows it:
@@ -82,15 +121,17 @@ Any `AudioContext` on the page shows the stall, not only the one that is playing
 
 ## Rules of Thumb
 
-- Do not open or close an echo-cancelled mic while sound is playing, or within about a second before it plays.
+- Do not let a page go from one echo-cancelled mic to none, or from none to one, while sound is playing or within about a second before it plays.
 - Prefer keeping such a mic open and ignoring its output over closing it.
-- A raw mic can be opened and closed at any time.
+- Handing over from one echo-cancelled mic to another is safe when the two overlap or the gap is short.
+- A raw mic can be opened and closed at any time, but it does not count as a mic taking over.
 - The first test for a hiccup like this is to turn the mic feature off and listen again.
 
 ## Open Questions
 
 - The fix is not measured on the built-in speakers, and not tested on an iPhone or iPad.
 - Safari and Firefox are not tested, on any platform.
-- Other programs that use `useIdlePreview` and play sound may have the same stall. None was checked.
+- The programs listed as not measured under "Other Programs".
+- Whether a game that ends on its own plays a sound about a second after its mic closes, which would land on the stall.
 - Whether an open echo-cancelled stream changes what a raw stream records beside it is not settled. The raw stream keeps its own settings and is not gated, but room noise varied too much to compare levels.
 - Turning "See my voice" off during a run still closes the mic, so it would still stall a second later.
