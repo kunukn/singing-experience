@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import { frequencyToNote } from '@/utils/noteUtils'
 
 import { createUploadedTake, type UploadErrorKey } from './uploadedTake'
@@ -11,6 +12,9 @@ const { isPreviewEnabled } = useSettings()
 
 const isTakeRestored = ref(false)
 const isPreparingToRecord = ref(false)
+/* Set as recording starts: whether the preview's mic stays as it is through the
+ * take, see handleRecord. */
+const isPreviewMicKeptThroughTake = ref(false)
 const isOpeningFile = ref(false)
 const uploadErrorKey = ref<UploadErrorKey | null>(null)
 
@@ -22,13 +26,14 @@ void takeStore.restore().finally(() => {
  * level, and the mic would hear the playback. Waiting for the restore stops the
  * mic opening for a moment before a saved take arrives. */
 const { previewFrequency, previewMidi } = useIdlePreview({
-  isGameActive: computed(
-    () =>
-      !isTakeRestored.value ||
-      isPreparingToRecord.value ||
-      recorder.status.value !== 'idle' ||
-      takeStore.take !== null,
-  ),
+  isGameActive: computed(() => {
+    if (!isTakeRestored.value || takeStore.take !== null) return true
+
+    const isRecording =
+      isPreparingToRecord.value || recorder.status.value !== 'idle'
+
+    return isRecording && !isPreviewMicKeptThroughTake.value
+  }),
   isEnabled: isPreviewEnabled,
 })
 
@@ -42,13 +47,25 @@ const previewNote = computed(() =>
  * Recording again replaces the take without asking: most takes are quick tries
  * that nobody means to keep.
  *
- * The preview's mic closes before the recorder's opens. Closing it while the
- * recorder's is still pending would leave no live stream, which moves iOS to the
- * 'playback' session and cuts capture. Closing it after would overlap two streams
- * with different constraints, and any resulting mute ends the take.
+ * On iOS the preview's mic closes before the recorder's opens. Closing it while
+ * the recorder's is still pending would leave no live stream, which moves iOS to
+ * the 'playback' session and cuts capture. Closing it after would overlap two
+ * streams with different constraints, and any resulting mute ends the take.
+ *
+ * Elsewhere the preview's mic stays as it is through the take, open or closed.
+ * It is echo-cancelled, and the recorder's is raw: closing it as recording
+ * starts stalled the capture a second in, and 40–115 ms of the take were lost;
+ * opening one stalls it at once
+ * (docs/research/echo-cancelled-mic-stalls-audio-2026-12-08.md). Chrome on macOS
+ * fires no mute for the overlap, and nothing plays to cancel, so the take is
+ * the same.
  */
 async function handleRecord() {
   uploadErrorKey.value = null
+  isPreviewMicKeptThroughTake.value =
+    !isPlaybackQuietWhileMicOpen() &&
+    isTakeRestored.value &&
+    takeStore.take === null
   takeStore.clear()
   isPreparingToRecord.value = true
   await nextTick()

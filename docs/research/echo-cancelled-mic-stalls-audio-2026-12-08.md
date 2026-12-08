@@ -8,7 +8,7 @@ The stall is heard as a hiccup: a held note sounds as if it is played twice, and
 
 Sing the Keys had this on every ♪ preview and every scored run while "See my voice" was on, because the idle mic (echo-cancelled) closed when the run started. The fix is to leave that mic open through the run.
 
-Of the other programs, Notes → Listen and Melody Writer (playback and piano takes) had the same audible stall and have the same fix. SingFly plays no sound, but a stall also stops the mic input, so its bird stopped hearing the singer one second into each round; it has the same fix. See "Other Programs".
+Of the other programs, Notes → Listen and Melody Writer (playback and piano takes) had the same audible stall and have the same fix. SingFly plays no sound, but a stall also stops the mic input, so its bird stopped hearing the singer one second into each round; it has the same fix. Song Analyser lost 40–115 ms of a take one second in, for the same reason, and now leaves the idle mic as it is while recording. See "Other Programs".
 
 All measurements were made on 2026-12-08.
 
@@ -105,7 +105,13 @@ What this shows:
 - **With "See my voice" off**, a game's own mic is the first echo-cancelled stream, so the stall comes right at Start and pushes the first tone 0.3 to 0.5 s later. It is left as it is. The stall starts the moment `getUserMedia` resolves (within 2 ms, in four tries on a bare page), so it lands before any sound and before the singer is asked to sing. Sequence highlights are drawn from the audio clock (`scheduleDraw`), so they stay in step with the late tones. The only cost is a slower Start. Keeping a mic open is no fix here, because the singer turned the mic off, and waiting the stall out before the game starts would cost the same time.
 - **Melody Writer had the same bug in two places.** Playback and a take with piano input open no mic, so the idle mic closing left none: playback stalled 247 and 324 ms one second in, with sound, and a piano take stalled 307 ms during its count-in. `MelodyWriterDisplay.vue` now keeps the idle mic open for both; after that change two playbacks and a piano take had no stall above 46 ms. A voice take still closes it, as the recording mic takes over, and stays clean.
 
-Not measured: Song Analyser, whose recording mic is raw; Pitch Detector, Scale Detector, Tuner, Tone Detector, Piano, Guitar and Ukulele.
+- **Song Analyser lost part of the take.** Its recorder captures a raw mic through an AudioWorklet, and the idle mic closed as recording started. With no take shown, the stall came 1.0 s into the recording (96 and 97 ms), and the take came out 115 and 43 ms shorter than the time it ran. `SongAnalyserPage.vue` now leaves the idle mic as it is through a take, open or closed: opening it at Record would stall at once. Since that change, three takes, one of them "Record again", had no stall and lost nothing, and each ended as the singer stopped it, not on a mute. The stall now comes 1.0 s after Stop, when the take appears and the idle mic closes; nothing plays then unless the take is played back within that second.
+
+Checked in the code, not measured:
+
+- **Piano and Guitar** never close the idle mic, and **Ukulele** opens none.
+- **Pitch Detector and Scale Detector** listen on an echo-cancelled mic of their own, so it takes over from the idle one. A playing sequence only hides the preview.
+- **Tuner and Tone Detector** have no idle mic. Their own echo-cancelled mic opens at Start, which is the "See my voice" off case above.
 
 ## How to Measure It
 
@@ -136,7 +142,7 @@ Any `AudioContext` on the page shows the stall, not only the one that is playing
 
 - The fix is not measured on the built-in speakers, and not tested on an iPhone or iPad.
 - Safari and Firefox are not tested, on any platform.
-- The programs listed as not measured under "Other Programs".
+- The programs checked only in the code, under "Other Programs".
 - Whether a game that ends on its own plays a sound about a second after its mic closes, which would land on the stall.
-- Whether an open echo-cancelled stream changes what a raw stream records beside it is not settled. The raw stream keeps its own settings and is not gated, but room noise varied too much to compare levels.
+- Whether an open echo-cancelled stream changes what a raw stream records beside it is not fully settled. The raw stream keeps its own settings and is not gated. In four alternations each way its noise floor was −60 to −70 dB with the echo-cancelled stream closed and −64 to −71 dB with it open, with the same shape across four bands. Nothing plays while the Song Analyser records, so echo cancellation has nothing to remove. A sung note was not compared.
 - Turning "See my voice" off during a run still closes the mic, so it would still stall a second later.

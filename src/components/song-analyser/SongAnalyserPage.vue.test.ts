@@ -12,6 +12,12 @@ const mocks = vi.hoisted(() => ({
   start: vi.fn(),
   status: null as unknown,
   createUploadedTake: vi.fn(),
+  isPlaybackQuietWhileMicOpen: false,
+}))
+
+vi.mock('@/utils/microphoneStream', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/utils/microphoneStream')>()),
+  isPlaybackQuietWhileMicOpen: () => mocks.isPlaybackQuietWhileMicOpen,
 }))
 
 vi.mock('@/composables/useIdlePreview', () => ({
@@ -70,6 +76,7 @@ beforeEach(() => {
   setActivePinia(createPinia())
   mocks.start.mockReset()
   mocks.createUploadedTake.mockReset()
+  mocks.isPlaybackQuietWhileMicOpen = false
 })
 
 describe('SongAnalyserPage preview', () => {
@@ -92,19 +99,54 @@ describe('SongAnalyserPage preview', () => {
     expect(isGameActive()).toBe(true)
   })
 
-  test('should close the preview before the recorder opens its mic', async () => {
-    let wasPreviewClosedAtStart = false
+  async function recordAndReadPreviewClosed(options: { hasTake: boolean }) {
+    let wasPreviewClosedAtStart: boolean | null = null
     mocks.start.mockImplementation(async () => {
       wasPreviewClosedAtStart = isGameActive()
+      ;(mocks.status as Ref<RecorderStatus>).value = 'recording'
     })
     const wrapper = mountPage()
     await flushPromises()
+    if (options.hasTake) useVoiceTakeStore().setTake(TAKE)
 
     wrapper.getComponent(SongAnalyserDisplay).vm.$emit('record')
     await flushPromises()
 
     expect(mocks.start).toHaveBeenCalledOnce()
-    expect(wasPreviewClosedAtStart).toBe(true)
+
+    return {
+      wasPreviewClosedAtStart,
+      isPreviewClosedWhileRecording: isGameActive(),
+    }
+  }
+
+  test('should close the preview before the recorder opens its mic on iOS', async () => {
+    mocks.isPlaybackQuietWhileMicOpen = true
+
+    const result = await recordAndReadPreviewClosed({ hasTake: false })
+
+    expect(result).toEqual({
+      wasPreviewClosedAtStart: true,
+      isPreviewClosedWhileRecording: true,
+    })
+  })
+
+  test('should keep an open preview open through the take elsewhere', async () => {
+    const result = await recordAndReadPreviewClosed({ hasTake: false })
+
+    expect(result).toEqual({
+      wasPreviewClosedAtStart: false,
+      isPreviewClosedWhileRecording: false,
+    })
+  })
+
+  test('should keep a closed preview closed through the take elsewhere', async () => {
+    const result = await recordAndReadPreviewClosed({ hasTake: true })
+
+    expect(result).toEqual({
+      wasPreviewClosedAtStart: true,
+      isPreviewClosedWhileRecording: true,
+    })
   })
 
   test('should bring the preview back when recording fails to start', async () => {
