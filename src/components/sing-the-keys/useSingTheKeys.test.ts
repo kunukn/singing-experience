@@ -70,6 +70,18 @@ function createGame(
   return { engine, game, nowS, isMetronomeEnabled }
 }
 
+/* Moves the audio clock and the timers forward together in 50 ms frames,
+ * inside the guide's look-ahead, so every note is queued on time as it would
+ * be in a browser. The mock's scheduleDraw fires on the timers. */
+async function stepClockTo(nowS: { value: number }, targetS: number) {
+  while (nowS.value < targetS) {
+    const stepS = Math.min(0.05, targetS - nowS.value)
+    nowS.value += stepS
+    vi.advanceTimersByTime(stepS * 1000)
+    await nextTick()
+  }
+}
+
 function startParams(isMelodyGuideEnabled = true) {
   return {
     song,
@@ -90,9 +102,13 @@ describe('useSingTheKeys', () => {
   })
 
   test('should schedule one guide tone per note when the guide is on', async () => {
-    const { engine, game } = createGame()
+    const { engine, game, nowS } = createGame()
 
     await game.start(startParams(true))
+    /* Queued a frame at a time, so nothing yet during the lead-in. */
+    expect(engine.playToneAt).not.toHaveBeenCalled()
+
+    await stepClockTo(nowS, SONG_START_S + 2.4)
 
     expect(engine.playToneAt).toHaveBeenCalledTimes(3)
     expect(engine.playToneAt).toHaveBeenNthCalledWith(
@@ -110,11 +126,46 @@ describe('useSingTheKeys', () => {
   })
 
   test('should stay silent when the guide is off', async () => {
-    const { engine, game } = createGame()
+    const { engine, game, nowS } = createGame()
 
     await game.start(startParams(false))
+    await stepClockTo(nowS, SONG_START_S + 2.4)
 
     expect(engine.playToneAt).not.toHaveBeenCalled()
+  })
+
+  test('should play the notes after a mid-song sound change in the new sound', async () => {
+    const { engine, game, nowS } = createGame()
+    const modes: string[] = []
+    vi.mocked(engine.playToneAt).mockImplementation(() => {
+      modes.push(engine.toneMode.value)
+    })
+
+    await game.start(startParams(true))
+    /* Into the first note (0–600 ms), before the second is queued. */
+    await stepClockTo(nowS, SONG_START_S + 0.3)
+    engine.setToneMode('flute')
+    await stepClockTo(nowS, SONG_START_S + 2.4)
+
+    expect(modes).toEqual(['keyboard', 'flute', 'flute'])
+  })
+
+  test('should skip guide notes the clock has already passed', async () => {
+    const { engine, game, nowS } = createGame()
+
+    await game.start(startParams(true))
+    /* A frame that comes only after the first two notes are due, as in a tab
+     * back from the background: only the third (1200 ms) still lies ahead. */
+    nowS.value = SONG_START_S + 1.15
+    vi.advanceTimersByTime(20)
+    await nextTick()
+
+    expect(engine.playToneAt).toHaveBeenCalledTimes(1)
+    expect(engine.playToneAt).toHaveBeenCalledWith(
+      midiToFrequency(64),
+      expect.any(Number),
+      expect.closeTo(SONG_START_S + 1.2, 5),
+    )
   })
 
   test('should start in the lead-in and track the audio clock each frame', async () => {
@@ -224,9 +275,7 @@ describe('useSingTheKeys', () => {
     )
 
     await game.start(startParams())
-    nowS.value = SONG_START_S + 1 + outputLatencyS
-    vi.advanceTimersByTime(20)
-    await nextTick()
+    await stepClockTo(nowS, SONG_START_S + 1 + outputLatencyS)
 
     /* Guide tones are still scheduled on the audio clock; only the clock the
      * lane and scorer read waits for the speaker. */
@@ -238,9 +287,7 @@ describe('useSingTheKeys', () => {
     expect(game.elapsedMs.value).toBeCloseTo(1000, 5)
 
     /* The run ends once the last note has been heard, not rendered. */
-    nowS.value = SONG_START_S + 2.4
-    vi.advanceTimersByTime((SONG_START_S + 2.4) * 1000 + 1)
-    await nextTick()
+    await stepClockTo(nowS, SONG_START_S + 2.4)
 
     expect(game.isDone.value).toBe(false)
   })

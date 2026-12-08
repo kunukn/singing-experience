@@ -30,6 +30,10 @@ const SCHEDULE_AHEAD_S = 0.05
  * heard within a beat. */
 const METRONOME_LOOKAHEAD_S = 0.1
 
+/* The same for the guide notes: short enough that a sound picked mid-song is
+ * heard from the next note or two. */
+const GUIDE_LOOKAHEAD_S = 0.1
+
 /* How long after a metronome tick starts the mic may still hear it: 15 ms of
  * tick, 43 ms more for it to leave the detector's 2048-sample window, and the
  * rest for speaker and mic latency and the room's ring. */
@@ -202,7 +206,42 @@ export function useSingTheKeys(options: Options = {}) {
     }
   }
 
+  /* Whether the current run plays the melody, and the first note it has not
+   * yet looked at. */
+  let isGuideOn = false
+  let nextGuideNoteIndex = 0
+
+  /* Queues every guide note coming due within the look-ahead. Run each frame,
+   * like the metronome, rather than once for the whole song: the engine plays a
+   * note in the sound selected when it was queued, so a sound changed mid-song
+   * is picked up from the next note. A note already behind the clock (a tab
+   * that sat in the background) stays silent rather than sounding late. */
+  function scheduleDueGuideNotes() {
+    if (!isGuideOn) return
+
+    const { notes } = timeline.value
+    const nowS = engine.getNow()
+
+    while (nextGuideNoteIndex < notes.length) {
+      const note = notes[nextGuideNoteIndex]
+      if (!note) break
+
+      const whenS = songStartS + note.startMs / 1000
+      if (whenS > nowS + GUIDE_LOOKAHEAD_S) break
+
+      nextGuideNoteIndex++
+      if (whenS >= nowS) {
+        engine.playToneAt(
+          midiToFrequency(note.midi),
+          (note.durationMs / 1000) * ARTICULATION,
+          whenS,
+        )
+      }
+    }
+  }
+
   function tick() {
+    scheduleDueGuideNotes()
     scheduleDueMetronome()
     updateMetronomeSounding()
     elapsedMs.value = readElapsedMs()
@@ -262,35 +301,32 @@ export function useSingTheKeys(options: Options = {}) {
 
     /* The lane falls on while there is still sound: with the guide on, until
      * the last tone's release has died away; with it off, the singer's own
-     * note ends with the song. */
+     * note ends with the song. Read at the finish, not here: the last note was
+     * queued in whatever sound was selected by then. */
     const lastNote = built.notes.at(-1)
-    const lastToneEndMs =
-      params.isMelodyGuideEnabled && lastNote
-        ? lastNote.startMs +
-          lastNote.durationMs * ARTICULATION +
-          TONE_MODE_RELEASE_S[engine.toneMode.value] * 1000
-        : 0
-    endingPath = {
-      fallEndMs: Math.max(built.totalMs, lastToneEndMs),
-      endingViewMs: laneEndViewMs(built.totalMs, lookaheadMs.value),
+    function endingPathAtFinish() {
+      const lastToneEndMs =
+        params.isMelodyGuideEnabled && lastNote
+          ? lastNote.startMs +
+            lastNote.durationMs * ARTICULATION +
+            TONE_MODE_RELEASE_S[engine.toneMode.value] * 1000
+          : 0
+
+      return {
+        fallEndMs: Math.max(built.totalMs, lastToneEndMs),
+        endingViewMs: laneEndViewMs(built.totalMs, lookaheadMs.value),
+      }
     }
 
     const leadInMs = params.hasLeadIn ? lookaheadMs.value : 0
     songStartS = engine.getNow() + SCHEDULE_AHEAD_S + leadInMs / 1000
     outputLatencyS = engine.getOutputLatency()
 
-    if (params.isMelodyGuideEnabled) {
-      for (const note of built.notes) {
-        engine.playToneAt(
-          midiToFrequency(note.midi),
-          (note.durationMs / 1000) * ARTICULATION,
-          songStartS + note.startMs / 1000,
-        )
-      }
-    }
-
-    /* Here as well as in tick, so a line due at once (the first beat of a run
-     * without lead-in) is not left waiting for the first frame. */
+    /* Here as well as in tick, so a note or line due at once (the start of a
+     * run without lead-in) is not left waiting for the first frame. */
+    isGuideOn = params.isMelodyGuideEnabled
+    nextGuideNoteIndex = 0
+    scheduleDueGuideNotes()
     nextMetronomeLineIndex = 0
     clearMetronomeMask()
     scheduleDueMetronome()
@@ -299,6 +335,7 @@ export function useSingTheKeys(options: Options = {}) {
       () => {
         stopTicking()
         clearMetronomeMask()
+        endingPath = endingPathAtFinish()
         elapsedMs.value = readElapsedMs()
         isShowingEnding.value = true
         send({ type: 'DONE' })
