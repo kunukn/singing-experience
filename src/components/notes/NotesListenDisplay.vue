@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import { frequencyToMidi, midiToNoteLabel } from '@/utils/noteUtils'
 import {
   toneLabelModeToFlags,
@@ -64,21 +65,28 @@ const isRunning = computed(() => isPlaying.value || isPaused.value)
 
 const { isPreviewEnabled } = useSettings()
 
-/* "See your voice" idle preview — listens only while this tab is active AND the
- * timeline is idle, so it never competes with playback here or with the "Sing
- * live" tab's mic on the (still-mounted) hidden panel. */
+/* "See your voice" idle preview — listens only while this tab is active, so it
+ * never competes with the "Sing live" tab's mic on the (still-mounted) hidden
+ * panel. The mic stays open while the timeline plays and is only not drawn
+ * from (see sungMidi): closing it stalls the sound a second into the sequence
+ * (docs/research/echo-cancelled-mic-stalls-audio-2026-12-08.md). iOS still
+ * closes it, or the notes would play at call level. */
 const {
   previewMidi,
   rawFrequency: previewFrequency,
   micPermission,
 } = useIdlePreview({
-  isGameActive: computed(() => isRunning.value || !props.isActive),
+  isGameActive: computed(
+    () => (isRunning.value && isPlaybackQuietWhileMicOpen()) || !props.isActive,
+  ),
   isEnabled: isPreviewEnabled,
 })
 
 /* Continuous MIDI of the previewed pitch (raw, not rounded), for the pitch line's
- * vertical position; null when no clean pitch is detected. */
+ * vertical position; null when no clean pitch is detected, and while the
+ * timeline runs — the mic then hears the notes being played. */
 const sungMidi = computed(() => {
+  if (isRunning.value) return null
   if (previewMidi.value === null || previewFrequency.value === null) return null
 
   return frequencyToMidi(previewFrequency.value)

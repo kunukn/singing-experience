@@ -8,7 +8,7 @@ The stall is heard as a hiccup: a held note sounds as if it is played twice, and
 
 Sing the Keys had this on every ♪ preview and every scored run while "See my voice" was on, because the idle mic (echo-cancelled) closed when the run started. The fix is to leave that mic open through the run.
 
-Of the other programs, Notes → Listen has the same audible stall and is not fixed. See "Other Programs".
+Of the other programs, Notes → Listen had the same audible stall and has the same fix. See "Other Programs".
 
 All measurements were made on 2026-12-08.
 
@@ -94,7 +94,7 @@ Measured in the same browser and on the same Bluetooth output, one start and sto
 
 What this shows:
 
-- **Notes, Listen has the same bug as Sing the Keys had.** The idle mic closes when the melody starts and no other mic takes over.
+- **Notes, Listen had the same bug as Sing the Keys.** The idle mic closed when the melody started and no other mic took over. `NotesListenDisplay.vue` now keeps it open while the sequence plays, and three runs after that change had no stall.
 - **Games whose own mic is echo-cancelled hand over cleanly**, as the second table above predicts.
 - **SingFly and Grace Kelly "Sing live" use a raw mic**, so the idle mic closing leaves no echo-cancelled stream. They stall, but they were silent at that moment.
 - **Grace Kelly is safe by accident.** The "Sing live" tab's idle mic stays open while the other tabs play, so the page never drops to no echo-cancelled mic.
