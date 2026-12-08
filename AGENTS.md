@@ -469,3 +469,4 @@ If `.temp/` does not exist, create it first.
 - ✅ Save screenshot files to `.temp/` (see "Saving Screenshots" above)
 - ✅ E2E specs (`e2e/*.spec.ts`) drive sung flows through the `/_debug/` routes — run `npm run e2e` when you change a flow they cover
 - ✅ Test pages (`*TestPage` / `/_debug/` routes) must simulate all voice input — never the real microphone (see "Test Pages")
+- ✅ Never open or close an echo-cancelled mic (`softRawAudio`, the idle preview's) while sound plays: it stalls the audio output. Keep it open and ignore it instead — see [echo-cancelled-mic-stalls-audio](docs/research/echo-cancelled-mic-stalls-audio-2026-12-08.md)

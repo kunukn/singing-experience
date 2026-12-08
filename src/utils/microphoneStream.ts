@@ -85,6 +85,18 @@ function setAudioSessionType(type: AudioSessionType) {
 }
 
 /**
+ * Whether an open mic turns playback down to call level (see
+ * setAudioSessionType): iOS and iPadOS only. There a mic has to close before a
+ * melody plays. Elsewhere an echo-cancelled mic should stay open while sound
+ * plays: opening or closing one stalls the audio output for tens to hundreds
+ * of milliseconds (at once on opening, a second later on closing). A raw mic
+ * opens and closes without a stall.
+ */
+export function isPlaybackQuietWhileMicOpen(): boolean {
+  return isAffectedPlatform
+}
+
+/**
  * Acquire a microphone stream, first exiting fullscreen on iOS/iPadOS when a
  * permission prompt is genuinely pending (so the prompt can actually render).
  * All app code that needs the mic must go through this — never call

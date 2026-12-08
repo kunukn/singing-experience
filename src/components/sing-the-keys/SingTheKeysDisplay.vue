@@ -3,6 +3,7 @@ import type { PianoPreviewLaneId } from '@/components/piano/pianoPreview'
 import type { DuetLane } from '@/composables/useDuetPitchDetection'
 import type { RecordResult } from '@/stores/useHighScoreStore'
 import type { NoteInfo } from '@/utils/noteUtils'
+import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import {
   frequencyToMidi,
   midiToFrequency,
@@ -299,7 +300,7 @@ const tuning = useSongTuning({
 const { isTuning } = tuning
 
 /* "See your voice" — the live pitch while idle, so the singer can find the
- * first key before pressing Start. Listens only while no run is playing, the
+ * first key before pressing Start. Drawn only while no run is playing, the
  * same split as Grace Kelly "Sing live": during a run the scoring mic draws the
  * line, and in a ♪ preview nothing does. The setter keeps the shared setting
  * writable, so useIdlePreview can flip it off when permission is denied; the
@@ -313,6 +314,16 @@ const isRealIdlePreviewEnabled = computed({
   },
 })
 
+/* The idle mic stays open through a run, scored or ♪ preview, and is only not
+ * drawn from (see isIdleSource). It is echo-cancelled, and opening or closing
+ * such a stream stalls the sound output: at once on opening, a second later on
+ * closing — heard as a note played twice, seen as a hitch in the lane. The
+ * run's raw mic opens and closes beside it without a stall. iOS still closes
+ * it for the run, or a preview's melody would play at call level. */
+const isIdleMicClosed = computed(
+  () => isPlaying.value && isPlaybackQuietWhileMicOpen(),
+)
+
 const {
   rawFrequency: idleFrequency,
   rawNoteInfo: idleNoteInfo,
@@ -320,7 +331,7 @@ const {
   isPreviewListening: isIdleListening,
   micPermission,
 } = useIdlePreview({
-  isGameActive: isPlaying,
+  isGameActive: isIdleMicClosed,
   isEnabled: isRealIdlePreviewEnabled,
 })
 
@@ -431,7 +442,7 @@ const previewLanes = computed<Array<DuetLane & { laneId: PianoPreviewLaneId }>>(
 
 /* A scored run opens the mic first, so a permission prompt never eats the
  * lead-in, then launches the timeline without the melody. A preview plays it
- * and keeps the mic closed: with the speaker playing, the detected line whips
+ * and draws no voice line: with the speaker playing, the detected line whips
  * between the melody, the voice and their echo and only confuses — and
  * nothing is scored. It also skips the lead-in: that is get-ready time for a
  * singer, and a listener wants the melody at once. */
