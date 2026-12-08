@@ -8,7 +8,7 @@ The stall is heard as a hiccup: a held note sounds as if it is played twice, and
 
 Sing the Keys had this on every ♪ preview and every scored run while "See my voice" was on, because the idle mic (echo-cancelled) closed when the run started. The fix is to leave that mic open through the run.
 
-Of the other programs, Notes → Listen and Melody Writer (playback and piano takes) had the same audible stall and have the same fix. See "Other Programs".
+Of the other programs, Notes → Listen and Melody Writer (playback and piano takes) had the same audible stall and have the same fix. SingFly plays no sound, but a stall also stops the mic input, so its bird stopped hearing the singer one second into each round; it has the same fix. See "Other Programs".
 
 All measurements were made on 2026-12-08.
 
@@ -46,6 +46,8 @@ A second round, with one echo-cancelled mic already open, shows it is the **firs
 So a stall needs the page to go from no echo-cancelled mic to one, or to stay at none for about a second after the last one closed.
 
 Why the system does this is not established. The pattern fits the output device being reconfigured when an echo-cancelled capture starts or ends.
+
+A stall stops the input as well as the output. An `AnalyserNode` fed by a raw mic, as in `usePitchDetection`, returned the same samples for as long as the clock was frozen (153 ms and 200 ms in one test), so pitch detection on any mic hears nothing during a stall.
 
 The stall was longer on the Bluetooth output (150–380 ms in the app) than in the recordings made on the built-in speakers (33 ms and roughly 60–80 ms).
 
@@ -97,6 +99,8 @@ What this shows:
 - **Notes, Listen had the same bug as Sing the Keys.** The idle mic closed when the melody started and no other mic took over. `NotesListenDisplay.vue` now keeps it open while the sequence plays, and three runs after that change had no stall.
 - **Games whose own mic is echo-cancelled hand over cleanly**, as the second table above predicts.
 - **SingFly and Grace Kelly "Sing live" use a raw mic**, so the idle mic closing leaves no echo-cancelled stream. They stall, but they were silent at that moment.
+- **SingFly still lost input.** Its stall came one second into the round, and its pitch detection heard nothing for that long, so the bird ignored the singer. `SingFlyDisplay.vue` now keeps the idle mic open through a round; three rounds after that change, two started with Start and one with Play Again, had no stall.
+- **Grace Kelly "Sing live" stalls at Stop**, after the round, so it loses no input that counts.
 - **Grace Kelly is safe by accident.** The "Sing live" tab's idle mic stays open while the other tabs play, so the page never drops to no echo-cancelled mic.
 - **With "See my voice" off**, a game's own mic is the first echo-cancelled stream, so the stall comes right at Start and pushes the first tone 0.3 to 0.5 s later.
 - **Melody Writer had the same bug in two places.** Playback and a take with piano input open no mic, so the idle mic closing left none: playback stalled 247 and 324 ms one second in, with sound, and a piano take stalled 307 ms during its count-in. `MelodyWriterDisplay.vue` now keeps the idle mic open for both; after that change two playbacks and a piano take had no stall above 46 ms. A voice take still closes it, as the recording mic takes over, and stays clean.
@@ -122,7 +126,7 @@ Any `AudioContext` on the page shows the stall, not only the one that is playing
 
 ## Rules of Thumb
 
-- Do not let a page go from one echo-cancelled mic to none, or from none to one, while sound is playing or within about a second before it plays.
+- Do not let a page go from one echo-cancelled mic to none, or from none to one, while sound is playing or a mic is being scored, or within about a second before either starts.
 - Prefer keeping such a mic open and ignoring its output over closing it.
 - Handing over from one echo-cancelled mic to another is safe when the two overlap or the gap is short.
 - A raw mic can be opened and closed at any time, but it does not count as a mic taking over.

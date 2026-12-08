@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useDocumentVisibility } from '@vueuse/core'
+import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import { VOICE_RANGES } from '@/constants/voiceRanges'
 import type { RecordResult } from '@/stores/useHighScoreStore'
 import type { NoteInfo } from '@/utils/noteUtils'
@@ -234,7 +235,16 @@ const canvasNowOverride = computed(() =>
     : null,
 )
 
-const isGameActive = computed(() => !isIdle.value)
+/* The idle mic stays open through a round and is only not drawn from: the
+ * chart reads it on the idle screen alone (see chartPitch). It is
+ * echo-cancelled, and the round's own mic is raw, so closing it left the page
+ * with none — and a second later every AudioContext stalls, the round's
+ * analyser included: the bird went deaf for up to a third of a second
+ * (docs/research/echo-cancelled-mic-stalls-audio-2026-12-08.md). iOS still
+ * closes it, as an open mic there plays sound at call level. */
+const isIdleMicClosed = computed(
+  () => !isIdle.value && isPlaybackQuietWhileMicOpen(),
+)
 
 const { recordScore } = useHighScoreStore()
 const recordResult = ref<RecordResult | null>(null)
@@ -323,7 +333,7 @@ const {
   rawNoteInfo: idleRawNoteInfo,
   rawIsClean: idleRawIsClean,
 } = useIdlePreview({
-  isGameActive,
+  isGameActive: isIdleMicClosed,
   isEnabled: idlePreviewEnabled,
 })
 
