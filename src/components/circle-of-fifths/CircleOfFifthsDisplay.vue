@@ -278,7 +278,7 @@ const isStartNoteHit = computed(
     screen.value === 'walkIdle' && previewMidi.value === walkStartMidi.value,
 )
 
-/* The 🎤 line on the start screens, shown only while the preview is on */
+/* The mic line on the start screens, shown only while the preview is on */
 const isIdleSungNoteVisible = computed(
   () =>
     isIdle.value &&

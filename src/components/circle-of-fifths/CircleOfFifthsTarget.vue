@@ -66,7 +66,7 @@ const { t } = useI18n()
     </span>
 
     <!-- Always laid out so its height is reserved: fading in and out never
-      moves the 🎤 line below -->
+      moves the mic line below -->
     <span
       class="text-[3.6cqi] whitespace-nowrap text-(--p-text-muted-color) transition-opacity duration-300 motion-reduce:transition-none"
       :class="isChordRinging ? 'opacity-100' : 'opacity-0'"

@@ -176,6 +176,7 @@ declare module 'vue' {
     ProgramTunerIcon: typeof import('./components/icons/program/ProgramTunerIcon.vue')['default']
     ProgramVoiceRangeFinderIcon: typeof import('./components/icons/program/ProgramVoiceRangeFinderIcon.vue')['default']
     ProgramWarmUpIcon: typeof import('./components/icons/program/ProgramWarmUpIcon.vue')['default']
+    RecommendedStar: typeof import('./components/generic/RecommendedStar.vue')['default']
     RecordsButton: typeof import('./components/generic/RecordsButton.vue')['default']
     RecordsPage: typeof import('./components/records/RecordsPage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

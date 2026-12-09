@@ -6,7 +6,7 @@ import { START_TONE_GROUPS, type StartToneGroup } from '@/utils/noteUtils'
  * START_TONE_GROUPS (G4 down to G2, grouped by voice tier); the value is the
  * semitone offset from C3, so the caller's tonic MIDI is C3_MIDI + startOffset. */
 type Props = {
-  /* The option marked with a ⭐ — the caller's recommended default. */
+  /* The option marked with a star — the caller's recommended default. */
   defaultOffset?: number
   disabled?: boolean
   /* A wider or narrower list than the shared one — warm-up reaches down to E2. */
@@ -55,15 +55,18 @@ const { t } = useI18n()
           <span class="block min-w-8">
             {{ option.label }}
           </span>
-          <span v-if="option.offset === props.defaultOffset" class="ms-1"
-            >⭐</span
-          >
+          <RecommendedStar
+            v-if="option.offset === props.defaultOffset"
+            class="ms-1.5"
+          />
         </div>
       </div>
     </template>
     <template #footer>
       <div class="p-3 text-xs text-(--p-text-muted-color)">
-        {{ t('doReMi.pickToneFooter') }}
+        <i18n-t keypath="doReMi.pickToneFooter" tag="span" scope="global">
+          <template #star><RecommendedStar /></template>
+        </i18n-t>
       </div>
     </template>
   </PrimeSelect>

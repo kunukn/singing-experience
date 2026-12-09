@@ -26,7 +26,7 @@ if (!isSongId(songId.value)) songId.value = DEFAULT_SONG_ID
 /* Its own key, not Do-Re-Mi's syng.startOffset: a song sits by the middle of
  * its range, not on its tonic. The key name predates the range picker; the
  * value space (start-tone offsets) is unchanged, so saved picks still load.
- * A first visit starts on the ⭐ range — the singer's own, once found. VueUse
+ * A first visit starts on the star range — the singer's own, once found. VueUse
  * writes that seed on first read, so a later range change never moves a pick. */
 const { recommendedRangeOffset } = useRecommendedRangeOffset()
 const rangeOffset = useLocalStorage(

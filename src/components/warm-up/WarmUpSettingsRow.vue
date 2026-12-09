@@ -20,7 +20,7 @@ const patternId = defineModel<WarmUpPatternId>('patternId', { required: true })
 
 const { t } = useI18n()
 
-/* The ⭐ in the start-tone list: the bottom of the singer's own range once the
+/* The star in the start-tone list: the bottom of the singer's own range once the
  * Voice Range Finder has one, the app default until then. */
 const { myVoiceRange, hasFoundVoiceRange } = useMyVoiceRange()
 const recommendedStartOffset = computed(() =>

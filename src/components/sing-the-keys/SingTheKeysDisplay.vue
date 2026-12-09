@@ -561,7 +561,11 @@ onUnmounted(() => {
       :data-tuning="isTuning"
     >
       <template v-if="isTuning">
-        <p class="text-center text-sm">🎤 {{ t('singTheKeys.tunePrompt') }}</p>
+        <p class="text-center text-sm">
+          <i class="pi pi-microphone me-1" aria-hidden="true" />{{
+            t('singTheKeys.tunePrompt')
+          }}
+        </p>
         <div class="flex w-full items-center gap-3">
           <!--
             PrimeVue's 1 s width transition is switched off inline (a Tailwind

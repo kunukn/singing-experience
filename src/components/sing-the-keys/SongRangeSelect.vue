@@ -91,9 +91,10 @@ const rangeGroups = computed(() => {
     <template #option="{ option }">
       <div class="flex items-center font-medium">
         <span dir="ltr">{{ option.label }}</span>
-        <span v-if="option.offset === recommendedRangeOffset" class="ms-1"
-          >⭐</span
-        >
+        <RecommendedStar
+          v-if="option.offset === recommendedRangeOffset"
+          class="ms-1.5"
+        />
       </div>
     </template>
     <template #footer>
@@ -101,11 +102,17 @@ const rangeGroups = computed(() => {
         class="p-3 text-xs text-(--p-text-muted-color)"
         data-testid="song-range-select-footer"
       >
-        {{
-          hasFoundVoiceRange
-            ? t('singTheKeys.pickRangeFooterMyRange')
-            : t('singTheKeys.pickRangeFooter')
-        }}
+        <i18n-t
+          :keypath="
+            hasFoundVoiceRange
+              ? 'singTheKeys.pickRangeFooterMyRange'
+              : 'singTheKeys.pickRangeFooter'
+          "
+          tag="span"
+          scope="global"
+        >
+          <template #star><RecommendedStar /></template>
+        </i18n-t>
       </div>
       <button
         v-if="!props.isTuneDisabled"
@@ -114,7 +121,9 @@ const rangeGroups = computed(() => {
         data-testid="song-range-select-tune"
         @click="tuneFromList"
       >
-        🎤 {{ t('singTheKeys.singLowNote') }}
+        <i class="pi pi-microphone me-1" aria-hidden="true" />{{
+          t('singTheKeys.singLowNote')
+        }}
       </button>
     </template>
   </PrimeSelect>

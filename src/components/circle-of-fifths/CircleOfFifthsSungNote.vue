@@ -29,9 +29,9 @@ const sungColor = computed(() =>
 
 <template>
   <!-- 1fr | label | 1fr: the label sits on the centre line, with the hint
-    arrow and 🎤 on one side and the cents and their meter on the other, so
+    arrow and mic on one side and the cents and their meter on the other, so
     nothing shifts as
-    the label, the cents or the arrow change. The arrow sits on the 🎤 side,
+    the label, the cents or the arrow change. The arrow sits on the mic side,
     away from the cents: it points at the target, the cents measure the
     singer's own note, and side by side the two could read as one. -->
   <div
@@ -66,7 +66,7 @@ const sungColor = computed(() =>
           <ArrowUpIcon class="size-[3.6cqi] rotate-180" />
         </span>
       </div>
-      <span aria-hidden="true">🎤</span>
+      <i class="pi pi-microphone" aria-hidden="true" />
     </div>
     <!-- Fixed width, sized for the widest label (D♭5) -->
     <span class="w-[2em] text-center whitespace-nowrap">{{

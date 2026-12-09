@@ -34,7 +34,9 @@ const voiceRangeGroups = useVoiceRangeGroups()
         class="block border-t border-(--p-content-border-color) px-3 py-2 text-sm text-(--p-primary-color) no-underline"
         data-testid="voice-range-select-find-my-range"
       >
-        🎤 {{ t('generic.findMyRange') }}
+        <i class="pi pi-microphone me-1" aria-hidden="true" />{{
+          t('generic.findMyRange')
+        }}
       </RouterLink>
     </template>
     <template #optiongroup="{ index, option }">
