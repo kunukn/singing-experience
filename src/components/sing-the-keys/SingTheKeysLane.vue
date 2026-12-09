@@ -231,6 +231,21 @@ const blocks = computed(() =>
   }),
 )
 
+/* The keyboard continued up into the lane, like a piano roll: a darker column
+ * over every black key, at exactly its width, so a block reads straight down
+ * to the key it lands on. Brightness only — every hue here already means
+ * something about pitch. Static: outside the moving strip, never repainted. */
+const blackKeyColumns = computed(() =>
+  props.layout.blacks.map((key) => ({
+    midi: key.midi,
+    style: { insetInlineStart: `${key.leftPx}px`, width: `${key.widthPx}px` },
+  })),
+)
+
+/* Share of the lane at the top where blocks fade in from the surface rather
+ * than appearing at a hard edge — reads as looking ahead, into the distance. */
+const TOP_FADE_FRACTION = 0.2
+
 /* A pulse flashes softer than a bar start, so "1" still stands out. */
 const PULSE_FLASH_OPACITY = 0.6
 
@@ -432,12 +447,21 @@ const sungLineColorStyle = computed(() => {
     :data-scrollable="isScrollable"
   >
     <!-- The lane surface: only the part above the hit line is painted, so the
-         tail stays see-through over the label band and keys. -->
+         tail stays see-through over the label band and keys. The key columns
+         are drawn on it, so they stop at the hit line too. -->
     <div
-      class="absolute inset-x-0 top-0 rounded-t-md bg-(--p-surface-100) dark:bg-(--p-surface-900)"
+      class="absolute inset-x-0 top-0 overflow-hidden rounded-t-md bg-(--p-surface-100) dark:bg-(--p-surface-900)"
       :style="{ height: `${laneHeight}px` }"
       aria-hidden="true"
-    />
+    >
+      <div
+        v-for="column in blackKeyColumns"
+        :key="column.midi"
+        class="absolute inset-y-0 bg-(--p-surface-200)/70 dark:bg-(--p-surface-950)/60"
+        :style="column.style"
+        data-testid="sing-the-keys-key-column"
+      />
+    </div>
 
     <!-- Beat flash, rising off the hit line behind the blocks so the label of
          the note being sung stays readable, as each beat line crosses. -->
@@ -529,6 +553,18 @@ const sungLineColorStyle = computed(() => {
         />
       </div>
     </div>
+
+    <!-- Top fade: the surface colour over the blocks, columns and beat lines,
+         clear by TOP_FADE_FRACTION down. A static overlay rather than a mask
+         on the strip, so nothing moving needs re-masking each frame. Under the
+         position bar, sung line and hit line, which stay crisp. Rounded like
+         the surface, so its corners don't paint past the lane's. -->
+    <div
+      class="absolute inset-x-0 top-0 rounded-t-md bg-linear-to-b from-(--p-surface-100) to-transparent dark:from-(--p-surface-900)"
+      :style="{ height: `${laneHeight * TOP_FADE_FRACTION}px` }"
+      aria-hidden="true"
+      data-testid="sing-the-keys-top-fade"
+    />
 
     <!-- Native scroller while browsing (see scrollSpacerHeightPx): invisible,
          over the blocks so it takes the touches, under the position bar, sung
