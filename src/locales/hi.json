@@ -600,7 +600,10 @@
       "tonicIntervals": "do से अंतराल",
       "brokenChords": "टूटे कॉर्ड",
       "scaleFourths": "दो सुर छोड़कर स्केल",
-      "highDoIntervals": "ऊँचे do से अंतराल"
+      "highDoIntervals": "ऊँचे do से अंतराल",
+      "pentatonicScale": "पेंटाटोनिक स्केल",
+      "majorMinor": "मेजर और माइनर",
+      "chromaticToSo": "आधे सुर so तक"
     }
   },
   "notes": {

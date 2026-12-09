@@ -487,7 +487,10 @@
       "tonicIntervals": "Intervals from do",
       "brokenChords": "Broken chords",
       "scaleFourths": "Scale in fourths",
-      "highDoIntervals": "Intervals from high do"
+      "highDoIntervals": "Intervals from high do",
+      "pentatonicScale": "Pentatonic scale",
+      "majorMinor": "Major and minor",
+      "chromaticToSo": "Half steps to so"
     }
   },
   "notes": {

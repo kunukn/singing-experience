@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   degreeToSemitone,
+  PENTATONIC_SCALE,
   TRAINING_IDS,
   TRAINING_SONGS,
 } from './singTheKeysTraining'
@@ -19,12 +20,34 @@ describe('singTheKeysTraining', () => {
     expect(degreeToSemitone(degree)).toBe(semitones)
   })
 
-  /* A drill moves up and back down one octave of the major scale */
-  test.each(TRAINING_IDS)('%s spans do to high do', (id) => {
+  /* The pentatonic scale skips fa and ti: its fourth degree is so */
+  test.each([
+    { degree: 3, semitones: 7 },
+    { degree: 5, semitones: 12 },
+  ])(
+    'pentatonic degree $degree is $semitones semitones up',
+    ({ degree, semitones }) => {
+      expect(degreeToSemitone(degree, PENTATONIC_SCALE)).toBe(semitones)
+    },
+  )
+
+  /* Lowest and highest note as semitones from do: the span decides how much
+   * of a voice the drill needs */
+  test.each([
+    { id: 'pentatonicScale', lowest: 0, highest: 12 },
+    { id: 'scaleThirds', lowest: 0, highest: 12 },
+    { id: 'scaleGroupsOfThree', lowest: 0, highest: 12 },
+    { id: 'tonicIntervals', lowest: 0, highest: 12 },
+    { id: 'brokenChords', lowest: 0, highest: 12 },
+    { id: 'majorMinor', lowest: 0, highest: 14 },
+    { id: 'scaleFourths', lowest: 0, highest: 12 },
+    { id: 'highDoIntervals', lowest: 0, highest: 12 },
+    { id: 'chromaticToSo', lowest: 0, highest: 7 },
+  ] as const)('$id spans $lowest to $highest', ({ id, lowest, highest }) => {
     const offsets = offsetsOf(id)
 
-    expect(Math.min(...offsets)).toBe(0)
-    expect(Math.max(...offsets)).toBe(12)
+    expect(Math.min(...offsets)).toBe(lowest)
+    expect(Math.max(...offsets)).toBe(highest)
   })
 
   test.each(TRAINING_IDS)('%s starts and ends on do', (id) => {
@@ -46,6 +69,28 @@ describe('singTheKeysTraining', () => {
   test('intervals from do return to do after each note', () => {
     expect(offsetsOf('tonicIntervals')).toEqual([
       0, 2, 0, 0, 4, 0, 0, 5, 0, 0, 7, 0, 0, 9, 0, 0, 11, 0, 0, 12, 0,
+    ])
+  })
+
+  /* Pentatonic has no half steps: no fa or ti anywhere */
+  test('pentatonic scale uses only do re mi so la', () => {
+    const pitchClasses = new Set(
+      offsetsOf('pentatonicScale').map((o) => o % 12),
+    )
+
+    expect([...pitchClasses].toSorted((a, b) => a - b)).toEqual([0, 2, 4, 7, 9])
+  })
+
+  /* Only the middle note moves: the major third, then the minor one */
+  test('major and minor sings the major chord, then the minor one', () => {
+    expect(offsetsOf('majorMinor').slice(0, 10)).toEqual([
+      0, 4, 7, 4, 0, 0, 3, 7, 3, 0,
+    ])
+  })
+
+  test('half steps to so climbs one half step at a time and comes back', () => {
+    expect(offsetsOf('chromaticToSo')).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0,
     ])
   })
 

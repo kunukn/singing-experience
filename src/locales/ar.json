@@ -600,7 +600,10 @@
       "tonicIntervals": "مسافات من دو",
       "brokenChords": "كوردات مفككة",
       "scaleFourths": "السلم بالرابعات",
-      "highDoIntervals": "مسافات من دو العالية"
+      "highDoIntervals": "مسافات من دو العالية",
+      "pentatonicScale": "السلم الخماسي",
+      "majorMinor": "كبير وصغير",
+      "chromaticToSo": "أنصاف درجات حتى so"
     }
   },
   "notes": {

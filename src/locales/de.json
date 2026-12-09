@@ -600,7 +600,10 @@
       "tonicIntervals": "Intervalle ab Do",
       "brokenChords": "Gebrochene Akkorde",
       "scaleFourths": "Tonleiter in Quarten",
-      "highDoIntervals": "Intervalle ab hohem Do"
+      "highDoIntervals": "Intervalle ab hohem Do",
+      "pentatonicScale": "Pentatonische Tonleiter",
+      "majorMinor": "Dur und Moll",
+      "chromaticToSo": "Halbtöne bis So"
     }
   },
   "notes": {

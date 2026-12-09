@@ -600,7 +600,10 @@
       "tonicIntervals": "Intervaller fra do",
       "brokenChords": "Brudte akkorder",
       "scaleFourths": "Skala i kvarter",
-      "highDoIntervals": "Intervaller fra høj do"
+      "highDoIntervals": "Intervaller fra høj do",
+      "pentatonicScale": "Pentatonisk skala",
+      "majorMinor": "Dur og mol",
+      "chromaticToSo": "Halvtoner op til so"
     }
   },
   "notes": {

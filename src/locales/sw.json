@@ -600,7 +600,10 @@
       "tonicIntervals": "Umbali kutoka do",
       "brokenChords": "Kodi zilizovunjwa",
       "scaleFourths": "Mizani kwa kuruka noti mbili",
-      "highDoIntervals": "Umbali kutoka do ya juu"
+      "highDoIntervals": "Umbali kutoka do ya juu",
+      "pentatonicScale": "Mizani ya noti tano",
+      "majorMinor": "Kuu na ndogo",
+      "chromaticToSo": "Nusu hatua hadi so"
     }
   },
   "notes": {

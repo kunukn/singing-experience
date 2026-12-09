@@ -600,7 +600,10 @@
       "tonicIntervals": "Интервалы от до",
       "brokenChords": "Ломаные аккорды",
       "scaleFourths": "Гамма квартами",
-      "highDoIntervals": "Интервалы от верхнего до"
+      "highDoIntervals": "Интервалы от верхнего до",
+      "pentatonicScale": "Пентатоника",
+      "majorMinor": "Мажор и минор",
+      "chromaticToSo": "Полутонами до so"
     }
   },
   "notes": {

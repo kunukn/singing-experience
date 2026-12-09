@@ -600,7 +600,10 @@
       "tonicIntervals": "从 do 开始的音程",
       "brokenChords": "分解和弦",
       "scaleFourths": "四度音阶",
-      "highDoIntervals": "从高音 do 开始的音程"
+      "highDoIntervals": "从高音 do 开始的音程",
+      "pentatonicScale": "五声音阶",
+      "majorMinor": "大调与小调",
+      "chromaticToSo": "半音走到 so"
     }
   },
   "notes": {

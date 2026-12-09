@@ -7,37 +7,48 @@ import type {
 
 /* Sing the Keys — training melodies.
  *
- * Melodic sequences: a short motif repeated from each step of the major scale,
- * up an octave and back down — the classic vocal and ear-training drill, longer
- * than a Warm Up pattern and shorter than a song. They are built from scale
- * degrees, not semitones: the motif keeps its shape in steps of the scale, so
- * do–mi is a major third and re–fa a minor one, as a singer hears it. */
+ * Melodic sequences: a short motif repeated from each step of a scale, up an
+ * octave and back down — the classic vocal and ear-training drill, longer than
+ * a Warm Up pattern and shorter than a song. Most are built from scale degrees,
+ * not semitones: the motif keeps its shape in steps of the scale, so do–mi is a
+ * major third and re–fa a minor one, as a singer hears it. */
 
 /* Curriculum order, easy first — the order the Song picker lists them in. */
 export const TRAINING_IDS = [
+  'pentatonicScale',
   'scaleThirds',
   'scaleGroupsOfThree',
   'tonicIntervals',
   'brokenChords',
+  'majorMinor',
   'scaleFourths',
   'highDoIntervals',
+  'chromaticToSo',
 ] as const
 
 export type TrainingId = (typeof TRAINING_IDS)[number]
 
-/* Semitones above the tonic for each degree of the major scale. */
-const MAJOR_SCALE_SEMITONES = [0, 2, 4, 5, 7, 9, 11]
-const DEGREES_PER_OCTAVE = MAJOR_SCALE_SEMITONES.length
+/* Semitones above the tonic for each degree of a scale. */
+export const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11]
+/* do re mi so la: no half steps, so the easiest scale to sing in tune */
+export const PENTATONIC_SCALE = [0, 2, 4, 7, 9]
+/* Every half step */
+const CHROMATIC_SCALE = Array.from({ length: 12 }, (_, semitone) => semitone)
 const SEMITONES_PER_OCTAVE = 12
 
-/* Scale degree to semitones from the tonic: 0 = do, 2 = mi, 7 = high do. */
-export function degreeToSemitone(degree: number): number {
-  const octave = Math.floor(degree / DEGREES_PER_OCTAVE)
+/* Scale degree to semitones from the tonic. In the major scale 0 = do,
+ * 2 = mi, 7 = high do; degrees past the top carry on into the next octave. */
+export function degreeToSemitone(
+  degree: number,
+  scale: number[] = MAJOR_SCALE,
+): number {
+  const octave = Math.floor(degree / scale.length)
 
-  return (
-    octave * SEMITONES_PER_OCTAVE +
-    MAJOR_SCALE_SEMITONES[degree - octave * DEGREES_PER_OCTAVE]
-  )
+  return octave * SEMITONES_PER_OCTAVE + scale[degree - octave * scale.length]
+}
+
+function inScale(scale: number[], degrees: number[]): number[] {
+  return degrees.map((degree) => degreeToSemitone(degree, scale))
 }
 
 /* Every degree from `from` to `to`, both included, in either direction. */
@@ -55,16 +66,24 @@ function sequence(motif: number[], startDegrees: number[]): number[] {
   return startDegrees.flatMap((start) => motif.map((step) => start + step))
 }
 
-/* One quarter note per degree; the last note is held to the end of its bar,
- * never over a bar line: a longer ending adds nothing to the drill. */
-function degreesToNotes(degrees: number[], meter: SongMeter): SongNote[] {
+/* Notes in the given rhythm (beats, repeated as a cycle; quarter notes by
+ * default). The last note is held to the end of its bar, never over a bar
+ * line: a longer ending adds nothing to the drill. */
+function toNotes(
+  midiOffsets: number[],
+  meter: SongMeter,
+  rhythm: number[] = [1],
+): SongNote[] {
   const barBeats = meter.pulseBeats * meter.pulsesPerBar
-  const beatsBeforeLast = degrees.length - 1
-  const finalBeats = barBeats - (beatsBeforeLast % barBeats)
+  const beats = midiOffsets.map((_, index) => rhythm[index % rhythm.length])
+  const beatsBeforeLast = beats
+    .slice(0, -1)
+    .reduce((sum, noteBeats) => sum + noteBeats, 0)
+  beats[beats.length - 1] = barBeats - (beatsBeforeLast % barBeats)
 
-  return degrees.map((degree, index) => ({
-    midiOffset: degreeToSemitone(degree),
-    beats: index === degrees.length - 1 ? finalBeats : 1,
+  return midiOffsets.map((midiOffset, index) => ({
+    midiOffset,
+    beats: beats[index],
   }))
 }
 
@@ -75,65 +94,142 @@ const THREE_FOUR: SongMeter = {
   pickupBeats: 0,
 }
 
-/* A steady 100 bpm for every drill; the speed select slows it down. */
+/* A steady 100 bpm for most drills; the speed select slows it down. */
 const TRAINING_BPM = 100
 
 const DO = 0
 const HIGH_DO = 7
+const PENTATONIC_HIGH_DO = PENTATONIC_SCALE.length
+const SO_SEMITONES = 7
 
-function trainingSong(
-  id: TrainingId,
-  difficulty: SongDifficulty,
-  meter: SongMeter,
-  degrees: number[],
-): Song {
+const MAJOR_TRIAD = [0, 4, 7, 4, 0]
+const MINOR_TRIAD = [0, 3, 7, 3, 0]
+/* do, fa, so and do again: the three chords most songs are built from */
+const MAJOR_MINOR_ROOTS = [0, 5, 7, 0]
+
+function trainingSong({
+  id,
+  difficulty,
+  meter,
+  midiOffsets,
+  rhythm,
+  bpm = TRAINING_BPM,
+}: {
+  id: TrainingId
+  difficulty: SongDifficulty
+  meter: SongMeter
+  midiOffsets: number[]
+  rhythm?: number[]
+  bpm?: number
+}): Song {
   return {
     id,
     difficulty,
-    bpm: TRAINING_BPM,
+    bpm,
     meter,
-    notes: degreesToNotes(degrees, meter),
+    notes: toNotes(midiOffsets, meter, rhythm),
   }
 }
 
 export const TRAINING_SONGS: Record<TrainingId, Song> = {
+  /* do-re-mi re-mi-so … so-la-do', then do'-la-so … mi-re-do, on the five
+   * notes of the pentatonic scale */
+  pentatonicScale: trainingSong({
+    id: 'pentatonicScale',
+    difficulty: 'easy',
+    meter: THREE_FOUR,
+    midiOffsets: inScale(PENTATONIC_SCALE, [
+      ...sequence([0, 1, 2], degreesBetween(DO, PENTATONIC_HIGH_DO - 2)),
+      ...sequence([0, -1, -2], degreesBetween(PENTATONIC_HIGH_DO, DO + 2)),
+    ]),
+  }),
   /* do-mi re-fa mi-so … la-do', then do'-la ti-so … mi-do */
-  scaleThirds: trainingSong('scaleThirds', 'easy', FOUR_FOUR, [
-    ...sequence([0, 2], degreesBetween(DO, HIGH_DO - 2)),
-    ...sequence([0, -2], degreesBetween(HIGH_DO, DO + 2)),
-  ]),
+  scaleThirds: trainingSong({
+    id: 'scaleThirds',
+    difficulty: 'easy',
+    meter: FOUR_FOUR,
+    midiOffsets: inScale(MAJOR_SCALE, [
+      ...sequence([0, 2], degreesBetween(DO, HIGH_DO - 2)),
+      ...sequence([0, -2], degreesBetween(HIGH_DO, DO + 2)),
+    ]),
+  }),
   /* do-re-mi re-mi-fa … la-ti-do', then do'-ti-la … mi-re-do */
-  scaleGroupsOfThree: trainingSong('scaleGroupsOfThree', 'easy', THREE_FOUR, [
-    ...sequence([0, 1, 2], degreesBetween(DO, HIGH_DO - 2)),
-    ...sequence([0, -1, -2], degreesBetween(HIGH_DO, DO + 2)),
-  ]),
+  scaleGroupsOfThree: trainingSong({
+    id: 'scaleGroupsOfThree',
+    difficulty: 'easy',
+    meter: THREE_FOUR,
+    midiOffsets: inScale(MAJOR_SCALE, [
+      ...sequence([0, 1, 2], degreesBetween(DO, HIGH_DO - 2)),
+      ...sequence([0, -1, -2], degreesBetween(HIGH_DO, DO + 2)),
+    ]),
+  }),
   /* Every interval from do: do-re-do, do-mi-do … do-do'-do */
-  tonicIntervals: trainingSong(
-    'tonicIntervals',
-    'normal',
-    THREE_FOUR,
-    degreesBetween(DO + 1, HIGH_DO).flatMap((top) => [DO, top, DO]),
-  ),
+  tonicIntervals: trainingSong({
+    id: 'tonicIntervals',
+    difficulty: 'normal',
+    meter: THREE_FOUR,
+    midiOffsets: inScale(
+      MAJOR_SCALE,
+      degreesBetween(DO + 1, HIGH_DO).flatMap((top) => [DO, top, DO]),
+    ),
+  }),
   /* do-mi-so re-fa-la … fa-la-do', then do'-la-fa … so-mi-do */
-  brokenChords: trainingSong('brokenChords', 'normal', THREE_FOUR, [
-    ...sequence([0, 2, 4], degreesBetween(DO, HIGH_DO - 4)),
-    ...sequence([0, -2, -4], degreesBetween(HIGH_DO, DO + 4)),
-  ]),
+  brokenChords: trainingSong({
+    id: 'brokenChords',
+    difficulty: 'normal',
+    meter: THREE_FOUR,
+    midiOffsets: inScale(MAJOR_SCALE, [
+      ...sequence([0, 2, 4], degreesBetween(DO, HIGH_DO - 4)),
+      ...sequence([0, -2, -4], degreesBetween(HIGH_DO, DO + 4)),
+    ]),
+  }),
+  /* A major chord, then the minor one on the same note — only the middle note
+   * drops a half step: C-E-G-E-C, C-E♭-G-E♭-C. On do, fa, so and do again,
+   * each chord over two bars of 3/4. */
+  majorMinor: trainingSong({
+    id: 'majorMinor',
+    difficulty: 'normal',
+    meter: THREE_FOUR,
+    midiOffsets: MAJOR_MINOR_ROOTS.flatMap((root) =>
+      [...MAJOR_TRIAD, ...MINOR_TRIAD].map((semitones) => root + semitones),
+    ),
+    rhythm: [1, 1, 1, 1, 2],
+  }),
   /* do-fa re-so … so-do', then do'-so ti-fa … fa-do. Fa–ti and ti–fa are
    * tritones, the hardest leap in the scale. */
-  scaleFourths: trainingSong('scaleFourths', 'hard', FOUR_FOUR, [
-    ...sequence([0, 3], degreesBetween(DO, HIGH_DO - 3)),
-    ...sequence([0, -3], degreesBetween(HIGH_DO, DO + 3)),
-  ]),
-  /* Every interval down from high do: do'-ti-do', do'-la-do' … do'-do-do' */
-  highDoIntervals: trainingSong(
-    'highDoIntervals',
-    'hard',
-    THREE_FOUR,
-    degreesBetween(HIGH_DO - 1, DO).flatMap((bottom) => [
-      HIGH_DO,
-      bottom,
-      HIGH_DO,
+  scaleFourths: trainingSong({
+    id: 'scaleFourths',
+    difficulty: 'hard',
+    meter: FOUR_FOUR,
+    midiOffsets: inScale(MAJOR_SCALE, [
+      ...sequence([0, 3], degreesBetween(DO, HIGH_DO - 3)),
+      ...sequence([0, -3], degreesBetween(HIGH_DO, DO + 3)),
     ]),
-  ),
+  }),
+  /* Every interval down from high do: do'-ti-do', do'-la-do' … do'-do-do' */
+  highDoIntervals: trainingSong({
+    id: 'highDoIntervals',
+    difficulty: 'hard',
+    meter: THREE_FOUR,
+    midiOffsets: inScale(
+      MAJOR_SCALE,
+      degreesBetween(HIGH_DO - 1, DO).flatMap((bottom) => [
+        HIGH_DO,
+        bottom,
+        HIGH_DO,
+      ]),
+    ),
+  }),
+  /* Every half step from do up to so and back: C C♯ D D♯ E F F♯ G … C. A
+   * little slower than the rest, as each step is small and easy to drift on. */
+  chromaticToSo: trainingSong({
+    id: 'chromaticToSo',
+    difficulty: 'hard',
+    meter: FOUR_FOUR,
+    midiOffsets: inScale(CHROMATIC_SCALE, [
+      ...degreesBetween(DO, SO_SEMITONES),
+      ...degreesBetween(SO_SEMITONES - 1, DO),
+    ]),
+    bpm: 80,
+  }),
 }

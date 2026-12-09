@@ -600,7 +600,10 @@
       "tonicIntervals": "ドからの音程",
       "brokenChords": "分散和音",
       "scaleFourths": "4度ずつのスケール",
-      "highDoIntervals": "高いドからの音程"
+      "highDoIntervals": "高いドからの音程",
+      "pentatonicScale": "ペンタトニック",
+      "majorMinor": "長調と短調",
+      "chromaticToSo": "半音ずつソまで"
     }
   },
   "notes": {

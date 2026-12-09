@@ -600,7 +600,10 @@
       "tonicIntervals": "Intervalles depuis do",
       "brokenChords": "Accords brisés",
       "scaleFourths": "Gamme en quartes",
-      "highDoIntervals": "Intervalles depuis do aigu"
+      "highDoIntervals": "Intervalles depuis do aigu",
+      "pentatonicScale": "Gamme pentatonique",
+      "majorMinor": "Majeur et mineur",
+      "chromaticToSo": "Demi-tons jusqu'à so"
     }
   },
   "notes": {

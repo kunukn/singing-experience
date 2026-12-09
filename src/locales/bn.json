@@ -600,7 +600,10 @@
       "tonicIntervals": "do থেকে ব্যবধান",
       "brokenChords": "ভাঙা কর্ড",
       "scaleFourths": "দুটি সুর বাদ দিয়ে স্কেল",
-      "highDoIntervals": "উঁচু do থেকে ব্যবধান"
+      "highDoIntervals": "উঁচু do থেকে ব্যবধান",
+      "pentatonicScale": "পেন্টাটোনিক স্কেল",
+      "majorMinor": "মেজর ও মাইনর",
+      "chromaticToSo": "অর্ধেক সুরে so পর্যন্ত"
     }
   },
   "notes": {

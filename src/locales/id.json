@@ -600,7 +600,10 @@
       "tonicIntervals": "Interval dari do",
       "brokenChords": "Akor pecah",
       "scaleFourths": "Tangga nada kuart",
-      "highDoIntervals": "Interval dari do tinggi"
+      "highDoIntervals": "Interval dari do tinggi",
+      "pentatonicScale": "Tangga nada pentatonik",
+      "majorMinor": "Mayor dan minor",
+      "chromaticToSo": "Setengah nada sampai so"
     }
   },
   "notes": {

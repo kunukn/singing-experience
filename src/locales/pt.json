@@ -600,7 +600,10 @@
       "tonicIntervals": "Intervalos a partir do dó",
       "brokenChords": "Acordes arpejados",
       "scaleFourths": "Escala em quartas",
-      "highDoIntervals": "Intervalos a partir do dó agudo"
+      "highDoIntervals": "Intervalos a partir do dó agudo",
+      "pentatonicScale": "Escala pentatônica",
+      "majorMinor": "Maior e menor",
+      "chromaticToSo": "Semitons até o so"
     }
   },
   "notes": {
