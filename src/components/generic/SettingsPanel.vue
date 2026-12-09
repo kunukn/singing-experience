@@ -203,14 +203,17 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
           class="mt-2"
           data-testid="settings-playback-volume"
         />
+        <!-- Grid, not justify-between: the value sits in the exact centre
+             whatever the end labels' widths, and a long label wraps in its
+             own column instead of running under the value. -->
         <div
-          class="flex items-center justify-between text-(--p-text-muted-color)"
+          class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 text-(--p-text-muted-color)"
         >
-          <i class="pi pi-volume-down" aria-hidden="true" />
+          <i class="pi pi-volume-down justify-self-start" aria-hidden="true" />
           <span class="text-xs font-medium text-(--p-text-color)"
             >{{ playbackVolumePercent }}%</span
           >
-          <i class="pi pi-volume-up" aria-hidden="true" />
+          <i class="pi pi-volume-up justify-self-end" aria-hidden="true" />
         </div>
       </div>
 
@@ -229,12 +232,18 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
           :aria-label="t('settings.micSensitivity.label')"
           class="mt-2"
         />
-        <div class="flex justify-between text-xs text-(--p-text-muted-color)">
-          <span>{{ t('settings.micSensitivity.forgiving') }}</span>
+        <div
+          class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 text-xs text-(--p-text-muted-color)"
+        >
+          <span class="text-start">{{
+            t('settings.micSensitivity.forgiving')
+          }}</span>
           <span class="font-medium text-(--p-text-color)"
             >{{ clarityPercent }}%</span
           >
-          <span>{{ t('settings.micSensitivity.strict') }}</span>
+          <span class="text-end">{{
+            t('settings.micSensitivity.strict')
+          }}</span>
         </div>
       </div>
 
