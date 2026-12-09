@@ -23,12 +23,9 @@ async function readHoldSeconds(page: Page): Promise<number> {
   return Number(/\d+(\.\d+)?/.exec(subtitle)?.[0])
 }
 
-/*
- * The game clock, "⏱ 3s" → 3. No ^ or $ in the pattern: getByText hands a
- * regex the element's text with the template's surrounding spaces still on it.
- */
+/* The game clock, "3s" → 3 */
 async function readClockSeconds(page: Page): Promise<number> {
-  const clock = await page.getByText(/⏱ \d+s/).innerText()
+  const clock = await page.getByTestId('do-re-mi-clock').innerText()
 
   return Number(/\d+/.exec(clock)?.[0])
 }

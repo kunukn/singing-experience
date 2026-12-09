@@ -419,7 +419,9 @@ onUnmounted(() => {
         <p
           class="min-w-20 text-end font-mono text-lg text-(--p-text-muted-color) tabular-nums"
         >
-          ⏱ {{ liveElapsedSeconds }}s
+          <i class="pi pi-clock me-1" aria-hidden="true" />{{
+            liveElapsedSeconds
+          }}s
         </p>
         <PrimeTag severity="secondary" rounded
           >{{ completedCount }}/{{ gameTotalRounds }}</PrimeTag

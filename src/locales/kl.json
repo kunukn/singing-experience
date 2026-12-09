@@ -236,7 +236,7 @@
   "doReMi": {
     "singNoteFor": "Nota ataatsimik {seconds} secondsimik tigusimaaruk siusinnaannginnarlutit",
     "congratulationsMessage": "{mode} nipiliuineq {startTone}-mit aallarnerlugu naammassineqarpoq, nota ataatsimik {seconds} secondsimik tigusimassutit!",
-    "time": "⏱ Piffissaq",
+    "time": "Piffissaq",
     "singThisNote": "Una niperusillugu",
     "allowedRange": "Atorsinnaasut: ±{cents} cent · Siuarsarfissaq: {hz} Hz",
     "playSolfege": "{solfege} nipiliigiuk",
@@ -325,7 +325,7 @@
       "reachBoth": "Sing down to {low} and up to {high}.",
       "covered": "You cover all of it.",
       "bestFit": "Your best fit.",
-      "bestFitLegend": "★ = your best fit.",
+      "bestFitLegend": "{star} = your best fit.",
       "exploreTitle": "Voice types",
       "exploreExplainer": "Sing a note. The voices that can sing it light up.",
       "famousSingers": "Famous singers",

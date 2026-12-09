@@ -391,7 +391,7 @@ const liveLabelGridRow = computed(() => {
   return `${range.value ? 2 : 1} / span ${rows.value.length}`
 })
 
-/* No best fit when the range misses every voice, so no ★ to explain */
+/* No best fit when the range misses every voice, so no star to explain */
 const hasBestFit = computed(() =>
   rows.value.some((row) => row.comparison?.isBestFit),
 )
@@ -562,11 +562,11 @@ const liveLabel = computed(() => {
             After the name, so the names stay aligned at the start of the
             column and only the star moves when the best fit changes.
           -->
-            <span
+            <RecommendedStar
               v-if="row.comparison.isBestFit"
+              class="ms-1.5"
               data-testid="voice-type-comparison-best-fit-mark"
-              >&nbsp;★</span
-            >
+            />
           </span>
           <!--
           Exploring lights the name in its voice's colour and a faux bold. Real
@@ -801,7 +801,15 @@ const liveLabel = computed(() => {
         </template>
       </template>
       <template v-if="hasBestFit">
-        {{ t('voiceRangeFinder.compare.bestFitLegend') }}
+        <!-- The space the sentences above get from their text: Vue drops it before a tag -->
+        {{ ' ' }}
+        <i18n-t
+          keypath="voiceRangeFinder.compare.bestFitLegend"
+          tag="span"
+          scope="global"
+        >
+          <template #star><RecommendedStar /></template>
+        </i18n-t>
       </template>
     </p>
   </div>

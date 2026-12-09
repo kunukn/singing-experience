@@ -254,7 +254,7 @@
   "doReMi": {
     "singNoteFor": "غنِّ كل نوتة لمدة {seconds} ثوانٍ للتقدم",
     "congratulationsMessage": "لقد أكملت سلم {mode} بدءًا من {startTone} مع إمساك كل نوتة لمدة {seconds} ثوانٍ!",
-    "time": "⏱ الوقت",
+    "time": "الوقت",
     "singThisNote": "غنِّ هذه",
     "allowedRange": "النطاق المسموح: ±{cents} سنت · الهدف: {hz} Hz",
     "playSolfege": "تشغيل {solfege}",
@@ -384,7 +384,7 @@
       "reachBoth": "غنِّ نزولًا حتى {low} وصعودًا حتى {high}.",
       "covered": "أنت تغطيه كله.",
       "bestFit": "الأنسب لك.",
-      "bestFitLegend": "★ = الأنسب لك.",
+      "bestFitLegend": "{star} = الأنسب لك.",
       "exploreTitle": "أنواع الأصوات",
       "exploreExplainer": "غنِّ نغمة، فتضيء الأصوات التي تستطيع غناءها.",
       "famousSingers": "مغنون مشهورون",

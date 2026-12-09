@@ -254,7 +254,7 @@
   "doReMi": {
     "singNoteFor": "Hold each note for {seconds} seconds to continue",
     "congratulationsMessage": "You completed the {mode} scale starting on {startTone}, holding each note for {seconds} seconds!",
-    "time": "⏱ Time",
+    "time": "Time",
     "singThisNote": "Sing this",
     "allowedRange": "Allowed range: ±{cents} cents · Target: {hz} Hz",
     "playSolfege": "Play {solfege}",
@@ -384,7 +384,7 @@
       "reachBoth": "Sing down to {low} and up to {high}.",
       "covered": "You cover all of it.",
       "bestFit": "Your best fit.",
-      "bestFitLegend": "★ = your best fit.",
+      "bestFitLegend": "{star} = your best fit.",
       "exploreTitle": "Voice types",
       "exploreExplainer": "Sing a note. The voices that can sing it light up.",
       "famousSingers": "Famous singers",

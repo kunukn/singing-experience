@@ -254,7 +254,7 @@
   "doReMi": {
     "singNoteFor": "Nyanyikan setiap not selama {seconds} detik untuk melanjutkan",
     "congratulationsMessage": "Anda menyelesaikan tangga nada {mode} mulai dari {startTone} dengan menahan setiap not selama {seconds} detik!",
-    "time": "⏱ Waktu",
+    "time": "Waktu",
     "singThisNote": "Nyanyikan ini",
     "allowedRange": "Rentang yang diizinkan: ±{cents} sen · Target: {hz} Hz",
     "playSolfege": "Putar {solfege}",
@@ -384,7 +384,7 @@
       "reachBoth": "Nyanyi turun sampai {low} dan naik sampai {high}.",
       "covered": "Kamu mencakup semuanya.",
       "bestFit": "Paling cocok untukmu.",
-      "bestFitLegend": "★ = paling cocok untukmu.",
+      "bestFitLegend": "{star} = paling cocok untukmu.",
       "exploreTitle": "Jenis suara",
       "exploreExplainer": "Nyanyikan satu nada. Suara yang bisa menyanyikannya akan menyala.",
       "famousSingers": "Penyanyi terkenal",

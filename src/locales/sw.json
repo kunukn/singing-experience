@@ -254,7 +254,7 @@
   "doReMi": {
     "singNoteFor": "Imba kila noti kwa sekunde {seconds} ili kuendelea",
     "congratulationsMessage": "Umekamilisha mizani ya {mode} ukianzia {startTone} ukishikilia kila noti kwa sekunde {seconds}!",
-    "time": "⏱ Muda",
+    "time": "Muda",
     "singThisNote": "Imba hii",
     "allowedRange": "Kiwango kinachoruhusiwa: ±{cents} senti · Lengo: {hz} Hz",
     "playSolfege": "Cheza {solfege}",
@@ -384,7 +384,7 @@
       "reachBoth": "Imba chini hadi {low} na juu hadi {high}.",
       "covered": "Unafikia yote.",
       "bestFit": "Inakufaa zaidi.",
-      "bestFitLegend": "★ = inayokufaa zaidi.",
+      "bestFitLegend": "{star} = inayokufaa zaidi.",
       "exploreTitle": "Aina za sauti",
       "exploreExplainer": "Imba noti moja. Sauti zinazoweza kuiimba zitawaka.",
       "famousSingers": "Waimbaji maarufu",

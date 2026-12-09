@@ -254,7 +254,7 @@
   "doReMi": {
     "singNoteFor": "Canta cada nota durante {seconds} segundos para avanzar",
     "congratulationsMessage": "¡Completaste la escala {mode} comenzando en {startTone}, manteniendo cada nota durante {seconds} segundos!",
-    "time": "⏱ Tiempo",
+    "time": "Tiempo",
     "singThisNote": "Canta esto",
     "allowedRange": "Rango permitido: ±{cents} cents · Objetivo: {hz} Hz",
     "playSolfege": "Reproducir {solfege}",
@@ -384,7 +384,7 @@
       "reachBoth": "Canta hacia abajo hasta {low} y hacia arriba hasta {high}.",
       "covered": "La cubres entera.",
       "bestFit": "Es la que mejor te queda.",
-      "bestFitLegend": "★ = la que mejor te queda.",
+      "bestFitLegend": "{star} = la que mejor te queda.",
       "exploreTitle": "Tipos de voz",
       "exploreExplainer": "Canta una nota. Las voces que pueden cantarla se iluminan.",
       "famousSingers": "Cantantes famosos",

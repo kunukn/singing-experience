@@ -254,7 +254,7 @@
   "doReMi": {
     "singNoteFor": "Syng hver tone i {seconds} sekunder for at fortsætte",
     "congratulationsMessage": "Du klarede {mode}-skalaen fra {startTone} og holdt hver tone i {seconds} sekunder!",
-    "time": "⏱ Tid",
+    "time": "Tid",
     "singThisNote": "Syng denne",
     "allowedRange": "Tilladt interval: ±{cents} cents · Mål: {hz} Hz",
     "playSolfege": "Afspil {solfege}",
@@ -384,7 +384,7 @@
       "reachBoth": "Syng ned til {low} og op til {high}.",
       "covered": "Du dækker det hele.",
       "bestFit": "Passer bedst til dig.",
-      "bestFitLegend": "★ = passer bedst til dig.",
+      "bestFitLegend": "{star} = passer bedst til dig.",
       "exploreTitle": "Stemmetyper",
       "exploreExplainer": "Syng en tone. De stemmer, der kan synge den, lyser op.",
       "famousSingers": "Kendte sangere",

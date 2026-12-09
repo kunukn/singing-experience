@@ -254,7 +254,7 @@
   "doReMi": {
     "singNoteFor": "各音を{seconds}秒キープすると次に進みます",
     "congratulationsMessage": "{startTone}から始まる{mode}スケールを各音{seconds}秒キープして最後まで歌い切りました!",
-    "time": "⏱ 時間",
+    "time": "時間",
     "singThisNote": "この音を歌って",
     "allowedRange": "許容範囲: ±{cents}セント ・ 目標: {hz} Hz",
     "playSolfege": "{solfege}を再生",
@@ -384,7 +384,7 @@
       "reachBoth": "{low} まで下げて、{high} まで上げてみよう。",
       "covered": "全部カバーしているよ。",
       "bestFit": "いちばん合う声だよ。",
-      "bestFitLegend": "★＝いちばん合う声。",
+      "bestFitLegend": "{star}＝いちばん合う声。",
       "exploreTitle": "声の種類",
       "exploreExplainer": "音をひとつ歌ってみて。その音を歌える声が光るよ。",
       "famousSingers": "有名な歌手",

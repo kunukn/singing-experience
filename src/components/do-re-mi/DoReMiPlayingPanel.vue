@@ -25,8 +25,9 @@ const { t } = useI18n()
     </PrimeButton>
     <p
       class="min-w-20 text-end font-mono text-lg text-(--p-text-muted-color) tabular-nums"
+      data-testid="do-re-mi-clock"
     >
-      ⏱ {{ elapsedSeconds }}s
+      <i class="pi pi-clock me-1" aria-hidden="true" />{{ elapsedSeconds }}s
     </p>
   </div>
 </template>

@@ -132,14 +132,22 @@ describe('VoiceTypeComparison', () => {
 
     expect(starredVoices).toEqual(['voiceRanges.bass'])
     /* After the name, so the names keep their start-aligned column */
-    expect(rowFor(wrapper, 'voiceRanges.bass').text()).toContain('Bass ★')
+    const nameCell = rowFor(wrapper, 'voiceRanges.bass').find(
+      '[data-testid="voice-type-comparison-best-fit-mark"]',
+    ).element.parentElement!.innerHTML
+
+    expect(nameCell.indexOf('Bass')).toBeLessThan(
+      nameCell.indexOf('pi-star-fill'),
+    )
     expect(
       rowFor(wrapper, 'voiceRanges.bass').attributes('aria-label'),
     ).toMatch(/ Your best fit\.$/)
     expect(
       rowFor(wrapper, 'voiceRanges.baritone').attributes('aria-label'),
     ).not.toContain('best fit')
-    expect(wrapper.text()).toContain('★ = your best fit.')
+    /* The legend draws the same star as the row it explains */
+    expect(wrapper.text()).toContain('= your best fit.')
+    expect(wrapper.findAll('.pi-star-fill')).toHaveLength(2)
   })
 
   test('should leave out the star key when the range misses every voice', () => {

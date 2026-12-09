@@ -460,7 +460,9 @@ onUnmounted(() => stop())
           v-if="screen === 'walking'"
           class="font-mono text-lg text-(--p-text-muted-color) tabular-nums"
         >
-          ⏱ {{ liveElapsedSeconds }}s
+          <i class="pi pi-clock me-1" aria-hidden="true" />{{
+            liveElapsedSeconds
+          }}s
         </p>
       </template>
 
