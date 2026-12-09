@@ -470,3 +470,4 @@ If `.temp/` does not exist, create it first.
 - ✅ E2E specs (`e2e/*.spec.ts`) drive sung flows through the `/_debug/` routes — run `npm run e2e` when you change a flow they cover
 - ✅ Test pages (`*TestPage` / `/_debug/` routes) must simulate all voice input — never the real microphone (see "Test Pages")
 - ✅ Never open or close an echo-cancelled mic (`softRawAudio`, the idle preview's) while sound plays or another mic is scored: it stalls the audio output and the mic input with it. Keep it open and ignore it instead — see [echo-cancelled-mic-stalls-audio](docs/research/echo-cancelled-mic-stalls-audio-2026-12-08.md)
+- ✅ Never cut a sounding voice to silence in one step (dispose, `oscillator.stop()`, `volume.value = -Infinity`): it clicks. Fade it over a few ms on `Tone.immediate()` — not `now()`, which is 100 ms ahead — and stop it after the fade — see [audio-stop-clicks](docs/research/audio-stop-clicks-2026-12-09.md)
