@@ -562,6 +562,7 @@
     "tuneTooHigh": "¡Muy agudo! Rango más cercano: {range}",
     "tuneCancel": "Cancelar",
     "preview": "Vista previa",
+    "training": "Ejercicios",
     "scrollSong": "Desplázate por la canción",
     "songs": {
       "twinkle": "Estrellita, ¿dónde estás?",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Shosholoza",
       "arirang": "Arirang",
-      "eineKleineNachtmusik": "Pequeña serenata nocturna"
+      "eineKleineNachtmusik": "Pequeña serenata nocturna",
+      "scaleThirds": "Escala en terceras",
+      "scaleGroupsOfThree": "Grupos de tres",
+      "tonicIntervals": "Intervalos desde do",
+      "brokenChords": "Acordes desplegados",
+      "scaleFourths": "Escala en cuartas",
+      "highDoIntervals": "Intervalos desde do agudo"
     }
   },
   "notes": {

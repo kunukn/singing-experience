@@ -562,6 +562,7 @@
     "tuneTooHigh": "Very high! Closest range: {range}",
     "tuneCancel": "Cancel",
     "preview": "Preview",
+    "training": "Training",
     "scrollSong": "Scroll through the song",
     "songs": {
       "twinkle": "Twinkle Twinkle Little Star",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Shosholoza",
       "arirang": "Arirang",
-      "eineKleineNachtmusik": "Eine kleine Nachtmusik"
+      "eineKleineNachtmusik": "Eine kleine Nachtmusik",
+      "scaleThirds": "Scale in thirds",
+      "scaleGroupsOfThree": "Groups of three",
+      "tonicIntervals": "Intervals from do",
+      "brokenChords": "Broken chords",
+      "scaleFourths": "Scale in fourths",
+      "highDoIntervals": "Intervals from high do"
     }
   },
   "notes": {

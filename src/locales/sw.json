@@ -562,6 +562,7 @@
     "tuneTooHigh": "Juu sana! Kiwango kilicho karibu: {range}",
     "tuneCancel": "Ghairi",
     "preview": "Hakiki",
+    "training": "Mazoezi",
     "scrollSong": "Sogeza wimbo",
     "songs": {
       "twinkle": "Twinkle Twinkle Little Star",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Shosholoza",
       "arirang": "Arirang",
-      "eineKleineNachtmusik": "Eine kleine Nachtmusik"
+      "eineKleineNachtmusik": "Eine kleine Nachtmusik",
+      "scaleThirds": "Mizani kwa kuruka noti moja",
+      "scaleGroupsOfThree": "Noti tatu tatu",
+      "tonicIntervals": "Umbali kutoka do",
+      "brokenChords": "Kodi zilizovunjwa",
+      "scaleFourths": "Mizani kwa kuruka noti mbili",
+      "highDoIntervals": "Umbali kutoka do ya juu"
     }
   },
   "notes": {

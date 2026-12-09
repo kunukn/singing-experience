@@ -562,6 +562,7 @@
     "tuneTooHigh": "مرتفعة جدًا! أقرب مدى: {range}",
     "tuneCancel": "إلغاء",
     "preview": "معاينة",
+    "training": "تمارين",
     "scrollSong": "تصفّح الأغنية",
     "songs": {
       "twinkle": "تلألئي يا نجمة",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "شوشولوزا",
       "arirang": "أريرانغ",
-      "eineKleineNachtmusik": "موسيقى ليلية صغيرة"
+      "eineKleineNachtmusik": "موسيقى ليلية صغيرة",
+      "scaleThirds": "السلم بالثالثات",
+      "scaleGroupsOfThree": "مجموعات من ثلاث",
+      "tonicIntervals": "مسافات من دو",
+      "brokenChords": "كوردات مفككة",
+      "scaleFourths": "السلم بالرابعات",
+      "highDoIntervals": "مسافات من دو العالية"
     }
   },
   "notes": {

@@ -562,6 +562,7 @@
     "tuneTooHigh": "बहुत ऊँचा! सबसे पास की रेंज: {range}",
     "tuneCancel": "रद्द करें",
     "preview": "झलक",
+    "training": "अभ्यास",
     "scrollSong": "गाना स्क्रॉल करो",
     "songs": {
       "twinkle": "ट्विंकल ट्विंकल लिटिल स्टार",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "शोशोलोज़ा",
       "arirang": "अरिरंग",
-      "eineKleineNachtmusik": "Eine kleine Nachtmusik"
+      "eineKleineNachtmusik": "Eine kleine Nachtmusik",
+      "scaleThirds": "एक सुर छोड़कर स्केल",
+      "scaleGroupsOfThree": "तीन-तीन सुर",
+      "tonicIntervals": "do से अंतराल",
+      "brokenChords": "टूटे कॉर्ड",
+      "scaleFourths": "दो सुर छोड़कर स्केल",
+      "highDoIntervals": "ऊँचे do से अंतराल"
     }
   },
   "notes": {

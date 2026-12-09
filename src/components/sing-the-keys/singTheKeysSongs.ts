@@ -1,4 +1,5 @@
 import { C3_MIDI, START_TONE_OPTIONS } from '@/utils/noteUtils'
+import { TRAINING_IDS, TRAINING_SONGS } from './singTheKeysTraining'
 
 /* Sing the Keys — melody data.
  *
@@ -21,7 +22,8 @@ export type SongNote = {
   syllable?: string
 }
 
-export const SONG_IDS = [
+/* The tunes: famous melodies, grouped by difficulty in the Song picker. */
+const TUNE_IDS = [
   'twinkle',
   'odeToJoy',
   'happyBirthday',
@@ -53,6 +55,11 @@ export const SONG_IDS = [
   'arirang',
   'eineKleineNachtmusik',
 ] as const
+
+export { TRAINING_IDS }
+
+/* Tunes and training melodies — see singTheKeysTraining.ts. */
+export const SONG_IDS = [...TUNE_IDS, ...TRAINING_IDS] as const
 
 export type SongId = (typeof SONG_IDS)[number]
 
@@ -1503,6 +1510,7 @@ export const SONGS: Record<SongId, Song> = {
   shosholoza: SHOSHOLOZA,
   arirang: ARIRANG,
   eineKleineNachtmusik: EINE_KLEINE_NACHTMUSIK,
+  ...TRAINING_SONGS,
 }
 
 export type SongDifficultyGroup = {
@@ -1510,10 +1518,11 @@ export type SongDifficultyGroup = {
   songIds: SongId[]
 }
 
-/* The songs under each difficulty, easy first — the Song picker's groups. */
+/* The tunes under each difficulty, easy first — the Song picker's groups.
+ * Training melodies sit in a group of their own after these (TRAINING_IDS). */
 export function groupSongIdsByDifficulty(): SongDifficultyGroup[] {
   return SONG_DIFFICULTIES.map((difficulty) => ({
     difficulty,
-    songIds: SONG_IDS.filter((id) => SONGS[id].difficulty === difficulty),
+    songIds: TUNE_IDS.filter((id) => SONGS[id].difficulty === difficulty),
   }))
 }

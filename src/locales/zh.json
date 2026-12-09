@@ -562,6 +562,7 @@
     "tuneTooHigh": "太高啦！最接近的音域：{range}",
     "tuneCancel": "取消",
     "preview": "预览",
+    "training": "练习",
     "scrollSong": "滚动浏览歌曲",
     "songs": {
       "twinkle": "小星星",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Shosholoza",
       "arirang": "阿里郎",
-      "eineKleineNachtmusik": "G大调小夜曲"
+      "eineKleineNachtmusik": "G大调小夜曲",
+      "scaleThirds": "三度音阶",
+      "scaleGroupsOfThree": "三音一组",
+      "tonicIntervals": "从 do 开始的音程",
+      "brokenChords": "分解和弦",
+      "scaleFourths": "四度音阶",
+      "highDoIntervals": "从高音 do 开始的音程"
     }
   },
   "notes": {

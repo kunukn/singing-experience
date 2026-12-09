@@ -1,9 +1,14 @@
 <script setup lang="ts">
-import { groupSongIdsByDifficulty, type SongId } from './singTheKeysSongs'
+import {
+  groupSongIdsByDifficulty,
+  TRAINING_IDS,
+  type SongId,
+} from './singTheKeysSongs'
 
-/* Picks the song. Options are grouped by difficulty (easy first) so a singer
+/* Picks the song. Tunes are grouped by difficulty (easy first) so a singer
  * can tell what they are in for; inside a group they run A to Z by translated
- * title, so the order follows the active language. */
+ * title, so the order follows the active language. The training melodies come
+ * last, in their own group, in practice order: each builds on the one before. */
 type Props = {
   disabled?: boolean
 }
@@ -14,14 +19,20 @@ const songId = defineModel<SongId>('songId', { required: true })
 
 const { t, locale } = useI18n()
 
-const songGroups = computed(() =>
-  groupSongIdsByDifficulty().map(({ difficulty, songIds }) => ({
-    difficulty,
+const songOption = (id: SongId) => ({
+  label: t(`singTheKeys.songs.${id}`),
+  value: id,
+})
+
+const songGroups = computed(() => [
+  ...groupSongIdsByDifficulty().map(({ difficulty, songIds }) => ({
+    label: t(`generic.difficulty_${difficulty}`),
     items: songIds
-      .map((id) => ({ label: t(`singTheKeys.songs.${id}`), value: id }))
+      .map(songOption)
       .toSorted((a, b) => a.label.localeCompare(b.label, locale.value)),
   })),
-)
+  { label: t('singTheKeys.training'), items: TRAINING_IDS.map(songOption) },
+])
 </script>
 
 <template>
@@ -30,7 +41,7 @@ const songGroups = computed(() =>
     :options="songGroups"
     optionLabel="label"
     optionValue="value"
-    optionGroupLabel="difficulty"
+    optionGroupLabel="label"
     optionGroupChildren="items"
     size="small"
     scrollHeight="370px"
@@ -42,7 +53,7 @@ const songGroups = computed(() =>
         class="song-option-group flex items-center"
         :class="{ 'mt-4': index !== 0 }"
       >
-        {{ t(`generic.difficulty_${option.difficulty}`) }}
+        {{ option.label }}
       </div>
     </template>
   </PrimeSelect>

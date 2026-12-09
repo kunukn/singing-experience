@@ -562,6 +562,7 @@
     "tuneTooHigh": "Tinggi sekali! Rentang terdekat: {range}",
     "tuneCancel": "Batal",
     "preview": "Pratinjau",
+    "training": "Latihan",
     "scrollSong": "Gulir lagunya",
     "songs": {
       "twinkle": "Twinkle Twinkle Little Star",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Shosholoza",
       "arirang": "Arirang",
-      "eineKleineNachtmusik": "Eine kleine Nachtmusik"
+      "eineKleineNachtmusik": "Eine kleine Nachtmusik",
+      "scaleThirds": "Tangga nada terts",
+      "scaleGroupsOfThree": "Kelompok tiga nada",
+      "tonicIntervals": "Interval dari do",
+      "brokenChords": "Akor pecah",
+      "scaleFourths": "Tangga nada kuart",
+      "highDoIntervals": "Interval dari do tinggi"
     }
   },
   "notes": {

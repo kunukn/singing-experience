@@ -562,6 +562,7 @@
     "tuneTooHigh": "Sehr hoch! Nächster Bereich: {range}",
     "tuneCancel": "Abbrechen",
     "preview": "Vorschau",
+    "training": "Übungen",
     "scrollSong": "Scroll durch das Lied",
     "songs": {
       "twinkle": "Funkel, funkel, kleiner Stern",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Shosholoza",
       "arirang": "Arirang",
-      "eineKleineNachtmusik": "Eine kleine Nachtmusik"
+      "eineKleineNachtmusik": "Eine kleine Nachtmusik",
+      "scaleThirds": "Tonleiter in Terzen",
+      "scaleGroupsOfThree": "Dreiergruppen",
+      "tonicIntervals": "Intervalle ab Do",
+      "brokenChords": "Gebrochene Akkorde",
+      "scaleFourths": "Tonleiter in Quarten",
+      "highDoIntervals": "Intervalle ab hohem Do"
     }
   },
   "notes": {

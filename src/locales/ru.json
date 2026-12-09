@@ -562,6 +562,7 @@
     "tuneTooHigh": "Очень высоко! Ближайший диапазон: {range}",
     "tuneCancel": "Отмена",
     "preview": "Прослушать",
+    "training": "Упражнения",
     "scrollSong": "Листай песню",
     "songs": {
       "twinkle": "Ты мерцай, звезда ночная",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Шошолоза",
       "arirang": "Ариран",
-      "eineKleineNachtmusik": "Маленькая ночная серенада"
+      "eineKleineNachtmusik": "Маленькая ночная серенада",
+      "scaleThirds": "Гамма терциями",
+      "scaleGroupsOfThree": "Группы по три",
+      "tonicIntervals": "Интервалы от до",
+      "brokenChords": "Ломаные аккорды",
+      "scaleFourths": "Гамма квартами",
+      "highDoIntervals": "Интервалы от верхнего до"
     }
   },
   "notes": {

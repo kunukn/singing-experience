@@ -562,6 +562,7 @@
     "tuneTooHigh": "খুব উঁচু! সবচেয়ে কাছের পরিসর: {range}",
     "tuneCancel": "বাতিল",
     "preview": "প্রিভিউ",
+    "training": "অনুশীলন",
     "scrollSong": "গানটা স্ক্রল করো",
     "songs": {
       "twinkle": "টুইঙ্কল টুইঙ্কল লিটল স্টার",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "শোশোলোজা",
       "arirang": "আরিরাং",
-      "eineKleineNachtmusik": "Eine kleine Nachtmusik"
+      "eineKleineNachtmusik": "Eine kleine Nachtmusik",
+      "scaleThirds": "একটি সুর বাদ দিয়ে স্কেল",
+      "scaleGroupsOfThree": "তিনটি করে সুর",
+      "tonicIntervals": "do থেকে ব্যবধান",
+      "brokenChords": "ভাঙা কর্ড",
+      "scaleFourths": "দুটি সুর বাদ দিয়ে স্কেল",
+      "highDoIntervals": "উঁচু do থেকে ব্যবধান"
     }
   },
   "notes": {

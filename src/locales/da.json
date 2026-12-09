@@ -562,6 +562,7 @@
     "tuneTooHigh": "Meget højt! Nærmeste område: {range}",
     "tuneCancel": "Annuller",
     "preview": "Forhåndsvis",
+    "training": "Træning",
     "scrollSong": "Rul gennem sangen",
     "songs": {
       "twinkle": "Blinke, blinke, lille stjerne",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Shosholoza",
       "arirang": "Arirang",
-      "eineKleineNachtmusik": "Eine kleine Nachtmusik"
+      "eineKleineNachtmusik": "Eine kleine Nachtmusik",
+      "scaleThirds": "Skala i terser",
+      "scaleGroupsOfThree": "Tre ad gangen",
+      "tonicIntervals": "Intervaller fra do",
+      "brokenChords": "Brudte akkorder",
+      "scaleFourths": "Skala i kvarter",
+      "highDoIntervals": "Intervaller fra høj do"
     }
   },
   "notes": {

@@ -15,6 +15,7 @@ import {
   SPEED_OPTIONS,
   sungMidiRange,
   tonicMidiForRange,
+  TRAINING_IDS,
   type SongId,
 } from './singTheKeysSongs'
 
@@ -152,10 +153,12 @@ describe('singTheKeysSongs', () => {
       expect(difficulties).toEqual([...SONG_DIFFICULTIES])
     })
 
-    test('puts every song in exactly one group', () => {
-      const groupedIds = groupSongIdsByDifficulty().flatMap(
-        (group) => group.songIds,
-      )
+    /* The training melodies have a picker group of their own, after these */
+    test('puts every song in exactly one group, training included', () => {
+      const groupedIds = [
+        ...groupSongIdsByDifficulty().flatMap((group) => group.songIds),
+        ...TRAINING_IDS,
+      ]
 
       expect(groupedIds.toSorted()).toEqual([...SONG_IDS].toSorted())
     })

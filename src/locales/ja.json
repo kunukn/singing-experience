@@ -562,6 +562,7 @@
     "tuneTooHigh": "高すぎ！いちばん近い音域：{range}",
     "tuneCancel": "キャンセル",
     "preview": "プレビュー",
+    "training": "練習",
     "scrollSong": "曲をスクロール",
     "songs": {
       "twinkle": "きらきら星",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "ショショローザ",
       "arirang": "アリラン",
-      "eineKleineNachtmusik": "アイネ・クライネ・ナハトムジーク"
+      "eineKleineNachtmusik": "アイネ・クライネ・ナハトムジーク",
+      "scaleThirds": "3度ずつのスケール",
+      "scaleGroupsOfThree": "3音ずつ",
+      "tonicIntervals": "ドからの音程",
+      "brokenChords": "分散和音",
+      "scaleFourths": "4度ずつのスケール",
+      "highDoIntervals": "高いドからの音程"
     }
   },
   "notes": {

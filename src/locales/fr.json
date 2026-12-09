@@ -562,6 +562,7 @@
     "tuneTooHigh": "Très aigu ! Tessiture la plus proche : {range}",
     "tuneCancel": "Annuler",
     "preview": "Aperçu",
+    "training": "Exercices",
     "scrollSong": "Fais défiler la chanson",
     "songs": {
       "twinkle": "Ah ! vous dirai-je, maman",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Shosholoza",
       "arirang": "Arirang",
-      "eineKleineNachtmusik": "Une petite musique de nuit"
+      "eineKleineNachtmusik": "Une petite musique de nuit",
+      "scaleThirds": "Gamme en tierces",
+      "scaleGroupsOfThree": "Groupes de trois",
+      "tonicIntervals": "Intervalles depuis do",
+      "brokenChords": "Accords brisés",
+      "scaleFourths": "Gamme en quartes",
+      "highDoIntervals": "Intervalles depuis do aigu"
     }
   },
   "notes": {

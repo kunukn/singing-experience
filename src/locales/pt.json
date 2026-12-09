@@ -562,6 +562,7 @@
     "tuneTooHigh": "Muito agudo! Extensão mais próxima: {range}",
     "tuneCancel": "Cancelar",
     "preview": "Prévia",
+    "training": "Exercícios",
     "scrollSong": "Role pela música",
     "songs": {
       "twinkle": "Brilha, brilha, estrelinha",
@@ -593,7 +594,13 @@
       "burungKakatua": "Burung Kakatua",
       "shosholoza": "Shosholoza",
       "arirang": "Arirang",
-      "eineKleineNachtmusik": "Pequena Serenata Noturna"
+      "eineKleineNachtmusik": "Pequena Serenata Noturna",
+      "scaleThirds": "Escala em terças",
+      "scaleGroupsOfThree": "Grupos de três",
+      "tonicIntervals": "Intervalos a partir do dó",
+      "brokenChords": "Acordes arpejados",
+      "scaleFourths": "Escala em quartas",
+      "highDoIntervals": "Intervalos a partir do dó agudo"
     }
   },
   "notes": {
