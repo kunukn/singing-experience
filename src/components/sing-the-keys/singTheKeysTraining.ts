@@ -55,16 +55,12 @@ function sequence(motif: number[], startDegrees: number[]): number[] {
   return startDegrees.flatMap((start) => motif.map((step) => start + step))
 }
 
-/* The shortest final note, in beats: a one-beat last note sounds cut off. */
-const MIN_FINAL_BEATS = 2
-
-/* One quarter note per degree; the last note is held to the end of the bar,
- * and over a further bar when that would leave it shorter than two beats. */
+/* One quarter note per degree; the last note is held to the end of its bar,
+ * never over a bar line: a longer ending adds nothing to the drill. */
 function degreesToNotes(degrees: number[], meter: SongMeter): SongNote[] {
   const barBeats = meter.pulseBeats * meter.pulsesPerBar
   const beatsBeforeLast = degrees.length - 1
-  let finalBeats = barBeats - (beatsBeforeLast % barBeats)
-  if (finalBeats < MIN_FINAL_BEATS) finalBeats += barBeats
+  const finalBeats = barBeats - (beatsBeforeLast % barBeats)
 
   return degrees.map((degree, index) => ({
     midiOffset: degreeToSemitone(degree),

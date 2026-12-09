@@ -49,8 +49,18 @@ describe('singTheKeysTraining', () => {
     ])
   })
 
-  /* A one-beat last note sounds cut off */
-  test.each(TRAINING_IDS)('%s holds its last note at least 2 beats', (id) => {
-    expect(TRAINING_SONGS[id].notes.at(-1)!.beats).toBeGreaterThanOrEqual(2)
-  })
+  /* The last note stops at the end of its bar instead of being held on */
+  test.each(TRAINING_IDS)(
+    '%s ends at the bar line after its last note',
+    (id) => {
+      const { notes, meter } = TRAINING_SONGS[id]
+      const barBeats = meter.pulseBeats * meter.pulsesPerBar
+      const beatsBeforeLast = notes
+        .slice(0, -1)
+        .reduce((sum, note) => sum + note.beats, 0)
+      const lastNoteStartsInBar = beatsBeforeLast % barBeats
+
+      expect(lastNoteStartsInBar + notes.at(-1)!.beats).toBe(barBeats)
+    },
+  )
 })
