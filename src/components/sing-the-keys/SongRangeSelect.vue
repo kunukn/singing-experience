@@ -111,6 +111,7 @@ const rangeGroups = computed(() => {
           "
           tag="span"
           scope="global"
+          class="flex items-center gap-[0.3em]"
         >
           <template #star><RecommendedStar /></template>
         </i18n-t>

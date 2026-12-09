@@ -65,7 +65,12 @@ const { t } = useI18n()
     </template>
     <template #footer>
       <div class="p-3 text-xs text-(--p-text-muted-color)">
-        <i18n-t keypath="doReMi.pickToneFooter" tag="span" scope="global">
+        <i18n-t
+          keypath="doReMi.pickToneFooter"
+          tag="span"
+          scope="global"
+          class="flex items-center gap-[0.3em]"
+        >
           <template #star><RecommendedStar /></template>
         </i18n-t>
       </div>
