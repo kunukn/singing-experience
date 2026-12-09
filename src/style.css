@@ -154,6 +154,19 @@
   .p-button-icon-only {
     min-width: var(--app-control-height);
   }
+
+  /* Aura's slider root is the 3px track, and the root is where PrimeVue takes
+   * a click, so a click had to land on a 3px line. An invisible band 2rem
+   * tall, centred on the track, takes clicks for it: a pseudo-element hits as
+   * its element. ::before, not ::after, so it paints under the handle and a
+   * drag from the handle still starts. */
+  .p-slider-horizontal::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    /* % here is the track's height: (3px − 2rem) / 2 above and below */
+    inset-block: calc((100% - 2rem) / 2);
+  }
 }
 
 /* PrimeVue's blockScroll adds `.p-overflow-hidden` with a `padding-right` equal
