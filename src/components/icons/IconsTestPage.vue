@@ -16,6 +16,7 @@ import GitHubIcon from './GitHubIcon.vue'
 import InstrumentIcon from './InstrumentIcon.vue'
 import NoteIcon from './NoteIcon.vue'
 import PointingHandIcon from './PointingHandIcon.vue'
+import VolumeIcon from './VolumeIcon.vue'
 import ToneModeIcon from './tone/ToneModeIcon.vue'
 import VoiceTierIcon from './voice-tier/VoiceTierIcon.vue'
 import { TONE_MODE_ICONS } from './tone/toneModeIcons'
@@ -128,6 +129,17 @@ const sections = computed<IconSection[]>(() => [
         key: 'pointingHand',
         name: 'PointingHandIcon · Tap a key',
         component: PointingHandIcon,
+      },
+      {
+        key: 'volumeLoud',
+        name: 'VolumeIcon · Sound volume, top half',
+        component: VolumeIcon,
+      },
+      {
+        key: 'volumeQuiet',
+        name: 'VolumeIcon · Sound volume, bottom half',
+        component: VolumeIcon,
+        props: { waves: 1 },
       },
       {
         key: 'treble',

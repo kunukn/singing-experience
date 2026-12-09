@@ -67,6 +67,7 @@
   "settings": {
     "language": "Idioma",
     "title": "Configurações do app",
+    "titleWithVolume": "Configurações do app, volume {percent}%",
     "playbackVolume": {
       "label": "Volume",
       "description": "Abaixa os sons do app sem mudar o volume do seu aparelho."

@@ -67,6 +67,7 @@
   "settings": {
     "language": "Sprog",
     "title": "App-indstillinger",
+    "titleWithVolume": "App-indstillinger, lydstyrke {percent}%",
     "playbackVolume": {
       "label": "Lydstyrke",
       "description": "Skruer ned for appens lyde uden at ændre lydstyrken på din enhed."

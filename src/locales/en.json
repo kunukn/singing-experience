@@ -67,6 +67,7 @@
   "settings": {
     "language": "Language",
     "title": "App settings",
+    "titleWithVolume": "App settings, sound volume {percent}%",
     "playbackVolume": {
       "label": "Sound volume",
       "description": "Turns the app's sounds down without changing your device's volume."

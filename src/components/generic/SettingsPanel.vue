@@ -42,6 +42,19 @@ const playbackVolumePercent = computed(() =>
   Math.round(playbackVolume.value * 100),
 )
 
+/* Below full volume the settings button shows the level, on every page, so a
+ * singer who turned it down and forgot knows why the app sounds quiet. */
+const isVolumeLowered = computed(
+  () => playbackVolume.value < MAX_PLAYBACK_VOLUME,
+)
+/* Two waves in the top half of the slider, one in the bottom half */
+const volumeWaves = computed(() => (playbackVolume.value > 0.5 ? 2 : 1))
+const settingsButtonLabel = computed(() =>
+  isVolumeLowered.value
+    ? t('settings.titleWithVolume', { percent: playbackVolumePercent.value })
+    : t('settings.title'),
+)
+
 function reloadPage() {
   window.location.reload()
 }
@@ -61,13 +74,14 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
 
 <template>
   <PrimeButton
-    :aria-label="t('settings.title')"
-    :title="t('settings.title')"
+    :aria-label="settingsButtonLabel"
+    :title="settingsButtonLabel"
     text
     rounded
     severity="secondary"
     size="default"
-    class="aspect-square max-h-10 md:aspect-auto"
+    class="max-h-10 md:aspect-auto"
+    :class="{ 'aspect-square': !isVolumeLowered }"
     @click="showSettings = true"
   >
     <span class="inline-flex items-center gap-2">
@@ -76,6 +90,18 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
         width, matching the toggle icons beside their labels. -->
       <i class="pi pi-cog [--p-icon-size:1.25rem]" />
       <span class="hidden text-sm md:inline">{{ t('settings.title') }}</span>
+      <!-- The icon keeps its 24-unit grid, so its waves end short of its edge:
+           ~5px of air with one wave at size-4, ~2px with two. The gap tops
+           the second up so the number sits the same distance from either. -->
+      <span
+        v-if="isVolumeLowered"
+        class="inline-flex items-center text-xs font-medium tabular-nums"
+        :class="volumeWaves === 1 ? 'gap-0' : 'gap-0.75'"
+        data-testid="settings-volume-tag"
+      >
+        <VolumeIcon :waves="volumeWaves" class="size-4" />
+        {{ playbackVolumePercent }}%
+      </span>
     </span>
   </PrimeButton>
 
@@ -209,11 +235,11 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
         <div
           class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 text-(--p-text-muted-color)"
         >
-          <i class="pi pi-volume-down justify-self-start" aria-hidden="true" />
+          <VolumeIcon :waves="1" class="size-5 justify-self-start" />
           <span class="text-xs font-medium text-(--p-text-color)"
             >{{ playbackVolumePercent }}%</span
           >
-          <i class="pi pi-volume-up justify-self-end" aria-hidden="true" />
+          <VolumeIcon class="size-5 justify-self-end" />
         </div>
       </div>
 

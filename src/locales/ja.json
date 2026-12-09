@@ -67,6 +67,7 @@
   "settings": {
     "language": "言語",
     "title": "アプリ設定",
+    "titleWithVolume": "アプリ設定、音量 {percent}%",
     "playbackVolume": {
       "label": "音量",
       "description": "端末の音量はそのままで、アプリの音を小さくできます。"

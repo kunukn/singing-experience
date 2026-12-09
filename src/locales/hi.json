@@ -67,6 +67,7 @@
   "settings": {
     "language": "भाषा",
     "title": "ऐप सेटिंग्स",
+    "titleWithVolume": "ऐप सेटिंग्स, वॉल्यूम {percent}%",
     "playbackVolume": {
       "label": "वॉल्यूम",
       "description": "डिवाइस का वॉल्यूम बदले बिना ऐप की आवाज़ें धीमी करता है।"

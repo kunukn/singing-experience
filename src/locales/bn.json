@@ -67,6 +67,7 @@
   "settings": {
     "language": "ভাষা",
     "title": "অ্যাপ সেটিংস",
+    "titleWithVolume": "অ্যাপ সেটিংস, ভলিউম {percent}%",
     "playbackVolume": {
       "label": "ভলিউম",
       "description": "ডিভাইসের ভলিউম না বদলে অ্যাপের শব্দ কমায়।"

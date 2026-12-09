@@ -67,6 +67,7 @@
   "settings": {
     "language": "اللغة",
     "title": "إعدادات التطبيق",
+    "titleWithVolume": "إعدادات التطبيق، مستوى الصوت {percent}%",
     "playbackVolume": {
       "label": "مستوى الصوت",
       "description": "يخفض أصوات التطبيق دون تغيير مستوى صوت جهازك."

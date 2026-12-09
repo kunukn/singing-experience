@@ -67,6 +67,7 @@
   "settings": {
     "language": "Bahasa",
     "title": "Pengaturan aplikasi",
+    "titleWithVolume": "Pengaturan aplikasi, volume suara {percent}%",
     "playbackVolume": {
       "label": "Volume suara",
       "description": "Mengecilkan suara aplikasi tanpa mengubah volume perangkatmu."

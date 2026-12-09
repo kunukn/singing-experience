@@ -67,6 +67,7 @@
   "settings": {
     "language": "Lugha",
     "title": "Mipangilio ya programu",
+    "titleWithVolume": "Mipangilio ya programu, sauti {percent}%",
     "playbackVolume": {
       "label": "Sauti",
       "description": "Hupunguza sauti za programu bila kubadilisha sauti ya kifaa chako."

@@ -67,6 +67,7 @@
   "settings": {
     "language": "Язык",
     "title": "Настройки приложения",
+    "titleWithVolume": "Настройки приложения, громкость {percent}%",
     "playbackVolume": {
       "label": "Громкость",
       "description": "Делает звуки приложения тише, не меняя громкость устройства."

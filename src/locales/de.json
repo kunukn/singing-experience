@@ -67,6 +67,7 @@
   "settings": {
     "language": "Sprache",
     "title": "App-Einstellungen",
+    "titleWithVolume": "App-Einstellungen, Lautstärke {percent}%",
     "playbackVolume": {
       "label": "Lautstärke",
       "description": "Macht die Töne der App leiser, ohne die Lautstärke deines Geräts zu ändern."
