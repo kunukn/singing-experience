@@ -563,6 +563,8 @@
     "tuneCancel": "Annuller",
     "preview": "Forhåndsvis",
     "training": "Træning",
+    "songsMode": "Sange",
+    "songKind": "Sange eller træning",
     "scrollSong": "Rul gennem sangen",
     "songs": {
       "twinkle": "Blinke, blinke, lille stjerne",

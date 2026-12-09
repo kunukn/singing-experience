@@ -62,9 +62,13 @@ const rangeGroups = computed(() => {
 </script>
 
 <template>
+  <!-- A fixed width, like the song select: each song gives its own label
+       ("C3 – A3", "G♯3 – G♯4"), and a select sized to it shifted the row.
+       8.5rem fits the widest, two sharps or flats. -->
   <PrimeSelect
     ref="selectRef"
     v-model="rangeOffset"
+    class="w-34"
     :options="rangeGroups"
     optionLabel="label"
     optionValue="offset"

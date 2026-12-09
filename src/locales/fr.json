@@ -563,6 +563,8 @@
     "tuneCancel": "Annuler",
     "preview": "Aperçu",
     "training": "Exercices",
+    "songsMode": "Chansons",
+    "songKind": "Chansons ou exercices",
     "scrollSong": "Fais défiler la chanson",
     "songs": {
       "twinkle": "Ah ! vous dirai-je, maman",

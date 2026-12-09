@@ -11,6 +11,8 @@ import {
   rangeOffsetForVoiceRange,
   SONG_DIFFICULTIES,
   SONG_IDS,
+  SONG_KINDS,
+  songKindOf,
   SONGS,
   SPEED_OPTIONS,
   sungMidiRange,
@@ -153,14 +155,34 @@ describe('singTheKeysSongs', () => {
       expect(difficulties).toEqual([...SONG_DIFFICULTIES])
     })
 
-    /* The training melodies have a picker group of their own, after these */
-    test('puts every song in exactly one group, training included', () => {
-      const groupedIds = [
-        ...groupSongIdsByDifficulty().flatMap((group) => group.songIds),
-        ...TRAINING_IDS,
-      ]
+    test('puts every song in exactly one group of one side', () => {
+      const groupedIds = SONG_KINDS.flatMap((kind) =>
+        groupSongIdsByDifficulty(kind).flatMap((group) => group.songIds),
+      )
 
       expect(groupedIds.toSorted()).toEqual([...SONG_IDS].toSorted())
+    })
+
+    test('puts the training drills on the training side only', () => {
+      const trainingIds = groupSongIdsByDifficulty('training').flatMap(
+        (group) => group.songIds,
+      )
+
+      expect(trainingIds.toSorted()).toEqual([...TRAINING_IDS].toSorted())
+      for (const id of SONG_IDS) {
+        expect(songKindOf(id), id).toBe(
+          trainingIds.includes(id) ? 'training' : 'songs',
+        )
+      }
+    })
+
+    /* Drills build on each other, so the picker keeps their practice order */
+    test('keeps the training drills in practice order', () => {
+      const trainingIds = groupSongIdsByDifficulty('training').flatMap(
+        (group) => group.songIds,
+      )
+
+      expect(trainingIds).toEqual([...TRAINING_IDS])
     })
 
     /* An empty group would leave a header with nothing under it. */

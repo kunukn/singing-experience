@@ -450,6 +450,8 @@
     "tuneCancel": "Cancel",
     "preview": "Preview",
     "training": "Training",
+    "songsMode": "Songs",
+    "songKind": "Songs or training",
     "scrollSong": "Erinarsuut ingerlaartiguk",
     "songs": {
       "twinkle": "Twinkle Twinkle Little Star",

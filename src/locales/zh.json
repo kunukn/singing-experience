@@ -563,6 +563,8 @@
     "tuneCancel": "取消",
     "preview": "预览",
     "training": "练习",
+    "songsMode": "歌曲",
+    "songKind": "歌曲或练习",
     "scrollSong": "滚动浏览歌曲",
     "songs": {
       "twinkle": "小星星",

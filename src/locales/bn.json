@@ -563,6 +563,8 @@
     "tuneCancel": "বাতিল",
     "preview": "প্রিভিউ",
     "training": "অনুশীলন",
+    "songsMode": "গান",
+    "songKind": "গান বা অনুশীলন",
     "scrollSong": "গানটা স্ক্রল করো",
     "songs": {
       "twinkle": "টুইঙ্কল টুইঙ্কল লিটল স্টার",

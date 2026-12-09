@@ -563,6 +563,8 @@
     "tuneCancel": "Cancel",
     "preview": "Preview",
     "training": "Training",
+    "songsMode": "Songs",
+    "songKind": "Songs or training",
     "scrollSong": "Scroll through the song",
     "songs": {
       "twinkle": "Twinkle Twinkle Little Star",

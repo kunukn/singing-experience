@@ -563,6 +563,8 @@
     "tuneCancel": "キャンセル",
     "preview": "プレビュー",
     "training": "練習",
+    "songsMode": "曲",
+    "songKind": "曲か練習",
     "scrollSong": "曲をスクロール",
     "songs": {
       "twinkle": "きらきら星",

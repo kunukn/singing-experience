@@ -105,8 +105,11 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
       <label class="hidden text-sm text-(--p-text-muted-color) md:block">{{
         t('singTheKeys.speed')
       }}</label>
+      <!-- Its own width: the column is as wide as the Songs | Training switch
+           and the song select together -->
       <PrimeSelect
         v-model="speed"
+        class="justify-self-start"
         :options="speedOptions"
         optionLabel="label"
         optionValue="value"

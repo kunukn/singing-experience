@@ -563,6 +563,8 @@
     "tuneCancel": "إلغاء",
     "preview": "معاينة",
     "training": "تمارين",
+    "songsMode": "أغاني",
+    "songKind": "أغاني أو تمارين",
     "scrollSong": "تصفّح الأغنية",
     "songs": {
       "twinkle": "تلألئي يا نجمة",

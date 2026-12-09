@@ -58,6 +58,11 @@ const TUNE_IDS = [
 
 export { TRAINING_IDS }
 
+/* The two sides of the Song picker: real songs and training drills. */
+export const SONG_KINDS = ['songs', 'training'] as const
+
+export type SongKind = (typeof SONG_KINDS)[number]
+
 /* Tunes and training melodies — see singTheKeysTraining.ts. */
 export const SONG_IDS = [...TUNE_IDS, ...TRAINING_IDS] as const
 
@@ -184,6 +189,10 @@ function clampRangeOffset(offset: number): number {
 
 export function isSongId(value: unknown): value is SongId {
   return SONG_IDS.includes(value as SongId)
+}
+
+export function songKindOf(id: SongId): SongKind {
+  return (TRAINING_IDS as readonly SongId[]).includes(id) ? 'training' : 'songs'
 }
 
 export function isSpeedOption(value: unknown): value is SpeedOption {
@@ -1519,11 +1528,16 @@ export type SongDifficultyGroup = {
   songIds: SongId[]
 }
 
-/* The tunes under each difficulty, easy first — the Song picker's groups.
- * Training melodies sit in a group of their own after these (TRAINING_IDS). */
-export function groupSongIdsByDifficulty(): SongDifficultyGroup[] {
+/* One side of the Song picker under each difficulty, easy first — the
+ * picker's groups. Inside a group the ids keep their list order; a difficulty
+ * with nothing in it is left out, so no header stands empty. */
+export function groupSongIdsByDifficulty(
+  kind: SongKind = 'songs',
+): SongDifficultyGroup[] {
+  const ids: readonly SongId[] = kind === 'training' ? TRAINING_IDS : TUNE_IDS
+
   return SONG_DIFFICULTIES.map((difficulty) => ({
     difficulty,
-    songIds: TUNE_IDS.filter((id) => SONGS[id].difficulty === difficulty),
-  }))
+    songIds: ids.filter((id) => SONGS[id].difficulty === difficulty),
+  })).filter((group) => group.songIds.length > 0)
 }

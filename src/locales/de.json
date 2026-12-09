@@ -563,6 +563,8 @@
     "tuneCancel": "Abbrechen",
     "preview": "Vorschau",
     "training": "Übungen",
+    "songsMode": "Lieder",
+    "songKind": "Lieder oder Übungen",
     "scrollSong": "Scroll durch das Lied",
     "songs": {
       "twinkle": "Funkel, funkel, kleiner Stern",
