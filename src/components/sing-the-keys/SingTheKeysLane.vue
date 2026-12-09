@@ -46,7 +46,8 @@ type Props = {
    * idle only. During a run green must keep meaning "hit". */
   shouldColorByCents?: boolean
   /* False in a ♪ preview (the melody plays): passed blocks go neutral rather
-   * than red, since nothing was being judged. */
+   * than red, since nothing was being judged, and the sounding block lights
+   * up. */
   isScored: boolean
   /* Ms a note can still be hit after it has passed the hit line — the scorer
    * runs this far behind the lane. A passed block waits it out before turning
@@ -97,6 +98,7 @@ const { t } = useI18n()
 type NoteStatus =
   | 'upcoming'
   | 'active'
+  | 'sounding'
   | 'aimed'
   | 'correct'
   | 'missed'
@@ -118,12 +120,15 @@ const correctSet = computed(() => new Set(props.correctNoteIndices))
 function statusOf(note: TimelineNote): NoteStatus {
   if (correctSet.value.has(note.index)) return 'correct'
   if (props.aimedNoteIndices?.includes(note.index)) return 'aimed'
-  if (note.index === props.activeNoteIndex) return 'active'
+  if (note.index === props.activeNoteIndex)
+    return props.isPlaying && !props.isScored ? 'sounding' : 'active'
+  /* The scoring tail only matters to a scorer: a ♪ preview's block greys out
+   * as its tone stops, rather than flicking back to blue for the tail. */
+  const tailMs = props.isScored ? (props.scoreLagMs ?? 0) : 0
   if (
     props.isShowingEnding ||
     (props.isPlaying &&
-      note.startMs + note.durationMs + (props.scoreLagMs ?? 0) <=
-        props.elapsedMs)
+      note.startMs + note.durationMs + tailMs <= props.elapsedMs)
   )
     return props.isScored ? 'missed' : 'passed'
 
@@ -140,10 +145,16 @@ function statusOf(note: TimelineNote): NoteStatus {
  * The one colour before the verdict is a lighter blue, on a block the singer
  * is on the pitch of: lit up, never "wrong". It stays in the blue family on
  * purpose. A paler green there left collection as a mere change of shade;
- * with green held back for the point, collecting is a change of hue. */
+ * with green held back for the point, collecting is a change of hue.
+ *
+ * A ♪ preview judges nothing, so there the due block may stand out: it lights
+ * up (an inset white rim and a blue glow) for as long as its tone sounds, and
+ * pops as the tone starts, so repeated notes on one key read as separate. */
 const STATUS_CLASS: Record<NoteStatus, string> = {
   upcoming: 'bg-(--p-blue-400) text-(--p-surface-0)',
   active: 'bg-(--p-blue-400) text-(--p-surface-0)',
+  sounding:
+    'bg-(--p-blue-400) text-(--p-surface-0) shadow-[0_0_16px_4px_var(--p-blue-400)] ring-2 ring-(--p-surface-0)/80 ring-inset',
   aimed: 'bg-(--p-blue-200) text-(--p-surface-900)',
   correct: 'bg-(--p-green-400) text-(--p-surface-900)',
   missed: 'bg-(--p-red-400) text-(--p-surface-0)',
@@ -455,7 +466,9 @@ const sungLineColorStyle = computed(() => {
         :class="[
           block.isLabelCentered ? 'justify-center' : 'justify-end pb-0.5',
           STATUS_CLASS[statusOf(block.note)],
-          isPlaying && statusOf(block.note) === 'correct' && 'lane-block-pop',
+          isPlaying &&
+            ['correct', 'sounding'].includes(statusOf(block.note)) &&
+            'lane-block-pop',
           areBlocksPressable &&
             'pointer-events-auto cursor-pointer touch-manipulation hover:brightness-110',
         ]"
@@ -557,7 +570,8 @@ const sungLineColorStyle = computed(() => {
 
 <style scoped>
 /* A collected block swells a little and settles, so the moment a point is
- * banked shows on the block itself, Sparkles on or off. Scale only: a flash
+ * banked shows on the block itself, Sparkles on or off. In a ♪ preview the
+ * same swell marks a tone starting. Scale only: a flash
  * here would strobe on a fast passage, where several notes land a second.
  * 12% is enough to catch the eye without the block bumping its neighbours,
  * and 220 ms is about the shortest note, so one pop settles as the next

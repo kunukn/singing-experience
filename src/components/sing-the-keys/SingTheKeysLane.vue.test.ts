@@ -262,6 +262,38 @@ describe('SingTheKeysLane', () => {
     ).toBe('passed')
   })
 
+  test('should light the sounding note in a preview, but not in a scored run', () => {
+    const statusIn = (isScored: boolean) =>
+      mountLane({
+        elapsedMs: 700,
+        activeNoteIndex: 1,
+        isScored,
+        isPlaying: true,
+      })
+        .get('[data-testid="lane-note-1"]')
+        .attributes('data-status')
+
+    expect(statusIn(false)).toBe('sounding')
+    expect(statusIn(true)).toBe('active')
+  })
+
+  test('should grey a preview note as its tone stops, without the scoring tail', () => {
+    /* Note 1 ends at 900ms; 40ms later is inside an 80ms scoring tail. */
+    const statusIn = (isScored: boolean) =>
+      mountLane({
+        elapsedMs: 940,
+        activeNoteIndex: null,
+        isScored,
+        isPlaying: true,
+        scoreLagMs: 80,
+      })
+        .get('[data-testid="lane-note-1"]')
+        .attributes('data-status')
+
+    expect(statusIn(false)).toBe('passed')
+    expect(statusIn(true)).toBe('upcoming')
+  })
+
   test('should mark every unhit note missed while showing the ending', () => {
     const wrapper = mountLane({
       elapsedMs: 0,
