@@ -43,7 +43,9 @@ function requiredHelpKeys() {
     for (const control of help.controls ?? []) {
       keys.push(
         programControls[control].labelKey,
-        `controls.${control}.description`,
+        help.ownControlText?.includes(control)
+          ? `programHelp.${programKey}.controls.${control}`
+          : `controls.${control}.description`,
       )
     }
   }
@@ -72,6 +74,18 @@ describe('program help', () => {
     expect(
       Object.keys(programControls).filter((key) => !explained.has(key)),
     ).toEqual([])
+  })
+
+  /* Own words for a control the help doesn't list would never show */
+  test('should only reword controls the program lists', () => {
+    const unlisted = Object.entries(programHelpByKey).flatMap(
+      ([programKey, help]) =>
+        (help.ownControlText ?? [])
+          .filter((control) => !help.controls?.includes(control))
+          .map((control) => `${programKey}.${control}`),
+    )
+
+    expect(unlisted).toEqual([])
   })
 
   test.each(locales)('should have every help string in %s', (locale) => {

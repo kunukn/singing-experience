@@ -772,7 +772,10 @@
     "singFly": {
       "step1": "Aperte Iniciar.",
       "step2": "Cante mais agudo para subir e mais grave para descer.",
-      "step3": "Passe pelos buracos para fazer pontos."
+      "step3": "Passe pelos buracos para fazer pontos.",
+      "controls": {
+        "snap": "Você voa na nota mais próxima: mesmo um pouco fora, ainda conta como essa nota."
+      }
     },
     "noteRush": {
       "step1": "Aperte Iniciar.",

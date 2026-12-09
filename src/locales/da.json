@@ -772,7 +772,10 @@
     "singFly": {
       "step1": "Tryk på Start.",
       "step2": "Syng højere for at flyve op og dybere for at flyve ned.",
-      "step3": "Flyv gennem hullerne for at score."
+      "step3": "Flyv gennem hullerne for at score.",
+      "controls": {
+        "snap": "Du flyver på den nærmeste tone, så lidt ved siden af stadig tæller som den tone."
+      }
     },
     "noteRush": {
       "step1": "Tryk på Start.",

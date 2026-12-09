@@ -629,7 +629,10 @@
     "singFly": {
       "step1": "Press Aallartitsit.",
       "step2": "Sing higher to fly up, lower to fly down.",
-      "step3": "Fly through the gaps to score."
+      "step3": "Fly through the gaps to score.",
+      "controls": {
+        "snap": "You fly on the nearest note, so a little off still counts as that note."
+      }
     },
     "noteRush": {
       "step1": "Press Aallartitsit.",

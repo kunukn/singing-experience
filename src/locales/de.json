@@ -772,7 +772,10 @@
     "singFly": {
       "step1": "Drück auf Start.",
       "step2": "Sing höher, um hochzufliegen, und tiefer, um runterzufliegen.",
-      "step3": "Flieg durch die Lücken, um zu punkten."
+      "step3": "Flieg durch die Lücken, um zu punkten.",
+      "controls": {
+        "snap": "Du fliegst auf der nächsten Note. Auch ein bisschen daneben zählt dann als diese Note."
+      }
     },
     "noteRush": {
       "step1": "Drück auf Start.",

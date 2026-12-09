@@ -772,7 +772,10 @@
     "singFly": {
       "step1": "Bonyeza “Anza”.",
       "step2": "Imba juu zaidi kupaa, chini zaidi kushuka.",
-      "step3": "Pita kwenye mianya upate pointi."
+      "step3": "Pita kwenye mianya upate pointi.",
+      "controls": {
+        "snap": "Unapaa kwenye noti iliyo karibu zaidi, kwa hivyo hata ukikosea kidogo bado inahesabiwa kama noti hiyo."
+      }
     },
     "noteRush": {
       "step1": "Bonyeza “Anza”.",

@@ -772,7 +772,10 @@
     "singFly": {
       "step1": "Tekan Mulai.",
       "step2": "Nyanyi lebih tinggi untuk terbang naik, lebih rendah untuk turun.",
-      "step3": "Terbang lewat celah untuk dapat skor."
+      "step3": "Terbang lewat celah untuk dapat skor.",
+      "controls": {
+        "snap": "Kamu terbang di nada terdekat, jadi meski sedikit meleset tetap dihitung sebagai nada itu."
+      }
     },
     "noteRush": {
       "step1": "Tekan Mulai.",

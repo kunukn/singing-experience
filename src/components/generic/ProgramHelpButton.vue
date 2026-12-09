@@ -17,6 +17,9 @@ const controls = computed(() =>
   (help.value?.controls ?? []).map((key) => ({
     key,
     ...programControls[key],
+    descriptionKey: help.value?.ownControlText?.includes(key)
+      ? `programHelp.${props.programKey}.controls.${key}`
+      : `controls.${key}.description`,
   })),
 )
 const stepNumbers = computed(() =>
@@ -94,7 +97,7 @@ function togglePopover(event: Event) {
               <div>
                 <dt class="font-medium">{{ t(control.labelKey) }}</dt>
                 <dd class="text-(--p-text-muted-color)">
-                  {{ t(`controls.${control.key}.description`) }}
+                  {{ t(control.descriptionKey) }}
                 </dd>
               </div>
             </div>

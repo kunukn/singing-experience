@@ -772,7 +772,10 @@
     "singFly": {
       "step1": "Pulsa Iniciar.",
       "step2": "Canta más agudo para subir y más grave para bajar.",
-      "step3": "Pasa por los huecos para sumar puntos."
+      "step3": "Pasa por los huecos para sumar puntos.",
+      "controls": {
+        "snap": "Vuelas sobre la nota más cercana: si te desvías un poco, sigue contando como esa nota."
+      }
     },
     "noteRush": {
       "step1": "Pulsa Iniciar.",

@@ -35,6 +35,9 @@ export type ProgramHelp = {
   terms: GlossaryTerm[]
   /* Toggles explained under "What the buttons do", in toolbar order */
   controls?: ProgramControlKey[]
+  /* Listed controls that work differently here, so this program explains
+   * them in its own words at `programHelp.<key>.controls.<control>` */
+  ownControlText?: ProgramControlKey[]
   /* Popover heading; defaults to `home.programs.<key>.name` / `.description` */
   nameKey?: string
   descriptionKey?: string
@@ -143,6 +146,8 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
     stepCount: 3,
     terms: ['note', 'voiceRange'],
     controls: ['snap', 'seeMyVoice'],
+    /* Snap moves the flyer too, so collisions and the score use it */
+    ownControlText: ['snap'],
   },
   noteRush: {
     stepCount: 3,

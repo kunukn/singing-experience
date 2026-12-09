@@ -772,7 +772,10 @@
     "singFly": {
       "step1": "Appuie sur Démarrer.",
       "step2": "Chante plus haut pour monter, plus bas pour descendre.",
-      "step3": "Passe dans les trous pour marquer des points."
+      "step3": "Passe dans les trous pour marquer des points.",
+      "controls": {
+        "snap": "Tu voles sur la note la plus proche : même un peu à côté, ça compte comme cette note."
+      }
     },
     "noteRush": {
       "step1": "Appuie sur Démarrer.",

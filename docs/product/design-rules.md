@@ -146,6 +146,7 @@ A toggle's icon says what it is, so a player who has learnt it in one program kn
 - **One icon, one meaning.** No two toggles share an icon. A new toggle gets an icon nothing else uses.
 - **The icon stays the same when the toggle is off.** The green border shows the state, so there are no slashed or "off" icons.
 - **Every toggle is explained in its program's help**: list its key in that program's `controls` in [programHelp.ts](../../src/constants/programHelp.ts), and write `controls.<key>.description` in every locale.
+- **A toggle that works differently in one program gets its own words there.** Add its key to that program's `ownControlText` and write `programHelp.<program>.controls.<key>` in every locale. SingFly's Snap does this: there the snapped pitch also drives collisions and the score.
 
 Guarded by `programControls.test.ts`, `ToggleIconButton.vue.test.ts` and `programHelp.test.ts`.
 
