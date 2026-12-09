@@ -19,7 +19,7 @@ import { TONE_MODE_ICONS } from './tone/toneModeIcons'
  * Every icon in the app on one page, in light and dark side by side. The
  * lists come from the same sources the app reads (programs.ts,
  * programControls, the tone and focus-level tables), so a new icon shows up
- * here by itself. program-icons and tone-icons keep their size-by-size checks.
+ * here by itself.
  */
 
 const { t } = useI18n()

@@ -108,13 +108,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/_debug/program-icons': RouteRecordInfo<
-      '/_debug/program-icons',
-      '/_debug/program-icons',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/_debug/scale-detector': RouteRecordInfo<
       '/_debug/scale-detector',
       '/_debug/scale-detector',
@@ -153,13 +146,6 @@ declare module 'vue-router/auto-routes' {
     '/_debug/tone-detector': RouteRecordInfo<
       '/_debug/tone-detector',
       '/_debug/tone-detector',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/_debug/tone-icons': RouteRecordInfo<
-      '/_debug/tone-icons',
-      '/_debug/tone-icons',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -447,14 +433,6 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/_debug/program-icons.vue': {
-      routes:
-        | '/_debug/program-icons'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/_debug/scale-detector.vue': {
       routes:
         | '/_debug/scale-detector'
@@ -498,14 +476,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/_debug/tone-detector.vue': {
       routes:
         | '/_debug/tone-detector'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/_debug/tone-icons.vue': {
-      routes:
-        | '/_debug/tone-icons'
       views:
         | never
       pathParamNames:
