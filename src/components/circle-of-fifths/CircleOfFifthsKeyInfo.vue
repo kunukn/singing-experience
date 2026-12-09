@@ -32,7 +32,7 @@ const signatureLabel = computed(() => {
     class="flex items-center gap-[1cqi] text-[4.4cqi] font-semibold text-(--p-primary-color)"
     data-testid="circle-tap-cta"
   >
-    <span aria-hidden="true" class="cta-hand">👆</span>
+    <PointingHandIcon class="cta-hand size-[1.2em]" />
     {{ t('circleOfFifths.tapAKey') }}
   </p>
   <div
@@ -62,7 +62,6 @@ const signatureLabel = computed(() => {
 <style scoped>
 /* A gentle tap-tap: small enough to read as a hint, not an alarm */
 .cta-hand {
-  display: inline-block;
   animation: cta-hand-bob 1.6s ease-in-out infinite;
 }
 

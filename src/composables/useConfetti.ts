@@ -1,6 +1,7 @@
 import type { CreateTypes } from 'canvas-confetti'
 import confetti from 'canvas-confetti'
 import type { Ref } from 'vue'
+import { NOTE_BOUNDS, NOTE_PATH } from '@/components/icons/noteMark'
 
 /* ms — how long the fireworks run, and how often a new pair of shells goes up. */
 const FIREWORKS_DURATION_MS = 3500
@@ -95,12 +96,28 @@ export function useConfetti(canvasRef?: Ref<HTMLCanvasElement | null>) {
     fireworksTimer = null
   }
 
-  /* Drawn once, on first use: the shape needs a canvas, which is not there at
-   * import time. */
+  /*
+   * The app's own beamed notes (NoteIcon's path), not an emoji: a path takes
+   * the confetti colours, an emoji would look different on every OS. Built on
+   * first use, as Path2D is browser-only.
+   *
+   * The matrix scales the notes to the library's 10px piece and centres them.
+   * Passing it skips the library's own measuring, a scan of up to 1000×1000
+   * points. It must be a plain array: the library checks Array.isArray, the
+   * types say DOMMatrix.
+   */
   function getNoteShape(): confetti.Shape {
-    noteShape ??= confetti.shapeFromText({
-      text: '🎵',
-      scalar: NOTE_SCALAR,
+    const scale = 10 / NOTE_BOUNDS.size
+    noteShape ??= confetti.shapeFromPath({
+      path: NOTE_PATH,
+      matrix: [
+        scale,
+        0,
+        0,
+        scale,
+        -NOTE_BOUNDS.centerX * scale,
+        -NOTE_BOUNDS.centerY * scale,
+      ] as unknown as DOMMatrix,
     })
 
     return noteShape
@@ -175,6 +192,7 @@ export function useConfetti(canvasRef?: Ref<HTMLCanvasElement | null>) {
         ticks: 120,
         origin: { x: randomBetween(0.2, 0.8), y: 0.3 },
         shapes: [getNoteShape()],
+        colors: FIREWORK_COLORS,
         scalar: NOTE_SCALAR,
         flat: true,
       })

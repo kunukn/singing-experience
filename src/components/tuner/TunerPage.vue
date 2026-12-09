@@ -27,8 +27,8 @@ const selectedInstrument = computed<TunerTab>({
 const { t } = useI18n()
 
 const instrumentOptions = computed(() => [
-  { label: `🎸 ${t('tuner.guitar')}`, value: 'guitar' as TunerTab },
-  { label: `🪕 ${t('tuner.ukulele')}`, value: 'ukulele' as TunerTab },
+  { label: t('tuner.guitar'), value: 'guitar' as TunerTab },
+  { label: t('tuner.ukulele'), value: 'ukulele' as TunerTab },
 ])
 
 const { referenceA4 } = useReferencePitch()
@@ -65,7 +65,14 @@ onUnmounted(() => {
       optionLabel="label"
       optionValue="value"
       :allowEmpty="false"
-    />
+    >
+      <template #option="{ option }">
+        <span class="flex items-center gap-1.5">
+          <InstrumentIcon :instrument="option.value" class="size-[1.25em]" />
+          {{ option.label }}
+        </span>
+      </template>
+    </PrimeSelectButton>
 
     <TunerDisplay
       v-if="selectedInstrument === 'guitar'"

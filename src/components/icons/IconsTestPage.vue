@@ -12,7 +12,9 @@ import BackIcon from './BackIcon.vue'
 import BrandMarkIcon from './BrandMarkIcon.vue'
 import ClefIcon from './ClefIcon.vue'
 import GitHubIcon from './GitHubIcon.vue'
+import InstrumentIcon from './InstrumentIcon.vue'
 import NoteIcon from './NoteIcon.vue'
+import PointingHandIcon from './PointingHandIcon.vue'
 import ToneModeIcon from './tone/ToneModeIcon.vue'
 import VoiceTierIcon from './voice-tier/VoiceTierIcon.vue'
 import { TONE_MODE_ICONS } from './tone/toneModeIcons'
@@ -72,6 +74,16 @@ const sections = computed<IconSection[]>(() => [
     })),
   },
   {
+    title: 'Instruments',
+    note: 'InstrumentIcon: the Tuner tabs.',
+    items: (['guitar', 'ukulele'] as const).map((instrument) => ({
+      key: `instrument-${instrument}`,
+      name: t(`tuner.${instrument}`),
+      component: InstrumentIcon,
+      props: { instrument },
+    })),
+  },
+  {
     title: 'Focus levels',
     note: 'FocusLevelIcon: the Pitch Detector ladder and Song Analyser rating.',
     items: FOCUS_LEVEL_RULES.toReversed().map(({ level }) => ({
@@ -110,6 +122,11 @@ const sections = computed<IconSection[]>(() => [
         key: 'note',
         name: 'NoteIcon · Listen',
         component: NoteIcon,
+      },
+      {
+        key: 'pointingHand',
+        name: 'PointingHandIcon · Tap a key',
+        component: PointingHandIcon,
       },
       {
         key: 'treble',
