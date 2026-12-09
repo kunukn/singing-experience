@@ -8,6 +8,7 @@ import { programControls } from '@/constants/programControls'
 import { games, programs, tools } from '@/constants/programs'
 import type { ProgramIconHue } from './program/programIconHue'
 import ArrowUpIcon from './ArrowUpIcon.vue'
+import ArrowUpRightIcon from './ArrowUpRightIcon.vue'
 import BackIcon from './BackIcon.vue'
 import BrandMarkIcon from './BrandMarkIcon.vue'
 import ClefIcon from './ClefIcon.vue'
@@ -159,6 +160,11 @@ const sections = computed<IconSection[]>(() => [
         key: 'arrowUp',
         name: 'ArrowUpIcon',
         component: ArrowUpIcon,
+      },
+      {
+        key: 'arrowUpRight',
+        name: 'ArrowUpRightIcon · Circle guide note',
+        component: ArrowUpRightIcon,
       },
       {
         key: 'github',

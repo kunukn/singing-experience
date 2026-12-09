@@ -73,8 +73,16 @@ describe('CircleOfFifthsTarget', () => {
     })
     const chord = wrapper.get('[data-testid="circle-target-chord"]')
 
-    expect(chord.text()).toBe('A·C♯↗·E·G')
-    expect(chord.get('[data-guide="true"]').text()).toBe('C♯↗')
+    const guide = chord.get('[data-guide="true"]')
+
+    expect(chord.text()).toBe('A·C♯·E·G')
+    expect(guide.text()).toBe('C♯')
+    expect(
+      chord.findAll('[data-testid="circle-target-guide-arrow"]'),
+    ).toHaveLength(1)
+    expect(
+      guide.find('[data-testid="circle-target-guide-arrow"]').exists(),
+    ).toBe(true)
     expect(chord.find('[data-next="true"]').exists()).toBe(false)
   })
 

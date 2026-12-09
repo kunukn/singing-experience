@@ -14,6 +14,7 @@ declare module 'vue' {
     ActiveBarHighlight: typeof import('./components/grace-kelly/ActiveBarHighlight.vue')['default']
     AmbientWaves: typeof import('./components/generic/AmbientWaves.vue')['default']
     ArrowUpIcon: typeof import('./components/icons/ArrowUpIcon.vue')['default']
+    ArrowUpRightIcon: typeof import('./components/icons/ArrowUpRightIcon.vue')['default']
     BackIcon: typeof import('./components/icons/BackIcon.vue')['default']
     BrandMarkIcon: typeof import('./components/icons/BrandMarkIcon.vue')['default']
     CardLink: typeof import('./components/generic/CardLink.vue')['default']

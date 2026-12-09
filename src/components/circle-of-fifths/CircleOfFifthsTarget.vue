@@ -82,8 +82,12 @@ const { t } = useI18n()
           }"
           :data-next="note.isNext"
           :data-guide="note.isGuide"
-          >{{ note.label }}<template v-if="note.isGuide">↗</template></span
-        >
+          >{{ note.label
+          }}<ArrowUpRightIcon
+            v-if="note.isGuide"
+            class="inline size-[0.8em] align-[-0.05em]"
+            data-testid="circle-target-guide-arrow"
+        /></span>
       </template>
       <span v-if="chordNotes.length === 0">&nbsp;</span>
     </span>
