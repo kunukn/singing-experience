@@ -66,7 +66,7 @@ const sungColor = computed(() =>
           <ArrowUpIcon class="size-[3.6cqi] rotate-180" />
         </span>
       </div>
-      <i class="pi pi-microphone" aria-hidden="true" />
+      <i class="pi pi-microphone text-[1em]!" aria-hidden="true" />
     </div>
     <!-- Fixed width, sized for the widest label (D♭5) -->
     <span class="w-[2em] text-center whitespace-nowrap">{{

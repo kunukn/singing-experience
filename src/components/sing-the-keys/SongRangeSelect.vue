@@ -121,7 +121,7 @@ const rangeGroups = computed(() => {
         data-testid="song-range-select-tune"
         @click="tuneFromList"
       >
-        <i class="pi pi-microphone me-1" aria-hidden="true" />{{
+        <i class="pi pi-microphone me-1 text-[1em]!" aria-hidden="true" />{{
           t('singTheKeys.singLowNote')
         }}
       </button>

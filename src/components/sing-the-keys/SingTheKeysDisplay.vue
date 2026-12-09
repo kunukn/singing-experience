@@ -562,7 +562,7 @@ onUnmounted(() => {
     >
       <template v-if="isTuning">
         <p class="text-center text-sm">
-          <i class="pi pi-microphone me-1" aria-hidden="true" />{{
+          <i class="pi pi-microphone me-1 text-[1em]!" aria-hidden="true" />{{
             t('singTheKeys.tunePrompt')
           }}
         </p>

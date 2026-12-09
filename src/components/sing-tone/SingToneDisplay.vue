@@ -419,7 +419,7 @@ onUnmounted(() => {
         <p
           class="min-w-20 text-end font-mono text-lg text-(--p-text-muted-color) tabular-nums"
         >
-          <i class="pi pi-clock me-1" aria-hidden="true" />{{
+          <i class="pi pi-clock me-1 text-[1em]!" aria-hidden="true" />{{
             liveElapsedSeconds
           }}s
         </p>

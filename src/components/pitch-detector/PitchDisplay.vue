@@ -312,7 +312,9 @@ defineExpose({ stopSequence, stopReplay, isPlayingSequence })
         data-testid="pitch-timer"
         class="pointer-events-none absolute inset-e-2 top-0 font-mono text-sm text-(--p-text-muted-color) tabular-nums"
       >
-        <i class="pi pi-clock me-1" aria-hidden="true" />{{ timerLabel }}
+        <i class="pi pi-clock me-1 text-[1em]!" aria-hidden="true" />{{
+          timerLabel
+        }}
       </span>
 
       <!--

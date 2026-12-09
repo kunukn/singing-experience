@@ -32,7 +32,9 @@ const { t } = useI18n()
     <p
       class="min-w-20 text-end text-lg text-(--p-text-muted-color) tabular-nums"
     >
-      <i class="pi pi-clock me-1" aria-hidden="true" />{{ elapsedSeconds }}s
+      <i class="pi pi-clock me-1 text-[1em]!" aria-hidden="true" />{{
+        elapsedSeconds
+      }}s
     </p>
   </div>
 </template>
