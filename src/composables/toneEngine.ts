@@ -184,6 +184,12 @@ export const TONE_MODE_RELEASE_S: Record<ToneMode, number> = {
   flute: FLUTE_OPTIONS.envelope.release,
 }
 
+/* Stopping a sequence fades the synths out rather than cutting them: 15 ms is
+ * too short to hear as a fade but smooths the step that would click. They are
+ * disposed once the fade has run, with margin for the timer. */
+const CANCEL_FADE_S = 0.015
+const CANCEL_DISPOSE_DELAY_MS = 40
+
 /**
  * Creates a Tone.js-backed audio engine that can play notes.
  * Lazily initialises each synth on
@@ -666,17 +672,33 @@ export function createTonejsAdapter(): ToneEngine {
      * releases sustaining voices — scheduled-future attacks still fire — so
      * we drop the synths entirely and let getXxxSynth() lazily recreate them
      * on the next playback.
+     *
+     * Each one is faded out over a few ms before it goes: dropping a sounding
+     * voice straight to zero is a step in the waveform, heard as a click —
+     * loudest on organ, which holds full level until cut. The fresh synths a
+     * new run builds never meet the fading ones. The fade starts on the raw
+     * clock (immediate), not now(): now() is 100 ms ahead, so the fade would
+     * begin after the dispose below had already cut the voice.
      */
+    const now = toneModule.immediate()
     const disposeAndClear = (
       synth: ToneType.PolySynth | ToneType.MonoSynth | ToneType.Synth | null,
     ) => {
       if (!synth) return
 
       try {
-        synth.dispose()
+        synth.volume.cancelScheduledValues(now)
+        synth.volume.linearRampTo(-Infinity, CANCEL_FADE_S, now)
       } catch {
-        /* noop — disposing an already-disposed synth is harmless */
+        /* noop — the synth is disposed just below either way */
       }
+      setTimeout(() => {
+        try {
+          synth.dispose()
+        } catch {
+          /* noop — disposing an already-disposed synth is harmless */
+        }
+      }, CANCEL_DISPOSE_DELAY_MS)
     }
 
     disposeAndClear(bellSynth)
