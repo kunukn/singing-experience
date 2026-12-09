@@ -1,25 +1,21 @@
 import { noteToFrequency, type NoteName } from '@/utils/noteUtils'
 import type * as ToneType from 'tone'
+import { createSampleBank } from './sampleBank'
 
 /*
  * Module-level singletons — survive component re-mounts so samples are never
- * fetched twice. Two samplers split by usage:
- *  - standardSampler: the 6 standard EADGBE notes; eagerly prewarmed on mount.
- *  - extraSampler: every other sample — the open strings of Drop D / Open G / Eb /
+ * fetched twice. Two banks split by usage:
+ *  - standardBank: the 6 standard EADGBE notes; eagerly prewarmed on mount.
+ *  - extraBank: every other sample — the open strings of Drop D / Open G / Eb /
  *    Open D / DADGAD / Drop C / Open C / D standard, plus the upper register
  *    the fretboard reaches. Lazy for the tuner (loads only when a non-standard tuning plays);
  *    the fretboard prewarms it, since any fret can be pressed first.
  */
 let toneModule: typeof ToneType | null = null
-let standardSampler: ToneType.Sampler | null = null
-let standardReady = false
-let standardLoadPromise: Promise<void> | null = null
-let extraSampler: ToneType.Sampler | null = null
-let extraReady = false
-let extraLoadPromise: Promise<void> | null = null
 
 const GUITAR_RING_S = 3 // open string rings for ~3 seconds
 const SAMPLER_VOLUME_DB = -6 // dB — reference level for all guitar samples
+const SAMPLER_RELEASE_S = 1.5 // natural decay tail after release
 
 /* Defers AudioContext creation until the first user gesture (play call).
  * A static top-level import would create the AudioContext on page load,
@@ -107,103 +103,29 @@ const STANDARD_NOTE_KEYS = new Set(Object.keys(STANDARD_SAMPLE_URLS))
 
 const SAMPLE_BASE_URL = `${import.meta.env.BASE_URL}sounds/guitar-acoustic/`
 
-/* Safe to call only after requireTone() has resolved — toneModule is guaranteed non-null. */
-function getStandardSampler(): ToneType.Sampler {
-  if (!standardSampler) {
-    standardSampler = new toneModule!.Sampler({
-      urls: STANDARD_SAMPLE_URLS,
-      baseUrl: SAMPLE_BASE_URL,
-      volume: SAMPLER_VOLUME_DB,
-      release: 1.5, // natural decay tail after release
-      onload: () => {
-        standardReady = true
-      },
-    })
-    standardSampler.toDestination()
-  }
+const standardBank = createSampleBank({
+  urls: STANDARD_SAMPLE_URLS,
+  baseUrl: SAMPLE_BASE_URL,
+  volumeDb: SAMPLER_VOLUME_DB,
+  releaseS: SAMPLER_RELEASE_S,
+})
 
-  return standardSampler
-}
+const extraBank = createSampleBank({
+  urls: EXTRA_SAMPLE_URLS,
+  baseUrl: SAMPLE_BASE_URL,
+  volumeDb: SAMPLER_VOLUME_DB,
+  releaseS: SAMPLER_RELEASE_S,
+})
 
-function getExtraSampler(): ToneType.Sampler {
-  if (!extraSampler) {
-    extraSampler = new toneModule!.Sampler({
-      urls: EXTRA_SAMPLE_URLS,
-      baseUrl: SAMPLE_BASE_URL,
-      volume: SAMPLER_VOLUME_DB,
-      release: 1.5,
-      onload: () => {
-        extraReady = true
-      },
-    })
-    extraSampler.toDestination()
-  }
-
-  return extraSampler
-}
-
-function loadStandard(): Promise<void> {
-  if (standardLoadPromise) return standardLoadPromise
-
-  const s = getStandardSampler()
-
-  if (standardReady) {
-    standardLoadPromise = Promise.resolve()
-
-    return standardLoadPromise
-  }
-
-  standardLoadPromise = new Promise<void>((resolve) => {
-    const check = () => {
-      if (standardReady) resolve()
-      else setTimeout(check, 50) // poll until sampler finishes decoding
-    }
-
-    if (s.loaded) {
-      standardReady = true
-      resolve()
-    } else {
-      check()
-    }
-  })
-
-  return standardLoadPromise
-}
-
-function loadExtra(): Promise<void> {
-  if (extraLoadPromise) return extraLoadPromise
-
-  const s = getExtraSampler()
-
-  if (extraReady) {
-    extraLoadPromise = Promise.resolve()
-
-    return extraLoadPromise
-  }
-
-  extraLoadPromise = new Promise<void>((resolve) => {
-    const check = () => {
-      if (extraReady) resolve()
-      else setTimeout(check, 50)
-    }
-
-    if (s.loaded) {
-      extraReady = true
-      resolve()
-    } else {
-      check()
-    }
-  })
-
-  return extraLoadPromise
+function bankFor(note: NoteName, octave: number) {
+  return STANDARD_NOTE_KEYS.has(`${note}${octave}`) ? standardBank : extraBank
 }
 
 /* Eagerly fetch + decode the 6 standard EADGBE samples. Safe to call before a
  * user gesture: the AudioContext is created suspended; only triggerAttackRelease
  * later needs it running. */
 export async function prewarmStandardTuning(): Promise<void> {
-  await requireTone()
-  await loadStandard()
+  await standardBank.load(await requireTone())
 }
 
 /*
@@ -213,8 +135,8 @@ export async function prewarmStandardTuning(): Promise<void> {
  * the AudioContext is created suspended.
  */
 export async function prewarmGuitarFretboard(): Promise<void> {
-  await requireTone()
-  await Promise.all([loadStandard(), loadExtra()])
+  const tone = await requireTone()
+  await Promise.all([standardBank.load(tone), extraBank.load(tone)])
 }
 
 /*
@@ -256,19 +178,10 @@ export function useGuitarSampler(options: UseGuitarSamplerOptions = {}) {
   /* Pre-load every sampler/buffer needed for `strings` so a subsequent
    * `playAt()` can run synchronously inside an audio-clock schedule. */
   async function prepare(strings: { note: NoteName; octave: number }[]) {
-    await requireTone()
+    const tone = await requireTone()
+    const banks = new Set(strings.map((s) => bankFor(s.note, s.octave)))
 
-    let needsStandard = false
-    let needsExtra = false
-    for (const s of strings) {
-      if (STANDARD_NOTE_KEYS.has(`${s.note}${s.octave}`)) needsStandard = true
-      else needsExtra = true
-    }
-
-    const tasks: Promise<void>[] = []
-    if (needsStandard) tasks.push(loadStandard())
-    if (needsExtra) tasks.push(loadExtra())
-    await Promise.all(tasks)
+    await Promise.all([...banks].map((bank) => bank.load(tone)))
   }
 
   /* Schedule a sample at audio-clock time `whenS`. Caller must have awaited
@@ -282,12 +195,9 @@ export function useGuitarSampler(options: UseGuitarSamplerOptions = {}) {
   ): void {
     if (!toneModule) return
 
-    const key = `${note}${octave}`
-    const useStandard = STANDARD_NOTE_KEYS.has(key)
-    const sampler = useStandard ? getStandardSampler() : getExtraSampler()
-
-    sampler.volume.value = SAMPLER_VOLUME_DB
-    sampler.triggerAttackRelease(toPitch(note, octave), duration, whenS)
+    bankFor(note, octave)
+      .getSampler()
+      .triggerAttackRelease(toPitch(note, octave), duration, whenS)
   }
 
   function stop(): void {
@@ -295,9 +205,9 @@ export function useGuitarSampler(options: UseGuitarSamplerOptions = {}) {
       clearTimeout(stopTimer)
       stopTimer = null
     }
-    /* Instant mute on both samplers; restored in play() before each attack. */
-    if (standardSampler) standardSampler.volume.value = -Infinity
-    if (extraSampler) extraSampler.volume.value = -Infinity
+    /* Fades out every string ringing or queued; the next note builds afresh */
+    standardBank.stop()
+    extraBank.stop()
     isPlaying.value = false
   }
 
@@ -314,15 +224,10 @@ export function useGuitarSampler(options: UseGuitarSamplerOptions = {}) {
     const tone = await requireTone()
     if (tone.getContext().state === 'suspended') await tone.start()
 
-    const key = `${note}${octave}`
-    const useStandard = STANDARD_NOTE_KEYS.has(key)
-    const sampler = useStandard ? getStandardSampler() : getExtraSampler()
-    const ready = useStandard ? standardReady : extraReady
+    const bank = bankFor(note, octave)
+    await bank.load(tone)
 
-    if (!ready) await (useStandard ? loadStandard() : loadExtra())
-
-    sampler.volume.value = SAMPLER_VOLUME_DB // restore after any prior stop()
-    sampler.triggerAttackRelease(toPitch(note, octave), duration)
+    bank.getSampler().triggerAttackRelease(toPitch(note, octave), duration)
     isPlaying.value = true
     stopTimer = setTimeout(() => {
       isPlaying.value = false

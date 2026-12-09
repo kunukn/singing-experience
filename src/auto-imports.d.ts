@@ -36,12 +36,15 @@ declare global {
   const STABILIZE_JUMP_HOLD_MS: typeof import('./composables/useStablePitch').STABILIZE_JUMP_HOLD_MS
   const STABILIZE_MEDIAN_WINDOW_MS: typeof import('./composables/useStablePitch').STABILIZE_MEDIAN_WINDOW_MS
   const STABILIZE_START_HOLD_MS: typeof import('./composables/useStablePitch').STABILIZE_START_HOLD_MS
+  const STOP_DISPOSE_DELAY_MS: typeof import('./composables/audioStopFade').STOP_DISPOSE_DELAY_MS
+  const STOP_FADE_S: typeof import('./composables/audioStopFade').STOP_FADE_S
   const TONE_MODE_RELEASE_S: typeof import('./composables/toneEngine').TONE_MODE_RELEASE_S
   const centsFromConcertPitch: typeof import('./composables/useReferencePitch').centsFromConcertPitch
   const clampReferencePitch: typeof import('./composables/useReferencePitch').clampReferencePitch
   const computed: typeof import('vue').computed
   const createApp: typeof import('vue').createApp
   const createMockToneEngine: typeof import('./composables/toneEngine.mock').createMockToneEngine
+  const createSampleBank: typeof import('./composables/sampleBank').createSampleBank
   const createTonejsAdapter: typeof import('./composables/toneEngine').createTonejsAdapter
   const customRef: typeof import('vue').customRef
   const debugLog: typeof import('@/utils/logger').debugLog
@@ -50,6 +53,7 @@ declare global {
   const defineComponent: typeof import('vue').defineComponent
   const defineStore: typeof import('pinia').defineStore
   const effectScope: typeof import('vue').effectScope
+  const fadeOutAndDispose: typeof import('./composables/audioStopFade').fadeOutAndDispose
   const formatReferencePitch: typeof import('./composables/useReferencePitch').formatReferencePitch
   const getCurrentInstance: typeof import('vue').getCurrentInstance
   const getCurrentScope: typeof import('vue').getCurrentScope
@@ -173,6 +177,9 @@ declare global {
   export type { AccidentalStyle } from './composables/accidentalStyle'
   import('./composables/accidentalStyle')
   // @ts-ignore
+  export type { SampleBank } from './composables/sampleBank'
+  import('./composables/sampleBank')
+  // @ts-ignore
   export type { ToneMode, ToneEngine } from './composables/toneEngine'
   import('./composables/toneEngine')
   // @ts-ignore
@@ -231,12 +238,15 @@ declare module 'vue' {
     readonly STABILIZE_JUMP_HOLD_MS: UnwrapRef<typeof import('./composables/useStablePitch')['STABILIZE_JUMP_HOLD_MS']>
     readonly STABILIZE_MEDIAN_WINDOW_MS: UnwrapRef<typeof import('./composables/useStablePitch')['STABILIZE_MEDIAN_WINDOW_MS']>
     readonly STABILIZE_START_HOLD_MS: UnwrapRef<typeof import('./composables/useStablePitch')['STABILIZE_START_HOLD_MS']>
+    readonly STOP_DISPOSE_DELAY_MS: UnwrapRef<typeof import('./composables/audioStopFade')['STOP_DISPOSE_DELAY_MS']>
+    readonly STOP_FADE_S: UnwrapRef<typeof import('./composables/audioStopFade')['STOP_FADE_S']>
     readonly TONE_MODE_RELEASE_S: UnwrapRef<typeof import('./composables/toneEngine')['TONE_MODE_RELEASE_S']>
     readonly centsFromConcertPitch: UnwrapRef<typeof import('./composables/useReferencePitch')['centsFromConcertPitch']>
     readonly clampReferencePitch: UnwrapRef<typeof import('./composables/useReferencePitch')['clampReferencePitch']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly createApp: UnwrapRef<typeof import('vue')['createApp']>
     readonly createMockToneEngine: UnwrapRef<typeof import('./composables/toneEngine.mock')['createMockToneEngine']>
+    readonly createSampleBank: UnwrapRef<typeof import('./composables/sampleBank')['createSampleBank']>
     readonly createTonejsAdapter: UnwrapRef<typeof import('./composables/toneEngine')['createTonejsAdapter']>
     readonly customRef: UnwrapRef<typeof import('vue')['customRef']>
     readonly debugLog: UnwrapRef<typeof import('@/utils/logger')['debugLog']>
@@ -245,6 +255,7 @@ declare module 'vue' {
     readonly defineComponent: UnwrapRef<typeof import('vue')['defineComponent']>
     readonly defineStore: UnwrapRef<typeof import('pinia')['defineStore']>
     readonly effectScope: UnwrapRef<typeof import('vue')['effectScope']>
+    readonly fadeOutAndDispose: UnwrapRef<typeof import('./composables/audioStopFade')['fadeOutAndDispose']>
     readonly formatReferencePitch: UnwrapRef<typeof import('./composables/useReferencePitch')['formatReferencePitch']>
     readonly getCurrentInstance: UnwrapRef<typeof import('vue')['getCurrentInstance']>
     readonly getCurrentScope: UnwrapRef<typeof import('vue')['getCurrentScope']>

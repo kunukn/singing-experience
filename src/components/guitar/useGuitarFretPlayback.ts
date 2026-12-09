@@ -61,8 +61,7 @@ export function useGuitarFretPlayback(options: GuitarFretPlaybackOptions = {}) {
      * The sampler is keyed by note name, so `.note` — the raw name, 'C#'. Not
      * `.label`, which is glyph-ified ('C♯') and would match no sample key.
      *
-     * play() starts the AudioContext itself within the press gesture and
-     * restores sampler volume after any prior stop() from the tuner, so no
+     * play() starts the AudioContext itself within the press gesture, so no
      * separate warm-up is needed. Its default ring is used rather than the
      * synth's shorter duration: a plucked string should ring out.
      *

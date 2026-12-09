@@ -1,5 +1,6 @@
 import { TONE_PLAY_DURATION_S } from '@/constants/toneConstants'
 import { frequencyToNoteName } from '@/utils/noteUtils'
+import { fadeOutAndDispose } from './audioStopFade'
 import type * as ToneType from 'tone'
 
 export type ToneMode =
@@ -183,18 +184,6 @@ export const TONE_MODE_RELEASE_S: Record<ToneMode, number> = {
   organ: ORGAN_OPTIONS.envelope.release,
   flute: FLUTE_OPTIONS.envelope.release,
 }
-
-/* Stopping a sequence fades the synths out rather than cutting them: 15 ms is
- * too short to hear as a fade but smooths the step that would click. They are
- * disposed once the fade has run, with margin for the timer. */
-const CANCEL_FADE_S = 0.015
-const CANCEL_DISPOSE_DELAY_MS = 40
-
-type FadeableSynth =
-  | ToneType.PolySynth
-  | ToneType.MonoSynth
-  | ToneType.Synth
-  | ToneType.FMSynth
 
 /**
  * Creates a Tone.js-backed audio engine that can play notes.
@@ -575,48 +564,15 @@ export function createTonejsAdapter(): ToneEngine {
     if (endS > scheduledUntilS) scheduledUntilS = endS
   }
 
-  /*
-   * Fades synths to silence, then disposes them along with `followers`, the
-   * nodes only they feed (their bus compressors). Dropping a sounding voice
-   * straight to zero is a step in the waveform, heard as a click — loudest on
-   * organ, which holds full level until cut. The fade starts on the raw clock
-   * (immediate), not now(): now() is 100 ms ahead, so the fade would begin
-   * after the dispose had already cut the voice. Callers drop their references
-   * at once, so new playback builds fresh synths and never meets fading ones.
-   */
-  function fadeOutAndDispose(
-    synths: FadeableSynth[],
-    followers: ToneType.ToneAudioNode[] = [],
-  ): void {
-    if (!toneModule || synths.length + followers.length === 0) return
-
-    const now = toneModule.immediate()
-    for (const synth of synths) {
-      try {
-        synth.volume.cancelScheduledValues(now)
-        synth.volume.linearRampTo(-Infinity, CANCEL_FADE_S, now)
-      } catch {
-        /* noop — the synth is disposed below either way */
-      }
-    }
-
-    setTimeout(() => {
-      for (const node of [...synths, ...followers]) {
-        try {
-          node.dispose()
-        } catch {
-          /* noop — disposing an already-disposed node is harmless */
-        }
-      }
-    }, CANCEL_DISPOSE_DELAY_MS)
-  }
-
   /** Fades out and disposes every harmony voice and the shared compressor, resetting the pool. */
   function disposeHarmonyVoices(): void {
-    fadeOutAndDispose(
-      harmonyVoices,
-      harmonyCompressor ? [harmonyCompressor] : [],
-    )
+    if (toneModule) {
+      fadeOutAndDispose(
+        toneModule,
+        harmonyVoices,
+        harmonyCompressor ? [harmonyCompressor] : [],
+      )
+    }
     harmonyVoices = []
     harmonyCompressor = null
   }
@@ -728,6 +684,7 @@ export function createTonejsAdapter(): ToneEngine {
       tickSynth,
     ].filter((synth) => synth !== null)
     fadeOutAndDispose(
+      toneModule,
       synths,
       synths.flatMap((synth) => sustainBusBySynth.get(synth) ?? []),
     )
@@ -750,7 +707,6 @@ export function createTonejsAdapter(): ToneEngine {
   async function playBellFeedback(
     frequencyHz: number,
     durationS: number,
-    volumeDb?: number,
   ): Promise<void> {
     const tone = await requireTone()
     if (frequencyHz <= 0 || !isFinite(frequencyHz)) return
@@ -761,14 +717,10 @@ export function createTonejsAdapter(): ToneEngine {
     }
 
     const synth = getBellSynth()
-    const previousVolumeDb = synth.volume.value
-    if (volumeDb !== undefined) synth.volume.value = volumeDb
 
     /* Raw Hz, not a snapped note name: the tuner's bell must ring at the
      * reference pitch the user tuned to, which may sit off the 440 grid. */
     synth.triggerAttackRelease(frequencyHz, durationS)
-
-    if (volumeDb !== undefined) synth.volume.value = previousVolumeDb
   }
 
   function setToneMode(mode: ToneMode): void {
