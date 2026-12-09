@@ -256,6 +256,18 @@ export function createTonejsAdapter(): ToneEngine {
     return new toneModule!.Compressor(SUSTAIN_BUS_COMPRESSOR).toDestination()
   }
 
+  /* Each sustained synth's own bus compressor, so cancelScheduled() can dispose
+   * it with the synth. Without this every rebuilt synth left its compressor
+   * connected to the destination. */
+  const sustainBusBySynth = new WeakMap<object, ToneType.Compressor>()
+
+  /** Routes a sustained polyphonic synth through a fresh bus compressor. */
+  function connectToSustainBus(synth: ToneType.PolySynth): void {
+    const bus = createSustainBusCompressor()
+    synth.connect(bus)
+    sustainBusBySynth.set(synth, bus)
+  }
+
   /** Returns a square-wave polyphonic synth (lazy init). */
   function getSquareSynth(): ToneType.PolySynth {
     if (!squareSynth) {
@@ -303,7 +315,7 @@ export function createTonejsAdapter(): ToneEngine {
   function getTuningSynth(): ToneType.PolySynth {
     if (!tuningSynth) {
       tuningSynth = new toneModule!.PolySynth(toneModule!.Synth, TUNING_OPTIONS)
-      tuningSynth.connect(createSustainBusCompressor())
+      connectToSustainBus(tuningSynth)
     }
 
     return tuningSynth
@@ -316,7 +328,7 @@ export function createTonejsAdapter(): ToneEngine {
         toneModule!.Synth,
         TUNING2_OPTIONS,
       )
-      tuningSynth2.connect(createSustainBusCompressor())
+      connectToSustainBus(tuningSynth2)
     }
 
     return tuningSynth2
@@ -326,7 +338,7 @@ export function createTonejsAdapter(): ToneEngine {
   function getOrganSynth(): ToneType.PolySynth {
     if (!organSynth) {
       organSynth = new toneModule!.PolySynth(toneModule!.Synth, ORGAN_OPTIONS)
-      organSynth.connect(createSustainBusCompressor())
+      connectToSustainBus(organSynth)
     }
 
     return organSynth
@@ -336,7 +348,7 @@ export function createTonejsAdapter(): ToneEngine {
   function getFluteSynth(): ToneType.PolySynth {
     if (!fluteSynth) {
       fluteSynth = new toneModule!.PolySynth(toneModule!.Synth, FLUTE_OPTIONS)
-      fluteSynth.connect(createSustainBusCompressor())
+      connectToSustainBus(fluteSynth)
     }
 
     return fluteSynth
@@ -697,6 +709,11 @@ export function createTonejsAdapter(): ToneEngine {
           synth.dispose()
         } catch {
           /* noop — disposing an already-disposed synth is harmless */
+        }
+        try {
+          sustainBusBySynth.get(synth)?.dispose()
+        } catch {
+          /* noop */
         }
       }, CANCEL_DISPOSE_DELAY_MS)
     }
