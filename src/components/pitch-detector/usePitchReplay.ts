@@ -80,14 +80,35 @@ export function usePitchReplay() {
       stopTimer = null
     }
 
-    for (const voice of voices) {
+    /* Fade each voice out before it stops: stopping a sounding oscillator cuts
+     * the sine mid-cycle, heard as a click. The nodes are disconnected once the
+     * oscillator has ended. */
+    const now = audioCtx?.currentTime ?? 0
+    for (const { oscillator, gainNode } of voices) {
+      const { gain } = gainNode
+      /* cancelAndHoldAtTime keeps a mid-ramp level exactly; Firefox lacks it */
+      if (typeof gain.cancelAndHoldAtTime === 'function') {
+        gain.cancelAndHoldAtTime(now)
+      } else {
+        gain.cancelScheduledValues(now)
+        gain.setValueAtTime(gain.value, now)
+      }
+      gain.linearRampToValueAtTime(0, now + FADE_S)
+
+      oscillator.addEventListener(
+        'ended',
+        () => {
+          oscillator.disconnect()
+          gainNode.disconnect()
+        },
+        { once: true },
+      )
       try {
-        voice.oscillator.stop()
+        /* A later stop() replaces the one scheduled at the end of the replay */
+        oscillator.stop(now + FADE_S)
       } catch {
         /* already stopped */
       }
-      voice.oscillator.disconnect()
-      voice.gainNode.disconnect()
     }
     voices = []
 

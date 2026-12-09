@@ -17,6 +17,8 @@ function createMockAudioContext() {
   const mockGainParam = {
     setValueAtTime: vi.fn().mockReturnThis(),
     linearRampToValueAtTime: vi.fn().mockReturnThis(),
+    cancelScheduledValues: vi.fn().mockReturnThis(),
+    cancelAndHoldAtTime: vi.fn().mockReturnThis(),
     value: 0,
   }
   const mockFrequencyParam = {
@@ -29,6 +31,8 @@ function createMockAudioContext() {
     connect: vi.fn(),
     disconnect: vi.fn(),
   }
+  /* Every lane gets this one oscillator, so a duet registers two listeners */
+  const endedListeners: Array<() => void> = []
   const mockOscillator = {
     type: 'sine',
     frequency: mockFrequencyParam,
@@ -36,6 +40,13 @@ function createMockAudioContext() {
     disconnect: vi.fn(),
     start: vi.fn(),
     stop: vi.fn(),
+    addEventListener: vi.fn((_type: string, listener: () => void) => {
+      endedListeners.push(listener)
+    }),
+  }
+  /* What the audio thread does once a stopped oscillator reaches its stop time */
+  const endOscillators = () => {
+    for (const listener of endedListeners.splice(0)) listener()
   }
   const mockCtx = {
     currentTime: 0,
@@ -44,7 +55,14 @@ function createMockAudioContext() {
     destination: {},
   }
 
-  return { mockCtx, mockOscillator, mockGainNode, mockFrequencyParam }
+  return {
+    mockCtx,
+    mockOscillator,
+    mockGainNode,
+    mockGainParam,
+    mockFrequencyParam,
+    endOscillators,
+  }
 }
 
 function mockAudioContextGlobal() {
@@ -123,7 +141,8 @@ describe('usePitchReplay', () => {
   })
 
   test('should stop replaying and disconnect nodes', () => {
-    const { mockOscillator, mockGainNode } = mockAudioContextGlobal()
+    const { mockOscillator, mockGainNode, endOscillators } =
+      mockAudioContextGlobal()
 
     const { isReplaying, replayPitchHistory, stopReplay } = usePitchReplay()
     const samples = createMockSamples(10)
@@ -137,8 +156,28 @@ describe('usePitchReplay', () => {
 
     expect(isReplaying.value).toBe(false)
     expect(mockOscillator.stop).toHaveBeenCalledTimes(2)
+    /* Still sounding through its fade: disconnecting now would click */
+    expect(mockOscillator.disconnect).not.toHaveBeenCalled()
+
+    endOscillators()
+
     expect(mockOscillator.disconnect).toHaveBeenCalled()
     expect(mockGainNode.disconnect).toHaveBeenCalled()
+  })
+
+  test('should fade a stopped voice out before the oscillator stops', () => {
+    const { mockOscillator, mockGainParam } = mockAudioContextGlobal()
+
+    const { replayPitchHistory, stopReplay } = usePitchReplay()
+    replayPitchHistory({ low: createMockSamples(10) })
+    mockGainParam.linearRampToValueAtTime.mockClear()
+
+    stopReplay()
+
+    /* Held at its current level, ramped to silence, stopped when silent */
+    expect(mockGainParam.cancelAndHoldAtTime).toHaveBeenCalledWith(0)
+    expect(mockGainParam.linearRampToValueAtTime).toHaveBeenCalledWith(0, 0.02)
+    expect(mockOscillator.stop).toHaveBeenLastCalledWith(0.02)
   })
 
   test('should auto-stop after playback duration elapses', () => {
@@ -220,7 +259,8 @@ describe('usePitchReplay', () => {
   })
 
   test('should tear down every duet voice on stopReplay', () => {
-    const { mockOscillator, mockGainNode } = mockAudioContextGlobal()
+    const { mockOscillator, mockGainNode, endOscillators } =
+      mockAudioContextGlobal()
 
     const { replayPitchHistory, stopReplay } = usePitchReplay()
 
@@ -232,13 +272,15 @@ describe('usePitchReplay', () => {
     mockGainNode.disconnect.mockClear()
 
     stopReplay()
+    endOscillators()
 
     expect(mockOscillator.disconnect).toHaveBeenCalledTimes(2)
     expect(mockGainNode.disconnect).toHaveBeenCalledTimes(2)
   })
 
   test('should stop previous replay when starting a new one', () => {
-    const { mockOscillator, mockGainNode } = mockAudioContextGlobal()
+    const { mockOscillator, mockGainNode, endOscillators } =
+      mockAudioContextGlobal()
 
     const { replayPitchHistory } = usePitchReplay()
     const samples = createMockSamples(5)
@@ -247,6 +289,7 @@ describe('usePitchReplay', () => {
     expect(mockOscillator.disconnect).not.toHaveBeenCalled()
 
     replayPitchHistory({ low: samples })
+    endOscillators()
 
     /* Only tearing a voice down disconnects it, so this is the first replay's
      * voice being dropped. Scheduling the second one disconnects nothing. */
