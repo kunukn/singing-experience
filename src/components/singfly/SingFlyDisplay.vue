@@ -97,7 +97,7 @@ const smoothNoteInfo = ref<NoteInfo | null>(null)
 
 const selectedRange = computed(() => VOICE_RANGES[rangeIndex.value])
 
-const { isPreviewEnabled } = useSettings()
+const { isPreviewEnabled, isGameCentsEnabled } = useSettings()
 
 const gameMidiMin = computed(() => selectedRange.value.midiMin)
 const gameMidiMax = computed(() => selectedRange.value.midiMax)
@@ -551,7 +551,7 @@ defineExpose({
       :previewLineFrequency="previewLinePitch.frequency"
       :alwaysShowPreviewLine="forcePreviewLine"
       :shouldColorByCents="phase === 'idle'"
-      :shouldShowCents="!isPitchSnapEnabled"
+      :shouldShowCents="isGameCentsEnabled && !isPitchSnapEnabled"
       :perchMidi="perchMidi"
       :isListening="isListening"
       :midiMin="selectedRange.midiMin"

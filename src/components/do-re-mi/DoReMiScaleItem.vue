@@ -213,11 +213,11 @@ const isCompletedOrDone = computed(
         data-testid="preview-line"
         :data-cents-coloured="previewCentsStyle !== null"
       >
-        <div
-          class="absolute start-1/2 top-0 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5"
-        >
+        <!-- The dot holds the centre and the name hangs off its end, so the
+             dot stays put as the name grows a cents suffix ("A3 +23¢") -->
+        <div class="absolute inset-x-0 top-0 mx-auto size-2.5 -translate-y-1/2">
           <div
-            class="h-2.5 w-2.5 rounded-full"
+            class="size-full rounded-full"
             :class="
               previewIsOutOfRange
                 ? 'bg-(--p-red-400)/70'
@@ -225,9 +225,11 @@ const isCompletedOrDone = computed(
             "
             :style="previewCentsStyle?.dot"
           />
+          <!-- Inner dir="ltr": a signed "+23¢" would otherwise be reordered by
+               the bidi algorithm in Arabic -->
           <span
             v-if="previewNoteLabel"
-            class="font-mono text-xs font-bold tabular-nums"
+            class="absolute start-full top-1/2 ms-1.5 -translate-y-1/2 font-mono text-xs font-bold whitespace-nowrap tabular-nums"
             :class="
               previewIsOutOfRange
                 ? 'text-(--p-red-400)/80'
@@ -235,7 +237,7 @@ const isCompletedOrDone = computed(
             "
             :style="previewCentsStyle?.label"
             data-testid="preview-label"
-            >{{ previewNoteLabel }}</span
+            ><span dir="ltr">{{ previewNoteLabel }}</span></span
           >
         </div>
       </div>

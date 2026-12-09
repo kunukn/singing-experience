@@ -46,6 +46,7 @@ const emit = defineEmits<{
 
 const { isDark } = useDarkMode()
 const { colorForCents } = usePitchPreviewColor()
+const { isGameCentsEnabled } = useSettings()
 
 /* Cents off the note before the preview line's name also shows the number.
  * Forgiving, like the Pitch Detector chart, so a small wobble shows none. */
@@ -180,7 +181,8 @@ function drawPreviewLine(
     lineX1: props.width,
     dotX: props.previewAnchorX,
     isDark: isDark.value,
-    centsThreshold: PREVIEW_CENTS_THRESHOLD,
+    /* null: the name alone, unless the singer turned cents on in Settings */
+    centsThreshold: isGameCentsEnabled.value ? PREVIEW_CENTS_THRESHOLD : null,
     colorForCents,
   })
 }
@@ -365,6 +367,7 @@ watch(
     () => props.previewAnchorX,
     blocks,
     isDark,
+    isGameCentsEnabled,
   ],
   draw,
   { flush: 'post' },

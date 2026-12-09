@@ -79,6 +79,10 @@
       "strict": "更严格"
     },
     "celebrations": "彩纸屑和烟花",
+    "gameCents": {
+      "label": "在游戏中显示音分",
+      "description": "用数字显示你离音符有多远，比如 +12¢。颜色本来也会显示。工具里总是显示音分。"
+    },
     "saveRecordings": {
       "label": "保存录音",
       "description": "关闭后，页面一刷新录音就没了。"
@@ -262,6 +266,7 @@
     "time": "时间",
     "singThisNote": "唱这个",
     "allowedRange": "允许范围：±{cents} 音分 · 目标：{hz} Hz",
+    "targetHz": "目标：{hz} Hz",
     "playSolfege": "播放 {solfege}",
     "scaleMode": "音阶模式",
     "startTone": "起始音",

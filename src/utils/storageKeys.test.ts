@@ -23,6 +23,7 @@ const STORAGE_KEYS = [
   'syng.duetEnabled',
   'syng.durationSec',
   'syng.focusLevelGuideSeen',
+  'syng.gameCentsEnabled',
   'syng.graceKellyBarHighlight',
   'syng.graceKellyBpm',
   'syng.graceKellyHarmonyVoices',

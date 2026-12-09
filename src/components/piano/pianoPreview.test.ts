@@ -15,6 +15,7 @@ function lineFor(overrides: {
   previewMidi: number | null
   previewFrequency: number | null
   previewNoteLabel: string | null
+  isCentsShown?: boolean
 }) {
   return buildPianoPreviewLine({ ...overrides, layout })
 }
@@ -84,6 +85,18 @@ describe('buildPianoPreviewLine', () => {
         previewNoteLabel: 'C4',
       })!.text,
     ).toBe('C4')
+  })
+
+  it('names the note alone, but keeps the colouring cents, when cents are hidden', () => {
+    const sharp = midiToFrequency(60) * Math.pow(2, 35 / 1200) // +35¢ above C4
+    const line = lineFor({
+      previewMidi: 60,
+      previewFrequency: sharp,
+      previewNoteLabel: 'C4',
+      isCentsShown: false,
+    })
+    expect(line!.text).toBe('C4')
+    expect(line!.cents).toBe(35)
   })
 
   it('pins x to the keyboard edges for in-tolerance out-of-range pitches', () => {

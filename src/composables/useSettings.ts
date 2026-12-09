@@ -24,6 +24,11 @@ export const DEFAULT_CELEBRATIONS_ENABLED = !window.matchMedia(
  * nothing about their voice left behind. Reset to defaults keeps this choice. */
 export const DEFAULT_SAVE_RECORDINGS = true
 
+/* The games print how far off pitch a singer is in cents ("G3 +48¢") only
+ * when this is on. Off by default: game singers are casual, and the colours,
+ * meters and arrows already say sharp or flat. The tools always show cents. */
+export const DEFAULT_GAME_CENTS_ENABLED = false
+
 /* The app's own volume, under the device's: a slider position from 10% to
  * 100%. playbackVolume.ts turns it into a level for every sound the app plays.
  * No 0%: a silent app looks broken, and the device already has mute. */
@@ -55,6 +60,11 @@ const isSaveRecordingsEnabled = useLocalStorage(
   DEFAULT_SAVE_RECORDINGS,
 )
 
+const isGameCentsEnabled = useLocalStorage(
+  'syng.gameCentsEnabled',
+  DEFAULT_GAME_CENTS_ENABLED,
+)
+
 const playbackVolume = useLocalStorage(
   'syng.playbackVolume',
   DEFAULT_PLAYBACK_VOLUME,
@@ -84,6 +94,7 @@ export function useSettings() {
     isPreviewEnabled,
     isCelebrationsEnabled,
     isSaveRecordingsEnabled,
+    isGameCentsEnabled,
     playbackVolume,
   }
 }

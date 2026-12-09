@@ -13,6 +13,7 @@ const { sungState } = defineProps<{
 }>()
 
 const { t } = useI18n()
+const { isGameCentsEnabled } = useSettings()
 
 /* Same colours as the too-low / too-high hint arrows beside it, and the
  * app-wide direction rule: too low is blue, too high is orange */
@@ -74,11 +75,12 @@ const sungColor = computed(() =>
     }}</span>
     <!-- Meter first, right beside the fixed-width label, so it sits near the
       hub's centre instead of out by the ring. The cents follow it at a fixed
-      width, sized for the widest reading (−70¢). The wrapper carries the
-      alignment: CentsLabel is dir="ltr", so its own start never flips in RTL -->
+      width, sized for the widest reading (−70¢), when the singer turned them
+      on in Settings. The wrapper carries the alignment: CentsLabel is
+      dir="ltr", so its own start never flips in RTL -->
     <div class="flex items-center gap-x-[1.2cqi] justify-self-start">
       <CentsMeter :cents="sungLabel === null ? null : sungCents" />
-      <span class="min-w-[3.2em] text-start">
+      <span v-if="isGameCentsEnabled" class="min-w-[3.2em] text-start">
         <CentsLabel
           :cents="sungLabel === null ? null : sungCents"
           data-testid="circle-target-cents"

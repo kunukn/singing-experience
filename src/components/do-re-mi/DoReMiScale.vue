@@ -4,12 +4,13 @@ import { TONE_CLICK_HIGHLIGHT_DURATION_MS } from '@/constants/toneConstants'
 import type { ScaleMode } from '@/utils/noteUtils'
 import {
   buildChromaticDisplayScale,
+  formatNoteLabelWithCents,
   frequencyToMidi,
   NOTE_NAMES,
   noteToFrequency,
   SCALE_MODE_SEMITONES,
 } from '@/utils/noteUtils'
-import { OFF_CENTS } from '@/utils/pitchColors'
+import { CLOSE_CENTS, OFF_CENTS } from '@/utils/pitchColors'
 import DoReMiNoteTarget from './DoReMiNoteTarget.vue'
 import DoReMiScaleItem from './DoReMiScaleItem.vue'
 import type { ScaleStep } from './useDoReMiGame'
@@ -237,6 +238,18 @@ const previewIndicator = computed<{
     outOfRange: false,
     cents: null,
   }
+})
+
+/* The line's note name, plus the cents once audibly off ("A3 +23¢") when the
+ * singer turned cents on in Settings. With Snap on the pitch sits on the note
+ * at 0¢, so the name stands alone. */
+const { isGameCentsEnabled } = useSettings()
+const previewLabelText = computed(() => {
+  const cents = previewIndicator.value?.cents ?? null
+  if (!props.previewNoteLabel || !isGameCentsEnabled.value || cents === null)
+    return props.previewNoteLabel
+
+  return formatNoteLabelWithCents(props.previewNoteLabel, cents, CLOSE_CENTS)
 })
 
 /* Overlay positioning depends on DOM layout (offsetTop/offsetHeight), which
@@ -470,7 +483,7 @@ function isItemHighlighted(chromaticIndex: number): boolean {
       "
       :previewNoteLabel="
         previewIndicator?.chromaticIndex === chromaticIndex
-          ? previewNoteLabel
+          ? previewLabelText
           : null
       "
       :previewIsOutOfRange="

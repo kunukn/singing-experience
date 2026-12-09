@@ -53,6 +53,9 @@ type Props = {
    * always 0¢). The duet high lane stays violet, and a line pinned at the edge
    * stays orange so it never reads as in tune. */
   shouldColorByCents?: boolean
+  /* Write the cents in the preview chip ("G3 +48¢"); defaults to shown. A game
+   * hides them unless the singer turned cents on in Settings. */
+  isPreviewCentsShown?: boolean
   /* Note-name labels on the key face: 'off' (C-key octave markers only), 'simple'
    * (bare names, e.g. C♯), or 'advanced' (names with octave, e.g. C♯2). */
   toneLabelMode?: ToneLabelMode
@@ -104,6 +107,7 @@ type Props = {
  * `false`, which would silently hide the chips whenever a parent omits it. */
 const props = withDefaults(defineProps<Props>(), {
   areKeyboardHintsVisible: true,
+  isPreviewCentsShown: true,
 })
 
 /* Slot for a game to draw in the space above the keys — inside the scroll box
@@ -460,6 +464,7 @@ const previewLines = computed(() =>
       ...lane,
       layout: layout.value,
       accidentalStyle: accidentalStyle.value,
+      isCentsShown: props.isPreviewCentsShown,
     })),
   ),
 )

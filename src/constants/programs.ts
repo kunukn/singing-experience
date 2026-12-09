@@ -192,6 +192,16 @@ export const programStageByRoute = new Map(
   ),
 )
 
+const gameRoutes = new Set(games.map((game) => game.route))
+
+/* The games catalogue, a game, or a game's debug page (/_debug/do-re-mi) —
+ * where the game-only settings apply. */
+export function isGameRoute(path: string): boolean {
+  if (path === '/games') return true
+
+  return gameRoutes.has(path.replace(/^\/_debug(?=\/)/, ''))
+}
+
 export const programByRoute = new Map(
   [...programs, ...games, ...tools].map(
     (program) => [program.route, program] as const,

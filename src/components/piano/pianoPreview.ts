@@ -77,6 +77,10 @@ export type PianoPreviewInput = {
   /* Which spelling leads on the keys, so the chip can agree with them. Optional
    * so a caller that has no style to hand keeps the app's default spelling. */
   accidentalStyle?: AccidentalStyle
+  /* Write the cents after the note name ("G3 +48¢"). Defaults on; a game turns
+   * it off unless the singer asked for cents. The cents field, which colours
+   * the line, is kept either way. */
+  isCentsShown?: boolean
 }
 
 /*
@@ -86,7 +90,8 @@ export type PianoPreviewInput = {
  * octave outside the selected range. Otherwise x follows the CONTINUOUS pitch
  * along the keyboard's linear semitone axis (so an in-tune note lands on its
  * key's hint line), clamped to the keyboard edges. The text is the nearest-note
- * label plus a signed cents suffix once past the threshold.
+ * label plus, unless isCentsShown is off, a signed cents suffix once past the
+ * threshold.
  */
 export function buildPianoPreviewLine(
   input: PianoPreviewInput,
@@ -97,6 +102,7 @@ export function buildPianoPreviewLine(
     previewNoteLabel,
     layout,
     accidentalStyle = 'sharp',
+    isCentsShown = true,
   } = input
   if (previewMidi === null || previewNoteLabel === null) return null
 
@@ -142,11 +148,9 @@ export function buildPianoPreviewLine(
           .label
       : previewNoteLabel
 
-  const text = formatNoteLabelWithCents(
-    noteLabel,
-    cents,
-    PREVIEW_CENTS_THRESHOLD,
-  )
+  const text = isCentsShown
+    ? formatNoteLabelWithCents(noteLabel, cents, PREVIEW_CENTS_THRESHOLD)
+    : noteLabel
 
   return {
     x,

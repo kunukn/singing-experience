@@ -285,7 +285,7 @@ const isTargetCorrect = computed(
     correctNoteIndices.value.includes(activeNoteIndex.value),
 )
 
-const { isPreviewEnabled } = useSettings()
+const { isPreviewEnabled, isGameCentsEnabled } = useSettings()
 
 /* "Tune": the singer holds their lowest comfortable note and the song moves so
  * its lowest note is that one. sungMidi is read lazily, once per frame while
@@ -709,6 +709,7 @@ onUnmounted(() => {
         :previewLanes="previewLanes"
         :isPreviewEnabled="true"
         :shouldColorByCents="isPreviewColoredByCents"
+        :isPreviewCentsShown="isGameCentsEnabled"
         toneLabelMode="simple"
         :isOctaveShownOnC="true"
         :accidentalStyle="accidentalStyle"

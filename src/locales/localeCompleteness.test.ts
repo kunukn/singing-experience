@@ -137,6 +137,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRangeFinder.widthOctaves',
   ],
   id: [
+    'doReMi.targetHz',
     'songAnalyser.quality.studio',
     'generic.difficulty_normal',
     'generic.tempo',

@@ -79,6 +79,10 @@
       "strict": "Strengere"
     },
     "celebrations": "Konfetti og fyrværkeri",
+    "gameCents": {
+      "label": "Vis cents i spil",
+      "description": "Viser med et tal, hvor langt du er fra tonen, fx +12¢. Farverne viser det alligevel. Værktøjerne viser altid cents."
+    },
     "saveRecordings": {
       "label": "Gem optagelser",
       "description": "Når den er slået fra, forsvinder optagelser, når siden genindlæses."
@@ -262,6 +266,7 @@
     "time": "Tid",
     "singThisNote": "Syng denne",
     "allowedRange": "Tilladt interval: ±{cents} cents · Mål: {hz} Hz",
+    "targetHz": "Mål: {hz} Hz",
     "playSolfege": "Afspil {solfege}",
     "scaleMode": "Skalatype",
     "startTone": "Starttone",

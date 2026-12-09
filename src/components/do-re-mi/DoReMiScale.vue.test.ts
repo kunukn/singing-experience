@@ -3,7 +3,13 @@ import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import DoReMiScale from './DoReMiScale.vue'
-import { buildMajorScale, C3_MIDI, noteToFrequency } from '@/utils/noteUtils'
+import { useSettings } from '@/composables/useSettings'
+import {
+  buildMajorScale,
+  C3_MIDI,
+  midiToFrequency,
+  noteToFrequency,
+} from '@/utils/noteUtils'
 
 function createTestI18n() {
   return createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -12,9 +18,35 @@ function createTestI18n() {
 /* The preview colours read the theme from localStorage. */
 beforeEach(() => {
   localStorage.clear()
+  useSettings().isGameCentsEnabled.value = false
 })
 
 describe('DoReMiScale', () => {
+  test('adds the cents to the preview name only when the singer turned them on', () => {
+    const mountSharpD3 = () =>
+      mount(DoReMiScale, {
+        global: { plugins: [createTestI18n()] },
+        props: {
+          scaleSteps: buildMajorScale(C3_MIDI),
+          currentStepIndex: 0,
+          holdProgress: 0,
+          isComplete: false,
+          isStarted: false,
+          previewMidi: C3_MIDI + 2,
+          /* 35¢ sharp of D3 — 1200 cents per octave */
+          previewFrequency: midiToFrequency(C3_MIDI + 2) * 2 ** (35 / 1200),
+          previewNoteLabel: 'D3',
+        },
+      })
+    const labelOf = (wrapper: ReturnType<typeof mountSharpD3>) =>
+      wrapper.get('[data-testid="preview-label"]').text()
+
+    expect(labelOf(mountSharpD3())).toBe('D3')
+
+    useSettings().isGameCentsEnabled.value = true
+    expect(labelOf(mountSharpD3())).toBe('D3 +35¢')
+  })
+
   test('should render 13 chromatic items for a major scale', () => {
     const i18n = createTestI18n()
     const wrapper = mount(DoReMiScale, {

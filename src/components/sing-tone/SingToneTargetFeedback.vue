@@ -17,6 +17,7 @@ type Props = {
 const props = defineProps<Props>()
 
 const { t } = useI18n()
+const { isGameCentsEnabled } = useSettings()
 
 /* Green anywhere inside the allowed range, then the too low / too high
  * colours of the arrows beside it */
@@ -72,17 +73,21 @@ const centsColor = computed(() =>
       />
     </div>
 
+    <!-- Cents only when the singer turned them on in Settings; the bar and
+         arrows above say too low or too high either way -->
     <div class="flex min-h-8 flex-col justify-end gap-1">
-      <div class="flex items-center text-xs">
+      <div v-if="isGameCentsEnabled" class="flex items-center text-xs">
         <CentsLabel :cents="centsFromTarget" :color="centsColor" />
       </div>
 
       <p v-if="targetFrequency" class="text-xs text-(--p-surface-500)">
         {{
-          t('doReMi.allowedRange', {
-            cents: MAX_CENTS_DEVIATION,
-            hz: Math.round(targetFrequency),
-          })
+          isGameCentsEnabled
+            ? t('doReMi.allowedRange', {
+                cents: MAX_CENTS_DEVIATION,
+                hz: Math.round(targetFrequency),
+              })
+            : t('doReMi.targetHz', { hz: Math.round(targetFrequency) })
         }}
       </p>
       <p

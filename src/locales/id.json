@@ -79,6 +79,10 @@
       "strict": "Lebih ketat"
     },
     "celebrations": "Konfeti dan kembang api",
+    "gameCents": {
+      "label": "Tampilkan sen di permainan",
+      "description": "Menunjukkan dengan angka seberapa jauh kamu dari nada, misalnya +12¢. Warnanya tetap menunjukkannya. Alat musik selalu menampilkan sen."
+    },
     "saveRecordings": {
       "label": "Simpan rekaman",
       "description": "Jika mati, rekaman hilang saat halaman dimuat ulang."
@@ -262,6 +266,7 @@
     "time": "Waktu",
     "singThisNote": "Nyanyikan ini",
     "allowedRange": "Rentang yang diizinkan: ±{cents} sen · Target: {hz} Hz",
+    "targetHz": "Target: {hz} Hz",
     "playSolfege": "Putar {solfege}",
     "scaleMode": "Mode tangga nada",
     "startTone": "Nada awal",

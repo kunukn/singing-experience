@@ -79,6 +79,10 @@
       "strict": "Strenger"
     },
     "celebrations": "Konfetti und Feuerwerk",
+    "gameCents": {
+      "label": "Cent in Spielen anzeigen",
+      "description": "Zeigt als Zahl, wie weit du neben dem Ton liegst, z. B. +12¢. Die Farben zeigen es sowieso. Die Werkzeuge zeigen Cent immer."
+    },
     "saveRecordings": {
       "label": "Aufnahmen speichern",
       "description": "Wenn aus, sind Aufnahmen weg, sobald die Seite neu lädt."
@@ -262,6 +266,7 @@
     "time": "Zeit",
     "singThisNote": "Singe dies",
     "allowedRange": "Erlaubter Bereich: ±{cents} Cent · Ziel: {hz} Hz",
+    "targetHz": "Ziel: {hz} Hz",
     "playSolfege": "{solfege} spielen",
     "scaleMode": "Tonleitermodus",
     "startTone": "Startton",

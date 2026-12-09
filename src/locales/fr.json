@@ -79,6 +79,10 @@
       "strict": "Plus strict"
     },
     "celebrations": "Confettis et feux d'artifice",
+    "gameCents": {
+      "label": "Afficher les cents dans les jeux",
+      "description": "Montre avec un nombre à quel point tu t'éloignes de la note, comme +12¢. Les couleurs le montrent de toute façon. Les outils montrent toujours les cents."
+    },
     "saveRecordings": {
       "label": "Garder les enregistrements",
       "description": "Désactivé, les enregistrements disparaissent quand la page se recharge."
@@ -262,6 +266,7 @@
     "time": "Temps ",
     "singThisNote": "Chante ceci ",
     "allowedRange": "Plage autorisée : ±{cents} cents · Cible : {hz} Hz",
+    "targetHz": "Cible : {hz} Hz",
     "playSolfege": "Jouer {solfege}",
     "scaleMode": "Mode de gamme ",
     "startTone": "Ton de départ ",

@@ -7,6 +7,7 @@ import {
   MIN_PLAYBACK_VOLUME,
   PLAYBACK_VOLUME_STEP,
 } from '@/composables/useSettings'
+import { isGameRoute } from '@/constants/programs'
 import { resetStoredSettings } from '@/utils/resetStoredSettings'
 /* Explicit import: the bundled PrimeVueResolver only knows the deprecated
  * `Sidebar`, not v4's `Drawer`, so `<PrimeDrawer>` won't auto-resolve. */
@@ -18,11 +19,17 @@ const {
   isPreviewEnabled,
   isCelebrationsEnabled,
   isSaveRecordingsEnabled,
+  isGameCentsEnabled,
   playbackVolume,
 } = useSettings()
 const { state: micPermission } = useMicrophonePermission()
 const { isDark, toggleDark } = useDarkMode()
 const isRtl = useIsRtl()
+const route = useRoute()
+
+/* Only the games read it, so a singer in a tool never meets a switch that
+ * seems to do nothing there. */
+const isOnGamePage = computed(() => isGameRoute(route.path))
 
 const showSettings = ref(false)
 
@@ -161,6 +168,39 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
             aria-hidden="true"
           />
         </div>
+      </div>
+
+      <div v-if="isOnGamePage" class="flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <label for="game-cents-toggle" class="font-medium">
+            {{ t('settings.gameCents.label') }}
+          </label>
+          <div class="flex items-center gap-2">
+            <PrimeToggleSwitch
+              v-model="isGameCentsEnabled"
+              inputId="game-cents-toggle"
+              :aria-label="t('settings.gameCents.label')"
+              :pt="{
+                input: { 'aria-describedby': 'game-cents-description' },
+              }"
+              data-testid="settings-game-cents"
+            />
+            <!-- No PrimeIcon for cents, so the sign itself, sized and
+                 centred in the 1em box the icons beside it use -->
+            <span
+              class="w-[1em] text-center leading-none font-semibold transition-opacity"
+              :class="isGameCentsEnabled ? 'opacity-100' : 'opacity-50'"
+              aria-hidden="true"
+              >¢</span
+            >
+          </div>
+        </div>
+        <p
+          id="game-cents-description"
+          class="text-sm text-(--p-text-muted-color)"
+        >
+          {{ t('settings.gameCents.description') }}
+        </p>
       </div>
 
       <div class="flex flex-col gap-1">

@@ -13,6 +13,7 @@ declare global {
   const DARK_MODE_STORAGE_KEY: typeof import('./composables/useDarkMode').DARK_MODE_STORAGE_KEY
   const DEFAULT_CELEBRATIONS_ENABLED: typeof import('./composables/useSettings').DEFAULT_CELEBRATIONS_ENABLED
   const DEFAULT_CLARITY_THRESHOLD: typeof import('./composables/useSettings').DEFAULT_CLARITY_THRESHOLD
+  const DEFAULT_GAME_CENTS_ENABLED: typeof import('./composables/useSettings').DEFAULT_GAME_CENTS_ENABLED
   const DEFAULT_PLAYBACK_VOLUME: typeof import('./composables/useSettings').DEFAULT_PLAYBACK_VOLUME
   const DEFAULT_PREVIEW_ENABLED: typeof import('./composables/useSettings').DEFAULT_PREVIEW_ENABLED
   const DEFAULT_SAVE_RECORDINGS: typeof import('./composables/useSettings').DEFAULT_SAVE_RECORDINGS
@@ -223,6 +224,7 @@ declare module 'vue' {
     readonly DARK_MODE_STORAGE_KEY: UnwrapRef<typeof import('./composables/useDarkMode')['DARK_MODE_STORAGE_KEY']>
     readonly DEFAULT_CELEBRATIONS_ENABLED: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_CELEBRATIONS_ENABLED']>
     readonly DEFAULT_CLARITY_THRESHOLD: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_CLARITY_THRESHOLD']>
+    readonly DEFAULT_GAME_CENTS_ENABLED: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_GAME_CENTS_ENABLED']>
     readonly DEFAULT_PLAYBACK_VOLUME: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_PLAYBACK_VOLUME']>
     readonly DEFAULT_PREVIEW_ENABLED: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_PREVIEW_ENABLED']>
     readonly DEFAULT_SAVE_RECORDINGS: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_SAVE_RECORDINGS']>

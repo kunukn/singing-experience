@@ -79,6 +79,10 @@
       "strict": "Stricter"
     },
     "celebrations": "Confetti and fireworks",
+    "gameCents": {
+      "label": "Show cents in games",
+      "description": "Shows how far off the note you are as a number, like +12¢. The colours show it either way. The tools always show cents."
+    },
     "saveRecordings": {
       "label": "Save recordings",
       "description": "When off, recordings are gone once the page reloads."
@@ -262,6 +266,7 @@
     "time": "Time",
     "singThisNote": "Sing this",
     "allowedRange": "Allowed range: ±{cents} cents · Target: {hz} Hz",
+    "targetHz": "Target: {hz} Hz",
     "playSolfege": "Play {solfege}",
     "scaleMode": "Scale mode",
     "startTone": "Start tone",

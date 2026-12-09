@@ -5,6 +5,7 @@ import {
   gameSections,
   games,
   groupProgramsBySection,
+  isGameRoute,
   startHerePrograms,
   dailyWarmUpPrograms,
   toolSections,
@@ -112,5 +113,20 @@ describe('programs', () => {
       'singTone',
       'voiceRangeFinder',
     ])
+  })
+})
+
+describe('isGameRoute', () => {
+  test('is true on the games catalogue, a game and its debug page', () => {
+    expect(isGameRoute('/games')).toBe(true)
+    expect(isGameRoute('/do-re-mi')).toBe(true)
+    expect(isGameRoute('/_debug/sing-the-keys')).toBe(true)
+  })
+
+  test('is false on tools, their debug pages and the home page', () => {
+    expect(isGameRoute('/pitch-detector')).toBe(false)
+    expect(isGameRoute('/_debug/piano')).toBe(false)
+    expect(isGameRoute('/tools')).toBe(false)
+    expect(isGameRoute('/')).toBe(false)
   })
 })

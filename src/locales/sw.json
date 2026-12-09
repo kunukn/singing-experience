@@ -79,6 +79,10 @@
       "strict": "Kali zaidi"
     },
     "celebrations": "Vipande vya rangi na fataki",
+    "gameCents": {
+      "label": "Onyesha senti kwenye michezo",
+      "description": "Inaonyesha kwa namba umbali wako kutoka kwenye noti, kama +12¢. Rangi zinaonyesha hilo hata hivyo. Zana huonyesha senti kila wakati."
+    },
     "saveRecordings": {
       "label": "Hifadhi rekodi",
       "description": "Ikizimwa, rekodi zinapotea ukurasa ukipakiwa upya."
@@ -262,6 +266,7 @@
     "time": "Muda",
     "singThisNote": "Imba hii",
     "allowedRange": "Kiwango kinachoruhusiwa: ±{cents} senti · Lengo: {hz} Hz",
+    "targetHz": "Lengo: {hz} Hz",
     "playSolfege": "Cheza {solfege}",
     "scaleMode": "Aina ya mizani",
     "startTone": "Toni ya kuanzia",

@@ -68,6 +68,7 @@ const emit = defineEmits<{
 }>()
 
 const { colorForCents } = usePitchPreviewColor()
+const { isGameCentsEnabled } = useSettings()
 
 /* Cents-colour the idle preview like every program's; solid green isOnPitch
  * wins, and null keeps the orange classes. Line alpha matches /50. */
@@ -92,10 +93,12 @@ const isSungMatch = computed(
 /* ±40¢ — audibly off; below this the cents suffix is noise. */
 const SUNG_CENTS_THRESHOLD = 40
 
-/* Chip text: the sung label, plus the exact cents deviation once out of tune
- * (e.g. "C3 -35¢") so the singer sees how far off they are. */
+/* Chip text: the sung label, plus — when the singer turned cents on in
+ * Settings — the exact deviation once out of tune ("C3 -35¢"). */
 const sungToneText = computed(() => {
   if (!props.sungToneLabel) return null
+
+  if (!isGameCentsEnabled.value) return props.sungToneLabel
 
   return formatNoteLabelWithCents(
     props.sungToneLabel,
