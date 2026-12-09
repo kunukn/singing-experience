@@ -626,21 +626,27 @@ onUnmounted(() => {
     <EdgeFadeScroller
       class="flex max-w-full min-w-50 items-center justify-center-safe gap-2 pt-1 pb-2"
     >
+      <!-- Each button stops what it started, in its own spot: Start turns into
+           Stop for a scored run, ♪ into Mute for a preview (the app's ♪
+           toggle, as in Grace Kelly and Warm Up), and the other one
+           waits. The ♪ spot holds the tally in a scored run, so the row keeps
+           its width from state to state. One element per spot also keeps
+           keyboard focus on it, so the key that started a run can stop it. -->
       <PrimeButton
-        v-if="isPlaying"
-        severity="danger"
+        class="min-w-20"
+        :severity="isScoring ? 'danger' : 'success'"
         size="small"
         rounded
-        class="min-w-20"
-        @click="stopSinging"
+        :disabled="!isScoring && (isTuning || isPlaying)"
+        @click="isScoring ? stopSinging() : startSinging()"
       >
-        {{ t('generic.stop') }}
+        {{ isScoring ? t('generic.stop') : startLabel }}
       </PrimeButton>
 
       <!-- Symbols and digits only, so nothing here needs translating. -->
       <span
         v-if="isScoring"
-        class="flex items-center gap-2 text-sm font-semibold tabular-nums"
+        class="flex min-w-20 items-center justify-center gap-2 text-sm font-semibold tabular-nums"
         data-testid="sing-the-keys-tally"
         :data-hits="hitCount"
         :data-misses="missCount"
@@ -650,29 +656,18 @@ onUnmounted(() => {
       </span>
 
       <PrimeButton
-        v-if="!isPlaying"
+        v-else
         class="min-w-20"
-        severity="success"
+        :severity="isPlaying ? 'warn' : 'secondary'"
         size="small"
         rounded
+        :aria-label="isPlaying ? undefined : t('singTheKeys.preview')"
+        :title="isPlaying ? undefined : t('singTheKeys.preview')"
         :disabled="isTuning"
-        @click="startSinging"
+        @click="isPlaying ? stopSinging() : startPreview()"
       >
-        {{ startLabel }}
-      </PrimeButton>
-
-      <PrimeButton
-        v-if="!isPlaying"
-        class="min-w-20"
-        severity="secondary"
-        size="small"
-        rounded
-        :aria-label="t('singTheKeys.preview')"
-        :title="t('singTheKeys.preview')"
-        :disabled="isTuning"
-        @click="startPreview"
-      >
-        <NoteIcon class="size-5" />
+        <template v-if="isPlaying">{{ t('generic.muteButton') }}</template>
+        <NoteIcon v-else class="size-5" />
       </PrimeButton>
 
       <PreviewToggle
