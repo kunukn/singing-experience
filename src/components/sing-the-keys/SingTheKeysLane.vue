@@ -243,8 +243,15 @@ const blackKeyColumns = computed(() =>
 )
 
 /* Share of the lane at the top where blocks fade in from the surface rather
- * than appearing at a hard edge — reads as looking ahead, into the distance. */
-const TOP_FADE_FRACTION = 0.2
+ * than appearing at a hard edge — reads as looking ahead, into the distance.
+ * The fade starts part-way (the /70 on its colour), so a block at the very top
+ * is dimmed, never hidden. */
+const TOP_FADE_FRACTION = 0.12
+
+/* px — the lit band just above the hit line where a block is due: where the
+ * singer's eye should rest. Lighter than the lane in both themes, like a
+ * spotlight on the stage edge, and no hue, so it never reads as a verdict. */
+const NOW_ZONE_HEIGHT_PX = 24
 
 /* A pulse flashes softer than a bar start, so "1" still stands out. */
 const PULSE_FLASH_OPACITY = 0.6
@@ -463,6 +470,18 @@ const sungLineColorStyle = computed(() => {
       />
     </div>
 
+    <!-- Now zone (see NOW_ZONE_HEIGHT_PX): over the key columns, under the
+         beat flash so each beat still glows through it. -->
+    <div
+      class="absolute inset-x-0 bg-linear-to-t from-(--p-surface-0)/60 to-transparent dark:from-(--p-surface-800)/60"
+      :style="{
+        top: `${laneHeight - NOW_ZONE_HEIGHT_PX}px`,
+        height: `${NOW_ZONE_HEIGHT_PX}px`,
+      }"
+      aria-hidden="true"
+      data-testid="sing-the-keys-now-zone"
+    />
+
     <!-- Beat flash, rising off the hit line behind the blocks so the label of
          the note being sung stays readable, as each beat line crosses. -->
     <div
@@ -560,7 +579,7 @@ const sungLineColorStyle = computed(() => {
          position bar, sung line and hit line, which stay crisp. Rounded like
          the surface, so its corners don't paint past the lane's. -->
     <div
-      class="absolute inset-x-0 top-0 rounded-t-md bg-linear-to-b from-(--p-surface-100) to-transparent dark:from-(--p-surface-900)"
+      class="absolute inset-x-0 top-0 rounded-t-md bg-linear-to-b from-(--p-surface-100)/70 to-transparent dark:from-(--p-surface-900)/70"
       :style="{ height: `${laneHeight * TOP_FADE_FRACTION}px` }"
       aria-hidden="true"
       data-testid="sing-the-keys-top-fade"
