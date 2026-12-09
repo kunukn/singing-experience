@@ -698,6 +698,7 @@
     "buttonLabel": "怎么用",
     "howTo": "怎么用",
     "terms": "你会看到的词",
+    "controls": "按钮的作用",
     "pitchDetector": {
       "step1": "点“开始”，随便唱一个音。",
       "step2": "大字母就是你唱的音。旁边的条会告诉你是稍微偏高还是偏低。",
@@ -915,6 +916,26 @@
     "smallFile": {
       "name": "小文件",
       "description": "录音的小副本，每分钟约 1 MB，方便用消息发送。“下载”会保留完整音质。"
+    }
+  },
+  "controls": {
+    "seeMyVoice": {
+      "description": "即使没有在播放，也会显示你唱的音。"
+    },
+    "lines": {
+      "description": "线条和音符一起落下，让你看到节拍。"
+    },
+    "beat": {
+      "description": "每一拍响一声，帮你跟上节奏。"
+    },
+    "snap": {
+      "description": "把你的声音吸到最近的音上，稍微偏一点也会显示成那个音。"
+    },
+    "sparkles": {
+      "description": "唱对一个音时，会出现光和火花。"
+    },
+    "keyHints": {
+      "description": "显示电脑上的哪个键弹哪个琴键。"
     }
   },
   "songAnalyser": {

@@ -698,6 +698,7 @@
     "buttonLabel": "Cómo funciona",
     "howTo": "Cómo funciona",
     "terms": "Palabras que verás",
+    "controls": "Qué hacen los botones",
     "pitchDetector": {
       "step1": "Pulsa Iniciar y canta cualquier nota.",
       "step2": "La letra grande es tu nota. La barra de al lado muestra si vas un poco sostenido o bemol.",
@@ -915,6 +916,26 @@
     "smallFile": {
       "name": "Archivo pequeño",
       "description": "Una copia más pequeña de tu grabación, unos 1 MB por minuto, fácil de enviar en un mensaje. Descargar mantiene toda la calidad."
+    }
+  },
+  "controls": {
+    "seeMyVoice": {
+      "description": "Muestra la nota que cantas, aunque no suene nada."
+    },
+    "lines": {
+      "description": "Unas líneas caen con las notas y marcan el ritmo."
+    },
+    "beat": {
+      "description": "Suena un tic en cada pulso para que no pierdas el ritmo."
+    },
+    "snap": {
+      "description": "Pone tu voz en la nota más cercana: si te desvías un poco, se sigue viendo esa nota."
+    },
+    "sparkles": {
+      "description": "Muestra luz y chispas cuando aciertas una nota."
+    },
+    "keyHints": {
+      "description": "Muestra qué tecla del ordenador toca cada tecla del piano."
     }
   },
   "songAnalyser": {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { programControls } from '@/constants/programControls'
 import { programHelpByKey } from '@/constants/programHelp'
 
 type Props = {
@@ -12,6 +13,12 @@ const { t } = useI18n()
 const popover = ref<{ toggle: (event: Event) => void }>()
 
 const help = computed(() => programHelpByKey[props.programKey])
+const controls = computed(() =>
+  (help.value?.controls ?? []).map((key) => ({
+    key,
+    ...programControls[key],
+  })),
+)
 const stepNumbers = computed(() =>
   Array.from({ length: help.value?.stepCount ?? 0 }, (_, index) => index + 1),
 )
@@ -68,6 +75,30 @@ function togglePopover(event: Event) {
               {{ t(`programHelp.${programKey}.step${step}`) }}
             </li>
           </ol>
+        </div>
+
+        <div v-if="controls.length > 0">
+          <h4 class="mb-1 font-semibold">{{ t('programHelp.controls') }}</h4>
+          <dl class="space-y-2">
+            <div
+              v-for="control in controls"
+              :key="control.key"
+              class="flex items-start gap-2"
+            >
+              <!-- The toggle's own icon, so the entry matches the button -->
+              <i
+                :class="control.icon"
+                class="mt-0.5 shrink-0 text-(--p-text-muted-color)"
+                aria-hidden="true"
+              />
+              <div>
+                <dt class="font-medium">{{ t(control.labelKey) }}</dt>
+                <dd class="text-(--p-text-muted-color)">
+                  {{ t(`controls.${control.key}.description`) }}
+                </dd>
+              </div>
+            </div>
+          </dl>
         </div>
 
         <div v-if="help.terms.length > 0">

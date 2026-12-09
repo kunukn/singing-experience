@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { programControls } from '@/constants/programControls'
 import type { ToggleLabelFrom } from './toggleIconButton'
 
 type Props = {
@@ -15,9 +16,9 @@ const { t } = useI18n()
 <template>
   <ToggleIconButton
     v-model="modelValue"
-    iconOn="pi pi-microphone"
-    iconOff="pi pi-microphone"
-    :label="t('generic.previewSoundLabel')"
+    :iconOn="programControls.seeMyVoice.icon"
+    :iconOff="programControls.seeMyVoice.icon"
+    :label="t(programControls.seeMyVoice.labelKey)"
     :disabled="disabled"
     :labelFrom="labelFrom"
   />

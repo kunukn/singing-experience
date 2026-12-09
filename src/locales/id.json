@@ -698,6 +698,7 @@
     "buttonLabel": "Cara pakainya",
     "howTo": "Cara pakainya",
     "terms": "Kata-kata yang akan kamu lihat",
+    "controls": "Fungsi tombol",
     "pitchDetector": {
       "step1": "Tekan Mulai dan nyanyikan nada apa saja.",
       "step2": "Huruf besar itu nadamu. Bar di sebelahnya menunjukkan apakah nadamu sedikit terlalu tinggi atau terlalu rendah.",
@@ -915,6 +916,26 @@
     "smallFile": {
       "name": "File kecil",
       "description": "Salinan rekamanmu yang lebih kecil, sekitar 1 MB per menit, mudah dikirim lewat pesan. Unduh menyimpan kualitas penuh."
+    }
+  },
+  "controls": {
+    "seeMyVoice": {
+      "description": "Menunjukkan nada yang kamu nyanyikan, bahkan saat tidak ada yang diputar."
+    },
+    "lines": {
+      "description": "Garis-garis jatuh bersama nada dan menunjukkan ketukannya."
+    },
+    "beat": {
+      "description": "Bunyi tik di setiap ketukan supaya kamu tetap di tempo."
+    },
+    "snap": {
+      "description": "Menaruh suaramu di nada terdekat, jadi meski sedikit meleset tetap terlihat sebagai nada itu."
+    },
+    "sparkles": {
+      "description": "Menampilkan cahaya dan kilau saat kamu kena nadanya."
+    },
+    "keyHints": {
+      "description": "Menunjukkan tombol komputer mana yang memainkan tiap tuts piano."
     }
   },
   "songAnalyser": {

@@ -698,6 +698,7 @@
     "buttonLabel": "Jinsi inavyofanya kazi",
     "howTo": "Jinsi inavyofanya kazi",
     "terms": "Maneno utakayoona",
+    "controls": "Vitufe vinafanya nini",
     "pitchDetector": {
       "step1": "Bonyeza “Anza” na uimbe noti yoyote.",
       "step2": "Herufi kubwa ni noti yako. Upau ulio kando yake unaonyesha kama uko juu kidogo au chini kidogo.",
@@ -915,6 +916,26 @@
     "smallFile": {
       "name": "Faili ndogo",
       "description": "Nakala ndogo ya rekodi yako, takriban MB 1 kwa dakika, rahisi kutuma kwenye ujumbe. Pakua inahifadhi ubora kamili."
+    }
+  },
+  "controls": {
+    "seeMyVoice": {
+      "description": "Inaonyesha noti unayoimba, hata wakati hakuna kinachocheza."
+    },
+    "lines": {
+      "description": "Mistari inashuka pamoja na noti na kuonyesha mdundo."
+    },
+    "beat": {
+      "description": "Inalia tiki kwenye kila mpigo ili ukae kwenye mdundo."
+    },
+    "snap": {
+      "description": "Inaweka sauti yako kwenye noti iliyo karibu zaidi, kwa hivyo hata ukikosea kidogo bado inaonekana kama noti hiyo."
+    },
+    "sparkles": {
+      "description": "Inaonyesha mwanga na cheche unapopata noti."
+    },
+    "keyHints": {
+      "description": "Inaonyesha kitufe kipi cha kompyuta kinacheza kila kitufe cha piano."
     }
   },
   "songAnalyser": {

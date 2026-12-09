@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { programControls } from '@/constants/programControls'
+
 defineProps<{ disabled?: boolean }>()
 const modelValue = defineModel<boolean>({ required: true })
 const { t } = useI18n()
@@ -7,9 +9,9 @@ const { t } = useI18n()
 <template>
   <ToggleIconButton
     v-model="modelValue"
-    iconOn="pi pi-eye"
-    iconOff="pi pi-eye-slash"
-    :label="t('generic.keyboardHintsLabel')"
+    :iconOn="programControls.keyHints.icon"
+    :iconOff="programControls.keyHints.iconOff"
+    :label="t(programControls.keyHints.labelKey)"
     :disabled="disabled"
   />
 </template>

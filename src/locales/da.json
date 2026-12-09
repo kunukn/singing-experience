@@ -698,6 +698,7 @@
     "buttonLabel": "Sådan virker det",
     "howTo": "Sådan virker det",
     "terms": "Ord du vil se",
+    "controls": "Hvad knapperne gør",
     "pitchDetector": {
       "step1": "Tryk på Start, og syng en hvilken som helst tone.",
       "step2": "Det store bogstav er din tone. Bjælken ved siden af viser, om du er lidt for høj eller for lav.",
@@ -915,6 +916,26 @@
     "smallFile": {
       "name": "Lille fil",
       "description": "En mindre kopi af din optagelse, cirka 1 MB i minuttet, som er nem at sende i en besked. Hent beholder den fulde kvalitet."
+    }
+  },
+  "controls": {
+    "seeMyVoice": {
+      "description": "Viser den tone, du synger, også når der ikke spiller noget."
+    },
+    "lines": {
+      "description": "Linjer falder med tonerne og viser takten."
+    },
+    "beat": {
+      "description": "Spiller et tik på hvert slag, så du kan holde takten."
+    },
+    "snap": {
+      "description": "Sætter din stemme på den nærmeste tone, så den stadig vises som den tone, selv om du er lidt ved siden af."
+    },
+    "sparkles": {
+      "description": "Viser lys og gnister, når du rammer en tone."
+    },
+    "keyHints": {
+      "description": "Viser, hvilken computertast der spiller hver tangent."
     }
   },
   "songAnalyser": {

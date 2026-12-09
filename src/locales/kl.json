@@ -551,6 +551,7 @@
     "buttonLabel": "How it works",
     "howTo": "How it works",
     "terms": "Words you'll see",
+    "controls": "What the buttons do",
     "pitchDetector": {
       "step1": "Press Aallartitsit and sing any note.",
       "step2": "The big letter is your note. The bar next to it shows if you're a bit too high or too low.",
@@ -768,6 +769,26 @@
     "smallFile": {
       "name": "Small file",
       "description": "A smaller copy of your recording, about 1 MB a minute, that is easy to send in a message. Download keeps the full quality."
+    }
+  },
+  "controls": {
+    "seeMyVoice": {
+      "description": "Shows the note you sing, even when nothing is playing."
+    },
+    "lines": {
+      "description": "Lines fall with the notes to show the beat."
+    },
+    "beat": {
+      "description": "Plays a tick on every beat to help you keep time."
+    },
+    "snap": {
+      "description": "Puts your voice on the nearest note, so a little off still shows as that note."
+    },
+    "sparkles": {
+      "description": "Shows light and sparks when you hit a note."
+    },
+    "keyHints": {
+      "description": "Shows which computer key plays each piano key."
     }
   },
   "records": {

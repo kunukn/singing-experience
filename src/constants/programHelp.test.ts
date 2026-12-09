@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { programControls } from './programControls'
 import { programHelpByKey } from './programHelp'
 import { games, programs, tools } from './programs'
 
@@ -29,6 +30,7 @@ function requiredHelpKeys() {
     'programHelp.buttonLabel',
     'programHelp.howTo',
     'programHelp.terms',
+    'programHelp.controls',
   ]
   for (const [programKey, help] of Object.entries(programHelpByKey)) {
     for (let step = 1; step <= help.stepCount; step++) {
@@ -37,6 +39,12 @@ function requiredHelpKeys() {
     if (help.descriptionKey) keys.push(help.descriptionKey)
     for (const term of help.terms) {
       keys.push(`glossary.${term}.name`, `glossary.${term}.description`)
+    }
+    for (const control of help.controls ?? []) {
+      keys.push(
+        programControls[control].labelKey,
+        `controls.${control}.description`,
+      )
     }
   }
 

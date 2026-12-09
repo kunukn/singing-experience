@@ -698,6 +698,7 @@
     "buttonLabel": "So geht's",
     "howTo": "So geht's",
     "terms": "Wörter, die du siehst",
+    "controls": "Was die Knöpfe machen",
     "pitchDetector": {
       "step1": "Drück auf Start und sing irgendeinen Ton.",
       "step2": "Der große Buchstabe ist dein Ton. Der Balken daneben zeigt, ob du ein bisschen zu hoch oder zu tief bist.",
@@ -915,6 +916,26 @@
     "smallFile": {
       "name": "Kleine Datei",
       "description": "Eine kleinere Kopie deiner Aufnahme, etwa 1 MB pro Minute, die sich leicht in einer Nachricht verschicken lässt. Herunterladen behält die volle Qualität."
+    }
+  },
+  "controls": {
+    "seeMyVoice": {
+      "description": "Zeigt den Ton, den du singst, auch wenn gerade nichts spielt."
+    },
+    "lines": {
+      "description": "Linien fallen mit den Noten und zeigen den Takt."
+    },
+    "beat": {
+      "description": "Spielt bei jedem Schlag ein Ticken, damit du im Takt bleibst."
+    },
+    "snap": {
+      "description": "Setzt deine Stimme auf die nächste Note. Auch wenn du ein bisschen daneben liegst, siehst du diese Note."
+    },
+    "sparkles": {
+      "description": "Zeigt Licht und Funken, wenn du eine Note triffst."
+    },
+    "keyHints": {
+      "description": "Zeigt, welche Computertaste jede Klaviertaste spielt."
     }
   },
   "songAnalyser": {

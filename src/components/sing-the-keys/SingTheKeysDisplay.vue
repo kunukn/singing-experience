@@ -3,6 +3,7 @@ import type { PianoPreviewLaneId } from '@/components/piano/pianoPreview'
 import type { DuetLane } from '@/composables/useDuetPitchDetection'
 import type { RecordResult } from '@/stores/useHighScoreStore'
 import type { NoteInfo } from '@/utils/noteUtils'
+import { programControls } from '@/constants/programControls'
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import {
   frequencyToMidi,
@@ -679,30 +680,30 @@ onUnmounted(() => {
 
       <ToggleIconButton
         v-model="isBeatLinesEnabled"
-        iconOn="pi pi-bars"
-        iconOff="pi pi-bars"
-        :label="t('generic.lines')"
+        :iconOn="programControls.lines.icon"
+        :iconOff="programControls.lines.icon"
+        :label="t(programControls.lines.labelKey)"
       />
 
       <ToggleIconButton
         v-model="isMetronomeEnabled"
-        iconOn="pi pi-stopwatch"
-        iconOff="pi pi-stopwatch"
-        :label="t('generic.beat')"
+        :iconOn="programControls.beat.icon"
+        :iconOff="programControls.beat.icon"
+        :label="t(programControls.beat.labelKey)"
       />
 
       <ToggleIconButton
         v-model="isPitchSnapEnabled"
-        iconOn="pi pi-bullseye"
-        iconOff="pi pi-bullseye"
-        :label="t('generic.pitchSnap')"
+        :iconOn="programControls.snap.icon"
+        :iconOff="programControls.snap.icon"
+        :label="t(programControls.snap.labelKey)"
       />
 
       <ToggleIconButton
         v-model="isHitEffectsEnabled"
-        iconOn="pi pi-sparkles"
-        iconOff="pi pi-sparkles"
-        :label="t('generic.sparkles')"
+        :iconOn="programControls.sparkles.icon"
+        :iconOff="programControls.sparkles.icon"
+        :label="t(programControls.sparkles.labelKey)"
       />
 
       <KeyboardHintsToggle

@@ -1,3 +1,5 @@
+import type { ProgramControlKey } from './programControls'
+
 /* Words a program shows on screen, explained once in `glossary.<term>` */
 export type GlossaryTerm =
   | 'note'
@@ -31,6 +33,8 @@ export type ProgramHelp = {
   /* How many `programHelp.<key>.stepN` strings exist, starting at step1 */
   stepCount: number
   terms: GlossaryTerm[]
+  /* Toggles explained under "What the buttons do", in toolbar order */
+  controls?: ProgramControlKey[]
   /* Popover heading; defaults to `home.programs.<key>.name` / `.description` */
   nameKey?: string
   descriptionKey?: string
@@ -90,7 +94,11 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
   },
   singTone: { stepCount: 3, terms: ['note', 'cents', 'voiceRange'] },
   doReMi: { stepCount: 3, terms: ['solfege', 'note', 'cents'] },
-  singTheKeys: { stepCount: 3, terms: ['note', 'songRange'] },
+  singTheKeys: {
+    stepCount: 3,
+    terms: ['note', 'songRange'],
+    controls: ['seeMyVoice', 'lines', 'beat', 'snap', 'sparkles', 'keyHints'],
+  },
   graceKelly: { stepCount: 3, terms: ['harmony', 'note', 'bpm'] },
   singFly: { stepCount: 3, terms: ['note', 'voiceRange'] },
   noteRush: { stepCount: 3, terms: ['note', 'voiceRange'] },

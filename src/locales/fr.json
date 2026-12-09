@@ -698,6 +698,7 @@
     "buttonLabel": "Comment ça marche",
     "howTo": "Comment ça marche",
     "terms": "Les mots que tu vas voir",
+    "controls": "À quoi servent les boutons",
     "pitchDetector": {
       "step1": "Appuie sur Démarrer et chante n'importe quelle note.",
       "step2": "La grande lettre, c'est ta note. La barre à côté montre si tu es un peu dièse ou bémol.",
@@ -915,6 +916,26 @@
     "smallFile": {
       "name": "Petit fichier",
       "description": "Une copie plus légère de ton enregistrement, environ 1 Mo par minute, facile à envoyer dans un message. Télécharger garde toute la qualité."
+    }
+  },
+  "controls": {
+    "seeMyVoice": {
+      "description": "Montre la note que tu chantes, même quand rien ne joue."
+    },
+    "lines": {
+      "description": "Des lignes tombent avec les notes pour montrer le rythme."
+    },
+    "beat": {
+      "description": "Fait un tic à chaque temps pour t'aider à garder le rythme."
+    },
+    "snap": {
+      "description": "Place ta voix sur la note la plus proche : même un peu à côté, tu vois cette note."
+    },
+    "sparkles": {
+      "description": "Montre de la lumière et des étincelles quand tu réussis une note."
+    },
+    "keyHints": {
+      "description": "Montre quelle touche de l'ordinateur joue chaque touche du piano."
     }
   },
   "songAnalyser": {
