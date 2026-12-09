@@ -100,7 +100,7 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
         data-testid="settings-volume-tag"
       >
         <VolumeIcon :waves="volumeWaves" class="size-4" />
-        {{ playbackVolumePercent }}%
+        <span>{{ playbackVolumePercent }}%</span>
       </span>
     </span>
   </PrimeButton>
