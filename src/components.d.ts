@@ -248,6 +248,7 @@ declare module 'vue' {
     VoiceRangeSelect: typeof import('./components/generic/VoiceRangeSelect.vue')['default']
     VoiceRangeSlots: typeof import('./components/voice-range-finder/VoiceRangeSlots.vue')['default']
     VoiceRangeWidth: typeof import('./components/voice-range-finder/VoiceRangeWidth.vue')['default']
+    VoiceTierIcon: typeof import('./components/icons/voice-tier/VoiceTierIcon.vue')['default']
     VoiceTypeComparison: typeof import('./components/voice-range-finder/VoiceTypeComparison.vue')['default']
     WarmUpChart: typeof import('./components/warm-up/WarmUpChart.vue')['default']
     WarmUpDisplay: typeof import('./components/warm-up/WarmUpDisplay.vue')['default']

@@ -14,6 +14,7 @@ import ClefIcon from './ClefIcon.vue'
 import GitHubIcon from './GitHubIcon.vue'
 import NoteIcon from './NoteIcon.vue'
 import ToneModeIcon from './tone/ToneModeIcon.vue'
+import VoiceTierIcon from './voice-tier/VoiceTierIcon.vue'
 import { TONE_MODE_ICONS } from './tone/toneModeIcons'
 
 /*
@@ -58,6 +59,16 @@ const sections = computed<IconSection[]>(() => [
       key: program.key,
       name: t(`home.programs.${program.key}.name`),
       component: program.icon,
+    })),
+  },
+  {
+    title: 'Voice tiers',
+    note: 'VoiceTierIcon: the group headings in the start tone and song range lists.',
+    items: (['high', 'mid', 'low'] as const).map((tier) => ({
+      key: `tier-${tier}`,
+      name: t(`doReMi.voiceTier.${tier}`),
+      component: VoiceTierIcon,
+      props: { tier },
     })),
   },
   {

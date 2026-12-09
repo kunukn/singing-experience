@@ -247,9 +247,9 @@
     "pickToneHeader": "Aallarkataasiutip nipia toqqaruk",
     "pickToneFooter": "{star} = nalunngissumik toqqissisimat",
     "voiceTier": {
-      "high": "👧 Qaffassuk – arnariaraq & arnat",
-      "mid": "👧👦 Tamarmillu atugassatut",
-      "low": "👨 Naapersoq – angutit & meeqqat"
+      "high": "Qaffassuk – arnariaraq & arnat",
+      "mid": "Tamarmillu atugassatut",
+      "low": "Naapersoq – angutit & meeqqat"
     }
   },
   "pitchDetector": {

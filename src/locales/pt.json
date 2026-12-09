@@ -265,9 +265,9 @@
     "pickToneHeader": "Escolha seu tom inicial",
     "pickToneFooter": "{star} = início recomendado",
     "voiceTier": {
-      "high": "👧 Alto – meninas e mulheres",
-      "mid": "👧👦 Confortável para todos",
-      "low": "👨 Baixo – homens e meninos"
+      "high": "Alto – meninas e mulheres",
+      "mid": "Confortável para todos",
+      "low": "Baixo – homens e meninos"
     }
   },
   "pitchDetector": {

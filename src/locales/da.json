@@ -265,9 +265,9 @@
     "pickToneHeader": "Vælg din starttone",
     "pickToneFooter": "{star} = anbefalet start",
     "voiceTier": {
-      "high": "👧 Høj – piger & kvinder",
-      "mid": "👧👦 Behagelig for alle",
-      "low": "👨 Lav – mænd & drenge"
+      "high": "Høj – piger & kvinder",
+      "mid": "Behagelig for alle",
+      "low": "Lav – mænd & drenge"
     }
   },
   "pitchDetector": {

@@ -265,9 +265,9 @@
     "pickToneHeader": "Pilih nada awalmu",
     "pickToneFooter": "{star} = awal yang disarankan",
     "voiceTier": {
-      "high": "👧 Tinggi – perempuan & wanita",
-      "mid": "👧👦 Nyaman untuk semua",
-      "low": "👨 Rendah – pria & anak laki-laki"
+      "high": "Tinggi – perempuan & wanita",
+      "mid": "Nyaman untuk semua",
+      "low": "Rendah – pria & anak laki-laki"
     }
   },
   "pitchDetector": {

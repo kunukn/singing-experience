@@ -265,9 +265,9 @@
     "pickToneHeader": "选择起始音调",
     "pickToneFooter": "{star} = 推荐起始",
     "voiceTier": {
-      "high": "👧 高音 – 女孩和女性",
-      "mid": "👧👦 所有人都适合",
-      "low": "👨 低音 – 男性和男孩"
+      "high": "高音 – 女孩和女性",
+      "mid": "所有人都适合",
+      "low": "低音 – 男性和男孩"
     }
   },
   "pitchDetector": {

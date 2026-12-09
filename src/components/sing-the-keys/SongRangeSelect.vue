@@ -85,6 +85,7 @@ const rangeGroups = computed(() => {
         class="song-range-option-group flex items-center"
         :class="{ 'mt-4': index !== 0 }"
       >
+        <VoiceTierIcon :tier="option.voiceTier" class="me-1.5 size-[1.6em]" />
         {{ t(`doReMi.voiceTier.${option.voiceTier}`) }}
       </div>
     </template>

@@ -265,9 +265,9 @@
     "pickToneHeader": "Chagua toni yako ya kuanzia",
     "pickToneFooter": "{star} = mwanzo uliopendekezwa",
     "voiceTier": {
-      "high": "👧 Juu – wasichana & wanawake",
-      "mid": "👧👦 Rahisi kwa wote",
-      "low": "👨 Chini – wanaume & wavulana"
+      "high": "Juu – wasichana & wanawake",
+      "mid": "Rahisi kwa wote",
+      "low": "Chini – wanaume & wavulana"
     }
   },
   "pitchDetector": {

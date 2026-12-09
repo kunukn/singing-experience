@@ -265,9 +265,9 @@
     "pickToneHeader": "開始音を選んでください",
     "pickToneFooter": "{star} = おすすめの開始音",
     "voiceTier": {
-      "high": "👧 高め – 女の子・女性向け",
-      "mid": "👧👦 みんなに快適",
-      "low": "👨 低め – 男性・男の子向け"
+      "high": "高め – 女の子・女性向け",
+      "mid": "みんなに快適",
+      "low": "低め – 男性・男の子向け"
     }
   },
   "pitchDetector": {

@@ -46,6 +46,7 @@ const { t } = useI18n()
         class="select-start-tone-option-group flex items-center"
         :class="{ 'mt-4': index !== 0 }"
       >
+        <VoiceTierIcon :tier="option.voiceTier" class="me-1.5 size-[1.6em]" />
         <div>{{ t(`doReMi.voiceTier.${option.voiceTier}`) }}</div>
       </div>
     </template>
