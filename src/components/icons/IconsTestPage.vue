@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import type { ToneMode } from '@/composables/toneEngine'
+import RecommendedStar from '@/components/generic/RecommendedStar.vue'
 import { FOCUS_LEVEL_RULES } from '@/components/pitch-detector/focusLevel'
 import FocusLevelIcon from '@/components/pitch-detector/FocusLevelIcon.vue'
 import { programControls } from '@/constants/programControls'
@@ -112,6 +113,16 @@ const sections = computed<IconSection[]>(() => [
         props: { clef: 'bass' },
       },
       {
+        key: 'recommended',
+        name: 'RecommendedStar',
+        component: RecommendedStar,
+      },
+      {
+        key: 'clock',
+        name: 'Game clock',
+        primeIcon: 'pi pi-clock',
+      },
+      {
         key: 'back',
         name: 'BackIcon',
         component: BackIcon,
@@ -179,12 +190,12 @@ const iconCount = computed(() =>
                   <component
                     :is="item.component"
                     v-bind="item.props"
-                    class="size-10 max-h-10 w-auto"
+                    class="size-10 max-h-10 w-auto text-[2.5rem]!"
                   />
                   <component
                     :is="item.component"
                     v-bind="item.props"
-                    class="size-5 max-h-5 w-auto"
+                    class="size-5 max-h-5 w-auto text-[1.25rem]!"
                   />
                 </template>
               </span>
