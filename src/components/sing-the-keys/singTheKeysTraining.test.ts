@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { SPEED_OPTIONS, type SongNote } from './singTheKeysSongs'
 import {
   degreeToSemitone,
   PENTATONIC_SCALE,
@@ -8,6 +9,9 @@ import {
 
 const offsetsOf = (id: (typeof TRAINING_IDS)[number]) =>
   TRAINING_SONGS[id].notes.map((note) => note.midiOffset)
+
+/* Beats from a note's start to the next note's start */
+const spanOf = (note: SongNote) => note.beats + (note.restAfterBeats ?? 0)
 
 describe('singTheKeysTraining', () => {
   test.each([
@@ -102,10 +106,48 @@ describe('singTheKeysTraining', () => {
       const barBeats = meter.pulseBeats * meter.pulsesPerBar
       const beatsBeforeLast = notes
         .slice(0, -1)
-        .reduce((sum, note) => sum + note.beats, 0)
+        .reduce((sum, note) => sum + spanOf(note), 0)
       const lastNoteStartsInBar = beatsBeforeLast % barBeats
 
       expect(lastNoteStartsInBar + notes.at(-1)!.beats).toBe(barBeats)
+    },
+  )
+
+  /* Each motif starts a bar; a breath that pushed it off the downbeat would
+   * put the metronome's strong beat in the middle of the pattern */
+  test.each(TRAINING_IDS)(
+    '%s comes back in on a downbeat after a breath',
+    (id) => {
+      const { notes, meter } = TRAINING_SONGS[id]
+      const barBeats = meter.pulseBeats * meter.pulsesPerBar
+      let startBeat = 0
+
+      for (const note of notes) {
+        startBeat += spanOf(note)
+        if (note.restAfterBeats) expect(startBeat % barBeats).toBe(0)
+      }
+    },
+  )
+
+  /* Sung straight through, a drill used to be one phrase of up to 43 s at
+   * the slowest speed. 12 s is about what an untrained singer holds on one
+   * comfortable breath. */
+  test.each(TRAINING_IDS)(
+    '%s leaves room to breathe at the slowest speed',
+    (id) => {
+      const MAX_PHRASE_S = 12
+      const { notes, bpm } = TRAINING_SONGS[id]
+      const beatS = 60 / (bpm * Math.min(...SPEED_OPTIONS))
+      let phraseBeats = 0
+      let longestBeats = 0
+
+      for (const note of notes) {
+        phraseBeats += note.beats
+        longestBeats = Math.max(longestBeats, phraseBeats)
+        if (note.restAfterBeats) phraseBeats = 0
+      }
+
+      expect(longestBeats * beatS).toBeLessThanOrEqual(MAX_PHRASE_S)
     },
   )
 })

@@ -66,9 +66,18 @@ function sequence(motif: number[], startDegrees: number[]): number[] {
   return startDegrees.flatMap((start) => motif.map((step) => start + step))
 }
 
+/* A breath every two bars: 3.6 s at 100 bpm in 3/4, short enough for a
+ * beginner even at the slowest speed. Without it a drill was one unbroken
+ * phrase of 12–29 s at 1×, twice that slowed down. */
+const BREATH_EVERY_BARS = 2
+/* Taken from the end of the note before the breath, so the next note still
+ * comes in on the downbeat: 300 ms at 100 bpm, room for a quick breath. */
+const BREATH_BEATS = 0.5
+
 /* Notes in the given rhythm (beats, repeated as a cycle; quarter notes by
  * default). The last note is held to the end of its bar, never over a bar
- * line: a longer ending adds nothing to the drill. */
+ * line: a longer ending adds nothing to the drill. Every BREATH_EVERY_BARS
+ * bars the note that ends there gives up BREATH_BEATS to a rest. */
 function toNotes(
   midiOffsets: number[],
   meter: SongMeter,
@@ -81,10 +90,21 @@ function toNotes(
     .reduce((sum, noteBeats) => sum + noteBeats, 0)
   beats[beats.length - 1] = barBeats - (beatsBeforeLast % barBeats)
 
-  return midiOffsets.map((midiOffset, index) => ({
-    midiOffset,
-    beats: beats[index],
-  }))
+  let endBeat = 0
+
+  return midiOffsets.map((midiOffset, index) => {
+    endBeat += beats[index]
+    const isLast = index === midiOffsets.length - 1
+    const isBreath = !isLast && endBeat % (BREATH_EVERY_BARS * barBeats) === 0
+
+    return isBreath
+      ? {
+          midiOffset,
+          beats: beats[index] - BREATH_BEATS,
+          restAfterBeats: BREATH_BEATS,
+        }
+      : { midiOffset, beats: beats[index] }
+  })
 }
 
 const FOUR_FOUR: SongMeter = { pulseBeats: 1, pulsesPerBar: 4, pickupBeats: 0 }
