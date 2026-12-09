@@ -52,6 +52,23 @@ describe('buildTimeline', () => {
     ])
     expect(totalMs).toBe(2400)
   })
+
+  /* A rest after the last note would only keep the singer waiting in silence */
+  test('ends the song when the last note ends, not after its rest', () => {
+    const withClosingRest: Song = {
+      ...song,
+      notes: [...song.notes, { midiOffset: 0, beats: 1, restAfterBeats: 3 }],
+    }
+    const { notes, totalMs } = buildTimeline(
+      withClosingRest,
+      C4,
+      1,
+      DEFAULT_LOOKAHEAD_MS,
+    )
+
+    expect(totalMs).toBe(3000)
+    expect(totalMs).toBe(notes.at(-1)!.startMs + notes.at(-1)!.durationMs)
+  })
 })
 
 describe('buildTimeline - beat lines', () => {

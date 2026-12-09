@@ -1316,7 +1316,8 @@ const LAMMA_BADA: Song = {
  * tonic on "kak". Offsets from C: D = 2, E = 4, F = 5, G = 7, A = 9, B = 11,
  * C' = 12.
  * (G) | G– E | C'– E | D–– | D · (E) | F– A | G– F | E–– | E · (G) |
- *       G– E | C'– E | D–– | D · (B A) | G– F | E– D | C–– | C · */
+ *       G– E | C'– E | D–– | D · (B A) | G– F | E– D | C–– |
+ * The last C stops after one bar instead of the score's two-bar hold. */
 const BURUNG_KAKATUA_CALL: SongNote[] = [
   note(7, 1),
   note(7, 2),
@@ -1345,7 +1346,7 @@ const BURUNG_KAKATUA: Song = {
     note(5, 1),
     note(4, 2),
     note(2, 1),
-    note(0, 4, 1),
+    note(0, 3),
   ],
 }
 

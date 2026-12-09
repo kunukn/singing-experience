@@ -68,7 +68,8 @@ export type BeatFlash = {
 
 export type Timeline = {
   notes: TimelineNote[]
-  /* End of the last note (its trailing rest included). */
+  /* End of the last note. A rest written after it is not played: the score
+   * may close its bar with one, but the run would only wait in silence. */
   totalMs: number
   /* One quarter-note beat at the chosen speed. */
   beatMs: number
@@ -99,11 +100,14 @@ export function buildTimeline(
     cursorMs += durationMs + (note.restAfterBeats ?? 0) * beatMs
   })
 
+  const lastNote = notes.at(-1)
+  const totalMs = lastNote ? lastNote.startMs + lastNote.durationMs : 0
+
   return {
     notes,
-    totalMs: cursorMs,
+    totalMs,
     beatMs,
-    beatLines: buildBeatLines(song, beatMs, cursorMs, lookaheadMs),
+    beatLines: buildBeatLines(song, beatMs, totalMs, lookaheadMs),
   }
 }
 
