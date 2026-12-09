@@ -93,6 +93,11 @@ type Props = {
    * (see semitoneUnit). For a board that is looked at more than played — Sing
    * the Keys, where fitting the screen matters more than a full tap target. */
   minSemitoneUnit?: number
+  /* Keep the octave-shift row's space while there is no shift to offer, the
+   * control invisible in it, so the keys don't jump as the range changes.
+   * For a page whose range changes often — Sing the Keys, with every song.
+   * Only where the control can show at all: touch never gets the row. */
+  isOctaveShiftSpaceReserved?: boolean
 }
 /* areKeyboardHintsVisible defaults true ("defaults to shown" above). Without an
  * explicit default, Vue's Boolean-prop casting resolves an absent prop to
@@ -376,6 +381,13 @@ function keyChar(key: PianoKey): string | null {
 const isOctaveShiftVisible = computed(
   () => !isCoarsePointer.value && octaveShiftOptions.value.length > 1,
 )
+/* Hidden with visibility rather than removed, when its space is reserved: an
+ * invisible control keeps its exact height, and can't be focused or read. */
+const isOctaveShiftRendered = computed(
+  () =>
+    isOctaveShiftVisible.value ||
+    (!isCoarsePointer.value && !!props.isOctaveShiftSpaceReserved),
+)
 
 const layout = computed(() =>
   buildPianoLayout(props.midiMin, props.midiMax, semitoneUnit.value),
@@ -493,7 +505,9 @@ const PREVIEW_LABEL_ROW_HEIGHT = 12
     <!-- Outside the scroll box on purpose: inside it, the control would scroll
          away from the keys it moves on a wide range. -->
     <PianoOctaveShift
-      v-if="isOctaveShiftVisible"
+      v-if="isOctaveShiftRendered"
+      :class="{ invisible: !isOctaveShiftVisible }"
+      :data-hidden="!isOctaveShiftVisible"
       :char="anchor.char"
       :noteLabel="anchor.noteLabel"
       :canShiftDown="canShiftDown"

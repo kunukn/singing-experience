@@ -365,6 +365,38 @@ describe('PianoDisplay - octave shift readout', () => {
   })
 })
 
+describe('PianoDisplay - reserved octave shift space', () => {
+  /* C2–C7: the map can move, so there is a shift to offer. RANGE (C4–G4)
+   * sits inside the printed layout, so there is none. */
+  const FULL_RANGE = { midiMin: 36, midiMax: 96 }
+  const shift = (wrapper: ReturnType<typeof mountDisplay>) =>
+    wrapper.find('[data-testid="piano-octave-shift"]')
+
+  test('should leave the row out when there is no shift and no reservation', () => {
+    const wrapper = mountDisplay()
+
+    expect(shift(wrapper).exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  /* The keys below stay put as the range changes */
+  test('should keep the row, hidden, when its space is reserved', () => {
+    const wrapper = mountDisplay({ isOctaveShiftSpaceReserved: true })
+
+    expect(shift(wrapper).exists()).toBe(true)
+    expect(shift(wrapper).attributes('data-hidden')).toBe('true')
+    wrapper.unmount()
+  })
+
+  test('should show the control once there is a shift to offer', async () => {
+    const wrapper = mountDisplay({ isOctaveShiftSpaceReserved: true })
+    await wrapper.setProps(FULL_RANGE)
+
+    expect(shift(wrapper).attributes('data-hidden')).toBe('false')
+    wrapper.unmount()
+  })
+})
+
 describe('PianoDisplay - press and release', () => {
   test('should emit a press on pointerdown and a release on pointerup', async () => {
     const wrapper = mountDisplay()

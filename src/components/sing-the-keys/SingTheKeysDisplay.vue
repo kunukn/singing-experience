@@ -717,6 +717,7 @@ onUnmounted(() => {
         :isTargetCorrect="isTargetCorrect"
         :isPressGlowBlockShaped="true"
         :minSemitoneUnit="KEYBOARD_MIN_SEMITONE_UNIT"
+        :isOctaveShiftSpaceReserved="true"
       >
         <template #lane="{ layout, playKey }">
           <SingTheKeysLane
