@@ -183,6 +183,21 @@ export function rangeOffsetForVoiceRange({
   return clampRangeOffset(centerMidi - C3_MIDI - SCALE_CENTER_SEMITONES)
 }
 
+/* The lowest and highest note any song is sung on, over every range option:
+ * every note name the Song range picker can show lies between them. */
+export function sungMidiBounds(): { lowestMidi: number; highestMidi: number } {
+  const ranges = SONG_IDS.flatMap((id) =>
+    RANGE_OFFSETS.map((offset) =>
+      sungMidiRange(SONGS[id], tonicMidiForRange(SONGS[id], offset)),
+    ),
+  )
+
+  return {
+    lowestMidi: Math.min(...ranges.map((range) => range.lowestMidi)),
+    highestMidi: Math.max(...ranges.map((range) => range.highestMidi)),
+  }
+}
+
 function clampRangeOffset(offset: number): number {
   return Math.min(MAX_RANGE_OFFSET, Math.max(MIN_RANGE_OFFSET, offset))
 }

@@ -64,6 +64,18 @@ describe('SongSelect', () => {
     expect(wrapper.props('songId')).toBe('brokenChords')
   })
 
+  /* The other titles are only there to size the select: a screen reader
+   * reads the chosen one alone */
+  test('shows the chosen title, the sizing copies hidden from screen readers', () => {
+    const wrapper = mountSelect('swanLake')
+    const shown = wrapper
+      .findAll('.p-select-label span')
+      .filter((span) => span.element.children.length === 0)
+      .filter((span) => span.attributes('aria-hidden') !== 'true')
+
+    expect(shown.map((span) => span.text())).toEqual(['Swan Lake'])
+  })
+
   test('locks the switch during a run', async () => {
     const wrapper = mountSelect('twinkle')
     await wrapper.setProps({ disabled: true })

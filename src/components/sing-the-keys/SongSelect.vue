@@ -2,6 +2,7 @@
 import {
   DEFAULT_SONG_ID,
   groupSongIdsByDifficulty,
+  SONG_IDS,
   SONG_KINDS,
   songKindOf,
   TRAINING_IDS,
@@ -56,12 +57,11 @@ const kindOptions = computed(() =>
   })),
 )
 
+const songTitle = (id: SongId) => t(`singTheKeys.songs.${id}`)
+
 const songGroups = computed(() =>
   groupSongIdsByDifficulty(kind.value).map(({ difficulty, songIds }) => {
-    const items = songIds.map((id) => ({
-      label: t(`singTheKeys.songs.${id}`),
-      value: id,
-    }))
+    const items = songIds.map((id) => ({ label: songTitle(id), value: id }))
 
     return {
       label: t(`generic.difficulty_${difficulty}`),
@@ -89,13 +89,14 @@ const songGroups = computed(() =>
       :aria-label="t('singTheKeys.songKind')"
       data-testid="sing-the-keys-song-kind"
     />
-    <!-- A fixed width: sized to its title, the select grew and shrank with
-         every pick, and the centred settings row shifted with it. 17rem fits
-         the longest title (French, 34 letters); anything longer ends in "…",
-         and the open list always shows it whole. -->
+    <!-- As wide as the longest title, whichever is picked: sized to the
+         shown title, the select grew and shrank with every pick, and the
+         centred settings row shifted with it. The #value slot below stacks
+         every title (both sides) in one grid cell; the hidden ones still take
+         up room. Phones cap the width and end a long title in "…". -->
     <PrimeSelect
       v-model="songId"
-      class="w-56 md:w-68"
+      class="max-w-[55vw] md:max-w-none"
       :options="songGroups"
       optionLabel="label"
       optionValue="value"
@@ -106,6 +107,18 @@ const songGroups = computed(() =>
       :disabled="props.disabled"
       :ariaLabel="t('singTheKeys.song')"
     >
+      <template #value="{ value }">
+        <span class="grid grid-cols-[minmax(0,1fr)]">
+          <span class="truncate [grid-area:1/1]">{{ songTitle(value) }}</span>
+          <span
+            v-for="id in SONG_IDS"
+            :key="id"
+            class="invisible [grid-area:1/1]"
+            aria-hidden="true"
+            >{{ songTitle(id) }}</span
+          >
+        </span>
+      </template>
       <template #optiongroup="{ index, option }">
         <div
           class="song-option-group flex items-center"

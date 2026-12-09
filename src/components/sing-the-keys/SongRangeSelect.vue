@@ -2,7 +2,12 @@
 import type { AccidentalStyle } from '@/composables/accidentalStyle'
 import { midiToNoteLabel, START_TONE_GROUPS } from '@/utils/noteUtils'
 import type Select from 'primevue/select'
-import { sungMidiRange, tonicMidiForRange, type Song } from './singTheKeysSongs'
+import {
+  sungMidiBounds,
+  sungMidiRange,
+  tonicMidiForRange,
+  type Song,
+} from './singTheKeysSongs'
 import { useRecommendedRangeOffset } from './useRecommendedRangeOffset'
 
 /* Picks where the song sits in the voice. Each option reads as the song's
@@ -39,36 +44,48 @@ function tuneFromList() {
   emit('tune')
 }
 
-const rangeGroups = computed(() => {
-  const preferFlats = props.accidentalStyle === 'flat'
-  const noteLabel = (midi: number) =>
-    midiToNoteLabel(midi, { preferFlats }).label
+function noteLabel(midi: number): string {
+  return midiToNoteLabel(midi, {
+    preferFlats: props.accidentalStyle === 'flat',
+  }).label
+}
 
-  return START_TONE_GROUPS.map((group) => ({
+function rangeLabel(offset: number): string {
+  const { lowestMidi, highestMidi } = sungMidiRange(
+    props.song,
+    tonicMidiForRange(props.song, offset),
+  )
+
+  return `${noteLabel(lowestMidi)} – ${noteLabel(highestMidi)}`
+}
+
+const rangeGroups = computed(() =>
+  START_TONE_GROUPS.map((group) => ({
     voiceTier: group.voiceTier,
-    items: group.items.map(({ offset }) => {
-      const { lowestMidi, highestMidi } = sungMidiRange(
-        props.song,
-        tonicMidiForRange(props.song, offset),
-      )
+    items: group.items.map(({ offset }) => ({
+      offset,
+      label: rangeLabel(offset),
+    })),
+  })),
+)
 
-      return {
-        offset,
-        label: `${noteLabel(lowestMidi)} – ${noteLabel(highestMidi)}`,
-      }
-    }),
-  }))
-})
+/* Every note name the picker can show, in any song, for the sizer in the
+ * template: each end of "low – high" reserves room for the widest of them. */
+const { lowestMidi, highestMidi } = sungMidiBounds()
+const allNoteLabels = computed(() =>
+  Array.from({ length: highestMidi - lowestMidi + 1 }, (_, index) =>
+    noteLabel(lowestMidi + index),
+  ),
+)
 </script>
 
 <template>
-  <!-- A fixed width, like the song select: each song gives its own label
-       ("C3 – A3", "G♯3 – G♯4"), and a select sized to it shifted the row.
-       8.5rem fits the widest, two sharps or flats. -->
+  <!-- As wide as the widest label any song can give, so picking a song or a
+       range never resizes it and shifts the row. The #value slot below sizes
+       the label from a hidden "widest note – widest note". -->
   <PrimeSelect
     ref="selectRef"
     v-model="rangeOffset"
-    class="w-34"
     :options="rangeGroups"
     optionLabel="label"
     optionValue="offset"
@@ -83,6 +100,24 @@ const rangeGroups = computed(() => {
       <div class="p-3 text-sm font-medium">
         {{ t('singTheKeys.pickRangeHeader') }}
       </div>
+    </template>
+    <template #value="{ value }">
+      <span class="grid" dir="ltr">
+        <span class="[grid-area:1/1]">{{ rangeLabel(value) }}</span>
+        <span class="invisible flex [grid-area:1/1]" aria-hidden="true">
+          <template v-for="end in ['low', 'high']" :key="end">
+            <span v-if="end === 'high'">&nbsp;–&nbsp;</span>
+            <span class="grid">
+              <span
+                v-for="label in allNoteLabels"
+                :key="label"
+                class="[grid-area:1/1]"
+                >{{ label }}</span
+              >
+            </span>
+          </template>
+        </span>
+      </span>
     </template>
     <template #optiongroup="{ index, option }">
       <div
