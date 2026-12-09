@@ -71,7 +71,6 @@ export const games: Program[] = [
     icon: ProgramSingTheKeysIcon,
     route: '/sing-the-keys',
     section: 'challenges',
-    stage: 'beta',
   },
   {
     key: 'graceKelly',
