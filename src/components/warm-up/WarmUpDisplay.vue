@@ -305,9 +305,7 @@ onUnmounted(() => {
         <PrimeButton
           class="min-w-20"
           :severity="isPlayingSequence ? 'warn' : 'secondary'"
-          :aria-label="
-            isPlayingSequence ? undefined : $t('generic.previewButton')
-          "
+          :aria-label="isPlayingSequence ? undefined : $t('generic.listen')"
           size="small"
           rounded
           @click="togglePhrasePreview"
@@ -318,8 +316,9 @@ onUnmounted(() => {
           <NoteIcon v-else class="size-5" />
         </PrimeButton>
 
-        <PreviewToggle
+        <ToggleIconButton
           v-model="isPreviewEnabled"
+          control="seeMyVoice"
           :disabled="micPermission === 'denied'"
         />
       </div>
@@ -346,9 +345,7 @@ onUnmounted(() => {
         <PrimeButton
           class="min-w-20"
           :severity="isPlayingSequence ? 'warn' : 'secondary'"
-          :aria-label="
-            isPlayingSequence ? undefined : $t('generic.previewButton')
-          "
+          :aria-label="isPlayingSequence ? undefined : $t('generic.listen')"
           :disabled="gameIsPlayingSequence"
           size="small"
           rounded

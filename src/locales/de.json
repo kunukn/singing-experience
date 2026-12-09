@@ -21,7 +21,7 @@
     "fullscreen": "Vollbild",
     "showNoteTarget": "Notenzielpunkt anzeigen",
     "pageNotFound": "Seite nicht gefunden",
-    "previewButton": "♪",
+    "listen": "Anhören",
     "muteButton": "Stumm",
     "tooLow": "♭ Zu tief",
     "tooHigh": "Zu hoch ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "Zeigt, welche Computertaste jede Klaviertaste spielt."
+    },
+    "duet": {
+      "description": "Zeigt zwei Stimmen gleichzeitig, eine hohe und eine tiefe."
+    },
+    "voiceTypes": {
+      "description": "Zeigt, wo Sopran, Alt, Tenor und Bass liegen."
+    },
+    "noteLog": {
+      "description": "Schreibt jede Taste auf, die du spielst, damit du sie kopieren kannst."
+    },
+    "sameTones": {
+      "description": "Wenn du einen Bund drückst, leuchten alle anderen Stellen mit demselben Ton."
+    },
+    "accidentals": {
+      "description": "Nimmt auch die Töne der schwarzen Tasten dazu."
+    },
+    "showNoteTarget": {
+      "description": "Zeigt den Ton, den du singen sollst, mit Pfeilen für höher oder tiefer."
+    },
+    "melodyGuide": {
+      "description": "Spielt die Melodie, während du singst, damit du mitkommst."
+    },
+    "barHighlight": {
+      "description": "Setzt einen Rahmen um den Takt, in dem du gerade bist."
+    },
+    "liveNotes": {
+      "description": "Zeigt die Töne, die du singst, während du aufnimmst."
+    },
+    "focusLock": {
+      "description": "Hält den Übungston fest, damit er nicht deiner Stimme folgt."
     }
   },
   "songAnalyser": {

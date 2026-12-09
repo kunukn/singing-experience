@@ -232,8 +232,9 @@ const allVozLabels = computed(() =>
             {{ hasFinished ? t('generic.playAgain') : t('generic.start') }}
           </PrimeButton>
 
-          <PreviewToggle
+          <ToggleIconButton
             v-model="isPreviewEnabled"
+            control="seeMyVoice"
             :disabled="!isChartView || micPermission === 'denied' || isRunning"
           />
         </div>

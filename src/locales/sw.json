@@ -21,7 +21,7 @@
     "fullscreen": "Skrini nzima",
     "showNoteTarget": "Onyesha noti lengo",
     "pageNotFound": "Ukurasa haukupatikana",
-    "previewButton": "♪",
+    "listen": "Sikiliza",
     "muteButton": "Nyamazisha",
     "tooLow": "♭ Chini sana",
     "tooHigh": "Juu sana ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "Inaonyesha kitufe kipi cha kompyuta kinacheza kila kitufe cha piano."
+    },
+    "duet": {
+      "description": "Inaonyesha sauti mbili kwa wakati mmoja, moja ya juu na moja ya chini."
+    },
+    "voiceTypes": {
+      "description": "Inaonyesha mahali soprano, alto, tenor na besi zilipo."
+    },
+    "noteLog": {
+      "description": "Inaandika kila kitufe unachocheza, ili uweze kunakili."
+    },
+    "sameTones": {
+      "description": "Ukibonyeza fret, kila sehemu nyingine inayocheza noti ileile inawaka."
+    },
+    "accidentals": {
+      "description": "Inaongeza pia noti za vitufe vyeusi."
+    },
+    "showNoteTarget": {
+      "description": "Inaonyesha noti ya kuimba, na mishale inayokuambia upande juu au ushuke."
+    },
+    "melodyGuide": {
+      "description": "Inacheza wimbo unapoimba, ili kukusaidia."
+    },
+    "barHighlight": {
+      "description": "Inaweka kisanduku kuzunguka kipimo ulichopo."
+    },
+    "liveNotes": {
+      "description": "Inaonyesha noti unazoimba wakati unarekodi."
+    },
+    "focusLock": {
+      "description": "Inashikilia noti ya mazoezi isibadilike, ili isifuate sauti yako."
     }
   },
   "songAnalyser": {

@@ -389,8 +389,9 @@ onUnmounted(() => {
           {{ t('voiceRangeFinder.findBySinging') }}
         </PrimeButton>
         <!-- Beside Find the text fits from xs up; alone on Explore it always fits -->
-        <PreviewToggle
+        <ToggleIconButton
           v-model="isPreviewEnabled"
+          control="seeMyVoice"
           :disabled="!simulateIdlePreview && micPermission === 'denied'"
           :labelFrom="activeTab === 'range' ? 'xs' : 'always'"
         />

@@ -66,15 +66,11 @@ const isPitchSnapEnabled = defineModel<boolean>('isPitchSnapEnabled', {
       @playAgain="emit('playAgain')"
       @settings="emit('settings')"
     >
-      <ToggleIconButton
-        v-model="isPitchSnapEnabled"
-        iconOn="pi pi-bullseye"
-        iconOff="pi pi-bullseye"
-        :label="$t('generic.pitchSnap')"
-      />
+      <ToggleIconButton v-model="isPitchSnapEnabled" control="snap" />
 
-      <PreviewToggle
+      <ToggleIconButton
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         :disabled="micPermission === 'denied'"
       />
     </GameEndActions>

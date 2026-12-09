@@ -146,9 +146,7 @@ const focusLabel = computed(() =>
 
       <ToggleIconButton
         v-model="isLocked"
-        iconOn="pi pi-lock"
-        iconOff="pi pi-lock-open"
-        :label="t('pitchDetector.focus.lock')"
+        control="focusLock"
         :disabled="focusMidi === null"
         data-testid="focus-lock"
       />

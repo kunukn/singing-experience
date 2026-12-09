@@ -21,7 +21,7 @@
     "fullscreen": "Layar penuh",
     "showNoteTarget": "Tampilkan not target",
     "pageNotFound": "Halaman tidak ditemukan",
-    "previewButton": "♪",
+    "listen": "Dengarkan",
     "muteButton": "Bisukan",
     "tooLow": "♭ Terlalu rendah",
     "tooHigh": "Terlalu tinggi ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "Menunjukkan tombol komputer mana yang memainkan tiap tuts piano."
+    },
+    "duet": {
+      "description": "Menunjukkan dua suara sekaligus, satu tinggi dan satu rendah."
+    },
+    "voiceTypes": {
+      "description": "Menunjukkan letak sopran, alto, tenor, dan bas."
+    },
+    "noteLog": {
+      "description": "Mencatat setiap tuts yang kamu mainkan, supaya bisa kamu salin."
+    },
+    "sameTones": {
+      "description": "Saat kamu menekan fret, semua tempat lain dengan nada yang sama ikut menyala."
+    },
+    "accidentals": {
+      "description": "Menambahkan nada-nada tuts hitam juga."
+    },
+    "showNoteTarget": {
+      "description": "Menunjukkan nada yang harus dinyanyikan, dengan panah untuk naik atau turun."
+    },
+    "melodyGuide": {
+      "description": "Memutar melodi saat kamu bernyanyi, untuk membantumu."
+    },
+    "barHighlight": {
+      "description": "Memberi kotak di sekitar birama tempat kamu berada."
+    },
+    "liveNotes": {
+      "description": "Menunjukkan nada yang kamu nyanyikan selama merekam."
+    },
+    "focusLock": {
+      "description": "Mengunci nada latihan supaya tidak mengikuti suaramu."
     }
   },
   "songAnalyser": {

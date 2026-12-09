@@ -19,7 +19,6 @@ import {
   type NoteInfo,
   type NoteName,
 } from '@/utils/noteUtils'
-import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
 import {
   CLEAN_CENTS,
   directionalCleanColor,
@@ -295,12 +294,14 @@ watch(
         severity="secondary"
         size="small"
         rounded
-        icon="pi pi-volume-up"
-        :pt="LARGE_SMALL_BUTTON_ICON_PT"
         :class="{ 'string-playing': isPlayingSequence }"
-        :aria-label="t('generic.previewButton')"
+        :aria-label="t('generic.listen')"
+        :title="t('generic.listen')"
         @click="toggleTuningPreview"
-      />
+      >
+        <!-- -my-1: the 20px glyph overhangs the padding, keeping the 35px row -->
+        <template #icon><NoteIcon class="-my-1 size-5" /></template>
+      </PrimeButton>
       <TunerReferencePitch
         v-model="referenceA4"
         :noteInfo="noteInfo"

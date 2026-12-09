@@ -410,8 +410,9 @@ onUnmounted(() => {
         <ToneModeSelect v-model="toneMode" class="min-w-28 flex-1" />
       </div>
 
-      <PreviewToggle
+      <ToggleIconButton
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         :disabled="micPermission === 'denied'"
       />
 
@@ -420,15 +421,17 @@ onUnmounted(() => {
            tabs moves nothing in this row and the flex-1 range select keeps its
            width. visibility: hidden also drops them from tab order and the
            accessibility tree. -->
-      <DuetToggle
+      <ToggleIconButton
         v-if="!disableIdlePreview"
         v-model="isDuetEnabled"
+        control="duet"
         :class="{ invisible: isFocusTab }"
         :disabled="!isPreviewEnabled || micPermission === 'denied'"
       />
 
-      <VoiceTypeRibbonToggle
+      <ToggleIconButton
         v-model="isVoiceTypeRibbonVisible"
+        control="voiceTypes"
         :class="{ invisible: isFocusTab }"
       />
 

@@ -63,6 +63,17 @@ describe('program help', () => {
     )
   })
 
+  /* A toggle no help lists has a description nobody reads */
+  test("should explain every toggle in some program's help", () => {
+    const explained = new Set<string>(
+      Object.values(programHelpByKey).flatMap((help) => help.controls ?? []),
+    )
+
+    expect(
+      Object.keys(programControls).filter((key) => !explained.has(key)),
+    ).toEqual([])
+  })
+
   test.each(locales)('should have every help string in %s', (locale) => {
     const missing = requiredHelpKeys().filter((key) => {
       const value = lookUp(messagesByLocale[locale], key)

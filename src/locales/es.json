@@ -21,7 +21,7 @@
     "fullscreen": "Pantalla completa",
     "showNoteTarget": "Mostrar nota objetivo",
     "pageNotFound": "Página no encontrada",
-    "previewButton": "♪",
+    "listen": "Escuchar",
     "muteButton": "Silenciar",
     "tooLow": "♭ Muy bajo",
     "tooHigh": "Muy alto ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "Muestra qué tecla del ordenador toca cada tecla del piano."
+    },
+    "duet": {
+      "description": "Muestra dos voces a la vez, una aguda y una grave."
+    },
+    "voiceTypes": {
+      "description": "Muestra dónde están soprano, contralto, tenor y bajo."
+    },
+    "noteLog": {
+      "description": "Apunta cada tecla que tocas para que puedas copiarlas."
+    },
+    "sameTones": {
+      "description": "Al pisar un traste, se iluminan los demás sitios con la misma nota."
+    },
+    "accidentals": {
+      "description": "Añade también las notas de las teclas negras."
+    },
+    "showNoteTarget": {
+      "description": "Muestra la nota que tienes que cantar, con flechas para subir o bajar."
+    },
+    "melodyGuide": {
+      "description": "Toca la melodía mientras cantas, para ayudarte."
+    },
+    "barHighlight": {
+      "description": "Pone un recuadro alrededor del compás en el que vas."
+    },
+    "liveNotes": {
+      "description": "Muestra las notas que cantas mientras grabas."
+    },
+    "focusLock": {
+      "description": "Deja fija la nota que practicas, para que no siga tu voz."
     }
   },
   "songAnalyser": {

@@ -358,9 +358,7 @@ onUnmounted(() => {
         <PrimeButton
           class="min-w-20"
           :severity="isPlayingSequence ? 'warn' : 'secondary'"
-          :aria-label="
-            isPlayingSequence ? undefined : t('generic.previewButton')
-          "
+          :aria-label="isPlayingSequence ? undefined : t('generic.listen')"
           size="small"
           rounded
           @click="toggleSequence"
@@ -371,24 +369,18 @@ onUnmounted(() => {
           <NoteIcon v-else class="size-5" />
         </PrimeButton>
 
-        <PreviewToggle
+        <ToggleIconButton
           v-model="isPreviewEnabled"
+          control="seeMyVoice"
           :disabled="micPermission === 'denied'"
         />
 
         <ToggleIconButton
           v-model="showSingToneTarget"
-          iconOn="pi pi-eye"
-          iconOff="pi pi-eye-slash"
-          :label="t('generic.showNoteTarget')"
+          control="showNoteTarget"
         />
 
-        <ToggleIconButton
-          v-model="isPitchSnapEnabled"
-          iconOn="pi pi-bullseye"
-          iconOff="pi pi-bullseye"
-          :label="t('generic.pitchSnap')"
-        />
+        <ToggleIconButton v-model="isPitchSnapEnabled" control="snap" />
       </div>
 
       <p v-if="error" class="text-sm text-(--p-red-400)">{{ error }}</p>

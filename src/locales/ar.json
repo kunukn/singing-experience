@@ -21,7 +21,7 @@
     "fullscreen": "ملء الشاشة",
     "showNoteTarget": "إظهار هدف النغمة",
     "pageNotFound": "الصفحة غير موجودة",
-    "previewButton": "♪",
+    "listen": "استمع",
     "muteButton": "كتم",
     "tooLow": "♭ منخفض جداً",
     "tooHigh": "مرتفع جداً ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "يُظهر أي مفتاح في الحاسوب يعزف كل مفتاح في البيانو."
+    },
+    "duet": {
+      "description": "يُظهر صوتين معًا، واحد عالٍ وواحد منخفض."
+    },
+    "voiceTypes": {
+      "description": "يُظهر أين يقع السوبرانو والألتو والتينور والباص."
+    },
+    "noteLog": {
+      "description": "يكتب كل مفتاح تعزفه، لتتمكن من نسخها."
+    },
+    "sameTones": {
+      "description": "عندما تضغط على دستان، تضيء كل الأماكن الأخرى التي تعزف النوتة نفسها."
+    },
+    "accidentals": {
+      "description": "يضيف نوتات المفاتيح السوداء أيضًا."
+    },
+    "showNoteTarget": {
+      "description": "يُظهر النوتة التي عليك غناؤها، مع أسهم تقول أعلى أو أخفض."
+    },
+    "melodyGuide": {
+      "description": "يعزف اللحن وأنت تغني ليساعدك."
+    },
+    "barHighlight": {
+      "description": "يضع إطارًا حول المازورة التي وصلت إليها."
+    },
+    "liveNotes": {
+      "description": "يُظهر النوتات التي تغنيها أثناء التسجيل."
+    },
+    "focusLock": {
+      "description": "يثبّت نوتة التمرين حتى لا تتبع صوتك."
     }
   },
   "songAnalyser": {

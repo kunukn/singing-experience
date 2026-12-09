@@ -228,18 +228,17 @@ function formatClock(ms: number): string {
         :seconds="clearSingingSeconds"
         :targetSeconds="ratedSeconds"
       />
-      <PreviewToggle
+      <ToggleIconButton
         v-if="canPreview"
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         labelFrom="always"
         data-testid="recorder-preview"
       />
       <ToggleIconButton
         v-if="isRecording"
         v-model="showLiveNotes"
-        iconOn="pi pi-hashtag"
-        iconOff="pi pi-hashtag"
-        :label="t('songAnalyser.liveNotes')"
+        control="liveNotes"
         labelFrom="xs"
         data-testid="recorder-live-notes"
       />

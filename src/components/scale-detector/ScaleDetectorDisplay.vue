@@ -353,8 +353,9 @@ defineExpose({ detector })
           data-testid="scale-detector-reset"
           @click="reset"
         />
-        <PreviewToggle
+        <ToggleIconButton
           v-model="isPreviewToggleOn"
+          control="seeMyVoice"
           :disabled="
             (!isVoiceEnabled && isListening) ||
             (!simulateIdlePreview && micPermission === 'denied')
@@ -377,9 +378,10 @@ defineExpose({ detector })
           v-model:rangeIndex="rangeIndex"
           :headerLabel="t('scaleDetector.pianoRange')"
         />
-        <KeyboardHintsToggle
+        <ToggleIconButton
           v-if="!isCoarsePointer"
           v-model="areKeyboardHintsVisible"
+          control="keyHints"
         />
       </div>
     </div>

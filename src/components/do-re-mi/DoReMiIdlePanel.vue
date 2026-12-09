@@ -64,24 +64,15 @@ const { t } = useI18n()
         }}
       </PrimeButton>
 
-      <PreviewToggle
+      <ToggleIconButton
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         :disabled="micPermission === 'denied'"
       />
 
-      <ToggleIconButton
-        v-model="showDoReMiTarget"
-        iconOn="pi pi-eye"
-        iconOff="pi pi-eye-slash"
-        :label="t('generic.showNoteTarget')"
-      />
+      <ToggleIconButton v-model="showDoReMiTarget" control="showNoteTarget" />
 
-      <ToggleIconButton
-        v-model="isPitchSnapEnabled"
-        iconOn="pi pi-bullseye"
-        iconOff="pi pi-bullseye"
-        :label="t('generic.pitchSnap')"
-      />
+      <ToggleIconButton v-model="isPitchSnapEnabled" control="snap" />
     </div>
 
     <p v-if="error" class="text-sm text-(--p-red-400)">{{ error }}</p>

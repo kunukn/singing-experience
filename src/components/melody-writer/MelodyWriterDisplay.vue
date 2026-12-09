@@ -433,8 +433,9 @@ defineExpose({ recorder })
         />
       </template>
 
-      <PreviewToggle
+      <ToggleIconButton
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         :disabled="
           isPlaybackRunning ||
           (isTaking && isPianoInput) ||

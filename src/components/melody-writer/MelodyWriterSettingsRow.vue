@@ -192,9 +192,7 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
       <div />
       <ToggleIconButton
         v-model="isClickEnabled"
-        iconOn="pi pi-stopwatch"
-        iconOff="pi pi-stopwatch"
-        :label="t('generic.beat')"
+        control="beat"
         :disabled="props.isTempoLocked"
         class="justify-self-start"
       />

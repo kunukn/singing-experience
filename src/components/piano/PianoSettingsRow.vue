@@ -146,24 +146,30 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
       <div
         class="flex items-center gap-2 md:col-[2/-1] md:justify-self-start lg:col-[1/-1] lg:flex-wrap"
       >
-        <PreviewToggle
+        <ToggleIconButton
           v-model="isPreviewEnabled"
+          control="seeMyVoice"
           :disabled="micPermission === 'denied'"
         />
 
-        <DuetToggle
+        <ToggleIconButton
           v-model="isDuetEnabled"
+          control="duet"
           :disabled="!isPreviewEnabled || micPermission === 'denied'"
         />
 
-        <KeyboardHintsToggle
+        <ToggleIconButton
           v-if="!isCoarsePointer"
           v-model="areKeyboardHintsVisible"
+          control="keyHints"
         />
 
-        <VoiceTypeRibbonToggle v-model="isVoiceTypeRibbonVisible" />
+        <ToggleIconButton
+          v-model="isVoiceTypeRibbonVisible"
+          control="voiceTypes"
+        />
 
-        <PianoNoteLogToggle v-model="isNoteLogVisible" />
+        <ToggleIconButton v-model="isNoteLogVisible" control="noteLog" />
       </div>
     </div>
   </div>

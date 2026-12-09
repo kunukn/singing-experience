@@ -166,8 +166,9 @@ const currentToneLabel = computed(() => {
         {{ t('generic.start') }}
       </PrimeButton>
 
-      <PreviewToggle
+      <ToggleIconButton
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         :disabled="micPermission === 'denied' || isRunning"
       />
 
@@ -188,9 +189,7 @@ const currentToneLabel = computed(() => {
 
       <ToggleIconButton
         v-model="includeAccidentals"
-        iconOn="pi pi-hashtag"
-        iconOff="pi pi-hashtag"
-        :label="t('notes.accidentals')"
+        control="accidentals"
         :disabled="isRunning"
       />
     </div>

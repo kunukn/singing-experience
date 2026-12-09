@@ -6,11 +6,8 @@ import {
   midiToNoteLabel,
 } from '@/utils/noteUtils'
 import { isOnPitch as isWithinTolerance } from '@/utils/pitchMatch'
-import BarHighlightToggle from './BarHighlightToggle.vue'
 import GraceKellySettingsRow from './GraceKellySettingsRow.vue'
 import GraceKellySingSheet from './GraceKellySingSheet.vue'
-import MelodyGuideToggle from './MelodyGuideToggle.vue'
-import MetronomeToggle from './MetronomeToggle.vue'
 import { VOZ_LABEL_KEYS } from './graceKellyConstants'
 import {
   GRACE_KELLY_LYRIC_ABC,
@@ -430,7 +427,7 @@ const vozLabel = computed(() =>
         v-if="!isRunning"
         class="min-w-20"
         :severity="isPreviewPlaying ? 'warn' : 'secondary'"
-        :aria-label="isPreviewPlaying ? undefined : t('generic.previewButton')"
+        :aria-label="isPreviewPlaying ? undefined : t('generic.listen')"
         size="small"
         rounded
         @click="togglePreview"
@@ -441,16 +438,28 @@ const vozLabel = computed(() =>
         <NoteIcon v-else class="size-5" />
       </PrimeButton>
 
-      <PreviewToggle
+      <ToggleIconButton
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         :disabled="micPermission === 'denied' || isBusy"
       />
 
-      <MetronomeToggle v-model="isMetronomeEnabled" :disabled="isBusy" />
+      <ToggleIconButton
+        v-model="isMetronomeEnabled"
+        control="beat"
+        :disabled="isBusy"
+      />
 
-      <BarHighlightToggle v-model="isBarHighlightEnabled" />
+      <ToggleIconButton
+        v-model="isBarHighlightEnabled"
+        control="barHighlight"
+      />
 
-      <MelodyGuideToggle v-model="isMelodyGuideEnabled" :disabled="isBusy" />
+      <ToggleIconButton
+        v-model="isMelodyGuideEnabled"
+        control="melodyGuide"
+        :disabled="isBusy"
+      />
     </EdgeFadeScroller>
 
     <p v-if="error" class="text-sm text-(--p-red-400)">{{ error }}</p>

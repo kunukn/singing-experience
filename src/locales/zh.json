@@ -21,7 +21,7 @@
     "fullscreen": "全屏",
     "showNoteTarget": "显示目标音符",
     "pageNotFound": "页面未找到",
-    "previewButton": "♪",
+    "listen": "听一听",
     "muteButton": "静音",
     "tooLow": "♭ 太低",
     "tooHigh": "太高 ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "显示电脑上的哪个键弹哪个琴键。"
+    },
+    "duet": {
+      "description": "同时显示两个声音，一个高一个低。"
+    },
+    "voiceTypes": {
+      "description": "显示女高音、女低音、男高音和男低音的位置。"
+    },
+    "noteLog": {
+      "description": "记下你弹的每个键，方便复制。"
+    },
+    "sameTones": {
+      "description": "按下一个品位时，所有发出同一个音的地方都会亮起来。"
+    },
+    "accidentals": {
+      "description": "把黑键上的音也加进来。"
+    },
+    "showNoteTarget": {
+      "description": "显示要唱的音，并用箭头告诉你要唱高还是唱低。"
+    },
+    "melodyGuide": {
+      "description": "你唱的时候播放旋律，帮你跟上。"
+    },
+    "barHighlight": {
+      "description": "用框圈出你正在唱的小节。"
+    },
+    "liveNotes": {
+      "description": "录音时显示你唱的音。"
+    },
+    "focusLock": {
+      "description": "固定要练习的音，不让它跟着你的声音变。"
     }
   },
   "songAnalyser": {

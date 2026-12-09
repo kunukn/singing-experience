@@ -70,9 +70,10 @@ const isCoarsePointer = useMediaQuery('(pointer: coarse)')
           :headerLabel="t('melodyWriter.pianoRange')"
           data-testid="melody-writer-piano-range"
         />
-        <KeyboardHintsToggle
+        <ToggleIconButton
           v-if="!isCoarsePointer"
           v-model="areKeyboardHintsVisible"
+          control="keyHints"
         />
       </div>
       <!-- v-if, not v-show: unmounting removes the keyboard's window key

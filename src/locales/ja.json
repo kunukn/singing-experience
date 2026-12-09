@@ -21,7 +21,7 @@
     "fullscreen": "フルスクリーン",
     "showNoteTarget": "目標音符を表示",
     "pageNotFound": "ページが見つかりません",
-    "previewButton": "♪",
+    "listen": "きく",
     "muteButton": "ミュート",
     "tooLow": "♭ 低すぎます",
     "tooHigh": "高すぎます ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "どのパソコンのキーでどの鍵盤が鳴るかを表示するよ。"
+    },
+    "duet": {
+      "description": "2人の声を同時に表示するよ。高い声と低い声。"
+    },
+    "voiceTypes": {
+      "description": "ソプラノ、アルト、テノール、バスがどこにあるかを表示するよ。"
+    },
+    "noteLog": {
+      "description": "弾いたキーを全部書き出すよ。コピーもできるよ。"
+    },
+    "sameTones": {
+      "description": "フレットを押すと、同じ音が出るほかの場所も光るよ。"
+    },
+    "accidentals": {
+      "description": "黒鍵の音も入れるよ。"
+    },
+    "showNoteTarget": {
+      "description": "歌う音を表示して、高くするか低くするかを矢印で教えてくれるよ。"
+    },
+    "melodyGuide": {
+      "description": "歌っているあいだ、メロディーを流して助けてくれるよ。"
+    },
+    "barHighlight": {
+      "description": "いま歌っている小節を枠で囲むよ。"
+    },
+    "liveNotes": {
+      "description": "録音中に、歌っている音を表示するよ。"
+    },
+    "focusLock": {
+      "description": "練習する音を固定して、声についていかないようにするよ。"
     }
   },
   "songAnalyser": {

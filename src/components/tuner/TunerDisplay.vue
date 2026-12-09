@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
 import {
   buildGuitarTuningGroups,
   DEFAULT_GUITAR_TUNING_ID,
@@ -320,12 +319,14 @@ watch(
         severity="secondary"
         size="small"
         rounded
-        icon="pi pi-volume-up"
-        :pt="LARGE_SMALL_BUTTON_ICON_PT"
         :class="{ 'string-playing': isPlayingSequence }"
-        :aria-label="t('generic.previewButton')"
+        :aria-label="t('generic.listen')"
+        :title="t('generic.listen')"
         @click="toggleTuningPreview"
-      />
+      >
+        <!-- -my-1: the 20px glyph overhangs the padding, keeping the 35px row -->
+        <template #icon><NoteIcon class="-my-1 size-5" /></template>
+      </PrimeButton>
       <TunerReferencePitch
         v-model="referenceA4"
         :noteInfo="noteInfo"

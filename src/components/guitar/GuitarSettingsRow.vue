@@ -63,21 +63,21 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
     <div class="settings-item">
       <div />
       <div class="flex items-center gap-2">
-        <PreviewToggle
+        <ToggleIconButton
           v-model="isPreviewEnabled"
+          control="seeMyVoice"
           :disabled="micPermission === 'denied'"
         />
 
-        <DuetToggle
+        <ToggleIconButton
           v-model="isDuetEnabled"
+          control="duet"
           :disabled="!isPreviewEnabled || micPermission === 'denied'"
         />
 
         <ToggleIconButton
           v-model="shouldShowSameTones"
-          iconOn="pi pi-clone"
-          iconOff="pi pi-clone"
-          :label="t('generic.sameTonesLabel')"
+          control="sameTones"
           data-testid="guitar-same-tones"
         />
       </div>

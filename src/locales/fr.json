@@ -21,7 +21,7 @@
     "fullscreen": "Plein écran",
     "showNoteTarget": "Afficher la cible de note",
     "pageNotFound": "Page introuvable",
-    "previewButton": "♪",
+    "listen": "Écouter",
     "muteButton": "Muet",
     "tooLow": "♭ Trop bas",
     "tooHigh": "Trop haut ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "Montre quelle touche de l'ordinateur joue chaque touche du piano."
+    },
+    "duet": {
+      "description": "Montre deux voix en même temps, une aiguë et une grave."
+    },
+    "voiceTypes": {
+      "description": "Montre où se trouvent soprano, alto, ténor et basse."
+    },
+    "noteLog": {
+      "description": "Note chaque touche que tu joues, pour que tu puisses les copier."
+    },
+    "sameTones": {
+      "description": "Quand tu appuies sur une case, tous les autres endroits qui jouent la même note s'allument."
+    },
+    "accidentals": {
+      "description": "Ajoute aussi les notes des touches noires."
+    },
+    "showNoteTarget": {
+      "description": "Montre la note à chanter, avec des flèches pour monter ou descendre."
+    },
+    "melodyGuide": {
+      "description": "Joue la mélodie pendant que tu chantes, pour t'aider."
+    },
+    "barHighlight": {
+      "description": "Met un cadre autour de la mesure où tu en es."
+    },
+    "liveNotes": {
+      "description": "Montre les notes que tu chantes pendant l'enregistrement."
+    },
+    "focusLock": {
+      "description": "Garde la note à travailler fixe, pour qu'elle ne suive pas ta voix."
     }
   },
   "songAnalyser": {

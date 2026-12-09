@@ -84,7 +84,7 @@ const { t } = useI18n()
         size="small"
         rounded
         :disabled="isReplaying"
-        :aria-label="isPlayingSequence ? undefined : t('generic.previewButton')"
+        :aria-label="isPlayingSequence ? undefined : t('generic.listen')"
         @click="emit('playSequence')"
       >
         <template v-if="isPlayingSequence">

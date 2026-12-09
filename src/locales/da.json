@@ -21,7 +21,7 @@
     "fullscreen": "Fuld skærm",
     "pageNotFound": "Vi kunne ikke finde siden",
     "showNoteTarget": "Vis notemål",
-    "previewButton": "♪",
+    "listen": "Lyt",
     "muteButton": "Lydløs",
     "tooLow": "♭ For lav",
     "tooHigh": "For høj ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "Viser, hvilken computertast der spiller hver tangent."
+    },
+    "duet": {
+      "description": "Viser to stemmer på én gang, en lys og en dyb."
+    },
+    "voiceTypes": {
+      "description": "Viser, hvor sopran, alt, tenor og bas ligger."
+    },
+    "noteLog": {
+      "description": "Skriver alle de tangenter ned, du spiller, så du kan kopiere dem."
+    },
+    "sameTones": {
+      "description": "Når du trykker på et bånd, lyser alle andre steder, der spiller den samme tone."
+    },
+    "accidentals": {
+      "description": "Tager også tonerne på de sorte tangenter med."
+    },
+    "showNoteTarget": {
+      "description": "Viser den tone, du skal synge, med pile, der siger højere eller lavere."
+    },
+    "melodyGuide": {
+      "description": "Spiller melodien, mens du synger, så du har noget at følge."
+    },
+    "barHighlight": {
+      "description": "Sætter en kasse om den takt, du er ved."
+    },
+    "liveNotes": {
+      "description": "Viser de toner, du synger, mens du optager."
+    },
+    "focusLock": {
+      "description": "Holder øvetonen fast, så den ikke følger din stemme."
     }
   },
   "songAnalyser": {

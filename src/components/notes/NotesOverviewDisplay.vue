@@ -143,14 +143,10 @@ const sharedCardWidth = computed(() =>
           :aria-label="t('generic.toneLabels')"
         />
       </div>
+      <ToggleIconButton v-model="includeAccidentals" control="accidentals" />
       <ToggleIconButton
-        v-model="includeAccidentals"
-        iconOn="pi pi-hashtag"
-        iconOff="pi pi-hashtag"
-        :label="t('notes.accidentals')"
-      />
-      <PreviewToggle
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         :disabled="micPermission === 'denied'"
       />
     </div>

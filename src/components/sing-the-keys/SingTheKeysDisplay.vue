@@ -3,7 +3,6 @@ import type { PianoPreviewLaneId } from '@/components/piano/pianoPreview'
 import type { DuetLane } from '@/composables/useDuetPitchDetection'
 import type { RecordResult } from '@/stores/useHighScoreStore'
 import type { NoteInfo } from '@/utils/noteUtils'
-import { programControls } from '@/constants/programControls'
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import {
   frequencyToMidi,
@@ -671,44 +670,26 @@ onUnmounted(() => {
         <NoteIcon v-else class="size-5" />
       </PrimeButton>
 
-      <PreviewToggle
+      <ToggleIconButton
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         :disabled="
           isPlaying || (!simulateIdlePreview && micPermission === 'denied')
         "
       />
 
-      <ToggleIconButton
-        v-model="isBeatLinesEnabled"
-        :iconOn="programControls.lines.icon"
-        :iconOff="programControls.lines.icon"
-        :label="t(programControls.lines.labelKey)"
-      />
+      <ToggleIconButton v-model="isBeatLinesEnabled" control="lines" />
+
+      <ToggleIconButton v-model="isMetronomeEnabled" control="beat" />
+
+      <ToggleIconButton v-model="isPitchSnapEnabled" control="snap" />
+
+      <ToggleIconButton v-model="isHitEffectsEnabled" control="sparkles" />
 
       <ToggleIconButton
-        v-model="isMetronomeEnabled"
-        :iconOn="programControls.beat.icon"
-        :iconOff="programControls.beat.icon"
-        :label="t(programControls.beat.labelKey)"
-      />
-
-      <ToggleIconButton
-        v-model="isPitchSnapEnabled"
-        :iconOn="programControls.snap.icon"
-        :iconOff="programControls.snap.icon"
-        :label="t(programControls.snap.labelKey)"
-      />
-
-      <ToggleIconButton
-        v-model="isHitEffectsEnabled"
-        :iconOn="programControls.sparkles.icon"
-        :iconOff="programControls.sparkles.icon"
-        :label="t(programControls.sparkles.labelKey)"
-      />
-
-      <KeyboardHintsToggle
         v-if="!isCoarsePointer"
         v-model="areKeyboardHintsVisible"
+        control="keyHints"
       />
     </EdgeFadeScroller>
 

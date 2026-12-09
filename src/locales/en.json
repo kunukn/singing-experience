@@ -21,7 +21,7 @@
     "fullscreen": "Fullscreen",
     "showNoteTarget": "Show note target",
     "pageNotFound": "Page not found",
-    "previewButton": "♪",
+    "listen": "Listen",
     "muteButton": "Mute",
     "tooLow": "♭ Too low",
     "tooHigh": "Too high ♯",
@@ -936,6 +936,36 @@
     },
     "keyHints": {
       "description": "Shows which computer key plays each piano key."
+    },
+    "duet": {
+      "description": "Shows two voices at once, one high and one low."
+    },
+    "voiceTypes": {
+      "description": "Shows where soprano, alto, tenor and bass sit."
+    },
+    "noteLog": {
+      "description": "Writes down every key you play, so you can copy them."
+    },
+    "sameTones": {
+      "description": "When you press a fret, every other spot that plays the same note lights up."
+    },
+    "accidentals": {
+      "description": "Adds the notes on the black keys too."
+    },
+    "showNoteTarget": {
+      "description": "Shows the note to sing, with arrows that tell you to go higher or lower."
+    },
+    "melodyGuide": {
+      "description": "Plays the tune while you sing, to help you along."
+    },
+    "barHighlight": {
+      "description": "Puts a box around the bar of music you're on."
+    },
+    "liveNotes": {
+      "description": "Shows the notes you sing while you record."
+    },
+    "focusLock": {
+      "description": "Keeps the note to practise fixed, so it doesn't follow your voice."
     }
   },
   "songAnalyser": {

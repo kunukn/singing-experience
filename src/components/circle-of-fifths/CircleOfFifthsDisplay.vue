@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
 import type { Difficulty } from '@/constants/difficulty'
 import { VOICE_RANGES } from '@/constants/voiceRanges'
 import type { RecordResult } from '@/stores/useHighScoreStore'
@@ -451,11 +450,11 @@ onUnmounted(() => stop())
             severity="secondary"
             size="small"
             rounded
-            icon="pi pi-volume-up"
-            :pt="LARGE_SMALL_BUTTON_ICON_PT"
             :label="t('circleOfFifths.hearIt')"
             @click="playTarget()"
-          />
+          >
+            <template #icon><NoteIcon class="-my-1 size-5" /></template>
+          </PrimeButton>
         </div>
         <p
           v-if="screen === 'walking'"
@@ -505,8 +504,9 @@ onUnmounted(() => stop())
           >
             {{ t('generic.start') }}
           </PrimeButton>
-          <PreviewToggle
+          <ToggleIconButton
             v-model="isPreviewEnabled"
+            control="seeMyVoice"
             :disabled="micPermission === 'denied'"
           />
         </div>
@@ -516,12 +516,12 @@ onUnmounted(() => stop())
             severity="secondary"
             size="small"
             rounded
-            icon="pi pi-volume-up"
-            :pt="LARGE_SMALL_BUTTON_ICON_PT"
             :label="t('circleOfFifths.hearIt')"
             :disabled="selectedKeyIndex === null"
             @click="handlePlaySelectedKey()"
-          />
+          >
+            <template #icon><NoteIcon class="-my-1 size-5" /></template>
+          </PrimeButton>
           <PrimeButton
             severity="success"
             size="small"
@@ -538,8 +538,9 @@ onUnmounted(() => stop())
             :disabled="selectedKeyIndex === null"
             @click="handleSing('doLa')"
           />
-          <PreviewToggle
+          <ToggleIconButton
             v-model="isPreviewEnabled"
+            control="seeMyVoice"
             :disabled="micPermission === 'denied'"
           />
         </div>

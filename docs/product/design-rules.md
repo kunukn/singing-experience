@@ -99,9 +99,11 @@ Buttons that do the same job look the same in every program, so nobody has to re
 | Record, Record again          | `danger`                 | `rounded`          | `pi pi-circle-fill` |
 | Clear                         | Suits its setting        | Matches neighbours | `pi pi-trash`       |
 | Download, Copy and similar    | `secondary`              | Matches neighbours | Names the action    |
+| Listen (play it to me)        | `secondary`              | `rounded`          | ♪ (`NoteIcon`)      |
 
 - **Main actions have no icon.** The label is enough. Record is the one exception, because the red dot is the universal sign for recording.
 - **Clear always has the bin**, with the `generic.clear` label. Its colour can suit where it sits: `secondary` beside other actions, or `text` in a toolbar or dialog footer.
+- **Listen is always the ♪**, never a loudspeaker, with `generic.listen` as its `aria-label` when it shows no text. The loudspeaker belongs to the Melody guide toggle.
 - **Buttons in a row share a shape.** A secondary button matches the buttons or controls beside it, so it's `rounded` next to a rounded main action or a pill-shaped audio player.
 
 This rule has no automated guard, so check a similar button in another program before adding one.
@@ -135,3 +137,16 @@ A best score counts only for the exact settings it was sung with. **When a game'
 Guarded by `useHighScoreStore.test.ts`.
 
 Why: [0008 — Drop stored scores that no longer fit](decisions/0008-drop-stored-scores-that-no-longer-fit.md)
+
+## Toggle Icons
+
+A toggle's icon says what it is, so a player who has learnt it in one program knows it in every other, and the help can list toggles by the icon on screen.
+
+- **Every toggle is an entry in [programControls.ts](../../src/constants/programControls.ts).** `ToggleIconButton` takes its key (`control="beat"`) and reads the icon and label from there; there's no other way to build one.
+- **One icon, one meaning.** No two toggles share an icon. A new toggle gets an icon nothing else uses.
+- **The icon stays the same when the toggle is off.** The green border shows the state, so there are no slashed or "off" icons.
+- **Every toggle is explained in its program's help**: list its key in that program's `controls` in [programHelp.ts](../../src/constants/programHelp.ts), and write `controls.<key>.description` in every locale.
+
+Guarded by `programControls.test.ts`, `ToggleIconButton.vue.test.ts` and `programHelp.test.ts`.
+
+Why: [0010 — One icon per toggle](decisions/0010-one-icon-per-toggle.md)

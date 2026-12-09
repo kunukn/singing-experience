@@ -53,17 +53,43 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
       'clarity',
       'voiceParts',
     ],
+    controls: ['seeMyVoice', 'duet', 'voiceTypes', 'focusLock'],
   },
-  warmUp: { stepCount: 3, terms: ['note', 'semitone', 'voiceRange'] },
+  warmUp: {
+    stepCount: 3,
+    terms: ['note', 'semitone', 'voiceRange'],
+    controls: ['seeMyVoice'],
+  },
   voiceRangeFinder: {
     stepCount: 3,
     terms: ['note', 'octave', 'myRange', 'voiceParts'],
+    controls: ['seeMyVoice'],
   },
-  notes: { stepCount: 3, terms: ['note', 'octave', 'sharpFlat', 'staff'] },
-  piano: { stepCount: 3, terms: ['note', 'octave', 'scale', 'key'] },
-  guitar: { stepCount: 3, terms: ['note', 'octave', 'scale', 'key'] },
-  scaleDetector: { stepCount: 3, terms: ['note', 'scale', 'key', 'chord'] },
-  melodyWriter: { stepCount: 3, terms: ['note', 'staff', 'bpm'] },
+  notes: {
+    stepCount: 3,
+    terms: ['note', 'octave', 'sharpFlat', 'staff'],
+    controls: ['accidentals', 'seeMyVoice'],
+  },
+  piano: {
+    stepCount: 3,
+    terms: ['note', 'octave', 'scale', 'key'],
+    controls: ['seeMyVoice', 'duet', 'keyHints', 'voiceTypes', 'noteLog'],
+  },
+  guitar: {
+    stepCount: 3,
+    terms: ['note', 'octave', 'scale', 'key'],
+    controls: ['seeMyVoice', 'duet', 'sameTones'],
+  },
+  scaleDetector: {
+    stepCount: 3,
+    terms: ['note', 'scale', 'key', 'chord'],
+    controls: ['seeMyVoice', 'keyHints'],
+  },
+  melodyWriter: {
+    stepCount: 3,
+    terms: ['note', 'staff', 'bpm'],
+    controls: ['seeMyVoice', 'beat', 'keyHints'],
+  },
   songAnalyser: {
     stepCount: 3,
     terms: [
@@ -78,6 +104,7 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
       'recordingQuality',
       'smallFile',
     ],
+    controls: ['seeMyVoice', 'liveNotes'],
   },
   toneDetector: { stepCount: 3, terms: ['note', 'octave', 'chord', 'harmony'] },
   tuner: {
@@ -92,17 +119,41 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
       'clarity',
     ],
   },
-  singTone: { stepCount: 3, terms: ['note', 'cents', 'voiceRange'] },
-  doReMi: { stepCount: 3, terms: ['solfege', 'note', 'cents'] },
+  singTone: {
+    stepCount: 3,
+    terms: ['note', 'cents', 'voiceRange'],
+    controls: ['seeMyVoice', 'showNoteTarget', 'snap'],
+  },
+  doReMi: {
+    stepCount: 3,
+    terms: ['solfege', 'note', 'cents'],
+    controls: ['seeMyVoice', 'showNoteTarget', 'snap'],
+  },
   singTheKeys: {
     stepCount: 3,
     terms: ['note', 'songRange'],
     controls: ['seeMyVoice', 'lines', 'beat', 'snap', 'sparkles', 'keyHints'],
   },
-  graceKelly: { stepCount: 3, terms: ['harmony', 'note', 'bpm'] },
-  singFly: { stepCount: 3, terms: ['note', 'voiceRange'] },
-  noteRush: { stepCount: 3, terms: ['note', 'voiceRange'] },
-  circleOfFifths: { stepCount: 3, terms: ['solfege', 'key'] },
+  graceKelly: {
+    stepCount: 3,
+    terms: ['harmony', 'note', 'bpm'],
+    controls: ['seeMyVoice', 'beat', 'barHighlight', 'melodyGuide'],
+  },
+  singFly: {
+    stepCount: 3,
+    terms: ['note', 'voiceRange'],
+    controls: ['snap', 'seeMyVoice'],
+  },
+  noteRush: {
+    stepCount: 3,
+    terms: ['note', 'voiceRange'],
+    controls: ['seeMyVoice'],
+  },
+  circleOfFifths: {
+    stepCount: 3,
+    terms: ['solfege', 'key'],
+    controls: ['seeMyVoice'],
+  },
   singingTools: { stepCount: 3, terms: [] },
   singingGames: { stepCount: 3, terms: [] },
   home: {

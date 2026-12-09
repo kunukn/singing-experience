@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { frequencyToMidi, midiToNoteLabel } from '@/utils/noteUtils'
 import { useLocalStorage } from '@vueuse/core'
-import BarHighlightToggle from './BarHighlightToggle.vue'
 import GraceKellySettingsRow from './GraceKellySettingsRow.vue'
 import { VOZ_LABEL_KEYS } from './graceKellyConstants'
 import {
@@ -206,12 +205,16 @@ const showAllParts = useLocalStorage('syng.graceKellyShowAllParts', false)
         {{ hasFinished ? t('generic.playAgain') : t('generic.start') }}
       </PrimeButton>
 
-      <PreviewToggle
+      <ToggleIconButton
         v-model="isPreviewEnabled"
+        control="seeMyVoice"
         :disabled="micPermission === 'denied' || isRunning"
       />
 
-      <BarHighlightToggle v-model="isBarHighlightEnabled" />
+      <ToggleIconButton
+        v-model="isBarHighlightEnabled"
+        control="barHighlight"
+      />
     </div>
 
     <div class="w-full max-w-full">
