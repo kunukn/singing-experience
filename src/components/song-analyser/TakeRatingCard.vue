@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FOCUS_LEVEL_EMOJI } from '@/components/pitch-detector/focusLevel'
+import FocusLevelIcon from '@/components/pitch-detector/FocusLevelIcon.vue'
 
 import { MIN_RATED_VOICED_MS, type TakeRating } from './takeRating'
 
@@ -74,7 +74,7 @@ const meters = computed(() => {
         data-testid="take-rating-level"
         :data-level="rating.level"
       >
-        <span aria-hidden="true">{{ FOCUS_LEVEL_EMOJI[rating.level] }}</span>
+        <FocusLevelIcon :level="rating.level" class="size-[1.15em]" />
         {{ t(`pitchDetector.focus.levels.${rating.level}`) }}
       </p>
 

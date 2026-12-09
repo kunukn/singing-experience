@@ -39,15 +39,6 @@ const LEVEL_DROP_MARGIN_PERCENT = 5
  * tone sounds still */
 const STEADY_WOBBLE_CENTS = 15
 
-export const FOCUS_LEVEL_EMOJI: Record<FocusLevel, string> = {
-  warmingUp: '🌱',
-  findingIt: '🎵',
-  niceAndClose: '👍',
-  stageReady: '🎤',
-  leadSinger: '⭐',
-  pitchPerfect: '💎',
-}
-
 export type FocusLevelRule = {
   level: FocusLevel
   minOnPitchPercent: number

@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import type { FocusToneStats } from './focusToneTracker'
-import {
-  FOCUS_LEVEL_EMOJI,
-  focusLevelFor,
-  focusTipFor,
-  type FocusLevel,
-} from './focusLevel'
+import { focusLevelFor, focusTipFor, type FocusLevel } from './focusLevel'
+import FocusLevelIcon from './FocusLevelIcon.vue'
 import PitchFocusLevelGuide from './PitchFocusLevelGuide.vue'
 
 type Props = {
@@ -39,7 +35,10 @@ const tip = computed(() => focusTipFor(props.stats, level.value))
     :data-tip="tip ?? ''"
   >
     <span v-if="level" class="text-lg font-bold">
-      <span aria-hidden="true">{{ FOCUS_LEVEL_EMOJI[level] }}</span>
+      <FocusLevelIcon
+        :level="level"
+        class="me-1 size-[1.15em] align-[-0.2em]"
+      />
       {{ t(`pitchDetector.focus.levels.${level}`) }}
     </span>
     <span v-if="tip" class="text-sm text-(--p-text-muted-color)">

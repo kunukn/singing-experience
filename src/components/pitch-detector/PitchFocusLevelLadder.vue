@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { CLEAN_CENTS, CLOSE_CENTS } from '@/utils/pitchColors'
 import {
-  FOCUS_LEVEL_EMOJI,
   FOCUS_LEVEL_RULES,
   LEVEL_MIN_HOLD_MS,
   type FocusLevel,
   type FocusLevelRule,
 } from './focusLevel'
+import FocusLevelIcon from './FocusLevelIcon.vue'
 
 type Props = {
   /* The take's current level, marked "You"; null before one is given */
@@ -84,7 +84,10 @@ const rows = computed(() =>
         :data-current="row.isCurrent"
         :aria-current="row.isCurrent ? 'step' : undefined"
       >
-        <span aria-hidden="true">{{ FOCUS_LEVEL_EMOJI[row.level] }}</span>
+        <FocusLevelIcon
+          :level="row.level"
+          class="size-[1.15em] translate-y-[0.2em]"
+        />
         <span>
           {{ t(`pitchDetector.focus.levels.${row.level}`) }}
           <span
