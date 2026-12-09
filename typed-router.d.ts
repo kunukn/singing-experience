@@ -66,6 +66,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/_debug/icons': RouteRecordInfo<
+      '/_debug/icons',
+      '/_debug/icons',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/_debug/melody-writer': RouteRecordInfo<
       '/_debug/melody-writer',
       '/_debug/melody-writer',
@@ -387,6 +394,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/_debug/guitar.vue': {
       routes:
         | '/_debug/guitar'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/icons.vue': {
+      routes:
+        | '/_debug/icons'
       views:
         | never
       pathParamNames:
