@@ -3,9 +3,18 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 /* The default is read from the device once, at module load, so each test
  * stubs matchMedia and then imports a fresh copy of the module. */
 async function loadSettings({ prefersReducedMotion = false } = {}) {
+  /* A whole MediaQueryList, not just `matches`: anything loaded with the
+   * module that listens for changes would otherwise throw. */
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches:
       query === '(prefers-reduced-motion: reduce)' && prefersReducedMotion,
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
   }))
   vi.resetModules()
   const { useSettings } = await import('./useSettings')
