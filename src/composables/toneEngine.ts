@@ -57,7 +57,11 @@ export type ToneEngine = {
 let toneModule: typeof ToneType | null = null
 
 async function requireTone(): Promise<typeof ToneType> {
-  if (!toneModule) toneModule = await import('tone')
+  if (!toneModule) {
+    toneModule = await import('tone')
+    bindTonePlaybackVolume(toneModule)
+  }
+
   return toneModule
 }
 

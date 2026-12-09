@@ -55,6 +55,7 @@ const STORAGE_KEYS = [
   'syng.noteRushDurationSec',
   'syng.noteRushHoldDurationSec',
   'syng.pitchSnap',
+  'syng.playbackVolume',
   'syng.previewEnabled',
   'syng.rangeIndex',
   'syng.saveRecordings',

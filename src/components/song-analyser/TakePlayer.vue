@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useObjectUrl, useRafFn } from '@vueuse/core'
+import { preferPlaybackAudioSession } from '@/utils/microphoneStream'
 
 import {
   compressTake,
@@ -148,6 +149,51 @@ function emitPlayhead() {
 /* timeupdate only fires about 4 times a second: too coarse for a playhead. */
 const playheadLoop = useRafFn(emitPlayhead, { immediate: false })
 
+/*
+ * The take plays through Web Audio so the Sound volume setting reaches it: iOS
+ * ignores an <audio> element's own volume. The element joins the graph only
+ * once its context runs. Joined to a suspended one it would play silently, and
+ * a context only starts in a tap or key press, so the player's own events wake
+ * it (pointerdown counts for a mouse, pointerup for touch). Until then, or
+ * where Web Audio is missing, the element plays at full volume as before.
+ */
+let takeContext: AudioContext | null = null
+let stopFollowingVolume: (() => void) | null = null
+
+function routeThroughPlaybackVolume() {
+  const audio = audioElement.value
+  if (stopFollowingVolume || !audio || takeContext?.state !== 'running') return
+
+  const volume = createPlaybackVolumeNode(takeContext)
+  takeContext.createMediaElementSource(audio).connect(volume.input)
+  stopFollowingVolume = volume.stop
+}
+
+function wakeTakeAudio() {
+  if (typeof AudioContext === 'undefined') return
+
+  takeContext ??= new AudioContext()
+  if (takeContext.state === 'running') {
+    routeThroughPlaybackVolume()
+
+    return
+  }
+  /* Also after the route exists: iOS suspends the context after a call, and
+   * a routed take would then play silently. */
+  takeContext.resume().then(routeThroughPlaybackVolume, () => {})
+}
+
+function handlePlay() {
+  preferPlaybackAudioSession()
+  wakeTakeAudio()
+  playheadLoop.resume()
+}
+
+onBeforeUnmount(() => {
+  stopFollowingVolume?.()
+  void takeContext?.close()
+})
+
 function seekTo(playheadMs: number) {
   const audio = audioElement.value
   if (!audio) return
@@ -173,7 +219,10 @@ defineExpose({ seekTo, pause })
       class="min-w-0 flex-1 basis-64"
       @loadedmetadata="handleLoadedMetadata"
       @durationchange="handleDurationChange"
-      @play="playheadLoop.resume()"
+      @pointerdown="wakeTakeAudio"
+      @pointerup="wakeTakeAudio"
+      @keydown="wakeTakeAudio"
+      @play="handlePlay"
       @pause="playheadLoop.pause()"
       @ended="playheadLoop.pause()"
       @seeked="emitPlayhead"

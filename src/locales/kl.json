@@ -64,6 +64,10 @@
   "settings": {
     "language": "Oqaatsit",
     "title": "Aaqqissuussinerit",
+    "playbackVolume": {
+      "label": "Sound volume",
+      "description": "Turns the app's sounds down without changing your device's volume."
+    },
     "micSensitivity": {
       "label": "Mikrofonip misissuinnera",
       "description": "How clear a sound must be to count as a note.",

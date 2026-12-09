@@ -21,7 +21,11 @@ const SAMPLER_RELEASE_S = 1.5 // natural decay tail after release
  * A static top-level import would create the AudioContext on page load,
  * which browsers block and warn about before a user gesture. */
 async function requireTone(): Promise<typeof ToneType> {
-  if (!toneModule) toneModule = await import('tone')
+  if (!toneModule) {
+    toneModule = await import('tone')
+    bindTonePlaybackVolume(toneModule)
+  }
+
   return toneModule
 }
 

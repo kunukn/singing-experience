@@ -24,6 +24,14 @@ export const DEFAULT_CELEBRATIONS_ENABLED = !window.matchMedia(
  * nothing about their voice left behind. Reset to defaults keeps this choice. */
 export const DEFAULT_SAVE_RECORDINGS = true
 
+/* The app's own volume, under the device's: a slider position from 10% to
+ * 100%. playbackVolume.ts turns it into a level for every sound the app plays.
+ * No 0%: a silent app looks broken, and the device already has mute. */
+export const DEFAULT_PLAYBACK_VOLUME = 1
+export const MIN_PLAYBACK_VOLUME = 0.1
+export const MAX_PLAYBACK_VOLUME = 1
+export const PLAYBACK_VOLUME_STEP = 0.05
+
 const clarityThreshold = useLocalStorage(
   'syng.clarityThreshold',
   DEFAULT_CLARITY_THRESHOLD,
@@ -47,6 +55,11 @@ const isSaveRecordingsEnabled = useLocalStorage(
   DEFAULT_SAVE_RECORDINGS,
 )
 
+const playbackVolume = useLocalStorage(
+  'syng.playbackVolume',
+  DEFAULT_PLAYBACK_VOLUME,
+)
+
 /* Heal an out-of-range value persisted by an older/edited build. */
 if (
   clarityThreshold.value < MIN_CLARITY_THRESHOLD ||
@@ -55,11 +68,22 @@ if (
   clarityThreshold.value = DEFAULT_CLARITY_THRESHOLD
 }
 
+/* Written as "not inside" so an unreadable value (NaN) heals too. */
+if (
+  !(
+    playbackVolume.value >= MIN_PLAYBACK_VOLUME &&
+    playbackVolume.value <= MAX_PLAYBACK_VOLUME
+  )
+) {
+  playbackVolume.value = DEFAULT_PLAYBACK_VOLUME
+}
+
 export function useSettings() {
   return {
     clarityThreshold,
     isPreviewEnabled,
     isCelebrationsEnabled,
     isSaveRecordingsEnabled,
+    playbackVolume,
   }
 }

@@ -67,6 +67,10 @@
   "settings": {
     "language": "اللغة",
     "title": "إعدادات التطبيق",
+    "playbackVolume": {
+      "label": "مستوى الصوت",
+      "description": "يخفض أصوات التطبيق دون تغيير مستوى صوت جهازك."
+    },
     "micSensitivity": {
       "label": "حساسية الميكروفون",
       "description": "ما مدى وضوح الصوت ليُحتسب نغمة.",

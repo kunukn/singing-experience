@@ -67,6 +67,10 @@
   "settings": {
     "language": "Sprog",
     "title": "App-indstillinger",
+    "playbackVolume": {
+      "label": "Lydstyrke",
+      "description": "Skruer ned for appens lyde uden at ændre lydstyrken på din enhed."
+    },
     "micSensitivity": {
       "label": "Mikrofonfølsomhed",
       "description": "Hvor klar en lyd skal være for at tælle som en tone.",

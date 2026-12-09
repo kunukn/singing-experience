@@ -15,7 +15,11 @@ const SAMPLER_VOLUME_DB = -6 // dB — reference level for all ukulele samples
  * A static top-level import would create the AudioContext on page load,
  * which browsers block and warn about before a user gesture. */
 async function requireTone(): Promise<typeof ToneType> {
-  if (!toneModule) toneModule = await import('tone')
+  if (!toneModule) {
+    toneModule = await import('tone')
+    bindTonePlaybackVolume(toneModule)
+  }
+
   return toneModule
 }
 

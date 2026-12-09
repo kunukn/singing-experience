@@ -67,6 +67,10 @@
   "settings": {
     "language": "ভাষা",
     "title": "অ্যাপ সেটিংস",
+    "playbackVolume": {
+      "label": "ভলিউম",
+      "description": "ডিভাইসের ভলিউম না বদলে অ্যাপের শব্দ কমায়।"
+    },
     "micSensitivity": {
       "label": "মাইক্রোফোন সংবেদনশীলতা",
       "description": "একটি শব্দ কতটা স্পষ্ট হলে সুর হিসেবে গণ্য হবে।",

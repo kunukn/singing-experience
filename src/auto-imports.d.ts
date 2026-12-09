@@ -13,6 +13,7 @@ declare global {
   const DARK_MODE_STORAGE_KEY: typeof import('./composables/useDarkMode').DARK_MODE_STORAGE_KEY
   const DEFAULT_CELEBRATIONS_ENABLED: typeof import('./composables/useSettings').DEFAULT_CELEBRATIONS_ENABLED
   const DEFAULT_CLARITY_THRESHOLD: typeof import('./composables/useSettings').DEFAULT_CLARITY_THRESHOLD
+  const DEFAULT_PLAYBACK_VOLUME: typeof import('./composables/useSettings').DEFAULT_PLAYBACK_VOLUME
   const DEFAULT_PREVIEW_ENABLED: typeof import('./composables/useSettings').DEFAULT_PREVIEW_ENABLED
   const DEFAULT_SAVE_RECORDINGS: typeof import('./composables/useSettings').DEFAULT_SAVE_RECORDINGS
   const EffectScope: typeof import('vue').EffectScope
@@ -20,11 +21,14 @@ declare global {
   const HIGH_SCORE_GAMES: typeof import('./stores/useHighScoreStore').HIGH_SCORE_GAMES
   const MAX_CLARITY_THRESHOLD: typeof import('./composables/useSettings').MAX_CLARITY_THRESHOLD
   const MAX_FREQUENCY: typeof import('./composables/usePitchDetection').MAX_FREQUENCY
+  const MAX_PLAYBACK_VOLUME: typeof import('./composables/useSettings').MAX_PLAYBACK_VOLUME
   const MAX_REFERENCE_PITCH: typeof import('./composables/useReferencePitch').MAX_REFERENCE_PITCH
   const MIN_CLARITY_THRESHOLD: typeof import('./composables/useSettings').MIN_CLARITY_THRESHOLD
   const MIN_FREQUENCY: typeof import('./composables/usePitchDetection').MIN_FREQUENCY
+  const MIN_PLAYBACK_VOLUME: typeof import('./composables/useSettings').MIN_PLAYBACK_VOLUME
   const MIN_REFERENCE_PITCH: typeof import('./composables/useReferencePitch').MIN_REFERENCE_PITCH
   const ONSET_DEBOUNCE_MS: typeof import('./composables/usePitchDetection').ONSET_DEBOUNCE_MS
+  const PLAYBACK_VOLUME_STEP: typeof import('./composables/useSettings').PLAYBACK_VOLUME_STEP
   const REFERENCE_PITCH_BUTTON_STEP: typeof import('./composables/useReferencePitch').REFERENCE_PITCH_BUTTON_STEP
   const REFERENCE_PITCH_PRESETS: typeof import('./composables/useReferencePitch').REFERENCE_PITCH_PRESETS
   const REFERENCE_PITCH_STEP: typeof import('./composables/useReferencePitch').REFERENCE_PITCH_STEP
@@ -39,11 +43,13 @@ declare global {
   const STOP_DISPOSE_DELAY_MS: typeof import('./composables/audioStopFade').STOP_DISPOSE_DELAY_MS
   const STOP_FADE_S: typeof import('./composables/audioStopFade').STOP_FADE_S
   const TONE_MODE_RELEASE_S: typeof import('./composables/toneEngine').TONE_MODE_RELEASE_S
+  const bindTonePlaybackVolume: typeof import('./composables/playbackVolume').bindTonePlaybackVolume
   const centsFromConcertPitch: typeof import('./composables/useReferencePitch').centsFromConcertPitch
   const clampReferencePitch: typeof import('./composables/useReferencePitch').clampReferencePitch
   const computed: typeof import('vue').computed
   const createApp: typeof import('vue').createApp
   const createMockToneEngine: typeof import('./composables/toneEngine.mock').createMockToneEngine
+  const createPlaybackVolumeNode: typeof import('./composables/playbackVolume').createPlaybackVolumeNode
   const createSampleBank: typeof import('./composables/sampleBank').createSampleBank
   const createTonejsAdapter: typeof import('./composables/toneEngine').createTonejsAdapter
   const customRef: typeof import('vue').customRef
@@ -89,6 +95,8 @@ declare global {
   const onUnmounted: typeof import('vue').onUnmounted
   const onUpdated: typeof import('vue').onUpdated
   const onWatcherCleanup: typeof import('vue').onWatcherCleanup
+  const playbackVolumeToDecibels: typeof import('./composables/playbackVolume').playbackVolumeToDecibels
+  const playbackVolumeToGain: typeof import('./composables/playbackVolume').playbackVolumeToGain
   const prewarmGuitarFretboard: typeof import('./composables/useGuitarSampler').prewarmGuitarFretboard
   const prewarmStandardTuning: typeof import('./composables/useGuitarSampler').prewarmStandardTuning
   const provide: typeof import('vue').provide
@@ -215,6 +223,7 @@ declare module 'vue' {
     readonly DARK_MODE_STORAGE_KEY: UnwrapRef<typeof import('./composables/useDarkMode')['DARK_MODE_STORAGE_KEY']>
     readonly DEFAULT_CELEBRATIONS_ENABLED: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_CELEBRATIONS_ENABLED']>
     readonly DEFAULT_CLARITY_THRESHOLD: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_CLARITY_THRESHOLD']>
+    readonly DEFAULT_PLAYBACK_VOLUME: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_PLAYBACK_VOLUME']>
     readonly DEFAULT_PREVIEW_ENABLED: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_PREVIEW_ENABLED']>
     readonly DEFAULT_SAVE_RECORDINGS: UnwrapRef<typeof import('./composables/useSettings')['DEFAULT_SAVE_RECORDINGS']>
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
@@ -222,11 +231,14 @@ declare module 'vue' {
     readonly HIGH_SCORE_GAMES: UnwrapRef<typeof import('./stores/useHighScoreStore')['HIGH_SCORE_GAMES']>
     readonly MAX_CLARITY_THRESHOLD: UnwrapRef<typeof import('./composables/useSettings')['MAX_CLARITY_THRESHOLD']>
     readonly MAX_FREQUENCY: UnwrapRef<typeof import('./composables/usePitchDetection')['MAX_FREQUENCY']>
+    readonly MAX_PLAYBACK_VOLUME: UnwrapRef<typeof import('./composables/useSettings')['MAX_PLAYBACK_VOLUME']>
     readonly MAX_REFERENCE_PITCH: UnwrapRef<typeof import('./composables/useReferencePitch')['MAX_REFERENCE_PITCH']>
     readonly MIN_CLARITY_THRESHOLD: UnwrapRef<typeof import('./composables/useSettings')['MIN_CLARITY_THRESHOLD']>
     readonly MIN_FREQUENCY: UnwrapRef<typeof import('./composables/usePitchDetection')['MIN_FREQUENCY']>
+    readonly MIN_PLAYBACK_VOLUME: UnwrapRef<typeof import('./composables/useSettings')['MIN_PLAYBACK_VOLUME']>
     readonly MIN_REFERENCE_PITCH: UnwrapRef<typeof import('./composables/useReferencePitch')['MIN_REFERENCE_PITCH']>
     readonly ONSET_DEBOUNCE_MS: UnwrapRef<typeof import('./composables/usePitchDetection')['ONSET_DEBOUNCE_MS']>
+    readonly PLAYBACK_VOLUME_STEP: UnwrapRef<typeof import('./composables/useSettings')['PLAYBACK_VOLUME_STEP']>
     readonly REFERENCE_PITCH_BUTTON_STEP: UnwrapRef<typeof import('./composables/useReferencePitch')['REFERENCE_PITCH_BUTTON_STEP']>
     readonly REFERENCE_PITCH_PRESETS: UnwrapRef<typeof import('./composables/useReferencePitch')['REFERENCE_PITCH_PRESETS']>
     readonly REFERENCE_PITCH_STEP: UnwrapRef<typeof import('./composables/useReferencePitch')['REFERENCE_PITCH_STEP']>
@@ -241,11 +253,13 @@ declare module 'vue' {
     readonly STOP_DISPOSE_DELAY_MS: UnwrapRef<typeof import('./composables/audioStopFade')['STOP_DISPOSE_DELAY_MS']>
     readonly STOP_FADE_S: UnwrapRef<typeof import('./composables/audioStopFade')['STOP_FADE_S']>
     readonly TONE_MODE_RELEASE_S: UnwrapRef<typeof import('./composables/toneEngine')['TONE_MODE_RELEASE_S']>
+    readonly bindTonePlaybackVolume: UnwrapRef<typeof import('./composables/playbackVolume')['bindTonePlaybackVolume']>
     readonly centsFromConcertPitch: UnwrapRef<typeof import('./composables/useReferencePitch')['centsFromConcertPitch']>
     readonly clampReferencePitch: UnwrapRef<typeof import('./composables/useReferencePitch')['clampReferencePitch']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly createApp: UnwrapRef<typeof import('vue')['createApp']>
     readonly createMockToneEngine: UnwrapRef<typeof import('./composables/toneEngine.mock')['createMockToneEngine']>
+    readonly createPlaybackVolumeNode: UnwrapRef<typeof import('./composables/playbackVolume')['createPlaybackVolumeNode']>
     readonly createSampleBank: UnwrapRef<typeof import('./composables/sampleBank')['createSampleBank']>
     readonly createTonejsAdapter: UnwrapRef<typeof import('./composables/toneEngine')['createTonejsAdapter']>
     readonly customRef: UnwrapRef<typeof import('vue')['customRef']>
@@ -291,6 +305,8 @@ declare module 'vue' {
     readonly onUnmounted: UnwrapRef<typeof import('vue')['onUnmounted']>
     readonly onUpdated: UnwrapRef<typeof import('vue')['onUpdated']>
     readonly onWatcherCleanup: UnwrapRef<typeof import('vue')['onWatcherCleanup']>
+    readonly playbackVolumeToDecibels: UnwrapRef<typeof import('./composables/playbackVolume')['playbackVolumeToDecibels']>
+    readonly playbackVolumeToGain: UnwrapRef<typeof import('./composables/playbackVolume')['playbackVolumeToGain']>
     readonly prewarmGuitarFretboard: UnwrapRef<typeof import('./composables/useGuitarSampler')['prewarmGuitarFretboard']>
     readonly prewarmStandardTuning: UnwrapRef<typeof import('./composables/useGuitarSampler')['prewarmStandardTuning']>
     readonly provide: UnwrapRef<typeof import('vue')['provide']>

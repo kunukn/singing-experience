@@ -67,6 +67,10 @@
   "settings": {
     "language": "Language",
     "title": "App settings",
+    "playbackVolume": {
+      "label": "Sound volume",
+      "description": "Turns the app's sounds down without changing your device's volume."
+    },
     "micSensitivity": {
       "label": "Microphone pickup",
       "description": "How clear a sound must be to count as a note.",

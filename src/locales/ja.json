@@ -67,6 +67,10 @@
   "settings": {
     "language": "言語",
     "title": "アプリ設定",
+    "playbackVolume": {
+      "label": "音量",
+      "description": "端末の音量はそのままで、アプリの音を小さくできます。"
+    },
     "micSensitivity": {
       "label": "マイクの感度",
       "description": "どれだけクリアな音なら音符として数えるか。",

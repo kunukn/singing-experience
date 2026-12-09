@@ -155,3 +155,14 @@ export function releaseMicStream(stream: MediaStream) {
 
   if (liveMicStreams.size === 0) setAudioSessionType('playback')
 }
+
+/**
+ * Ask for the playback session before sound played through Web Audio that
+ * used to play through an <audio> element (a recorded take). Under 'auto' iOS
+ * files Web Audio as ambient, which the silent switch mutes; an <audio>
+ * element plays anyway. Leaves the session alone while a mic is live:
+ * 'playback' would cut its capture.
+ */
+export function preferPlaybackAudioSession() {
+  if (liveMicStreams.size === 0) setAudioSessionType('playback')
+}

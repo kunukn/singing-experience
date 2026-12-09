@@ -57,3 +57,38 @@ describe('useSettings - celebrations', () => {
     expect(isCelebrationsEnabled.value).toBe(true)
   })
 })
+
+describe('useSettings - playback volume', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  test('should start at full volume for a new singer', async () => {
+    const { playbackVolume } = await loadSettings()
+
+    expect(playbackVolume.value).toBe(1)
+  })
+
+  test('should keep a stored volume inside the range', async () => {
+    localStorage.setItem('syng.playbackVolume', '0.4')
+
+    const { playbackVolume } = await loadSettings()
+
+    expect(playbackVolume.value).toBe(0.4)
+  })
+
+  test.each(['0', '5', 'loud'])(
+    'should heal a stored volume of "%s" back to full',
+    async (stored) => {
+      localStorage.setItem('syng.playbackVolume', stored)
+
+      const { playbackVolume } = await loadSettings()
+
+      expect(playbackVolume.value).toBe(1)
+    },
+  )
+})

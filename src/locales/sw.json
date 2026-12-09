@@ -67,6 +67,10 @@
   "settings": {
     "language": "Lugha",
     "title": "Mipangilio ya programu",
+    "playbackVolume": {
+      "label": "Sauti",
+      "description": "Hupunguza sauti za programu bila kubadilisha sauti ya kifaa chako."
+    },
     "micSensitivity": {
       "label": "Usikivu wa kipaza sauti",
       "description": "Sauti iwe wazi kiasi gani ili ihesabiwe kama noti.",

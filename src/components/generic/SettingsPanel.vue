@@ -2,7 +2,10 @@
 import {
   CLARITY_STEP,
   MAX_CLARITY_THRESHOLD,
+  MAX_PLAYBACK_VOLUME,
   MIN_CLARITY_THRESHOLD,
+  MIN_PLAYBACK_VOLUME,
+  PLAYBACK_VOLUME_STEP,
 } from '@/composables/useSettings'
 import { resetStoredSettings } from '@/utils/resetStoredSettings'
 /* Explicit import: the bundled PrimeVueResolver only knows the deprecated
@@ -15,6 +18,7 @@ const {
   isPreviewEnabled,
   isCelebrationsEnabled,
   isSaveRecordingsEnabled,
+  playbackVolume,
 } = useSettings()
 const { state: micPermission } = useMicrophonePermission()
 const { isDark, toggleDark } = useDarkMode()
@@ -34,6 +38,9 @@ watch(showSettings, (isOpen) => {
 const drawerPosition = computed(() => (isRtl.value ? 'left' : 'right'))
 
 const clarityPercent = computed(() => Math.round(clarityThreshold.value * 100))
+const playbackVolumePercent = computed(() =>
+  Math.round(playbackVolume.value * 100),
+)
 
 function reloadPage() {
   window.location.reload()
@@ -174,6 +181,36 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
             @update:modelValue="toggleDark"
           />
           <i :class="isDark ? 'pi pi-moon' : 'pi pi-sun'" aria-hidden="true" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="font-medium">
+          {{ t('settings.playbackVolume.label') }}
+        </label>
+        <p class="text-sm text-(--p-text-muted-color)">
+          {{ t('settings.playbackVolume.description') }}
+        </p>
+        <PrimeSlider
+          v-model="playbackVolume"
+          :min="MIN_PLAYBACK_VOLUME"
+          :max="MAX_PLAYBACK_VOLUME"
+          :step="PLAYBACK_VOLUME_STEP"
+          :aria-label="t('settings.playbackVolume.label')"
+          :pt="{
+            handle: { 'aria-valuetext': `${playbackVolumePercent}%` },
+          }"
+          class="mt-2"
+          data-testid="settings-playback-volume"
+        />
+        <div
+          class="flex items-center justify-between text-(--p-text-muted-color)"
+        >
+          <i class="pi pi-volume-down" aria-hidden="true" />
+          <span class="text-xs font-medium text-(--p-text-color)"
+            >{{ playbackVolumePercent }}%</span
+          >
+          <i class="pi pi-volume-up" aria-hidden="true" />
         </div>
       </div>
 

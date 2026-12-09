@@ -67,6 +67,10 @@
   "settings": {
     "language": "भाषा",
     "title": "ऐप सेटिंग्स",
+    "playbackVolume": {
+      "label": "वॉल्यूम",
+      "description": "डिवाइस का वॉल्यूम बदले बिना ऐप की आवाज़ें धीमी करता है।"
+    },
     "micSensitivity": {
       "label": "माइक्रोफ़ोन संवेदनशीलता",
       "description": "आवाज़ कितनी साफ़ हो कि वह सुर मानी जाए।",

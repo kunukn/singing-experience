@@ -19,6 +19,7 @@ type LaneVoice = {
 }
 
 export function usePitchReplay() {
+  const { playbackVolume } = useSettings()
   const isReplaying = ref(false)
   const replayProgress = ref<number | null>(null)
   const replayElapsedSeconds = ref<string | null>(null)
@@ -216,9 +217,13 @@ export function usePitchReplay() {
 
     const ctx = audioCtx
 
-    /* Convert dB to linear gain: 10^(dB/20) */
+    /* Convert dB to linear gain: 10^(dB/20). The app's Sound volume is read
+     * once per replay: the envelope is scheduled up front, so a change while
+     * one plays is heard from the next replay. */
     const volumeDb =
-      REPLAY_VOLUME_DB - (cleanLanes.length > 1 ? DUET_HEADROOM_DB : 0)
+      REPLAY_VOLUME_DB -
+      (cleanLanes.length > 1 ? DUET_HEADROOM_DB : 0) +
+      playbackVolumeToDecibels(playbackVolume.value)
     const linearGain = Math.pow(10, volumeDb / 20)
 
     const startTime = ctx.currentTime

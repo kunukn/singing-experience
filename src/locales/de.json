@@ -67,6 +67,10 @@
   "settings": {
     "language": "Sprache",
     "title": "App-Einstellungen",
+    "playbackVolume": {
+      "label": "Lautstärke",
+      "description": "Macht die Töne der App leiser, ohne die Lautstärke deines Geräts zu ändern."
+    },
     "micSensitivity": {
       "label": "Mikrofon-Empfindlichkeit",
       "description": "Wie klar ein Ton sein muss, um als Note zu zählen.",

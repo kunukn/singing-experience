@@ -67,6 +67,10 @@
   "settings": {
     "language": "Idioma",
     "title": "Configurações do app",
+    "playbackVolume": {
+      "label": "Volume",
+      "description": "Abaixa os sons do app sem mudar o volume do seu aparelho."
+    },
     "micSensitivity": {
       "label": "Sensibilidade do microfone",
       "description": "Quão claro um som precisa ser para contar como nota.",
