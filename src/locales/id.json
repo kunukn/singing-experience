@@ -549,6 +549,8 @@
     "songRange": "Rentang nada",
     "pickRangeHeader": "Pilih rentang nada yang pas untuk suaramu",
     "pickRangeFooter": "⭐ = awal yang bagus",
+    "pickRangeFooterMyRange": "⭐ = pas untuk suaramu",
+    "singLowNote": "Nyanyikan nada rendah",
     "tunePrompt": "Nyanyikan nada rendah yang terasa mudah dan tahan",
     "tuned": "Rentang nada: {range}",
     "tuneTooLow": "Rendah sekali! Rentang terdekat: {range}",

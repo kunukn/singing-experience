@@ -549,6 +549,8 @@
     "songRange": "Tonbereich",
     "pickRangeHeader": "Wähle einen Bereich, der zu deiner Stimme passt",
     "pickRangeFooter": "⭐ = ein guter Anfang",
+    "pickRangeFooterMyRange": "⭐ = passt zu deiner Stimme",
+    "singLowNote": "Tiefen Ton singen",
     "tunePrompt": "Sing einen tiefen Ton, der sich leicht anfühlt, und halte ihn",
     "tuned": "Tonbereich: {range}",
     "tuneTooLow": "Sehr tief! Nächster Bereich: {range}",

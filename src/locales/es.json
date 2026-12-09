@@ -549,6 +549,8 @@
     "songRange": "Rango",
     "pickRangeHeader": "Elige un rango que vaya con tu voz",
     "pickRangeFooter": "⭐ = un buen punto de partida",
+    "pickRangeFooterMyRange": "⭐ = va con tu voz",
+    "singLowNote": "Canta una nota grave",
     "tunePrompt": "Canta una nota grave que te salga fácil y mantenla",
     "tuned": "Rango: {range}",
     "tuneTooLow": "¡Muy grave! Rango más cercano: {range}",

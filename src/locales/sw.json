@@ -549,6 +549,8 @@
     "songRange": "Kiwango cha sauti",
     "pickRangeHeader": "Chagua kiwango kinachofaa sauti yako",
     "pickRangeFooter": "⭐ = mahali pazuri pa kuanzia",
+    "pickRangeFooterMyRange": "⭐ = inafaa sauti yako",
+    "singLowNote": "Imba noti ya chini",
     "tunePrompt": "Imba noti ya chini inayokuwia rahisi na uishikilie",
     "tuned": "Kiwango cha sauti: {range}",
     "tuneTooLow": "Chini sana! Kiwango kilicho karibu: {range}",

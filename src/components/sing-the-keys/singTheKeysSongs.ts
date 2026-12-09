@@ -151,12 +151,28 @@ export function rangeOffsetForLowestMidi(
     C3_MIDI -
     SCALE_CENTER_SEMITONES +
     Math.round((min + max) / 2)
-  const offset = Math.min(
-    MAX_RANGE_OFFSET,
-    Math.max(MIN_RANGE_OFFSET, exactOffset),
-  )
+  const offset = clampRangeOffset(exactOffset)
 
   return { offset, isClamped: offset !== exactOffset }
+}
+
+/* The range offset that centres any song on the middle of the singer's own
+ * range (from the Voice Range Finder). An offset places a song by its middle,
+ * so the answer is the same for every song. */
+export function rangeOffsetForVoiceRange({
+  midiMin,
+  midiMax,
+}: {
+  midiMin: number
+  midiMax: number
+}): number {
+  const centerMidi = Math.round((midiMin + midiMax) / 2)
+
+  return clampRangeOffset(centerMidi - C3_MIDI - SCALE_CENTER_SEMITONES)
+}
+
+function clampRangeOffset(offset: number): number {
+  return Math.min(MAX_RANGE_OFFSET, Math.max(MIN_RANGE_OFFSET, offset))
 }
 
 export function isSongId(value: unknown): value is SongId {

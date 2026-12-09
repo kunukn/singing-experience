@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import type { AccidentalStyle } from '@/composables/accidentalStyle'
 import { midiToNoteLabel, START_TONE_GROUPS } from '@/utils/noteUtils'
-import {
-  DEFAULT_RANGE_OFFSET,
-  sungMidiRange,
-  tonicMidiForRange,
-  type Song,
-} from './singTheKeysSongs'
+import type Select from 'primevue/select'
+import { sungMidiRange, tonicMidiForRange, type Song } from './singTheKeysSongs'
+import { useRecommendedRangeOffset } from './useRecommendedRangeOffset'
 
 /* Picks where the song sits in the voice. Each option reads as the song's
  * lowest–highest sung note, so the singer sees what they will have to reach;
@@ -17,13 +14,30 @@ type Props = {
   song: Song
   accidentalStyle: AccidentalStyle
   disabled?: boolean
+  /* Hides the "Sing low note" footer action — no tuning without the mic */
+  isTuneDisabled?: boolean
 }
 
 const props = defineProps<Props>()
 
+/* The footer's "Sing low note": the same tune as the button beside the
+ * select, offered where the singer is staring at note names wondering which
+ * range is theirs. */
+const emit = defineEmits<{ tune: [] }>()
+
 const rangeOffset = defineModel<number>('rangeOffset', { required: true })
 
 const { t } = useI18n()
+
+const { recommendedRangeOffset, hasFoundVoiceRange } =
+  useRecommendedRangeOffset()
+
+const selectRef = ref<InstanceType<typeof Select> | null>(null)
+
+function tuneFromList() {
+  selectRef.value?.hide()
+  emit('tune')
+}
 
 const rangeGroups = computed(() => {
   const preferFlats = props.accidentalStyle === 'flat'
@@ -49,6 +63,7 @@ const rangeGroups = computed(() => {
 
 <template>
   <PrimeSelect
+    ref="selectRef"
     v-model="rangeOffset"
     :options="rangeGroups"
     optionLabel="label"
@@ -76,15 +91,31 @@ const rangeGroups = computed(() => {
     <template #option="{ option }">
       <div class="flex items-center font-medium">
         <span dir="ltr">{{ option.label }}</span>
-        <span v-if="option.offset === DEFAULT_RANGE_OFFSET" class="ms-1"
+        <span v-if="option.offset === recommendedRangeOffset" class="ms-1"
           >⭐</span
         >
       </div>
     </template>
     <template #footer>
-      <div class="p-3 text-xs text-(--p-text-muted-color)">
-        {{ t('singTheKeys.pickRangeFooter') }}
+      <div
+        class="p-3 text-xs text-(--p-text-muted-color)"
+        data-testid="song-range-select-footer"
+      >
+        {{
+          hasFoundVoiceRange
+            ? t('singTheKeys.pickRangeFooterMyRange')
+            : t('singTheKeys.pickRangeFooter')
+        }}
       </div>
+      <button
+        v-if="!props.isTuneDisabled"
+        type="button"
+        class="block w-full cursor-pointer border-t border-(--p-content-border-color) px-3 py-2 text-start text-sm text-(--p-primary-color)"
+        data-testid="song-range-select-tune"
+        @click="tuneFromList"
+      >
+        🎤 {{ t('singTheKeys.singLowNote') }}
+      </button>
     </template>
   </PrimeSelect>
 </template>

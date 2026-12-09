@@ -4,7 +4,6 @@ import { useLocalStorage } from '@vueuse/core'
 import SingTheKeysDisplay from './SingTheKeysDisplay.vue'
 import {
   DEFAULT_SONG_ID,
-  DEFAULT_RANGE_OFFSET,
   DEFAULT_SPEED,
   isSongId,
   isSpeedOption,
@@ -14,6 +13,7 @@ import {
   type SpeedOption,
 } from './singTheKeysSongs'
 import { songMidiRange } from './singTheKeysTimeline'
+import { useRecommendedRangeOffset } from './useRecommendedRangeOffset'
 
 /* Every persisted setting is checked on load and reset to its default when the
  * stored value is no longer an option (a song removed, a speed renamed). */
@@ -25,16 +25,19 @@ if (!isSongId(songId.value)) songId.value = DEFAULT_SONG_ID
 
 /* Its own key, not Do-Re-Mi's syng.startOffset: a song sits by the middle of
  * its range, not on its tonic. The key name predates the range picker; the
- * value space (start-tone offsets) is unchanged, so saved picks still load. */
+ * value space (start-tone offsets) is unchanged, so saved picks still load.
+ * A first visit starts on the ⭐ range — the singer's own, once found. VueUse
+ * writes that seed on first read, so a later range change never moves a pick. */
+const { recommendedRangeOffset } = useRecommendedRangeOffset()
 const rangeOffset = useLocalStorage(
   'syng.singTheKeysStartOffset',
-  DEFAULT_RANGE_OFFSET,
+  recommendedRangeOffset.value,
 )
 if (
   !Number.isInteger(rangeOffset.value) ||
   !START_TONE_OPTIONS.some((option) => option.offset === rangeOffset.value)
 ) {
-  rangeOffset.value = DEFAULT_RANGE_OFFSET
+  rangeOffset.value = recommendedRangeOffset.value
 }
 
 const speed = useLocalStorage<SpeedOption>(

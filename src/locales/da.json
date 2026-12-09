@@ -549,6 +549,8 @@
     "songRange": "Toneområde",
     "pickRangeHeader": "Vælg et toneområde, der passer til din stemme",
     "pickRangeFooter": "⭐ = et godt sted at starte",
+    "pickRangeFooterMyRange": "⭐ = passer til din stemme",
+    "singLowNote": "Syng dyb tone",
     "tunePrompt": "Syng en dyb tone, der føles nem, og hold den",
     "tuned": "Toneområde: {range}",
     "tuneTooLow": "Meget dybt! Nærmeste område: {range}",

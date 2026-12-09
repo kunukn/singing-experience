@@ -549,6 +549,8 @@
     "songRange": "مدى الأغنية",
     "pickRangeHeader": "اختر مدى يناسب صوتك",
     "pickRangeFooter": "⭐ = بداية جيدة",
+    "pickRangeFooterMyRange": "⭐ = يناسب صوتك",
+    "singLowNote": "غنِّ نغمة منخفضة",
     "tunePrompt": "غنِّ نغمة منخفضة سهلة عليك واثبت عليها",
     "tuned": "مدى الأغنية: {range}",
     "tuneTooLow": "منخفضة جدًا! أقرب مدى: {range}",

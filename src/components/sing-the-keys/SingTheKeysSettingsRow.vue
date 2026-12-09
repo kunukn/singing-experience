@@ -82,15 +82,18 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
           :song="props.song"
           :accidentalStyle="props.accidentalStyle"
           :disabled="props.isRunning"
+          :isTuneDisabled="props.isTuneDisabled"
+          @tune="emit('tune')"
         />
-        <!-- Says "Sing" rather than show a mic: the mic icon means "See my voice" everywhere else -->
+        <!-- Words rather than a mic: the mic icon means "See my voice" everywhere
+             else, and a bare "Sing" didn't say what to sing -->
         <PrimeButton
-          :label="t('generic.sing')"
+          :label="t('singTheKeys.singLowNote')"
           size="small"
           rounded
           :severity="props.isTuning ? 'primary' : 'secondary'"
           :disabled="props.isTuneDisabled"
-          :aria-label="`${t('generic.sing')}: ${t('singTheKeys.songRange')}`"
+          :aria-label="`${t('singTheKeys.singLowNote')}: ${t('singTheKeys.songRange')}`"
           :aria-pressed="props.isTuning"
           data-testid="sing-the-keys-tune"
           @click="emit('tune')"

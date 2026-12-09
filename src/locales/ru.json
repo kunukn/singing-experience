@@ -549,6 +549,8 @@
     "songRange": "Диапазон",
     "pickRangeHeader": "Выбери диапазон под свой голос",
     "pickRangeFooter": "⭐ = хорошее начало",
+    "pickRangeFooterMyRange": "⭐ = под твой голос",
+    "singLowNote": "Спой низкую ноту",
     "tunePrompt": "Спой низкую ноту, которую легко петь, и тяни её",
     "tuned": "Диапазон: {range}",
     "tuneTooLow": "Очень низко! Ближайший диапазон: {range}",

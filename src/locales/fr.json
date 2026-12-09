@@ -549,6 +549,8 @@
     "songRange": "Tessiture",
     "pickRangeHeader": "Choisis une tessiture qui va à ta voix",
     "pickRangeFooter": "⭐ = un bon point de départ",
+    "pickRangeFooterMyRange": "⭐ = va à ta voix",
+    "singLowNote": "Chante une note grave",
     "tunePrompt": "Chante une note grave facile pour toi et tiens-la",
     "tuned": "Tessiture : {range}",
     "tuneTooLow": "Très grave ! Tessiture la plus proche : {range}",

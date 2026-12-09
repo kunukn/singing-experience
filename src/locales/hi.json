@@ -549,6 +549,8 @@
     "songRange": "सुर की रेंज",
     "pickRangeHeader": "अपनी आवाज़ के हिसाब से रेंज चुनो",
     "pickRangeFooter": "⭐ = शुरू करने के लिए बढ़िया",
+    "pickRangeFooterMyRange": "⭐ = तुम्हारी आवाज़ के हिसाब से",
+    "singLowNote": "नीचा सुर गाओ",
     "tunePrompt": "एक आसान नीचा सुर गाओ और उसे पकड़े रहो",
     "tuned": "सुर की रेंज: {range}",
     "tuneTooLow": "बहुत नीचा! सबसे पास की रेंज: {range}",

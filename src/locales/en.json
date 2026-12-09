@@ -549,6 +549,8 @@
     "songRange": "Song range",
     "pickRangeHeader": "Pick a range that fits your voice",
     "pickRangeFooter": "⭐ = a good place to start",
+    "pickRangeFooterMyRange": "⭐ = fits your voice",
+    "singLowNote": "Sing low note",
     "tunePrompt": "Sing a low note that feels easy and hold it",
     "tuned": "Song range: {range}",
     "tuneTooLow": "Very low! Closest range: {range}",

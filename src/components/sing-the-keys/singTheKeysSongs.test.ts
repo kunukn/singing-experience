@@ -8,6 +8,7 @@ import {
   isSongId,
   isSpeedOption,
   rangeOffsetForLowestMidi,
+  rangeOffsetForVoiceRange,
   SONG_DIFFICULTIES,
   SONG_IDS,
   SONGS,
@@ -308,6 +309,37 @@ describe('singTheKeysSongs', () => {
         offset: Math.max(...offsets),
         isClamped: true,
       })
+    })
+  })
+
+  describe('rangeOffsetForVoiceRange', () => {
+    /* A2–A4: its middle, A3, is well inside the picker, so nothing clamps */
+    const voiceRange = { midiMin: 45, midiMax: 69 }
+
+    test.each(SONG_IDS)('%s sits in the middle of the singer range', (id) => {
+      const song = SONGS[id]
+      const offset = rangeOffsetForVoiceRange(voiceRange)
+      const { lowestMidi, highestMidi } = sungMidiRange(
+        song,
+        tonicMidiForRange(song, offset),
+      )
+      const roomBelow = lowestMidi - voiceRange.midiMin
+      const roomAbove = voiceRange.midiMax - highestMidi
+
+      /* An odd song span can't split evenly, so one side may get a
+       * semitone more */
+      expect(Math.abs(roomBelow - roomAbove)).toBeLessThanOrEqual(1)
+    })
+
+    test('clamps a range beyond the picker to the nearest option', () => {
+      const offsets = START_TONE_OPTIONS.map((option) => option.offset)
+
+      expect(rangeOffsetForVoiceRange({ midiMin: 24, midiMax: 36 })).toBe(
+        Math.min(...offsets),
+      )
+      expect(rangeOffsetForVoiceRange({ midiMin: 84, midiMax: 96 })).toBe(
+        Math.max(...offsets),
+      )
     })
   })
 })
