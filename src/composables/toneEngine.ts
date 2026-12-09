@@ -190,6 +190,12 @@ export const TONE_MODE_RELEASE_S: Record<ToneMode, number> = {
 const CANCEL_FADE_S = 0.015
 const CANCEL_DISPOSE_DELAY_MS = 40
 
+type FadeableSynth =
+  | ToneType.PolySynth
+  | ToneType.MonoSynth
+  | ToneType.Synth
+  | ToneType.FMSynth
+
 /**
  * Creates a Tone.js-backed audio engine that can play notes.
  * Lazily initialises each synth on
@@ -569,25 +575,50 @@ export function createTonejsAdapter(): ToneEngine {
     if (endS > scheduledUntilS) scheduledUntilS = endS
   }
 
-  /** Disposes every harmony voice and the shared compressor, resetting the pool. */
-  function disposeHarmonyVoices(): void {
-    for (const voice of harmonyVoices) {
-      try {
-        voice.dispose()
-      } catch {
-        /* noop — disposing an already-disposed voice is harmless */
-      }
-    }
-    harmonyVoices = []
+  /*
+   * Fades synths to silence, then disposes them along with `followers`, the
+   * nodes only they feed (their bus compressors). Dropping a sounding voice
+   * straight to zero is a step in the waveform, heard as a click — loudest on
+   * organ, which holds full level until cut. The fade starts on the raw clock
+   * (immediate), not now(): now() is 100 ms ahead, so the fade would begin
+   * after the dispose had already cut the voice. Callers drop their references
+   * at once, so new playback builds fresh synths and never meets fading ones.
+   */
+  function fadeOutAndDispose(
+    synths: FadeableSynth[],
+    followers: ToneType.ToneAudioNode[] = [],
+  ): void {
+    if (!toneModule || synths.length + followers.length === 0) return
 
-    if (harmonyCompressor) {
+    const now = toneModule.immediate()
+    for (const synth of synths) {
       try {
-        harmonyCompressor.dispose()
+        synth.volume.cancelScheduledValues(now)
+        synth.volume.linearRampTo(-Infinity, CANCEL_FADE_S, now)
       } catch {
-        /* noop */
+        /* noop — the synth is disposed below either way */
       }
-      harmonyCompressor = null
     }
+
+    setTimeout(() => {
+      for (const node of [...synths, ...followers]) {
+        try {
+          node.dispose()
+        } catch {
+          /* noop — disposing an already-disposed node is harmless */
+        }
+      }
+    }, CANCEL_DISPOSE_DELAY_MS)
+  }
+
+  /** Fades out and disposes every harmony voice and the shared compressor, resetting the pool. */
+  function disposeHarmonyVoices(): void {
+    fadeOutAndDispose(
+      harmonyVoices,
+      harmonyCompressor ? [harmonyCompressor] : [],
+    )
+    harmonyVoices = []
+    harmonyCompressor = null
   }
 
   /** (Re)builds a pool of `count` monophonic voices for the current tone mode. */
@@ -683,50 +714,23 @@ export function createTonejsAdapter(): ToneEngine {
      * triggerAttackRelease events are silenced immediately. releaseAll() only
      * releases sustaining voices — scheduled-future attacks still fire — so
      * we drop the synths entirely and let getXxxSynth() lazily recreate them
-     * on the next playback.
-     *
-     * Each one is faded out over a few ms before it goes: dropping a sounding
-     * voice straight to zero is a step in the waveform, heard as a click —
-     * loudest on organ, which holds full level until cut. The fresh synths a
-     * new run builds never meet the fading ones. The fade starts on the raw
-     * clock (immediate), not now(): now() is 100 ms ahead, so the fade would
-     * begin after the dispose below had already cut the voice.
+     * on the next playback. They fade out first, so the stop does not click.
      */
-    const now = toneModule.immediate()
-    const disposeAndClear = (
-      synth: ToneType.PolySynth | ToneType.MonoSynth | ToneType.Synth | null,
-    ) => {
-      if (!synth) return
-
-      try {
-        synth.volume.cancelScheduledValues(now)
-        synth.volume.linearRampTo(-Infinity, CANCEL_FADE_S, now)
-      } catch {
-        /* noop — the synth is disposed just below either way */
-      }
-      setTimeout(() => {
-        try {
-          synth.dispose()
-        } catch {
-          /* noop — disposing an already-disposed synth is harmless */
-        }
-        try {
-          sustainBusBySynth.get(synth)?.dispose()
-        } catch {
-          /* noop */
-        }
-      }, CANCEL_DISPOSE_DELAY_MS)
-    }
-
-    disposeAndClear(bellSynth)
-    disposeAndClear(keyboardSynth)
-    disposeAndClear(squareSynth)
-    disposeAndClear(tuningSynth)
-    disposeAndClear(tuningSynth2)
-    disposeAndClear(bassSynth)
-    disposeAndClear(organSynth)
-    disposeAndClear(fluteSynth)
-    disposeAndClear(tickSynth)
+    const synths = [
+      bellSynth,
+      keyboardSynth,
+      squareSynth,
+      tuningSynth,
+      tuningSynth2,
+      bassSynth,
+      organSynth,
+      fluteSynth,
+      tickSynth,
+    ].filter((synth) => synth !== null)
+    fadeOutAndDispose(
+      synths,
+      synths.flatMap((synth) => sustainBusBySynth.get(synth) ?? []),
+    )
     bellSynth = null
     keyboardSynth = null
     squareSynth = null
