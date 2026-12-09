@@ -151,3 +151,22 @@ A toggle's icon says what it is, so a player who has learnt it in one program kn
 Guarded by `programControls.test.ts`, `ToggleIconButton.vue.test.ts` and `programHelp.test.ts`.
 
 Why: [0010 — One icon per toggle](decisions/0010-one-icon-per-toggle.md)
+
+## Layout Stability
+
+_What the singer didn't move stays put._ A toggle, a pick or a changed setting doesn't move the other controls or the lane. A singer finds a control by where it was; when the row shifts under the pointer, the next click lands on the wrong thing.
+
+- **Size by the widest content possible, not the current content.** A label that changes with a pick reserves room for its widest option. Stack every option in one grid cell and hide the extras with `invisible` and `aria-hidden`, so the box is as wide as the longest one in the active language. [SongSelect.vue](../../src/components/sing-the-keys/SongSelect.vue) (titles) and [SongRangeSelect.vue](../../src/components/sing-the-keys/SongRangeSelect.vue) (note names) do this in their `#value` slots.
+- **Something that comes and goes with a setting keeps its space.** Hide it with `visibility: hidden` (`invisible`) rather than `v-if` or `v-show`: it keeps its exact height, and it can't be focused or read out. Sing the Keys keeps the octave-shift row this way (`isOctaveShiftSpaceReserved` on [PianoDisplay.vue](../../src/components/piano/PianoDisplay.vue)).
+- **One spot per control across states.** When a button changes role, it changes in place. Sing the Keys' ♪ spot holds the hit tally during a scored run, so the row keeps its width.
+- **No widths copied from content.** A width measured from today's longest title breaks when a song or translation is added. A number may come from the layout (the screen, a container), never from the content.
+
+**What this rule does not cover**
+
+- **Things the singer opens on purpose** may push content down: the result panel, the tuning card, an open dropdown. The singer asked for them.
+- **Phones**, where height matters more: a control that never shows on touch reserves nothing there.
+- **A setting whose whole point is the size**, like a lane height that follows the window.
+
+Not guarded by a test yet: happy-dom doesn't lay pages out, so a check needs the browser (measure a control's position before and after the toggle).
+
+Why: [0011 — Layout stability](decisions/0011-layout-stability.md)

@@ -229,6 +229,7 @@ Product and design rules that hold across every program live in [docs/product/de
 - **Program Header** (any program page): open with `ProgramHeader`: the card name as the title, an optional one-line subtitle, hidden in place on end screens. Never a hand-rolled `<h1>`.
 - **Toggle Icons** (any `ToggleIconButton`): every toggle is an entry in `programControls.ts`, used as `control="<key>"`. One icon per meaning, the same icon on and off, and a help description for each. Listen (play it) is always the ♪ `NoteIcon`. Guarded by `programControls.test.ts`.
 - **Stored Scores** (any change to the settings a game saves with a best score): a stored score that no longer fits the game's settings is deleted, never migrated. Update the game's list in `HIGH_SCORE_CONFIG_FIELDS` in `useHighScoreStore.ts`; the store drops the rest on load.
+- **Layout Stability** (anything that changes with a toggle, pick or setting): what the singer didn't move stays put. Size a changing label by its widest option (a hidden sizer), keep a control that comes and goes in place with `invisible` instead of `v-if`, and never copy a width from content.
 
 Changing one of these rules? Update its section in `design-rules.md` and add a decision record.
 

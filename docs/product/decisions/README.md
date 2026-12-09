@@ -16,6 +16,7 @@ Records are append-only. To change a decision, add a new record and mark the old
 | [0008](0008-drop-stored-scores-that-no-longer-fit.md) | Drop stored scores that no longer fit | Accepted |
 | [0009](0009-game-cues-point-at-the-target.md)         | Game cues point at the target         | Accepted |
 | [0010](0010-one-icon-per-toggle.md)                   | One icon per toggle                   | Accepted |
+| [0011](0011-layout-stability.md)                      | Layout stability                      | Accepted |
 
 ## Template
 
