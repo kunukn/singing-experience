@@ -262,19 +262,51 @@ describe('SingTheKeysLane', () => {
     ).toBe('passed')
   })
 
-  test('should light the sounding note in a preview, but not in a scored run', () => {
-    const statusIn = (isScored: boolean) =>
-      mountLane({
+  test('should mark the due note sounding in a preview and a scored run alike', () => {
+    for (const isScored of [false, true]) {
+      const wrapper = mountLane({
         elapsedMs: 700,
         activeNoteIndex: 1,
         isScored,
         isPlaying: true,
       })
-        .get('[data-testid="lane-note-1"]')
-        .attributes('data-status')
+      const due = wrapper.get('[data-testid="lane-note-1"]')
 
-    expect(statusIn(false)).toBe('sounding')
-    expect(statusIn(true)).toBe('active')
+      expect(due.attributes('data-sounding')).toBe('true')
+      expect(due.attributes('data-status')).toBe('active')
+      expect(
+        wrapper.get('[data-testid="lane-note-2"]').attributes('data-sounding'),
+      ).toBe('false')
+    }
+  })
+
+  test('should keep the due note sounding once it turns aimed or collected', () => {
+    const dueIn = (props: Parameters<typeof mountLane>[0]) =>
+      mountLane({
+        elapsedMs: 700,
+        activeNoteIndex: 1,
+        isPlaying: true,
+        ...props,
+      })
+        .get('[data-testid="lane-note-1"]')
+        .attributes()
+
+    expect(dueIn({ aimedNoteIndices: [1] })).toMatchObject({
+      'data-status': 'aimed',
+      'data-sounding': 'true',
+    })
+    expect(dueIn({ correctNoteIndices: [1] })).toMatchObject({
+      'data-status': 'correct',
+      'data-sounding': 'true',
+    })
+  })
+
+  test('should not mark a note sounding while idle', () => {
+    const wrapper = mountLane({ elapsedMs: 700, activeNoteIndex: 1 })
+
+    expect(
+      wrapper.get('[data-testid="lane-note-1"]').attributes('data-sounding'),
+    ).toBe('false')
   })
 
   test('should grey a preview note as its tone stops, without the scoring tail', () => {

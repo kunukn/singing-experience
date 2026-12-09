@@ -46,8 +46,8 @@ type Props = {
    * idle only. During a run green must keep meaning "hit". */
   shouldColorByCents?: boolean
   /* False in a ♪ preview (the melody plays): passed blocks go neutral rather
-   * than red, since nothing was being judged, and the sounding block lights
-   * up. */
+   * than red, since nothing was being judged, and a block pops as its tone
+   * starts rather than when collected. */
   isScored: boolean
   /* Ms a note can still be hit after it has passed the hit line — the scorer
    * runs this far behind the lane. A passed block waits it out before turning
@@ -98,7 +98,6 @@ const { t } = useI18n()
 type NoteStatus =
   | 'upcoming'
   | 'active'
-  | 'sounding'
   | 'aimed'
   | 'correct'
   | 'missed'
@@ -120,8 +119,7 @@ const correctSet = computed(() => new Set(props.correctNoteIndices))
 function statusOf(note: TimelineNote): NoteStatus {
   if (correctSet.value.has(note.index)) return 'correct'
   if (props.aimedNoteIndices?.includes(note.index)) return 'aimed'
-  if (note.index === props.activeNoteIndex)
-    return props.isPlaying && !props.isScored ? 'sounding' : 'active'
+  if (note.index === props.activeNoteIndex) return 'active'
   /* The scoring tail only matters to a scorer: a ♪ preview's block greys out
    * as its tone stops, rather than flicking back to blue for the tail. */
   const tailMs = props.isScored ? (props.scoreLagMs ?? 0) : 0
@@ -133,6 +131,25 @@ function statusOf(note: TimelineNote): NoteStatus {
     return props.isScored ? 'missed' : 'passed'
 
   return 'upcoming'
+}
+
+/* The due note while a run plays: its tone sounds in a ♪ preview, and it is
+ * the one to sing in a scored run. A flag on top of the status rather than a
+ * status of its own, so it stays on while the block turns light blue (aimed)
+ * or green (collected). */
+function isSounding(note: TimelineNote) {
+  return props.isPlaying && note.index === props.activeNoteIndex
+}
+
+/* A collected block pops once, when the point is banked. In a ♪ preview
+ * nothing is collected, so the pop marks each tone starting instead, and
+ * repeated notes on one key read as separate. Never both in one mode: the
+ * class stays on through sounding → collected, so a shared pop would not
+ * restart and the collection pop would be lost. */
+function isPopping(note: TimelineNote) {
+  if (!props.isPlaying) return false
+
+  return props.isScored ? statusOf(note) === 'correct' : isSounding(note)
 }
 
 /* Hues that stay apart whatever the theme's primary colour is (green in this
@@ -147,18 +164,26 @@ function statusOf(note: TimelineNote): NoteStatus {
  * purpose. A paler green there left collection as a mere change of shade;
  * with green held back for the point, collecting is a change of hue.
  *
- * A ♪ preview judges nothing, so there the due block may stand out: it lights
- * up (an inset white rim and a blue glow) for as long as its tone sounds, and
- * pops as the tone starts, so repeated notes on one key read as separate. */
+ * The due block is marked by light rather than colour (see isSounding): an
+ * inset white rim and a glow in the block's own colour, so "now" never reads
+ * as a verdict. */
 const STATUS_CLASS: Record<NoteStatus, string> = {
   upcoming: 'bg-(--p-blue-400) text-(--p-surface-0)',
   active: 'bg-(--p-blue-400) text-(--p-surface-0)',
-  sounding:
-    'bg-(--p-blue-400) text-(--p-surface-0) shadow-[0_0_16px_4px_var(--p-blue-400)] ring-2 ring-(--p-surface-0)/80 ring-inset',
   aimed: 'bg-(--p-blue-200) text-(--p-surface-900)',
   correct: 'bg-(--p-green-400) text-(--p-surface-900)',
   missed: 'bg-(--p-red-400) text-(--p-surface-0)',
   passed: 'bg-(--p-surface-400)/60 text-(--p-surface-0)',
+}
+
+const SOUNDING_RIM_CLASS = 'ring-2 ring-(--p-surface-0)/80 ring-inset'
+
+/* Only the statuses a due block can have: it is never upcoming, and it is
+ * judged missed or passed only once it is no longer due. */
+const SOUNDING_GLOW_CLASS: Partial<Record<NoteStatus, string>> = {
+  active: 'shadow-[0_0_16px_4px_var(--p-blue-400)]',
+  aimed: 'shadow-[0_0_16px_4px_var(--p-blue-400)]',
+  correct: 'shadow-[0_0_16px_4px_var(--p-green-400)]',
 }
 
 /* px — how far a block keeps falling past the hit line before it is clipped:
@@ -466,15 +491,18 @@ const sungLineColorStyle = computed(() => {
         :class="[
           block.isLabelCentered ? 'justify-center' : 'justify-end pb-0.5',
           STATUS_CLASS[statusOf(block.note)],
-          isPlaying &&
-            ['correct', 'sounding'].includes(statusOf(block.note)) &&
-            'lane-block-pop',
+          isSounding(block.note) && [
+            SOUNDING_RIM_CLASS,
+            SOUNDING_GLOW_CLASS[statusOf(block.note)],
+          ],
+          isPopping(block.note) && 'lane-block-pop',
           areBlocksPressable &&
             'pointer-events-auto cursor-pointer touch-manipulation hover:brightness-110',
         ]"
         :style="block.style"
         :data-testid="`lane-note-${block.note.index}`"
         :data-status="statusOf(block.note)"
+        :data-sounding="isSounding(block.note)"
         :data-midi="block.note.midi"
       >
         <span
@@ -571,7 +599,7 @@ const sungLineColorStyle = computed(() => {
 <style scoped>
 /* A collected block swells a little and settles, so the moment a point is
  * banked shows on the block itself, Sparkles on or off. In a ♪ preview the
- * same swell marks a tone starting. Scale only: a flash
+ * same swell marks a tone starting (see isPopping). Scale only: a flash
  * here would strobe on a fast passage, where several notes land a second.
  * 12% is enough to catch the eye without the block bumping its neighbours,
  * and 220 ms is about the shortest note, so one pop settles as the next
