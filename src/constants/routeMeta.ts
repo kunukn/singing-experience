@@ -12,7 +12,7 @@ export type DocumentMeta = {
 export const DEFAULT_TITLE =
   'Singing Experience — Pitch Detector, Singing Games & Music Tools'
 export const DEFAULT_DESCRIPTION =
-  'Free singing app in your browser: real-time pitch detector, vocal warm-up, tuner, piano, guitar, and singing games like DO RE MI and Sing the Keys. Private, works offline.'
+  'Free singing app in your browser — real-time pitch detector, vocal warm-ups, tuner, piano & guitar, plus singing games. Private, offline, 16 languages.'
 
 /*
  * Per-route document metadata. Keyed by router path so the lookup is
