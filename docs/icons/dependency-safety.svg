@@ -1,0 +1,9 @@
+<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <style>
+    svg { --icon-strong: #52525b; --icon-accent: #71717a; --icon-light: #ffffff; }
+    @media (prefers-color-scheme: dark) { svg { --icon-strong: #a1a1aa; --icon-accent: #a1a1aa; --icon-light: #f4f4f5; } }
+  </style>
+  <rect x="1" y="1" width="38" height="38" rx="10" fill="var(--icon-strong)" fill-opacity="0.16"></rect>
+  <path d="M20 6l11 4v8.5c0 7-4.6 12.3-11 15-6.4-2.7-11-8-11-15V10z" fill="var(--icon-strong)" stroke="var(--icon-strong)" stroke-width="2"></path>
+  <path d="M15 20l3.5 3.5 6.5-7" stroke="var(--icon-light)" stroke-width="2.5"></path>
+</svg>

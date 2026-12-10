@@ -20,7 +20,8 @@ function readHue(style: string, token: string, shade: string): string {
 }
 
 function hex(hue: string, shade: string): string {
-  const value = palette[hue]?.[shade]
+  /* 'surface' is a semantic token; Aura builds it from zinc in both schemes */
+  const value = palette[hue === 'surface' ? 'zinc' : hue]?.[shade]
   if (!value) throw new Error(`Aura has no ${hue}-${shade}`)
 
   return value

@@ -1,0 +1,10 @@
+<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <style>
+    svg { --icon-strong: #d97706; --icon-accent: #f59e0b; --icon-light: #ffffff; }
+    @media (prefers-color-scheme: dark) { svg { --icon-strong: #fbbf24; --icon-accent: #fbbf24; --icon-light: #f4f4f5; } }
+  </style>
+  <rect x="1" y="1" width="38" height="38" rx="10" fill="var(--icon-strong)" fill-opacity="0.16"></rect>
+  <rect x="10" y="8" width="8" height="13" rx="4" fill="var(--icon-strong)"></rect>
+  <path d="M6.5 17a7.5 7.5 0 0 0 15 0M14 24.5V29M10.5 29h7" stroke="var(--icon-strong)" stroke-width="2.5"></path>
+  <path d="M33.5 22a5.5 5.5 0 1 1-2.75-4.76M27.7 18.1l3.5-.6-1.2-3.3" stroke="var(--icon-strong)" stroke-width="2.25"></path>
+</svg>

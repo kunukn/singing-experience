@@ -8,7 +8,7 @@
 
 Singing Experience is a free web app for exploring your voice: practice singing, train your ear, tune an instrument, name the chord or find the key you're singing in, get feedback on a song you sing, turn a tune into sheet music, or play a singing game. No musical training needed, no account, no server — everything runs on your device.
 
-## 🌐 Try It
+## <img src="docs/icons/try-it.svg" width="24" height="24" align="absmiddle" alt="" /> Try It
 
 <a href="https://www.syng.fun"><img src="docs/doremi-demo.png" alt="DO RE MI — sing through the scale and see how close you are to each note" width="600" /></a>
 
@@ -16,7 +16,7 @@ Singing Experience is a free web app for exploring your voice: practice singing,
 
 <img src="docs/qr-live-demo.png" alt="QR code for live demo" width="198" />
 
-## ✨ What's Inside
+## <img src="docs/icons/whats-inside.svg" width="24" height="24" align="absmiddle" alt="" /> What's Inside
 
 Everything is reachable from the home screen, split into <img src="docs/icons/tools.svg" width="20" height="20" align="absmiddle" alt="" /> **Music Tools** and <img src="docs/icons/games.svg" width="20" height="20" align="absmiddle" alt="" /> **Singing Games**.
 
@@ -54,17 +54,17 @@ Each program has its own settings — voice range, difficulty, tempo, hold time,
 
 Some programs are still new — the app tags them **Beta** or **Alpha**. They work, but may still change.
 
-## 📲 Offline & Installable
+## <img src="docs/icons/offline.svg" width="24" height="24" align="absmiddle" alt="" /> Offline & Installable
 
 Works fully offline after the first visit, and installs like a native app via "Add to Home Screen" (mobile) or your browser's install option (desktop). Updates apply automatically in the background.
 
-## 🌍 Languages
+## <img src="docs/icons/languages.svg" width="24" height="24" align="absmiddle" alt="" /> Languages
 
 Available in 15 languages, spoken (natively or as a second language) by roughly two-thirds of the world:
 
 English · 中文 · Español · हिन्दी · العربية · বাংলা · Português · Русский · 日本語 · Français · Deutsch · Bahasa Indonesia · Kiswahili · Dansk · Kalaallisut
 
-## 🔒 Your Privacy
+## <img src="docs/icons/privacy.svg" width="24" height="24" align="absmiddle" alt="" /> Your Privacy
 
 **Everything happens on your device.** This is a static app — there is no server and no backend.
 
@@ -76,7 +76,7 @@ English · 中文 · Español · हिन्दी · العربية · বা�
 
 You'll be asked to allow microphone access when you start a program. That's a standard browser permission, and you can revoke it any time in your browser settings.
 
-## 🚀 Run It Yourself
+## <img src="docs/icons/run-it-yourself.svg" width="24" height="24" align="absmiddle" alt="" /> Run It Yourself
 
 You need [Node.js](https://nodejs.org/) 24 or later.
 
@@ -89,7 +89,7 @@ npm run dev
 
 Then open the address shown in the terminal (usually `http://localhost:5555`). That's it — the app runs entirely in your browser.
 
-## 🛡️ Dependency safety
+## <img src="docs/icons/dependency-safety.svg" width="24" height="24" align="absmiddle" alt="" /> Dependency safety
 
 The committed `.npmrc` hardens `npm install` against supply-chain attacks:
 
@@ -115,9 +115,9 @@ still override it, so true enforcement needs a registry firewall. `npm ci`
 installs the exact lockfile versions and is unaffected by the cooldown, so CI
 stays deterministic.
 
-## Troubleshooting
+## <img src="docs/icons/troubleshooting.svg" width="24" height="24" align="absmiddle" alt="" /> Troubleshooting
 
-### 🎤 Microphone access was denied
+### <img src="docs/icons/mic-denied.svg" width="20" height="20" align="absmiddle" alt="" /> Microphone access was denied
 
 If you accidentally blocked microphone access, the browser remembers your choice and won't ask again. The app needs microphone permission to hear your voice — without it, nothing will work.
 
@@ -129,7 +129,7 @@ If you accidentally blocked microphone access, the browser remembers your choice
 - **Safari (iPhone / iPad)** — open **Settings** → **Safari** → **Microphone** → set to **Allow** (or **Ask**).
 - **Chrome (Android)** — tap the 🔒 lock icon in the address bar → **Permissions** → **Microphone** → change to **Allow**.
 
-### 🔐 Why does iOS keep asking for microphone permission on a specific website even though I have accepted?
+### <img src="docs/icons/mic-permission.svg" width="20" height="20" align="absmiddle" alt="" /> Why does iOS keep asking for microphone permission on a specific website even though I have accepted?
 
 iOS Safari treats web microphone permission as per-session by default, not per-site. "Accepting" only lasts until the tab/browser closes.
 
@@ -145,7 +145,7 @@ iOS Safari treats web microphone permission as per-session by default, not per-s
 
 <img src="docs/ios-add-to-home-screen.png" alt="iOS Safari showing Add to Home Screen" width="280" />
 
-### 🔇 No sound on iPhone or iPad
+### <img src="docs/icons/no-sound-iphone.svg" width="20" height="20" align="absmiddle" alt="" /> No sound on iPhone or iPad
 
 iPhones and iPads have a **silent mode switch**. When silent mode is on, the browser cannot play any audio — even if the in-app volume is fine.
 
@@ -155,7 +155,7 @@ iPhones and iPads have a **silent mode switch**. When silent mode is on, the bro
 - **Newer iPhones and iPads** — open **Control Center** and tap the **Silent Mode** button to turn it off.
 - Also check that **Do Not Disturb** is off (Control Center → Focus → Do Not Disturb), as it can suppress audio too.
 
-### 🔁 Sound stops working on iPhone or iPad
+### <img src="docs/icons/sound-stops.svg" width="20" height="20" align="absmiddle" alt="" /> Sound stops working on iPhone or iPad
 
 iOS Safari is strict about how web pages are allowed to use audio. After certain events, the browser may **suspend** or **interrupt** the app's audio engine, and sound stops playing — even though the buttons still respond.
 
@@ -177,13 +177,13 @@ The app tries to recover automatically the next time you tap a button, but iOS d
 - Avoid switching to other audio apps (music, video) mid-session
 - Plug in or pair your headphones **before** starting a session, not during
 
-### 🔈 No sound on Android or other tablets
+### <img src="docs/icons/no-sound-android.svg" width="20" height="20" align="absmiddle" alt="" /> No sound on Android or other tablets
 
 - Make sure your device **volume is turned up** — use the physical volume buttons.
 - Check that **Do Not Disturb** mode is off (it can suppress audio on some devices).
 - If you're connected to **Bluetooth headphones or a speaker**, audio may be routed there instead of the device speaker.
 
-### 🎧 Audio plays through the wrong output
+### <img src="docs/icons/wrong-output.svg" width="20" height="20" align="absmiddle" alt="" /> Audio plays through the wrong output
 
 If audio seems to play but you can't hear it, your device may be routing sound to a Bluetooth device, HDMI display, or AirPlay receiver. Disconnect external audio devices or switch the output in your device's audio settings.
 

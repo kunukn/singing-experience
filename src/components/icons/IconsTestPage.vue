@@ -19,6 +19,7 @@ import PointingHandIcon from './PointingHandIcon.vue'
 import VolumeIcon from './VolumeIcon.vue'
 import ToneModeIcon from './tone/ToneModeIcon.vue'
 import VoiceTierIcon from './voice-tier/VoiceTierIcon.vue'
+import { readmeIcons } from './readme/readmeIcons'
 import { TONE_MODE_ICONS } from './tone/toneModeIcons'
 
 /*
@@ -63,6 +64,15 @@ const sections = computed<IconSection[]>(() => [
       key: program.key,
       name: t(`home.programs.${program.key}.name`),
       component: program.icon,
+    })),
+  },
+  {
+    title: 'README',
+    note: 'Section and troubleshooting headings (readmeIcons.ts), exported to docs/icons.',
+    items: readmeIcons.map(({ slug, name, icon }) => ({
+      key: `readme-${slug}`,
+      name,
+      component: icon,
     })),
   },
   {
