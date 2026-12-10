@@ -10,7 +10,7 @@ Singing Experience is a free web app for exploring your voice: practice singing,
 
 ## <img src="docs/icons/try-it.svg" width="24" height="24" align="absmiddle" alt="" /> Try It
 
-<a href="https://www.syng.fun"><img src="docs/doremi-demo.png" alt="DO RE MI — sing through the scale and see how close you are to each note" width="600" /></a>
+<a href="https://www.syng.fun"><img src="docs/sing-the-keys-demo.webp" alt="Sing the Keys — notes of Twinkle Twinkle Little Star fall onto a piano and light up green as they are sung" width="600" /></a>
 
 **[www.syng.fun](https://www.syng.fun)** · [kunukn.github.io/singing-experience](https://kunukn.github.io/singing-experience)
 
