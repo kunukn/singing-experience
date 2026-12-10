@@ -46,6 +46,10 @@ describe('playbackVolume', () => {
     expect(playbackVolumeToGain(0.5)).toBeCloseTo(0.3162, 4)
   })
 
+  test('makes 0% fully silent, not just very quiet', () => {
+    expect(playbackVolumeToGain(0)).toBe(0)
+  })
+
   test('should start the node at the current setting and feed the speakers', () => {
     playbackVolume.value = 0.5
     const { context, gainNode } = createMockAudioContext()

@@ -1,11 +1,12 @@
 import type * as ToneType from 'tone'
 
 /*
- * Turns the Sound volume slider (10%–100%) into decibels. Loudness sounds
+ * Turns the Sound volume slider (0%–100%) into decibels. Loudness sounds
  * about half as loud for every 10 dB taken off, so each halving of the slider
  * takes off 10 dB: 50% sounds half as loud as 100%, 25% a quarter (−20 dB) and
  * 10% about a tenth (−33 dB). A plain linear gain would put 50% at only −6 dB,
- * so the top half of the slider would hardly change anything.
+ * so the top half of the slider would hardly change anything. 0% comes out as
+ * −Infinity dB, a gain of exactly 0: silence, with no special case.
  */
 export function playbackVolumeToDecibels(volume: number): number {
   return 10 * Math.log2(volume)
@@ -35,7 +36,9 @@ export function bindTonePlaybackVolume(tone: typeof ToneType): void {
   const outputVolume = tone.getDestination().volume
   outputVolume.value = playbackVolumeToDecibels(playbackVolume.value)
   watch(playbackVolume, (volume) => {
-    /* immediate(), not now(): now() is 100 ms ahead, a lag on the slider */
+    /* immediate(), not now(): now() is 100 ms ahead, a lag on the slider.
+     * At 0% the target is −Infinity dB; Tone ends that ramp on its floor of
+     * −140 dB instead, which nobody can hear. */
     outputVolume.rampTo(
       playbackVolumeToDecibels(volume),
       VOLUME_RAMP_S,

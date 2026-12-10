@@ -29,11 +29,12 @@ export const DEFAULT_SAVE_RECORDINGS = true
  * meters and arrows already say sharp or flat. The tools always show cents. */
 export const DEFAULT_GAME_CENTS_ENABLED = false
 
-/* The app's own volume, under the device's: a slider position from 10% to
+/* The app's own volume, under the device's: a slider position from 0% to
  * 100%. playbackVolume.ts turns it into a level for every sound the app plays.
- * No 0%: a silent app looks broken, and the device already has mute. */
+ * 0% is silence. A silent app could look broken, so the settings button shows
+ * the level on every page while it is below 100%. */
 export const DEFAULT_PLAYBACK_VOLUME = 1
-export const MIN_PLAYBACK_VOLUME = 0.1
+export const MIN_PLAYBACK_VOLUME = 0
 export const MAX_PLAYBACK_VOLUME = 1
 export const PLAYBACK_VOLUME_STEP = 0.05
 

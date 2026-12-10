@@ -152,6 +152,12 @@ const sections = computed<IconSection[]>(() => [
         props: { waves: 1 },
       },
       {
+        key: 'volumeSilent',
+        name: 'VolumeIcon · Sound volume, 0%',
+        component: VolumeIcon,
+        props: { waves: 0 },
+      },
+      {
         key: 'treble',
         name: 'ClefIcon · treble',
         component: ClefIcon,

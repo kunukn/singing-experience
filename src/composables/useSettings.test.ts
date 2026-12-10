@@ -82,15 +82,19 @@ describe('useSettings - playback volume', () => {
     expect(playbackVolume.value).toBe(1)
   })
 
-  test('should keep a stored volume inside the range', async () => {
-    localStorage.setItem('syng.playbackVolume', '0.4')
+  /* 0 is a real choice: a singer who turned the sound off keeps it off */
+  test.each([0.4, 0])(
+    'should keep a stored volume of %s after a reload',
+    async (stored) => {
+      localStorage.setItem('syng.playbackVolume', String(stored))
 
-    const { playbackVolume } = await loadSettings()
+      const { playbackVolume } = await loadSettings()
 
-    expect(playbackVolume.value).toBe(0.4)
-  })
+      expect(playbackVolume.value).toBe(stored)
+    },
+  )
 
-  test.each(['0', '5', 'loud'])(
+  test.each(['-1', '5', 'loud'])(
     'should heal a stored volume of "%s" back to full',
     async (stored) => {
       localStorage.setItem('syng.playbackVolume', stored)

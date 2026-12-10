@@ -54,8 +54,13 @@ const playbackVolumePercent = computed(() =>
 const isVolumeLowered = computed(
   () => playbackVolume.value < MAX_PLAYBACK_VOLUME,
 )
-/* Two waves in the top half of the slider, one in the bottom half */
-const volumeWaves = computed(() => (playbackVolume.value > 0.5 ? 2 : 1))
+/* Two waves in the top half of the slider, one in the bottom half, and the
+ * silent cross at 0% */
+const volumeWaves = computed(() => {
+  if (playbackVolume.value === 0) return 0
+
+  return playbackVolume.value > 0.5 ? 2 : 1
+})
 const settingsButtonLabel = computed(() =>
   isVolumeLowered.value
     ? t('settings.titleWithVolume', { percent: playbackVolumePercent.value })
@@ -98,8 +103,9 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
       <i class="pi pi-cog [--p-icon-size:1.25rem]" />
       <span class="hidden text-sm md:inline">{{ t('settings.title') }}</span>
       <!-- The icon keeps its 24-unit grid, so its waves end short of its edge:
-           ~5px of air with one wave at size-4, ~2px with two. The gap tops
-           the second up so the number sits the same distance from either. -->
+           ~5px of air with one wave at size-4, ~2px with two or with the
+           silent cross. The gap tops those up so the number sits the same
+           distance from all three. -->
       <span
         v-if="isVolumeLowered"
         class="inline-flex items-center text-xs font-medium tabular-nums"
@@ -275,7 +281,7 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
         <div
           class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 text-(--p-text-muted-color)"
         >
-          <VolumeIcon :waves="1" class="size-5 justify-self-start" />
+          <VolumeIcon :waves="0" class="size-5 justify-self-start" />
           <span class="text-xs font-medium text-(--p-text-color)"
             >{{ playbackVolumePercent }}%</span
           >
