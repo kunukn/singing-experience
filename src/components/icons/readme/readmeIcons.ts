@@ -15,7 +15,7 @@ import ReadmeWhatsInsideIcon from './ReadmeWhatsInsideIcon.vue'
 import ReadmeWrongOutputIcon from './ReadmeWrongOutputIcon.vue'
 
 /*
- * README section and troubleshooting heading icons, in README order. Only the
+ * README and docs/TROUBLESHOOTING.md heading icons, in reading order. Only the
  * export test and the icons debug page use them: each becomes
  * docs/icons/<slug>.svg. Troubleshooting shares one hue so it reads as a group.
  */

@@ -56,7 +56,7 @@ body:
     attributes:
       label: Before submitting
       options:
-        - label: I checked the [Troubleshooting](https://github.com/kunukn/singing-experience#troubleshooting) section of the README (microphone permission, silent mode, audio output).
+        - label: I checked the [Troubleshooting](https://github.com/kunukn/singing-experience/blob/main/docs/TROUBLESHOOTING.md) guide (microphone permission, silent mode, audio output).
           required: true
         - label: This is a bug, not a feature request or enhancement.
           required: true
