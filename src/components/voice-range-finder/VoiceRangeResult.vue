@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { MidiRange } from '@/utils/normalizeVoiceRange'
+import { useScrollIntoViewOnMount } from './useScrollIntoViewOnMount'
 import { formatRange } from './voiceRangeNotes'
 import VoiceRangeWidth from './VoiceRangeWidth.vue'
 
@@ -19,6 +20,8 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
+useScrollIntoViewOnMount(useTemplateRef<HTMLElement>('root'))
+
 const isWidened = computed(
   () =>
     props.sungRange.midiMin !== props.foundRange.midiMin ||
@@ -28,7 +31,8 @@ const isWidened = computed(
 
 <template>
   <section
-    class="flex w-full flex-col items-center gap-3 rounded-lg border border-(--p-content-border-color) bg-(--p-content-background) p-4"
+    ref="root"
+    class="flex w-full scroll-mb-4 flex-col items-center gap-3 rounded-lg border border-(--p-content-border-color) bg-(--p-content-background) p-4"
     data-testid="voice-range-finder-result"
   >
     <p class="text-center">

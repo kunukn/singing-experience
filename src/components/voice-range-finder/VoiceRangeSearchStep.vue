@@ -2,6 +2,7 @@
 import { useTimeoutFn } from '@vueuse/core'
 import { VOICE_RANGE_HIGHEST_MIDI } from '@/utils/normalizeVoiceRange'
 import { useLiveCents } from './useLiveCents'
+import { useScrollIntoViewOnMount } from './useScrollIntoViewOnMount'
 import {
   centsOffNearest,
   type RangeFinderMode,
@@ -179,11 +180,15 @@ const canFinishStep = computed(() =>
       props.highestMidi !== null
     : stepRecord.value !== null,
 )
+
+/* The meter and Done are what the singer watches, so bring them into view */
+useScrollIntoViewOnMount(useTemplateRef<HTMLElement>('root'))
 </script>
 
 <template>
   <section
-    class="relative flex w-full flex-col items-center gap-3 rounded-lg border border-(--p-content-border-color) bg-(--p-content-background) p-4"
+    ref="root"
+    class="relative flex w-full scroll-mb-4 flex-col items-center gap-3 rounded-lg border border-(--p-content-border-color) bg-(--p-content-background) p-4"
     data-testid="voice-range-finder-step"
     :data-step="step"
     :data-record-flash="isRecordFlash"

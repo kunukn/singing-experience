@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
@@ -26,6 +26,26 @@ const width = (wrapper: ReturnType<typeof mountResult>) =>
   wrapper.find('[data-testid="voice-range-width"]')
 
 describe('VoiceRangeResult', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  /* Only nearest: from xs up the card can sit below the fold, and an already
+   * visible card must not jump */
+  test('should scroll itself into view when it appears', () => {
+    const scrollIntoView = vi.fn()
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(
+      scrollIntoView,
+    )
+    const range = { midiMin: C3, midiMax: C4 }
+
+    mountResult(range, range)
+
+    expect(scrollIntoView).toHaveBeenCalledWith(
+      expect.objectContaining({ block: 'nearest' }),
+    )
+  })
+
   test('should show the sung range without a widened note when saved as sung', () => {
     const range = { midiMin: C3, midiMax: C4 }
     const wrapper = mountResult(range, range)

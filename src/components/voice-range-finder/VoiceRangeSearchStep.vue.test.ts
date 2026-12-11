@@ -32,6 +32,20 @@ const mountStep = (props: Partial<Props>) =>
   })
 
 describe('VoiceRangeSearchStep', () => {
+  /* The meter and Done can land below the fold from xs up */
+  test('should scroll itself into view when a search starts', () => {
+    const scrollIntoView = vi.fn()
+    vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(
+      scrollIntoView,
+    )
+
+    mountStep({})
+
+    expect(scrollIntoView).toHaveBeenCalledWith(
+      expect.objectContaining({ block: 'nearest' }),
+    )
+  })
+
   describe('above the top limit', () => {
     const mountAbove = () =>
       mountStep({
