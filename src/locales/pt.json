@@ -382,6 +382,7 @@
     "widthSemitones": "{count} semitom | {count} semitons",
     "widthOctaves": "{count} oitava | {count} oitavas",
     "widened": "Vamos salvar como {range}, uma oitava inteira, para todos os jogos poderem usar.",
+    "previousRange": "Salvo: {range}",
     "useThis": "Usar esta",
     "tryAgain": "Tentar de novo",
     "compare": {

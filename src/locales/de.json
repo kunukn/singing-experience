@@ -382,6 +382,7 @@
     "widthSemitones": "{count} Halbton | {count} Halbtöne",
     "widthOctaves": "{count} Oktave | {count} Oktaven",
     "widened": "Wir speichern ihn als {range}, eine ganze Oktave, damit jedes Spiel ihn nutzen kann.",
+    "previousRange": "Gespeichert: {range}",
     "useThis": "Übernehmen",
     "tryAgain": "Nochmal versuchen",
     "compare": {

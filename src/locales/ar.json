@@ -382,6 +382,7 @@
     "widthSemitones": "{count} نصف نغمة",
     "widthOctaves": "{count} أوكتاف",
     "widened": "سنحفظه باسم {range}، أوكتاف كامل، لتستطيع كل الألعاب استخدامه.",
+    "previousRange": "المحفوظ: {range}",
     "useThis": "استخدم هذا",
     "tryAgain": "حاول مجددًا",
     "compare": {

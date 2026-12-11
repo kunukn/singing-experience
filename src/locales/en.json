@@ -382,6 +382,7 @@
     "widthSemitones": "{count} semitone | {count} semitones",
     "widthOctaves": "{count} octave | {count} octaves",
     "widened": "Games need a whole octave, so we'll save it as {range}.",
+    "previousRange": "Saved: {range}",
     "useThis": "Use this",
     "tryAgain": "Try again",
     "compare": {

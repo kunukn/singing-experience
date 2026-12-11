@@ -382,6 +382,7 @@
     "widthSemitones": "Полутонов: {count}",
     "widthOctaves": "Октав: {count}",
     "widened": "Сохраним как {range} — целую октаву, чтобы все игры могли его использовать.",
+    "previousRange": "Сохранено: {range}",
     "useThis": "Сохранить",
     "tryAgain": "Ещё раз",
     "compare": {

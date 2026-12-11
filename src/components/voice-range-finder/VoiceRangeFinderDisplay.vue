@@ -64,23 +64,6 @@ const { myVoiceRange, setMyVoiceRange } = useMyVoiceRange()
  * already picked the next time the singer opens a game. */
 const sharedRangeIndex = useVoiceRangeIndex('syng.rangeIndex')
 
-/* Each picker pushes the other end away rather than refusing the pick (see withLowest) */
-const lowestNote = computed({
-  get: () => myVoiceRange.value.midiMin,
-  set: (midi: number) => {
-    const { midiMin, midiMax } = withLowest(myVoiceRange.value, midi)
-    setMyVoiceRange(midiMin, midiMax)
-  },
-})
-
-const highestNote = computed({
-  get: () => myVoiceRange.value.midiMax,
-  set: (midi: number) => {
-    const { midiMin, midiMax } = withHighest(myVoiceRange.value, midi)
-    setMyVoiceRange(midiMin, midiMax)
-  },
-})
-
 const sungMidi = computed(() => {
   const { frequency, isClean, isListening } = props.detection
 
@@ -174,6 +157,41 @@ const foundRange = computed(() =>
     : null,
 )
 
+/* A sung result waiting for "Use this" previews in the My range card, so the
+ * headline and chart answer the question being decided rather than the range
+ * it would replace. Try again or a hand pick drops it again. */
+const pendingRange = computed(() =>
+  step.value === 'result' ? foundRange.value : null,
+)
+const shownRange = computed(() => pendingRange.value ?? myVoiceRange.value)
+
+/* A hand pick or slot overrides a pending sung result, which would otherwise
+ * keep covering the range just picked */
+function dismissResult() {
+  if (step.value === 'result') finder.cancel()
+}
+
+/* Each picker pushes the other end away rather than refusing the pick (see
+ * withLowest). They follow the shown range, so a pick while a sung result is
+ * pending adjusts that result by hand and saves it, as any pick does. */
+const lowestNote = computed({
+  get: () => shownRange.value.midiMin,
+  set: (midi: number) => {
+    const { midiMin, midiMax } = withLowest(shownRange.value, midi)
+    setMyVoiceRange(midiMin, midiMax)
+    dismissResult()
+  },
+})
+
+const highestNote = computed({
+  get: () => shownRange.value.midiMax,
+  set: (midi: number) => {
+    const { midiMin, midiMax } = withHighest(shownRange.value, midi)
+    setMyVoiceRange(midiMin, midiMax)
+    dismissResult()
+  },
+})
+
 async function startSearch(only?: 'low' | 'high') {
   stopSavedFlash()
   finder.start(only)
@@ -185,8 +203,11 @@ async function startSearch(only?: 'low' | 'high') {
  * screen would credit the singer with the end they didn't sing. The picker
  * setters keep the octave span, as a hand pick would. */
 function saveSingleEnd() {
-  if (highestMidi.value !== null) highestNote.value = highestMidi.value
-  if (lowestMidi.value !== null) lowestNote.value = lowestMidi.value
+  /* Read both ends first: the picker setters dismiss the result, which clears them */
+  const highest = highestMidi.value
+  const lowest = lowestMidi.value
+  if (highest !== null) highestNote.value = highest
+  if (lowest !== null) lowestNote.value = lowest
   markSaved()
 }
 
@@ -216,6 +237,7 @@ function applySlot(range: MidiRange) {
   setMyVoiceRange(range.midiMin, range.midiMax)
   sharedRangeIndex.value = MY_RANGE_INDEX
   startSavedFlash()
+  dismissResult()
 }
 
 function markSaved() {
@@ -271,14 +293,24 @@ onUnmounted(() => {
               <h2 class="text-sm font-medium text-(--p-text-muted-color)">
                 {{ t('voiceRanges.myRange') }}
               </h2>
-              <!-- aria-live reads a new range aloud, standing in for the ✓ a screen reader can't see -->
+              <!--
+                aria-live reads a new range aloud, standing in for the ✓ a
+                screen reader can't see. A pending result is outlined dashed,
+                so a preview never passes for a save.
+              -->
               <p
-                class="relative text-3xl font-semibold tabular-nums"
+                class="relative rounded-md text-3xl font-semibold tabular-nums"
+                :class="
+                  pendingRange
+                    ? '-mx-2 px-2 outline-2 -outline-offset-2 outline-(--p-text-muted-color) outline-dashed'
+                    : ''
+                "
                 dir="ltr"
                 aria-live="polite"
                 data-testid="my-range-notes"
+                :data-pending="pendingRange ? 'true' : 'false'"
               >
-                {{ formatRange(myVoiceRange.midiMin, myVoiceRange.midiMax) }}
+                {{ formatRange(shownRange.midiMin, shownRange.midiMax) }}
                 <!-- Absolutely placed so the range stays put while the ✓ comes and goes -->
                 <Transition
                   leaveActiveClass="transition-opacity duration-500"
@@ -295,9 +327,23 @@ onUnmounted(() => {
                 </Transition>
               </p>
               <VoiceRangeWidth
-                :midiMin="myVoiceRange.midiMin"
-                :midiMax="myVoiceRange.midiMax"
+                :midiMin="shownRange.midiMin"
+                :midiMax="shownRange.midiMax"
               />
+              <p
+                v-if="pendingRange"
+                class="text-sm text-(--p-text-muted-color)"
+                data-testid="my-range-previous"
+              >
+                {{
+                  t('voiceRangeFinder.previousRange', {
+                    range: formatRange(
+                      myVoiceRange.midiMin,
+                      myVoiceRange.midiMax,
+                    ),
+                  })
+                }}
+              </p>
             </div>
 
             <!--
@@ -334,8 +380,8 @@ onUnmounted(() => {
               listens, so the chart stays lit while the singer sings.
             -->
             <VoiceTypeComparison
-              :midiMin="myVoiceRange.midiMin"
-              :midiMax="myVoiceRange.midiMax"
+              :midiMin="shownRange.midiMin"
+              :midiMax="shownRange.midiMax"
               :liveMidi="chartLiveMidi"
               :isListening="isPreviewEnabled || isSearching"
               class="mt-2"

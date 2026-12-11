@@ -382,6 +382,7 @@
     "widthSemitones": "Nusu-toni {count}",
     "widthOctaves": "Oktavu {count}",
     "widened": "Tutakihifadhi kama {range}, Oktavu nzima, ili kila mchezo uweze kukitumia.",
+    "previousRange": "Iliyohifadhiwa: {range}",
     "useThis": "Tumia hiki",
     "tryAgain": "Jaribu tena",
     "compare": {

@@ -5,12 +5,14 @@ import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import en from '@/locales/en.json'
 import { DEFAULT_MY_VOICE_RANGE } from '@/utils/normalizeVoiceRange'
+import { formatRange } from './voiceRangeNotes'
 import {
   RANGE_FINDER_HOLD_MS,
   RECORD_FLASH_MS,
   SAVED_FLASH_MS,
 } from './useRangeFinder'
 import { useVoiceRangeSlots, type VoiceRangeSlot } from './useVoiceRangeSlots'
+import VoiceRangeEndPicker from './VoiceRangeEndPicker.vue'
 import VoiceRangeFinderDisplay from './VoiceRangeFinderDisplay.vue'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -18,6 +20,8 @@ const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 const G2_HZ = 98
 
 const D3_HZ = 146.83
+
+const A3_HZ = 220
 
 const { isPreviewEnabled } = useSettings()
 const { setMyVoiceRange } = useMyVoiceRange()
@@ -163,6 +167,111 @@ describe('VoiceRangeFinderDisplay', () => {
     expect(
       wrapper.find('[data-testid="voice-range-finder-record-tick"]').exists(),
     ).toBe(false)
+  })
+
+  /* G2–A3 is wider than an octave, so it is saved as sung */
+  describe('Pending result preview', () => {
+    const DEFAULT_RANGE = formatRange(
+      DEFAULT_MY_VOICE_RANGE.midiMin,
+      DEFAULT_MY_VOICE_RANGE.midiMax,
+    )
+
+    async function singG2ToA3() {
+      const mounted = await mountDisplay()
+      const { wrapper, frequency } = mounted
+      const done = () => wrapper.get('[data-testid="voice-range-finder-done"]')
+
+      await wrapper
+        .get('[data-testid="voice-range-finder-start"]')
+        .trigger('click')
+      for (const hz of [G2_HZ, A3_HZ]) {
+        frequency.value = hz
+        vi.advanceTimersByTime(RANGE_FINDER_HOLD_MS + 100)
+        await nextTick()
+        await done().trigger('click')
+      }
+
+      return mounted
+    }
+
+    const notes = (wrapper: DisplayWrapper) =>
+      wrapper.get('[data-testid="my-range-notes"]')
+    const previous = (wrapper: DisplayWrapper) =>
+      wrapper.find('[data-testid="my-range-previous"]')
+
+    test('should preview the sung range in the card, marked unsaved', async () => {
+      const { wrapper } = await singG2ToA3()
+
+      expect(notes(wrapper).text()).toContain('G2–A3')
+      expect(notes(wrapper).attributes('data-pending')).toBe('true')
+      expect(previous(wrapper).text()).toBe(`Saved: ${DEFAULT_RANGE}`)
+      expect(
+        wrapper
+          .get('[data-testid="my-range-card"]')
+          .get('[data-testid="voice-range-width"]')
+          .text(),
+      ).toBe('14 semitones · 1.2 octaves')
+    })
+
+    test('should drop the preview on Try again', async () => {
+      const { wrapper } = await singG2ToA3()
+
+      await wrapper
+        .get('[data-testid="voice-range-finder-try-again"]')
+        .trigger('click')
+
+      expect(notes(wrapper).text()).toContain(DEFAULT_RANGE)
+      expect(notes(wrapper).attributes('data-pending')).toBe('false')
+      expect(previous(wrapper).exists()).toBe(false)
+    })
+
+    test('should keep the range on Use this', async () => {
+      const { wrapper } = await singG2ToA3()
+
+      await wrapper
+        .get('[data-testid="voice-range-finder-use"]')
+        .trigger('click')
+
+      expect(notes(wrapper).text()).toContain('G2–A3')
+      expect(notes(wrapper).attributes('data-pending')).toBe('false')
+      expect(previous(wrapper).exists()).toBe(false)
+      expect(wrapper.find('[data-testid="my-range-saved"]').exists()).toBe(true)
+    })
+
+    /* The pickers show the preview, so a pick tweaks the sung range rather
+     * than the saved one it would replace */
+    test('should save a hand pick on top of the pending range', async () => {
+      const B3 = 59
+      const { wrapper } = await singG2ToA3()
+      const highest = wrapper
+        .findAllComponents(VoiceRangeEndPicker)
+        .find((picker) => picker.props('end') === 'high')
+
+      expect(highest?.props('modelValue')).toBe(57) // A3
+      highest?.vm.$emit('update:modelValue', B3)
+      await nextTick()
+
+      expect(notes(wrapper).text()).toContain('G2–B3')
+      expect(notes(wrapper).attributes('data-pending')).toBe('false')
+      expect(
+        wrapper.find('[data-testid="voice-range-finder-result"]').exists(),
+      ).toBe(false)
+    })
+
+    test('should drop the pending result when a slot is picked', async () => {
+      const A2 = 45
+      const E4 = 64
+      await saveSlot(0, { midiMin: A2, midiMax: E4, name: 'Choir' })
+      const { wrapper } = await singG2ToA3()
+
+      await wrapper.get('[data-testid="range-slot-1"]').trigger('click')
+
+      expect(notes(wrapper).text()).toContain('A2–E4')
+      expect(notes(wrapper).attributes('data-pending')).toBe('false')
+      expect(
+        wrapper.find('[data-testid="voice-range-finder-result"]').exists(),
+      ).toBe(false)
+    })
   })
 
   test('should save the low end when the high step is skipped', async () => {

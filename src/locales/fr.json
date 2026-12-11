@@ -382,6 +382,7 @@
     "widthSemitones": "{count} demi-ton | {count} demi-tons",
     "widthOctaves": "{count} octave | {count} octaves",
     "widened": "On l'enregistre comme {range}, une octave entière, pour que tous les jeux puissent l'utiliser.",
+    "previousRange": "Enregistré : {range}",
     "useThis": "Garder",
     "tryAgain": "Réessayer",
     "compare": {

@@ -382,6 +382,7 @@
     "widthSemitones": "{count} সেমিটোন",
     "widthOctaves": "{count} অক্টেভ",
     "widened": "আমরা এটা {range} হিসেবে সেভ করব — পুরো এক অক্টেভ, যাতে সব খেলা এটা ব্যবহার করতে পারে।",
+    "previousRange": "সংরক্ষিত: {range}",
     "useThis": "এটাই রাখো",
     "tryAgain": "আবার চেষ্টা করো",
     "compare": {

@@ -382,6 +382,7 @@
     "widthSemitones": "{count}半音",
     "widthOctaves": "{count}オクターブ",
     "widened": "どのゲームでも使えるように、1オクターブにして {range} で保存するよ。",
+    "previousRange": "保存済み: {range}",
     "useThis": "これにする",
     "tryAgain": "もう一回",
     "compare": {

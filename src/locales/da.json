@@ -382,6 +382,7 @@
     "widthSemitones": "{count} halvtone | {count} halvtoner",
     "widthOctaves": "{count} oktav | {count} oktaver",
     "widened": "Vi gemmer det som {range}, en hel oktav, så alle spil kan bruge det.",
+    "previousRange": "Gemt: {range}",
     "useThis": "Brug det",
     "tryAgain": "Prøv igen",
     "compare": {
