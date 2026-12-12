@@ -164,7 +164,7 @@ export const tools: Program[] = [
     icon: ProgramToneDetectorIcon,
     route: '/tone-detector',
     section: 'seeYourVoice',
-    stage: 'alpha',
+    stage: 'beta',
   },
   {
     key: 'voiceTuner',
