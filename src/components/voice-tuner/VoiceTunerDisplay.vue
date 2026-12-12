@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import PitchReadoutRow from '@/components/pitch-detector/PitchReadoutRow.vue'
-import type {
-  PitchLaneDetection,
-  PitchLaneId,
-} from '@/components/pitch-detector/pitchLanes'
+import type { PitchLaneDetection } from '@/components/pitch-detector/pitchLanes'
 import { refThrottled, useMediaQuery } from '@vueuse/core'
 import { programControls } from '@/constants/programControls'
 
@@ -29,39 +26,15 @@ const { t } = useI18n()
 
 /* Detection runs every animation frame (60–120×/s), too fast to read the Hz
  * and % digits. The reading is sampled at once, not field by field, so the
- * note, cents bar and Hz always come from the same frame (the % has its own
- * clock, below) — a note crossing F#→G can't show G beside F#'s Hz. 50 ms
- * is about 20 samples a second; the cents bar's duration-100 transition is
- * longer, so each sample retargets the bar mid-glide and it moves without
- * steps. Leading and trailing edges both on: onset shows at once, silence
- * never sticks. */
+ * note, cents bar, Hz and % always come from the same frame — a note
+ * crossing F#→G can't show G beside F#'s Hz. 50 ms is about 20 samples a
+ * second; the cents bar's duration-100 transition is longer, so each sample
+ * retargets the bar mid-glide and it moves without steps. Leading and
+ * trailing edges both on: onset shows at once, silence never sticks. */
 const READOUT_SAMPLE_MS = 50
 const sampledLaneDetections = refThrottled(
   toRef(props, 'laneDetections'),
   READOUT_SAMPLE_MS,
-)
-
-/* Clarity is reported for every frame, silence included, so the % kept
- * flickering even with nobody singing. It is sampled on its own, slower,
- * clock: nothing else on screen is derived from it, so a % from a few frames
- * earlier can't contradict the note or Hz beside it. Keyed by lane, so
- * toggling duet can't hand one voice the other's number. */
-const CLARITY_SAMPLE_MS = 100
-const sampledClarityByLane = refThrottled(
-  computed(
-    () =>
-      Object.fromEntries(
-        props.laneDetections.map((lane) => [lane.laneId, lane.clarity]),
-      ) as Partial<Record<PitchLaneId, number>>,
-  ),
-  CLARITY_SAMPLE_MS,
-)
-
-const displayedLaneDetections = computed(() =>
-  sampledLaneDetections.value.map((lane) => ({
-    ...lane,
-    clarity: sampledClarityByLane.value[lane.laneId] ?? lane.clarity,
-  })),
 )
 
 /* A short screen (a phone in landscape) can't fit the full-size readout under
@@ -118,7 +91,7 @@ const hint = computed(() =>
       <PitchReadoutRow
         class="[grid-area:1/1]"
         :class="isReadoutVisible ? 'visible' : 'invisible'"
-        :laneDetections="displayedLaneDetections"
+        :laneDetections="sampledLaneDetections"
         :isVisible="isReadoutVisible"
         :isStacked="!isShortViewport"
         isFramed
