@@ -1,7 +1,9 @@
+import { PitchDetector } from 'pitchy'
 import { describe, expect, it, test } from 'vitest'
 import { midiToFrequency } from '@/utils/noteUtils'
 import {
   BAND_SILENCE_RMS,
+  cancelHarmonics,
   CROSSOVER_GLIDE_MS,
   CROSSOVER_MIN_GAP_SEMITONES,
   CROSSOVER_RELAX_AFTER_MS,
@@ -263,6 +265,79 @@ describe('shouldShowHighLane', () => {
         lowRms: 0.09,
       }),
     ).toBe(false)
+  })
+})
+
+describe('cancelHarmonics', () => {
+  const SAMPLE_RATE = 44100
+  /* The duet composable's analysis window, and the history it keeps behind it */
+  const FRAME = 2048
+  const HISTORY = 4096
+  const A3 = midiToFrequency(57)
+  const C5 = midiToFrequency(72)
+
+  /* A bright, sawtooth-like voice: twenty harmonics falling at 1/k, the way a
+   * vowel's overtones carry more energy than a sine's (none) do. Band-limited,
+   * so no harmonic aliases. */
+  function brightVoice(hz: number, length = HISTORY): Float32Array {
+    const samples = new Float32Array(length)
+    for (let harmonic = 1; harmonic <= 20; harmonic++) {
+      const step = (2 * Math.PI * hz * harmonic) / SAMPLE_RATE
+      for (let i = 0; i < length; i++) {
+        samples[i] += Math.sin(step * i) / harmonic
+      }
+    }
+
+    return samples
+  }
+
+  function mix(a: Float32Array, b: Float32Array): Float32Array {
+    return a.map((sample, i) => sample + b[i])
+  }
+
+  test('cancels a bright voice whose period is not a whole number of samples', () => {
+    /* A3 lasts 200.45 samples at 44.1 kHz: skipping the interpolation and
+     * delaying a whole 200 leaves its upper harmonics standing. */
+    const voice = brightVoice(A3)
+    const output = new Float32Array(FRAME)
+
+    expect(cancelHarmonics(voice, A3, SAMPLE_RATE, output)).toBe(true)
+
+    const levelDb = relativeEnergyDb(
+      rootMeanSquare(output),
+      rootMeanSquare(voice.subarray(HISTORY - FRAME)),
+    )
+    expect(levelDb).toBeLessThan(-40)
+  })
+
+  test('lets the second singer through, so the detector hears them', () => {
+    /* The duet that read A3 alone in the Voice Tuner: both voices bright, and
+     * the low one's overtones hiding the high one. */
+    const output = new Float32Array(FRAME)
+    cancelHarmonics(
+      mix(brightVoice(A3), brightVoice(C5)),
+      A3,
+      SAMPLE_RATE,
+      output,
+    )
+
+    const [pitch, clarity] = PitchDetector.forFloat32Array(FRAME).findPitch(
+      output,
+      SAMPLE_RATE,
+    )
+    const cents = 1200 * Math.log2(pitch / C5)
+    expect(Math.abs(cents)).toBeLessThan(10)
+    expect(clarity).toBeGreaterThan(0.9)
+  })
+
+  test('leaves the output alone when the history is shorter than one period', () => {
+    /* 100 samples of history behind the frame, half of A3's period */
+    const output = new Float32Array(FRAME).fill(0.25)
+
+    expect(
+      cancelHarmonics(brightVoice(A3, FRAME + 100), A3, SAMPLE_RATE, output),
+    ).toBe(false)
+    expect(output.every((sample) => sample === 0.25)).toBe(true)
   })
 })
 

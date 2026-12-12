@@ -9,6 +9,8 @@ The app has two unrelated ways to hear more than one note in a single microphone
 
 On 2026-12-12 the Two singers split was made adaptive: it now moves to halfway between the two voices it hears (commit `ac375136`). The Voice Tuner's readout was also made to fit a phone in landscape (commit `d548641f`).
 
+The first test with two real singers showed Two singers finding only the lower voice: the lower voice's overtones hid the upper one from the high band. Each band now cancels the other voice out of itself when it can't read its own frame (see [Harmonic Cancellation](#harmonic-cancellation)). Measured through a speaker and the MacBook mic, A3 + C5 and G3 + E4 now show both voices; before, they showed one and none.
+
 Later that day the Tone Detector was split into a **Voices** and an **Instruments** tab (commit `f25e2658`), and the Voices tab got a hybrid of both methods (commit `4841b80b`, see [The Hybrid on the Voices Tab](#the-hybrid-on-the-voices-tab)). Measured with oscillators, the hybrid separates a pure-tone octave but not a bright one: the band split's high lane keeps finding the lower voice. Nobody has tried it with real voices yet.
 
 Unless marked as measured, the numbers below are calculations, not measurements.
@@ -42,6 +44,45 @@ The crossover used to be fixed at the middle of the selected range (`restCrossov
 The 3-semitone minimum matters. A solo voice sitting on the split passes both bands' slack, so both lanes read it. Following that "pair" would park the split on the solo voice.
 
 **Not yet verified with real voices.** Only the unit tests (39 in `duetBandSplit.test.ts`, each checked by deliberately breaking the rule it guards) and the type checker have seen it.
+
+### Harmonic cancellation
+
+Code: `cancelHarmonics` in `src/utils/duetBandSplit.ts` (pure, unit-tested) and `rescueByCancelling` in `src/composables/useDuetPitchDetection.ts`.
+
+**The problem, found with a real second singer.** In the Voice Tuner, two people singing showed only the lower voice. Played from a phone, `duet-A3+C5.wav` did the same: A3 in the low lane, nothing in the high lane. The test tones are formant-shaped sung "ah" vowels, made for this test and kept outside the repo. The cause is the one [Why bright octaves still fail](#why-bright-octaves-still-fail) found with a sawtooth: the high band keeps the lower voice's overtones, and a sung vowel's strongest overtones are its formants (~700–1200 Hz), well above the split. So the high band's pitchy reads the lower voice, or the pair's common subharmonic (F1, A2, C2 were seen), and `isPitchInBand` drops it. Real voices behave like the sawtooth row, not the sine row.
+
+A second failure turned up in the other band. With G3 + E4 the upper voice leaks into the low band, and the low detector locked onto the pair's common subharmonic, **C2 at clarity 1.00** (G3 : E4 is 3 : 5, so the shared period is G3 / 3). C2 is below the range, so the low lane showed nothing either.
+
+**The fix: de Cheveigné's harmonic cancellation.** Subtract the band delayed by one period of the other voice, `y[n] = x[n] − x[n − T]`. That comb filter has a zero at every multiple of `1/T`, so the other voice's whole harmonic series cancels at once, and a voice at an unrelated pitch passes (gain `2·|sin(π·f·T)|`). The delay is rarely a whole number of samples, so it is interpolated linearly. Cubic interpolation measured the same.
+
+- Each band keeps 4096 samples: the 2048-sample analysis window plus one period of history to reach back into. The window and so the latency are unchanged.
+- **Rescue only.** A band's own frame is read first, as before. Cancellation runs only when that frame gives nothing usable, so every case that already worked takes the same path as before.
+- The **low band** is rescued first, with the high band's pitch: this frame's if it lies in the high band, even below the clarity threshold, otherwise the high lane's last pitch. The **high band** is then rescued with the low lane's pitch.
+- Cancelling only removes sound. What's left must still pass every check (clarity, range, band, silence floor), so it can't invent a voice. The rescued frame's RMS goes to the high-lane gate, which then compares only the energy the other voice can't explain.
+
+**Measured live** on 2026-12-12: WAVs played from the MacBook speakers into the MacBook microphone, `/voice-tuner` with Two singers on, 6 readings 1 s apart per file.
+
+| File                | Before           | After                 |
+| ------------------- | ---------------- | --------------------- |
+| A3 + C5             | A3 only (6 of 6) | ✅ A3 and C5 (6 of 6) |
+| G3 + E4             | nothing (6 of 6) | ✅ G3 and E4 (6 of 6) |
+| C3 + G4             | C3 only          | C3 only               |
+| Solo C3, E3, G3, A3 | not run          | ✅ low lane only      |
+| Solo E4, G4, C5     | not run          | ✅ high lane only     |
+| Solo C4             | not run          | C4 in both lanes      |
+
+- **C3 + G4 still fails.** G4 sits within 2¢ of C3's 3rd harmonic, so it cancels along with C3. Offline, with the same file and no room, it came through in about half the frames. Through the speaker and room it came through in none.
+- **Solo C4 in both lanes** is the known edge case: C4 is the resting split, and a voice on the split passes both bands' slack. Both lanes read it from their own frames; cancellation is not involved.
+- **Played from an Android phone**, `C3 + G4` showed nothing at all: a phone speaker barely reproduces 131 Hz, so the low band had no C3 to read. Test low voices through a speaker that plays them.
+
+**Testing with one singer.** Play a recorded second voice while you sing the other one, or play a mix of both voices.
+
+- Use a voice-like tone, not a sine: a sine has no overtones, so it never shows the problem above. The test files were additive "ah" vowels: a 1/k harmonic series shaped by three formants, about 5.5 Hz vibrato at ±25¢ after 0.6 s, and a slow random drift. Synthesizing these needs a strong fundamental. Otherwise an A4 "ah", whose 2nd harmonic (880 Hz) sits on F1 (~850 Hz), reads an octave high.
+- Check every file with pitchy before using it. A wrong test tone looks exactly like a detector bug.
+- `afplay -t 8 <file>` plays a file from the Mac for at most 8 s. Reading the page text once a second with Playwright gives the table above with nobody in the room.
+- To see why a lane is empty, temporarily write each band's raw `findPitch` result, clarity and RMS to `window` and read it with Playwright. That showed the C2 lock in the low band. Remove it afterwards.
+
+Offline, through a copy of the filter chain and pitchy, a steady sawtooth twelfth (C3 + G4) and a sawtooth octave still fail. A sine octave still works through the unprocessed frame. Steady oscillators have no vibrato to tell two voices on a whole-number ratio apart.
 
 ### Why "about an octave apart"
 
@@ -127,21 +168,21 @@ No case gained a false note.
 
 A probe on the high lane showed the cause. With sawtooth C3 + G4, the high band's pitchy reading was **131 Hz (C3) at clarity 1.00 in every frame**, then dropped by `isPitchInBand` as being below the split. The filters remove the lower voice's fundamental from the high band but not its partials, and its odd partials (G4, E5, …) keep the high band periodic at the lower voice's period. Autocorrelation finds that period. The lane reads the upper voice only when it dominates the band, as a sine does (262 Hz at clarity 0.97, every frame).
 
-This is the band split's version of the spectrum's whole-number-ratio limit. It also applies to Two singers itself whenever the lower voice is bright, so the "✅ the case it was built for" row below holds only when the upper voice dominates the high band. Real voices lose partial strength faster above their formants than a sawtooth does, so they should land between the sine and sawtooth rows. That is unmeasured.
+This is the band split's version of the spectrum's whole-number-ratio limit. It also applied to Two singers itself whenever the lower voice was bright. Sung vowels turned out to behave like the sawtooth, not the sine: their formants keep the overtones strong. Two singers now cancels the lower voice out of the high band, which separates intervals that aren't whole-number ratios (see [Harmonic cancellation](#harmonic-cancellation)). An octave or twelfth cancels along with the lower voice, so this limit still holds for those.
 
 ---
 
 ## The Two Approaches Side by Side
 
-| Interval / case                        | Two singers (band split)                      | Tone Detector (spectrum)               | Voices tab (hybrid)                       |
-| -------------------------------------- | --------------------------------------------- | -------------------------------------- | ----------------------------------------- |
-| Octave, voices either side of C4       | ✅ the case it was built for                  | ❌ whole-number ratio                  | ✅ pure tones; ❌ bright tones (measured) |
-| Twelfth (3:1)                          | ✅                                            | ❌ whole-number ratio                  | ❌ sawtooth (measured)                    |
-| Fifth, e.g. C4 + G4                    | ⚠️ better with the adaptive split; unverified | ✅ above G3                            | ✅ as the spectrum                        |
-| Fourth, both below the split (C3 + F3) | ❌ both in one band                           | ✅ on paper; unverified                | ✅ as the spectrum                        |
-| Semitone low in the range              | ❌                                            | ❌ below G4 (Voices), G3 (Instruments) | ❌ below G4                               |
-| The same note                          | ❌                                            | ❌                                     | ❌                                        |
-| Analysis window                        | 2048 samples (~46 ms at 44.1 kHz)             | 4096 or 8192 samples (~85 / ~170 ms)   | 4096 spectrum + 2048 per lane             |
+| Interval / case                        | Two singers (band split)                   | Tone Detector (spectrum)               | Voices tab (hybrid)                       |
+| -------------------------------------- | ------------------------------------------ | -------------------------------------- | ----------------------------------------- |
+| Octave, voices either side of C4       | ✅ pure tones; ❌ bright tones (measured)  | ❌ whole-number ratio                  | ✅ pure tones; ❌ bright tones (measured) |
+| Twelfth (3:1)                          | ❌ C3 + G4 sung vowels (measured)          | ❌ whole-number ratio                  | ❌ sawtooth (measured)                    |
+| Fifth or sixth across the split        | ✅ A3 + C5, G3 + E4 sung vowels (measured) | ✅ above G3                            | ✅ as the spectrum                        |
+| Fourth, both below the split (C3 + F3) | ❌ both in one band                        | ✅ on paper; unverified                | ✅ as the spectrum                        |
+| Semitone low in the range              | ❌                                         | ❌ below G4 (Voices), G3 (Instruments) | ❌ below G4                               |
+| The same note                          | ❌                                         | ❌                                     | ❌                                        |
+| Analysis window                        | 2048 samples (~46 ms at 44.1 kHz)          | 4096 or 8192 samples (~85 / ~170 ms)   | 4096 spectrum + 2048 per lane             |
 
 ---
 
@@ -165,6 +206,7 @@ Most pitch libraries follow one note at a time. The project only allows the lice
 ### Tried
 
 - **A spectrum and band-split hybrid** (old idea 2) and **seeding the split from the spectrum** (old idea 3): built into the Tone Detector's Voices tab, the other way round from the original idea. The spectrum leads and the band split fills its octave gap. See [The Hybrid on the Voices Tab](#the-hybrid-on-the-voices-tab). It works for pure tones and partly for a sawtooth octave.
+- **Harmonic cancellation in Two singers**: each band cancels the other voice when its own frame fails. Fixed A3 + C5 and G3 + E4 with sung-vowel test tones. See [Harmonic cancellation](#harmonic-cancellation).
 
 ### Not yet tried
 
@@ -173,10 +215,12 @@ Most pitch libraries follow one note at a time. The project only allows the lice
 3. **Feed Two singers from the spectrum.** The reverse direction: give `useDuetPitchDetection` the spectrum's tones, both to seed its split and to fill a lane when both voices sit in one band (C3 + F3). Needs the spectrum analyser in that composable's graph, which three features share.
 4. **Basic Pitch for recordings.** Run it on a finished take in the Song Analyser, where a second of delay doesn't matter.
 5. **Loosen the help copy** in all 17 locales once real-voice tests show how close the adaptive split can go.
+6. **Harmonic cancellation in the Voices tab's band split** (`bandSplitLanes.ts`). It has the same high-band problem. The hybrid only asks it for whole-number ratios, though, which cancellation can't separate, so expect little gain there.
+7. **Retest Two singers with two real voices** after harmonic cancellation, especially a twelfth: real vibrato may separate what the steady test tones and room could not.
 
 ## Files
 
-- `src/utils/duetBandSplit.ts`: band-split tunables, harmonic gate, `restCrossoverMidi`, `stepCrossover`
+- `src/utils/duetBandSplit.ts`: band-split tunables, harmonic gate, `cancelHarmonics`, `restCrossoverMidi`, `stepCrossover`
 - `src/composables/useDuetPitchDetection.ts`: Web Audio graph and per-frame loop for Two singers
 - `src/components/tone-detector/toneDetection.ts`: spectrum peaks to tones (`detectFundamentals` is the single entry point)
 - `src/components/tone-detector/toneDetectorProfiles.ts`: each tab's FFT size, tone limit, release and band-split switch

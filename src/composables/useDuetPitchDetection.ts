@@ -14,6 +14,7 @@ import { PitchDetector } from 'pitchy'
 import {
   BAND_FILTER_STAGES,
   BAND_SILENCE_RMS,
+  cancelHarmonics,
   isPitchInBand,
   restCrossoverMidi,
   rootMeanSquare,
@@ -50,9 +51,16 @@ const ONSET_DEBOUNCE_MS = 40
  * sounds a note, so its own tone isn't read back as a sung pitch. */
 const DEAF_PERIOD_MS = 1000
 
-/* Mirrors usePitchDetection.ts — ~23 ms window at 44.1 kHz. Unchanged from the
+/* Mirrors usePitchDetection.ts — ~46 ms window at 44.1 kHz. Unchanged from the
  * single-voice path, so latency is identical. */
 const FFT_SIZE = 2048
+
+/* Samples each band keeps: its analysis window plus the history behind it
+ * that cancelHarmonics reaches into, one period of the other voice. Twice the
+ * window covers any pitch down to ~22 Hz at 44.1 kHz, far below
+ * MIN_FREQUENCY. A power of two, since it is an AnalyserNode fftSize. The
+ * window itself stays FFT_SIZE, so latency doesn't change. */
+const BAND_HISTORY_SIZE = FFT_SIZE * 2
 
 /* Semitones — retune the filters only once the split has moved this far (5¢)
  * since the last retune. Below that the filters' response barely changes, and
@@ -85,7 +93,7 @@ export type DuetLaneDetection = {
   noteInfo: NoteInfo | null
   frequency: number | null
   clarity: number
-  /* readLane only ever yields a noteInfo once the clarity threshold, band
+  /* trackLane only ever yields a noteInfo once the clarity threshold, band
    * membership, range bounds and onset debounce have all passed — so a lane
    * with a note is by definition a clean one. */
   isClean: boolean
@@ -113,7 +121,12 @@ type DuetPitchDetectionOptions = {
 type LaneTracker = {
   analyser: AnalyserNode
   detector: PitchDetector<Float32Array<ArrayBuffer>>
+  /* Everything the analyser holds: frame plus the history behind it */
   buffer: Float32Array<ArrayBuffer>
+  /* The newest FFT_SIZE samples of buffer, the window the detector reads */
+  frame: Float32Array<ArrayBuffer>
+  /* The frame with the other voice cancelled out — see rescueByCancelling */
+  cancelled: Float32Array<ArrayBuffer>
   filters: BiquadFilterNode[]
   smoothedFrequency: number | null
   previousMidi: number | undefined
@@ -129,6 +142,18 @@ type LaneReading = {
   noteInfo: NoteInfo | null
   clarity: number
   rms: number
+  /* This frame's unsmoothed pitch, once it has passed every check — what the
+   * other band cancels. Smoothing lags a vibrato, and the cancellation is only
+   * as deep as the period is exact. */
+  pitch: number | null
+}
+
+/* One frame's detector output, before any per-lane state is touched */
+type FrameMeasurement = {
+  pitch: number
+  clarity: number
+  rms: number
+  isUsable: boolean
 }
 
 export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
@@ -154,6 +179,8 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
   /* Where the filters were last tuned to — see CROSSOVER_RETUNE_SEMITONES */
   let tunedCrossoverMidi = crossover.midi
   let previousTickTimestamp: number | null = null
+  /* The high lane's pitch last frame, after the gate — see highVoiceToCancel */
+  let previousHighPitch: number | null = null
 
   /*
    * Hard bounds from the selected voice range, a little wider than the keys.
@@ -228,12 +255,15 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     source: AudioNode,
   ): LaneTracker {
     const analyser = context.createAnalyser()
-    analyser.fftSize = FFT_SIZE
+    analyser.fftSize = BAND_HISTORY_SIZE
+    const buffer = new Float32Array(BAND_HISTORY_SIZE)
 
     return {
       analyser,
       detector: PitchDetector.forFloat32Array(FFT_SIZE),
-      buffer: new Float32Array(FFT_SIZE),
+      buffer,
+      frame: buffer.subarray(BAND_HISTORY_SIZE - FFT_SIZE),
+      cancelled: new Float32Array(FFT_SIZE),
       filters: buildFilterChain(context, type, source, analyser),
       smoothedFrequency: null,
       previousMidi: undefined,
@@ -243,23 +273,19 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     }
   }
 
-  /* One frame for one band: the same smoothing, onset debounce and note
-   * hysteresis usePitchDetection applies, plus the band's RMS so the high-lane
-   * gate can compare loudness. */
-  function readLane(
+  /* The detector's reading of one frame and whether it can be a voice in this
+   * band. Stateless, so a band can try a second frame and keep either. */
+  function measureFrame(
+    frame: Float32Array<ArrayBuffer>,
     tracker: LaneTracker,
     band: 'low' | 'high',
     sampleRate: number,
-  ): LaneReading {
-    tracker.analyser.getFloatTimeDomainData(tracker.buffer)
-    const rms = rootMeanSquare(tracker.buffer)
-    const [pitch, detectedClarity] = tracker.detector.findPitch(
-      tracker.buffer,
-      sampleRate,
-    )
+  ): FrameMeasurement {
+    const rms = rootMeanSquare(frame)
+    const [pitch, clarity] = tracker.detector.findPitch(frame, sampleRate)
 
     const isUsable =
-      detectedClarity >= clarityThreshold.value &&
+      clarity >= clarityThreshold.value &&
       pitch >= MIN_FREQUENCY &&
       pitch <= MAX_FREQUENCY &&
       /* Nothing but room tone in this band. */
@@ -272,13 +298,101 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
        * see isPitchInBand. Without this a solo singer draws two lines. */
       isPitchInBand(pitch, crossoverHz, band)
 
+    return { pitch, clarity, rms, isUsable }
+  }
+
+  /* The band's newest window, read as it is */
+  function sampleBand(
+    tracker: LaneTracker,
+    band: 'low' | 'high',
+    sampleRate: number,
+  ): FrameMeasurement {
+    tracker.analyser.getFloatTimeDomainData(tracker.buffer)
+
+    return measureFrame(tracker.frame, tracker, band, sampleRate)
+  }
+
+  /*
+   * A band whose own frame gave nothing usable, read again with the other
+   * voice cancelled out of it (see cancelHarmonics). The other voice's
+   * overtones are what spoil it: a bright low voice keeps the high band
+   * periodic at the low voice's period, and a high voice near the split leaks
+   * into the low band until the detector locks onto the pair's common
+   * subharmonic (G3 + E4 read as C2).
+   *
+   * Only a rescue: a frame that reads cleanly today is kept as it is, so
+   * nothing that already worked takes a new path. Cancelling only removes
+   * sound, so what is left must still pass every check in measureFrame. When
+   * it doesn't, as in an octave where the second voice cancels with the
+   * first, the band stays as it was.
+   *
+   * Its rms goes on to the high-lane gate too, which then compares the energy
+   * the other voice can't explain, not that voice's own overtones.
+   */
+  function rescueByCancelling(
+    tracker: LaneTracker,
+    band: 'low' | 'high',
+    sampleRate: number,
+    measured: FrameMeasurement,
+    otherVoiceHz: number | null,
+  ): FrameMeasurement {
+    if (measured.isUsable || otherVoiceHz === null) return measured
+    if (
+      !cancelHarmonics(
+        tracker.buffer,
+        otherVoiceHz,
+        sampleRate,
+        tracker.cancelled,
+      )
+    ) {
+      return measured
+    }
+
+    const cancelled = measureFrame(tracker.cancelled, tracker, band, sampleRate)
+
+    return cancelled.isUsable ? cancelled : measured
+  }
+
+  /*
+   * The high voice to cancel out of the low band. This frame's high-band
+   * pitch when it lies in the high band, even below the clarity threshold:
+   * the low voice's overtones are often what keeps it there, and it is only
+   * used to choose what to cancel. Otherwise the high lane's last pitch, so a
+   * duet that has locked in stays locked through a frame the high band
+   * misreads.
+   */
+  function highVoiceToCancel(highFrame: FrameMeasurement): number | null {
+    const isHighVoice =
+      highFrame.rms >= BAND_SILENCE_RMS &&
+      highFrame.pitch >= rangeMinHz.value &&
+      highFrame.pitch <= rangeMaxHz.value &&
+      isPitchInBand(highFrame.pitch, crossoverHz, 'high')
+
+    return isHighVoice ? highFrame.pitch : previousHighPitch
+  }
+
+  /* One frame for one band: the same smoothing, onset debounce and note
+   * hysteresis usePitchDetection applies, plus the band's RMS so the high-lane
+   * gate can compare loudness. */
+  function trackLane(
+    tracker: LaneTracker,
+    measured: FrameMeasurement,
+  ): LaneReading {
+    const { pitch, clarity: detectedClarity, rms, isUsable } = measured
+
     if (!isUsable) {
       tracker.cleanSinceTimestamp = null
       tracker.smoothedFrequency = null
       tracker.jumpGate?.reset()
       tracker.heldReading = null
 
-      return { frequency: null, noteInfo: null, clarity: detectedClarity, rms }
+      return {
+        frequency: null,
+        noteInfo: null,
+        clarity: detectedClarity,
+        rms,
+        pitch: null,
+      }
     }
 
     const now = performance.now()
@@ -293,6 +407,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
         noteInfo: tracker.heldReading?.noteInfo ?? null,
         clarity: detectedClarity,
         rms,
+        pitch,
       }
     }
 
@@ -306,7 +421,13 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     }
 
     if (now - tracker.cleanSinceTimestamp < ONSET_DEBOUNCE_MS) {
-      return { frequency: null, noteInfo: null, clarity: detectedClarity, rms }
+      return {
+        frequency: null,
+        noteInfo: null,
+        clarity: detectedClarity,
+        rms,
+        pitch,
+      }
     }
 
     const reported = tracker.smoothedFrequency
@@ -317,14 +438,32 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
       noteInfo,
     }
 
-    return { ...tracker.heldReading, clarity: detectedClarity, rms }
+    return { ...tracker.heldReading, clarity: detectedClarity, rms, pitch }
   }
 
   function tick(sampleRate: number) {
     if (!lowTracker || !highTracker) return
 
-    const low = readLane(lowTracker, 'low', sampleRate)
-    const high = readLane(highTracker, 'high', sampleRate)
+    /* Both bands are read first, because each can need the other's voice to
+     * cancel. The low band goes first with a rescue, since the high band can
+     * offer a pitch on its own; the high band then cancels the low lane's. */
+    const lowFrame = sampleBand(lowTracker, 'low', sampleRate)
+    const highFrame = sampleBand(highTracker, 'high', sampleRate)
+
+    const low = trackLane(
+      lowTracker,
+      rescueByCancelling(
+        lowTracker,
+        'low',
+        sampleRate,
+        lowFrame,
+        highVoiceToCancel(highFrame),
+      ),
+    )
+    const high = trackLane(
+      highTracker,
+      rescueByCancelling(highTracker, 'high', sampleRate, highFrame, low.pitch),
+    )
 
     lowReading.value = low
     highReading.value = shouldShowHighLane({
@@ -339,7 +478,10 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
           noteInfo: null,
           clarity: high.clarity,
           rms: high.rms,
+          pitch: null,
         }
+
+    previousHighPitch = highReading.value.pitch
 
     /* After the high-lane gate, so a solo singer's harmonic never pulls the
      * split toward it */
@@ -422,6 +564,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
 
     lowTracker = null
     highTracker = null
+    previousHighPitch = null
     lowReading.value = null
     highReading.value = null
   }

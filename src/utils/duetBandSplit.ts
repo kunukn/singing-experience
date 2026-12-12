@@ -18,6 +18,10 @@ import { frequencyToMidi } from '@/utils/noteUtils'
  * a harmonic is only suppressed when the high band is also much quieter than
  * the low one. A second singer contributes real energy; a harmonic does not.
  *
+ * The same overtones hide the second singer altogether when the low voice is
+ * bright, as a sung vowel is: see cancelHarmonics, which takes them out of the
+ * high band before it is read.
+ *
  * What this can and can't separate, measured and estimated, next to the Tone
  * Detector's approach: docs/research/two-voice-detection-2026-12-12.md
  */
@@ -154,6 +158,62 @@ export function stepCrossover(
     midi: current.midi + (target - current.midi) * glide,
     msSinceDuet,
   }
+}
+
+/*
+ * Removes every harmonic of one voice from a frame and leaves whatever else is
+ * sounding: one singer taken out of the band the other singer is read in.
+ *
+ * Mostly the high band needs it: the crossover filters remove the low voice's
+ * fundamental from the high band, but not its overtones. A sung "ah" puts most
+ * of its energy into those overtones (its formants sit around 700–1200 Hz),
+ * so the high band stays periodic at the LOW voice's period. pitchy then reads
+ * the low voice, or the two voices' common subharmonic, never the high one,
+ * and isPitchInBand rightly drops it. Measured with a real second singer and
+ * with formant-shaped test tones: A3 + C5 read A3 in the low lane and nothing
+ * in the high lane, frame after frame. The low band can need it the other way
+ * round: a high voice close to the split leaks into it, and the detector
+ * locks onto the pair's common subharmonic (G3 + E4 read as C2).
+ *
+ * The fix is de Cheveigné's harmonic cancellation: subtract the signal
+ * delayed by one period of the voice to remove, y[n] = x[n] − x[n − T]. That
+ * comb filter has a zero at every multiple of 1/T, so that voice's whole
+ * harmonic series cancels at once, while a second voice at an unrelated pitch
+ * passes (gain 2·|sin(π·f·T)|, up to +6 dB). The period is rarely a whole
+ * number of samples, so the delayed sample is interpolated linearly; cubic
+ * interpolation measured no better on voices.
+ *
+ * What it can't do: a second voice on an exact multiple of the first (an
+ * octave, a twelfth) cancels with it. Real singers escape that partly, since
+ * each has their own vibrato; steady oscillators don't. So the caller only
+ * cancels when the unprocessed frame gives nothing usable.
+ *
+ * `output` is filled from the newest end of `source`: source must hold at
+ * least one period more history than output is long. Returns false, leaving
+ * output untouched, when it doesn't. Allocation-free, since this runs on every
+ * animation frame.
+ */
+export function cancelHarmonics(
+  source: Float32Array,
+  fundamentalHz: number,
+  sampleRate: number,
+  output: Float32Array,
+): boolean {
+  const periodSamples = sampleRate / fundamentalHz
+  const offset = source.length - output.length
+  if (!(periodSamples > 0) || offset - periodSamples < 0) return false
+
+  for (let i = 0; i < output.length; i++) {
+    const delayed = offset + i - periodSamples
+    const index = Math.floor(delayed)
+    const fraction = delayed - index
+    const delayedSample =
+      source[index] + fraction * (source[index + 1] - source[index])
+
+    output[i] = source[offset + i] - delayedSample
+  }
+
+  return true
 }
 
 /* Loudness of one time-domain frame. */
