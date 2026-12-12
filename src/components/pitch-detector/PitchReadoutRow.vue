@@ -15,12 +15,16 @@ type Props = {
   /* A single voice a step smaller too, for a screen too short for the full
    * size. A side-by-side duet is always compact. */
   isCompact?: boolean
+  /* Cents bar height for a single voice, passed on to PitchReadout. A duet
+   * keeps the default sizes. */
+  singleBarHeight?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   isStacked: false,
   isFramed: false,
   isCompact: false,
+  singleBarHeight: undefined,
 })
 
 /* Both lanes in one sample, so a duet's two readouts change together */
@@ -63,6 +67,7 @@ const orderedLanes = computed(() =>
       :isVisible="isVisible"
       :laneId="isDuet ? lane.laneId : undefined"
       :isCompact="isCompact || (isDuet && !isStacked)"
+      :barHeight="isDuet ? undefined : singleBarHeight"
       :class="
         isFramed &&
         isDuet &&

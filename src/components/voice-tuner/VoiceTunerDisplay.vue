@@ -30,6 +30,13 @@ const { t } = useI18n()
  * pitch detector. */
 const isShortViewport = useMediaQuery('(max-height: 599px)')
 
+/* One voice has the lower part of the page to itself, so the cents bar grows
+ * with the screen like the Instrument Tuner's: 30svh is ~225px on an iPhone 16
+ * in portrait and ~100px in landscape. The 15rem cap matches the tuner's
+ * max-h-60; the 4rem floor is the compact bar's size. svh leaves room for
+ * Safari's toolbar. */
+const SINGLE_VOICE_BAR_HEIGHT = 'h-[clamp(4rem,30svh,15rem)]'
+
 const isMicDenied = computed(() => props.micPermission === 'denied')
 
 const isReadoutVisible = computed(
@@ -83,6 +90,7 @@ const hint = computed(() =>
         :isStacked="!isShortViewport"
         isFramed
         :isCompact="isShortViewport"
+        :singleBarHeight="SINGLE_VOICE_BAR_HEIGHT"
       />
       <p
         v-if="!isReadoutVisible"

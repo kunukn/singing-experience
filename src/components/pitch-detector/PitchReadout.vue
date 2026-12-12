@@ -14,11 +14,15 @@ type Props = {
   laneId?: PitchLaneId
   /* Duet fits two of these where one used to sit, so everything shrinks a step. */
   isCompact?: boolean
+  /* Tailwind height classes for the cents bar, overriding the sizes below,
+   * for a page with room to spare under the readout. */
+  barHeight?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   laneId: undefined,
   isCompact: false,
+  barHeight: undefined,
 })
 
 const { t } = useI18n()
@@ -38,11 +42,13 @@ const LANE_HEADING_KEY: Record<PitchLaneId, string> = {
 /* The compact bar grows on a wide screen only if it is tall too, and shrinks
  * on a short one: a phone in landscape is wide enough for sm but has no
  * height to spare (600px matches the Voice Tuner's short-screen query). */
-const centsBarHeight = computed(() =>
-  props.isCompact
+const centsBarHeight = computed(() => {
+  if (props.barHeight) return props.barHeight
+
+  return props.isCompact
     ? 'h-20 [@media(max-height:599px)]:h-16 sm:[@media(min-height:600px)]:h-28'
-    : 'h-30 sm:h-40',
-)
+    : 'h-30 sm:h-40'
+})
 
 /* The spelled-out "Sharp ♯" / "♭ Flat" set the bar column's width, which two
  * readouts cannot afford on a phone — the bare accidental says the same thing
