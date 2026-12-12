@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import PitchReadoutRow from '@/components/pitch-detector/PitchReadoutRow.vue'
 import type { PitchLaneDetection } from '@/components/pitch-detector/pitchLanes'
+import { useMediaQuery } from '@vueuse/core'
 import { programControls } from '@/constants/programControls'
 
 /*
@@ -23,6 +24,11 @@ const isDuetEnabled = defineModel<boolean>('isDuetEnabled', { required: true })
 
 const { t } = useI18n()
 
+/* Two stacked readouts don't fit under the header on a short screen (a phone
+ * in landscape), so there the duet sits side by side, a step smaller, as on
+ * the pitch detector. */
+const isShortViewport = useMediaQuery('(max-height: 599px)')
+
 const isMicDenied = computed(() => props.micPermission === 'denied')
 
 const isReadoutVisible = computed(
@@ -41,7 +47,8 @@ const hint = computed(() =>
 
 <template>
   <div
-    class="flex flex-1 flex-col items-center gap-8"
+    class="flex flex-1 flex-col items-center"
+    :class="isShortViewport ? 'gap-4' : 'gap-8'"
     data-testid="voice-tuner"
   >
     <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
@@ -59,13 +66,17 @@ const hint = computed(() =>
 
     <!-- The hint and the readouts share one cell, and the readouts hide with
          `invisible`, so turning "See my voice" on moves nothing -->
-    <div class="grid w-full max-w-md place-items-center">
+    <div
+      class="grid w-full place-items-center"
+      :class="isShortViewport ? 'max-w-2xl' : 'max-w-md'"
+    >
       <PitchReadoutRow
         class="[grid-area:1/1]"
         :class="isReadoutVisible ? 'visible' : 'invisible'"
         :laneDetections="laneDetections"
         :isVisible="isReadoutVisible"
-        isStacked
+        :isStacked="!isShortViewport"
+        :isFramed="isShortViewport"
       />
       <p
         v-if="!isReadoutVisible"

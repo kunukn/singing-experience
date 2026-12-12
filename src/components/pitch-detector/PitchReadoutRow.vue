@@ -9,9 +9,15 @@ type Props = {
   /* Duet voices one above the other at full size, high voice on top, for a
    * screen with nothing else on it. Off: side by side, each a step smaller. */
   isStacked?: boolean
+  /* A thin frame round each duet readout, so a side-by-side pair reads as two
+   * voices rather than one long row of numbers. Ignored for a single voice. */
+  isFramed?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), { isStacked: false })
+const props = withDefaults(defineProps<Props>(), {
+  isStacked: false,
+  isFramed: false,
+})
 
 /* Duet shows two readouts, so each says whose voice it is */
 const isDuet = computed(() => props.laneDetections.length > 1)
@@ -42,6 +48,11 @@ const orderedLanes = computed(() =>
       :isVisible="isVisible"
       :laneId="isDuet ? lane.laneId : undefined"
       :isCompact="isDuet && !isStacked"
+      :class="
+        isFramed &&
+        isDuet &&
+        'rounded-lg border border-(--p-content-border-color) p-1 sm:px-3 sm:py-2'
+      "
     />
   </div>
 </template>
