@@ -1,3 +1,5 @@
+import { estimateNoiseFloorDb } from '@/utils/partialDrift'
+
 /*
  * Multi-tone detection DSP: turn an FFT magnitude spectrum into a set of
  * fundamentals. Pure functions over plain arrays, kept separate from the Web
@@ -225,33 +227,6 @@ export function findPeaks(
   peaks.sort((a, b) => b.magnitude - a.magnitude)
 
   return peaks
-}
-
-/*
- * The level most of the spectrum sits at — room tone, breath, preamp hiss.
- *
- * Median rather than mean: a handful of loud tonal peaks would drag a mean
- * upward, while the median describes the bulk of the bins, which is exactly the
- * floor a lone peak has to stand out from.
- */
-export function estimateNoiseFloorDb(
-  spectrum: Float32Array,
-  sampleRate: number,
-  fftSize: number,
-): number {
-  const binWidth = sampleRate / fftSize
-  const minBin = Math.max(2, Math.ceil(MIN_FREQUENCY / binWidth))
-  const maxBin = Math.min(
-    Math.floor(MAX_FREQUENCY / binWidth),
-    spectrum.length - 2,
-  )
-  if (maxBin <= minBin) return -Infinity
-
-  const levels = Array.from(spectrum.slice(minBin, maxBin + 1)).sort(
-    (a, b) => a - b,
-  )
-
-  return levels[Math.floor(levels.length / 2)]
 }
 
 /* dB is a log amplitude ratio; summing series support needs linear amplitude. */

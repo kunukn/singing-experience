@@ -1,5 +1,5 @@
 import { isHarmonicOf } from '@/utils/duetBandSplit'
-import type { SeriesReading } from './partialDrift'
+import type { SeriesReading } from '@/utils/partialDrift'
 
 /*
  * Combine the spectrum's tones with the two ways of finding a voice the

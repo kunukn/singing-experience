@@ -174,7 +174,7 @@ This is the band split's version of the spectrum's whole-number-ratio limit. It 
 
 ### Partial drift
 
-Code: `src/components/tone-detector/partialDrift.ts` (pure, unit-tested), used by `mergeDuetTones`.
+Code: `src/utils/partialDrift.ts` (pure, unit-tested), used by `mergeDuetTones`.
 
 **Problem.** Tested with the sung-vowel test tones (see [Testing with one singer](#harmonic-cancellation)) through the MacBook speaker and mic, the Voices tab showed C3 alone for C3 + C4, A3 alone for A3 + A4, and C3 plus wrong notes for C3 + G4. The wrong notes (G5, D6, E6) are the upper voice's own partials. With vibrato they stray more than the sieve's 50¢ from the lower voice's multiples, so the sieve reports them as notes of their own. When the stray partial hopped between two notes, both stayed on screen through the 120 ms release, and a duet showed three cards.
 
@@ -275,7 +275,7 @@ Most pitch libraries follow one note at a time. The project only allows the lice
 - `src/components/tone-detector/toneDetection.ts`: spectrum peaks to tones (`detectFundamentals` is the single entry point)
 - `src/components/tone-detector/toneDetectorProfiles.ts`: each tab's FFT size, tone limit, release and band-split switch
 - `src/components/tone-detector/duetMerge.ts`: when the series voice or the band split may add a voice to the spectrum's tones
-- `src/components/tone-detector/partialDrift.ts`: the series voice, from the drift of the shared partials
+- `src/utils/partialDrift.ts`: the series voice, from the drift of the shared partials
 - `src/components/tone-detector/bandSplitLanes.ts`: the band split on the Tone Detector's own source, with the spectrum-seeded split
 - `/_debug/tone-detector`: oscillators through the real detector, with a voices/instruments switch; the source of the measurements above
 - `src/components/voice-tuner/`: the Voice Tuner page; `/_debug/voice-tuner` drives it with simulated singers

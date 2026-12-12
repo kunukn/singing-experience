@@ -3,7 +3,7 @@ import { frequencyToNote } from '@/utils/noteUtils'
 import { acquireMicStream, releaseMicStream } from '@/utils/microphoneStream'
 import { createBandSplitLanes } from './bandSplitLanes'
 import { mergeDuetTones } from './duetMerge'
-import { createSeriesVoiceTracker } from './partialDrift'
+import { createSeriesVoiceTracker } from '@/utils/partialDrift'
 import { detectFundamentals } from './toneDetection'
 import type { ToneDetectorProfile } from './toneDetectorProfiles'
 import {

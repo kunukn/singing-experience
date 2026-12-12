@@ -3,7 +3,7 @@ import type { NoteName } from '@/utils/noteUtils'
 import { frequencyToNote, noteToFrequency } from '@/utils/noteUtils'
 import { createBandSplitLanes } from './bandSplitLanes'
 import { mergeDuetTones } from './duetMerge'
-import { createSeriesVoiceTracker } from './partialDrift'
+import { createSeriesVoiceTracker } from '@/utils/partialDrift'
 import { detectFundamentals } from './toneDetection'
 import {
   TONE_DETECTOR_PROFILES,

@@ -1,5 +1,3 @@
-import { estimateNoiseFloorDb } from './toneDetection'
-
 /*
  * Finding a second voice hidden in the first one's harmonic series: the
  * octave (and twelfth, and double octave) the spectrum cannot hear.
@@ -59,6 +57,38 @@ export type SeriesDrift = {
 }
 
 type Partial = { harmonic: number; frequency: number }
+
+/* Hz — the band the noise floor is taken over: the Tone Detector's range, a
+ * quarter-tone below C2 to ~C7, where a voice's partials live. */
+const NOISE_FLOOR_MIN_HZ = 63.5
+const NOISE_FLOOR_MAX_HZ = 2100
+
+/*
+ * The level most of the spectrum sits at — room tone, breath, preamp hiss.
+ *
+ * Median rather than mean: a handful of loud tonal peaks would drag a mean
+ * upward, while the median describes the bulk of the bins, which is exactly the
+ * floor a lone peak has to stand out from.
+ */
+export function estimateNoiseFloorDb(
+  spectrum: Float32Array,
+  sampleRate: number,
+  fftSize: number,
+): number {
+  const binWidth = sampleRate / fftSize
+  const minBin = Math.max(2, Math.ceil(NOISE_FLOOR_MIN_HZ / binWidth))
+  const maxBin = Math.min(
+    Math.floor(NOISE_FLOOR_MAX_HZ / binWidth),
+    spectrum.length - 2,
+  )
+  if (maxBin <= minBin) return -Infinity
+
+  const levels = Array.from(spectrum.slice(minBin, maxBin + 1)).sort(
+    (a, b) => a - b,
+  )
+
+  return levels[Math.floor(levels.length / 2)]
+}
 
 /* The strongest local maximum within searchHz of targetHz, at sub-bin
  * precision (a parabola through its bin and its neighbours, as findPeaks). */
