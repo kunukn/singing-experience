@@ -1,0 +1,1 @@
+import{x as e}from"./noteUtils-B7r16w_W.js";import{t}from"./useTonePlayer-CufwnLIW.js";function n(n){let{playTone:r}=t();return function(t){n.value||r(e(t))}}export{n as t};

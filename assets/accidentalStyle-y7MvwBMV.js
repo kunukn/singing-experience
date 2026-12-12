@@ -1,0 +1,1 @@
+import{u as e}from"./dist-BSfKwpDG.js";import{c as t}from"./runtime-core.esm-bundler-DLrSNUNT.js";var n=new Set([`sharp`,`flat`]);function r(e){return n.has(e)}function i(n,i){let a=e(n,i);return r(a.value)||(a.value=i),t({get:()=>r(a.value)?a.value:i,set:e=>{a.value=e}})}var a=[{label:`C♯`,value:`sharp`},{label:`D♭`,value:`flat`}];export{i as n,a as t};

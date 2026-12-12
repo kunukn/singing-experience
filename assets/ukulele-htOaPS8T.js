@@ -1,0 +1,1 @@
+import{P as e,f as t,v as n}from"./runtime-core.esm-bundler-DLrSNUNT.js";import{n as r}from"./useApi--qCRhwkd-DkNOCaYf.js";var i={"data-page":`ukulele`},a=n({__name:`ukulele`,setup(n){return r().replace({path:`/tuner`,query:{tab:`ukulele`}}),(n,r)=>(e(),t(`div`,i))}});export{a as default};

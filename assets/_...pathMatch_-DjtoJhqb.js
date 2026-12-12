@@ -1,0 +1,1 @@
+import{P as e,St as t,f as n,nt as r,v as i}from"./runtime-core.esm-bundler-DLrSNUNT.js";import{n as a}from"./vue-i18n-BRL1FlAX.js";var o={class:`text-center`},s=i({__name:`[...pathMatch]`,setup(i){let{t:s}=a();return(i,a)=>(e(),n(`p`,o,r(t(s)(`generic.pageNotFound`)),1))}});export{s as default};

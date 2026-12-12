@@ -1,0 +1,1 @@
+import{P as e,f as t}from"./runtime-core.esm-bundler-DLrSNUNT.js";import{t as n}from"./_plugin-vue_export-helper-BDNMzG2s.js";var r={},i={class:`recommended-star pi pi-star-fill text-(--p-yellow-500) dark:text-(--p-yellow-400)`,"aria-hidden":`true`};function a(n,r){return e(),t(`i`,i)}var o=n(r,[[`render`,a],[`__scopeId`,`data-v-2740663d`]]);export{o as t};
