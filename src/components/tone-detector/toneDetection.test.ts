@@ -251,6 +251,22 @@ describe('single rich tone', () => {
 
     expect(detectNotes(buildSpectrum(partials))).toEqual(['C3'])
   })
+
+  it('keeps a sharp C5 whole when its 4th partial crosses the 2100 Hz ceiling', () => {
+    /* C5 +7¢, as vibrato carries it: the 4th partial lands at 2102 Hz, still
+     * inside the top bin findPeaks reads. A vowel formant lifts it to 6 dB
+     * under the fundamental, loud enough to pass as a lone note. The series
+     * stopped at 2100 Hz, so the partial went unclaimed and showed as C7. */
+    const fundamentalHz = 2102 / 4
+    const spectrum = buildSpectrum([
+      { hz: fundamentalHz, db: -20 },
+      { hz: fundamentalHz * 2, db: -24 },
+      { hz: fundamentalHz * 3, db: -28 },
+      { hz: fundamentalHz * 4, db: -26 },
+    ])
+
+    expect(detectNotes(spectrum)).toEqual(['C5'])
+  })
 })
 
 describe('chords', () => {

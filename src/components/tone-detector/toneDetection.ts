@@ -316,16 +316,17 @@ function collectSeries(
   binWidth: number,
 ): SpectralPeak[] {
   const members: SpectralPeak[] = []
+  const highestPeakHz = sortedByFrequency.at(-1)?.frequency ?? 0
 
   for (let n = 1; n <= MAX_HARMONIC; n++) {
     const target = fundamentalHz * n
-    if (target > MAX_FREQUENCY) break
+    const toleranceHz = harmonicToleranceHz(target, binWidth)
+    /* Stop once no peak could still match — not at MAX_FREQUENCY: a partial
+     * just under the ceiling, as a sharp C5's 4th is, has its ideal n×f0 just
+     * over it, and a series that stopped there left it to pose as a note. */
+    if (target - toleranceHz > highestPeakHz) break
 
-    const match = findClosestPeak(
-      sortedByFrequency,
-      target,
-      harmonicToleranceHz(target, binWidth),
-    )
+    const match = findClosestPeak(sortedByFrequency, target, toleranceHz)
     /* A partial can only be claimed once per series — a wide tolerance at high
      * n could otherwise match the same peak for two adjacent harmonics. */
     if (match && !members.includes(match)) members.push(match)
