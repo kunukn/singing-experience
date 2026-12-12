@@ -10,7 +10,7 @@ import {
   noteToFrequency,
   SCALE_MODE_SEMITONES,
 } from '@/utils/noteUtils'
-import { CLOSE_CENTS, OFF_CENTS } from '@/utils/pitchColors'
+import { OFF_CENTS } from '@/utils/pitchColors'
 import DoReMiNoteTarget from './DoReMiNoteTarget.vue'
 import DoReMiScaleItem from './DoReMiScaleItem.vue'
 import type { ScaleStep } from './useDoReMiGame'
@@ -240,7 +240,7 @@ const previewIndicator = computed<{
   }
 })
 
-/* The line's note name, plus the cents once audibly off ("A3 +23¢") when the
+/* The line's note name, plus its exact cents ("A3 +23¢", "A3 0¢") when the
  * singer turned cents on in Settings. With Snap on the pitch sits on the note
  * at 0¢, so the name stands alone. */
 const { isGameCentsEnabled } = useSettings()
@@ -249,7 +249,7 @@ const previewLabelText = computed(() => {
   if (!props.previewNoteLabel || !isGameCentsEnabled.value || cents === null)
     return props.previewNoteLabel
 
-  return formatNoteLabelWithCents(props.previewNoteLabel, cents, CLOSE_CENTS)
+  return formatNoteLabelWithCents(props.previewNoteLabel, cents)
 })
 
 /* Overlay positioning depends on DOM layout (offsetTop/offsetHeight), which

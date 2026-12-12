@@ -313,7 +313,7 @@ function drawChart() {
     }
     wasSingerLineDrawn = true
 
-    /* sing-tone shows no cents on the label (centsThreshold null) and hides
+    /* sing-tone shows no cents on the label (shouldShowCents off) and hides
      * it entirely when on target so it doesn't overlap the target label. */
     drawPitchLine(ctx, {
       midi: props.currentMidi,
@@ -326,7 +326,7 @@ function drawChart() {
       isDark: isDark.value,
       isCorrect: props.isSingingCorrectNote,
       hideLabelWhenCorrect: true,
-      centsThreshold: null,
+      shouldShowCents: false,
       colorForCents: props.shouldColorByCents ? colorForCents : null,
     })
   } else {

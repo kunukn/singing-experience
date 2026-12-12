@@ -54,7 +54,7 @@ describe('buildPianoPreviewLine', () => {
     })
     expect(line).not.toBeNull()
     expect(line!.x).toBeCloseTo(pitchXOf(60))
-    expect(line!.text).toBe('C4')
+    expect(line!.text).toBe('C4 0¢')
   })
 
   it('places an exact black note on its key’s hint line', () => {
@@ -64,10 +64,10 @@ describe('buildPianoPreviewLine', () => {
       previewNoteLabel: 'C♯4',
     })
     expect(line!.x).toBeCloseTo(pitchXOf(61))
-    expect(line!.text).toBe('C♯4')
+    expect(line!.text).toBe('C♯4 0¢')
   })
 
-  it('appends a signed cents suffix once past the 20¢ threshold', () => {
+  it('appends the exact signed cents, however small', () => {
     const sharp = midiToFrequency(60) * Math.pow(2, 35 / 1200) // +35¢ above C4
     expect(
       lineFor({
@@ -77,14 +77,14 @@ describe('buildPianoPreviewLine', () => {
       })!.text,
     ).toMatch(/C4 \+\d+¢/)
 
-    const nearlyClean = midiToFrequency(60) * Math.pow(2, 10 / 1200) // +10¢ < threshold
+    const nearlyClean = midiToFrequency(60) * Math.pow(2, 10 / 1200) // +10¢
     expect(
       lineFor({
         previewMidi: 60,
         previewFrequency: nearlyClean,
         previewNoteLabel: 'C4',
       })!.text,
-    ).toBe('C4')
+    ).toBe('C4 +10¢')
   })
 
   it('names the note alone, but keeps the colouring cents, when cents are hidden', () => {
@@ -134,11 +134,11 @@ describe('accidental spelling', () => {
   it('leaves the chip label exactly as the detector spelled it', () => {
     /* Sharp mode passes previewNoteLabel straight through — no re-derivation, so
      * nothing about the existing behaviour can drift. */
-    expect(chipFor('sharp')).toBe('A♯4')
+    expect(chipFor('sharp')).toBe('A♯4 0¢')
   })
 
   it('respells the chip to match a flat keyboard', () => {
-    expect(chipFor('flat')).toBe('B♭4')
+    expect(chipFor('flat')).toBe('B♭4 0¢')
   })
 
   it('keeps the cents suffix when respelling', () => {
@@ -152,7 +152,7 @@ describe('accidental spelling', () => {
         previewFrequency: midiToFrequency(A_SHARP_4_MIDI),
         previewNoteLabel: 'A♯4',
       })!.text,
-    ).toBe('A♯4')
+    ).toBe('A♯4 0¢')
   })
 })
 

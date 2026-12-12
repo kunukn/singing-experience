@@ -1,5 +1,3 @@
-import { CLEAN_CENTS } from '@/utils/pitchColors'
-
 const NOTE_NAMES = [
   'C',
   'C#',
@@ -747,22 +745,13 @@ function buildChromaticDisplayScale(rootMidi: number): ChromaticDisplayNote[] {
 }
 
 /*
- * Appends a signed cents suffix to a note label when the pitch is off by more
- * than `threshold` cents. Defaults to CLEAN_CENTS (10¢ — the imperceptibly-
- * on-pitch deadband, see pitchColors.ts). Callers wanting a more forgiving
- * display (e.g. warm-up) can pass a larger threshold.
- *   formatNoteLabelWithCents('C4', 3)        → 'C4'
- *   formatNoteLabelWithCents('C4', 12)       → 'C4 +12¢'
- *   formatNoteLabelWithCents('C4', -25)      → 'C4 -25¢'
- *   formatNoteLabelWithCents('C4', 15, 20)   → 'C4'
+ * Appends the exact signed cents to a note label. Always present, 0¢ included,
+ * so the label keeps its length and doesn't jump as the pitch settles.
+ *   formatNoteLabelWithCents('C4', 0)    → 'C4 0¢'
+ *   formatNoteLabelWithCents('C4', 3)    → 'C4 +3¢'
+ *   formatNoteLabelWithCents('C4', -25)  → 'C4 -25¢'
  */
-export function formatNoteLabelWithCents(
-  label: string,
-  cents: number,
-  threshold: number = CLEAN_CENTS,
-): string {
-  if (Math.abs(cents) <= threshold) return label
-
+export function formatNoteLabelWithCents(label: string, cents: number): string {
   const signed = cents > 0 ? `+${cents}` : `${cents}`
   return `${label} ${signed}¢`
 }

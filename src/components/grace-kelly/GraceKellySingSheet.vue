@@ -41,7 +41,7 @@ type Props = {
    * otherwise. omit/null to hide. */
   sungToneLabel?: string | null
   /* Signed cents between the live pitch and sungToneLabel's semitone; appended
-   * to the chip (e.g. "C3 -35¢") once audibly off (±30¢). omit/null to hide. */
+   * to the chip (e.g. "C3 -35¢", "C3 0¢"). omit/null to hide. */
   sungToneCents?: number | null
   /* Continuous MIDI value of the singer's live pitch (raw, not rounded); null
    * when silent. Drives the vertical position of the pitch line. */
@@ -90,21 +90,14 @@ const isSungMatch = computed(
     props.sungToneLabel === props.currentToneLabel,
 )
 
-/* ±40¢ — audibly off; below this the cents suffix is noise. */
-const SUNG_CENTS_THRESHOLD = 40
-
 /* Chip text: the sung label, plus — when the singer turned cents on in
- * Settings — the exact deviation once out of tune ("C3 -35¢"). */
+ * Settings — its exact deviation ("C3 -35¢", "C3 0¢"). */
 const sungToneText = computed(() => {
   if (!props.sungToneLabel) return null
 
   if (!isGameCentsEnabled.value) return props.sungToneLabel
 
-  return formatNoteLabelWithCents(
-    props.sungToneLabel,
-    props.sungToneCents ?? 0,
-    SUNG_CENTS_THRESHOLD,
-  )
+  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents ?? 0)
 })
 
 /* Sans-serif for the composer credit and the lyric line under the staff. */

@@ -187,9 +187,9 @@ type DrawPitchLineOptions = {
    * the dashed reference line stays but the redundant center dot is hidden. */
   showDot?: boolean
   hideLabelWhenCorrect?: boolean
-  /* null → no cents suffix (SingTone). A number → append "±N¢" when the sung
-   * pitch deviates more than this many cents (PitchHistory 20, WarmUp 30). */
-  centsThreshold?: number | null
+  /* Append the exact signed cents to the label ("A3 +2¢", "A3 0¢"). Off for
+   * SingTone, which shows the bare note name. */
+  shouldShowCents?: boolean
   isRtl?: boolean
   /* Optional pre-resolved label string. Defaults to midiToNoteLabel(midi).
    * PitchHistory passes its own previewNoteLabel to preserve exact behavior. */
@@ -230,7 +230,7 @@ export function drawPitchLine(
     showLabel = true,
     showDot = true,
     hideLabelWhenCorrect = false,
-    centsThreshold = null,
+    shouldShowCents = false,
     isRtl = false,
     noteLabel = null,
     colorForCents = null,
@@ -289,12 +289,8 @@ export function drawPitchLine(
   /* Note label — hidden when on target (the target label already covers it). */
   if (showLabel && !(hideLabelWhenCorrect && isCorrect)) {
     let displayLabel = noteLabel ?? midiToNoteLabel(midi).label
-    if (centsThreshold != null && !isOutOfRange && frequency != null) {
-      displayLabel = formatNoteLabelWithCents(
-        displayLabel,
-        cents,
-        centsThreshold,
-      )
+    if (shouldShowCents && !isOutOfRange && frequency != null) {
+      displayLabel = formatNoteLabelWithCents(displayLabel, cents)
     }
 
     const labelOffset = PITCH_LINE_STYLE.dotRadius + LABEL_GAP_PX

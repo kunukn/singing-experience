@@ -127,17 +127,10 @@ const pitchLineStyle = computed(() => {
   }
 })
 
-/* ±40¢ — audibly off; below this the cents suffix is noise. */
-const SUNG_CENTS_THRESHOLD = 40
-
 const sungToneText = computed(() => {
   if (!props.sungToneLabel) return null
 
-  return formatNoteLabelWithCents(
-    props.sungToneLabel,
-    props.sungToneCents ?? 0,
-    SUNG_CENTS_THRESHOLD,
-  )
+  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents ?? 0)
 })
 
 function applyPieceClasses() {

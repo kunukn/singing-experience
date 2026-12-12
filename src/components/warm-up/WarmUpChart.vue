@@ -281,7 +281,7 @@ function drawChart() {
       isDark: isDark.value,
       isCorrect: props.isSingingCorrectNote,
       hideLabelWhenCorrect: true,
-      centsThreshold: 30,
+      shouldShowCents: true,
       colorForCents: props.shouldColorByCents ? colorForCents : null,
     })
   }

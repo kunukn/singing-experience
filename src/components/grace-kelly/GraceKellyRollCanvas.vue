@@ -48,10 +48,6 @@ const { isDark } = useDarkMode()
 const { colorForCents } = usePitchPreviewColor()
 const { isGameCentsEnabled } = useSettings()
 
-/* Cents off the note before the preview line's name also shows the number.
- * Forgiving, like the Pitch Detector chart, so a small wobble shows none. */
-const PREVIEW_CENTS_THRESHOLD = 20
-
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 /* A block is one semitone tall, but never thinner than this, so it stays
@@ -181,8 +177,8 @@ function drawPreviewLine(
     lineX1: props.width,
     dotX: props.previewAnchorX,
     isDark: isDark.value,
-    /* null: the name alone, unless the singer turned cents on in Settings */
-    centsThreshold: isGameCentsEnabled.value ? PREVIEW_CENTS_THRESHOLD : null,
+    /* The name alone, unless the singer turned cents on in Settings */
+    shouldShowCents: isGameCentsEnabled.value,
     colorForCents,
   })
 }

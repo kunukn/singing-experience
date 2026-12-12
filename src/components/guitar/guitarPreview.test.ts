@@ -90,7 +90,7 @@ describe('buildGuitarPreviewLane', () => {
       STANDARD,
     )
 
-    expect(lane?.text).toBe('D♯6')
+    expect(lane?.text).toBe('D♯6 0¢')
     expect(lane?.segments).toEqual([])
   })
 
@@ -108,7 +108,7 @@ describe('buildGuitarPreviewLane', () => {
      * an in-tune open E. */
     const lane = buildGuitarPreviewLane(laneAt(E2_MIDI - 2, 'D2'), STANDARD)
 
-    expect(lane?.text).toBe('D2')
+    expect(lane?.text).toBe('D2 0¢')
     expect(lane?.segments).toEqual([])
   })
 
@@ -152,10 +152,10 @@ describe('buildGuitarPreviewLane', () => {
     expect(halfway?.segments[0].y).toBeCloseTo(guitarFretY(8.5))
   })
 
-  it('appends a cents suffix once past the threshold', () => {
+  it('appends the exact signed cents, however small', () => {
     expect(
       buildGuitarPreviewLane(laneAt(C3_MIDI, 'C3', 5), STANDARD)?.text,
-    ).toBe('C3')
+    ).toBe('C3 +5¢')
     expect(
       buildGuitarPreviewLane(laneAt(C3_MIDI, 'C3', 40), STANDARD)?.text,
     ).toBe('C3 +40¢')
@@ -194,7 +194,7 @@ describe('accidental spelling', () => {
       'sharp',
     )
 
-    expect(lane?.text).toBe('A♯2')
+    expect(lane?.text).toBe('A♯2 0¢')
   })
 
   it('respells the chip to match a flat board', () => {
@@ -204,7 +204,7 @@ describe('accidental spelling', () => {
       'flat',
     )
 
-    expect(lane?.text).toBe('B♭2')
+    expect(lane?.text).toBe('B♭2 0¢')
   })
 
   it('keeps the cents suffix when respelling', () => {

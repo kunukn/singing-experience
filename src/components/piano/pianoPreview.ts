@@ -6,8 +6,6 @@ import {
 } from '@/utils/noteUtils'
 import { type PianoLayout, pianoPitchXForMidi } from './pianoLayout'
 
-/* ¢ — matches the pitch-detector preview indicator's cents threshold. */
-export const PREVIEW_CENTS_THRESHOLD = 20
 /* Semitones — hide the line once more than ±1 octave outside the range
  * (pitch-detector parity). */
 export const PREVIEW_RANGE_TOLERANCE = 12
@@ -90,8 +88,7 @@ export type PianoPreviewInput = {
  * octave outside the selected range. Otherwise x follows the CONTINUOUS pitch
  * along the keyboard's linear semitone axis (so an in-tune note lands on its
  * key's hint line), clamped to the keyboard edges. The text is the nearest-note
- * label plus, unless isCentsShown is off, a signed cents suffix once past the
- * threshold.
+ * label plus, unless isCentsShown is off, its exact signed cents (0¢ included).
  */
 export function buildPianoPreviewLine(
   input: PianoPreviewInput,
@@ -149,7 +146,7 @@ export function buildPianoPreviewLine(
       : previewNoteLabel
 
   const text = isCentsShown
-    ? formatNoteLabelWithCents(noteLabel, cents, PREVIEW_CENTS_THRESHOLD)
+    ? formatNoteLabelWithCents(noteLabel, cents)
     : noteLabel
 
   return {

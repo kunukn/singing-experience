@@ -1,7 +1,4 @@
-import {
-  PREVIEW_CENTS_THRESHOLD,
-  PREVIEW_RANGE_TOLERANCE,
-} from '@/components/piano/pianoPreview'
+import { PREVIEW_RANGE_TOLERANCE } from '@/components/piano/pianoPreview'
 import {
   formatNoteLabelWithCents,
   frequencyToMidi,
@@ -30,7 +27,7 @@ export type GuitarPreviewSegment = { stringIndex: number; y: number }
 
 export type GuitarPreviewLaneView = {
   laneId: GuitarPreviewLaneId
-  /* Nearest-note label plus a signed cents suffix once past the threshold. */
+  /* Nearest-note label plus its exact signed cents (0¢ included). */
   text: string
   /* Empty when the pitch is outside every string's fret window — the chip still shows. */
   segments: GuitarPreviewSegment[]
@@ -108,7 +105,7 @@ export function buildGuitarPreviewLane(
 
   return {
     laneId,
-    text: formatNoteLabelWithCents(noteLabel, cents, PREVIEW_CENTS_THRESHOLD),
+    text: formatNoteLabelWithCents(noteLabel, cents),
     segments,
     cents: previewFrequency !== null ? cents : null,
   }

@@ -242,7 +242,7 @@ function drawPreviewIndicators(
       lineX1: geom.chartRightX,
       dotX: (geom.chartLeftX + geom.chartRightX) / 2,
       isDark: isDark.value,
-      centsThreshold: 20,
+      shouldShowCents: true,
       isRtl: props.isRtl ?? false,
       noteLabel:
         focusMidi != null && lane.previewNoteLabel
