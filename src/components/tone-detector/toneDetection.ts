@@ -23,6 +23,8 @@
  *    Note this is the mirror of the duet detection (@/utils/duetBandSplit),
  *    which splits by frequency band and so CAN separate a twelfth while being
  *    weaker elsewhere. Neither approach beats the physics on exact octaves.
+ *    Both compared, with ideas not yet tried:
+ *    docs/research/two-voice-detection-2026-12-12.md
  */
 
 /*

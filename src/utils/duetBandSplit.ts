@@ -17,6 +17,9 @@ import { frequencyToMidi } from '@/utils/noteUtils'
  * duet, which is the whole point of the feature. So the gate is energy-aware:
  * a harmonic is only suppressed when the high band is also much quieter than
  * the low one. A second singer contributes real energy; a harmonic does not.
+ *
+ * What this can and can't separate, measured and estimated, next to the Tone
+ * Detector's approach: docs/research/two-voice-detection-2026-12-12.md
  */
 
 /* Biquads cascaded per band. One is -12 dB/oct — too gentle to separate voices
