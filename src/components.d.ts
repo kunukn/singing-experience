@@ -131,6 +131,7 @@ declare module 'vue' {
     PitchHistoryChart: typeof import('./components/pitch-detector/PitchHistoryChart.vue')['default']
     PitchIdleControls: typeof import('./components/pitch-detector/PitchIdleControls.vue')['default']
     PitchReadout: typeof import('./components/pitch-detector/PitchReadout.vue')['default']
+    PitchReadoutRow: typeof import('./components/pitch-detector/PitchReadoutRow.vue')['default']
     PitchStats: typeof import('./components/pitch-detector/PitchStats.vue')['default']
     PointingHandIcon: typeof import('./components/icons/PointingHandIcon.vue')['default']
     PrimeButton: typeof import('primevue/button')['default']

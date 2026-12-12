@@ -4,7 +4,7 @@ import { midiRangeToScaleNotes, NOTE_NAMES } from '@/utils/noteUtils'
 import { useEventListener } from '@vueuse/core'
 import PitchHistoryChart from './PitchHistoryChart.vue'
 import PitchIdleControls from './PitchIdleControls.vue'
-import PitchReadout from './PitchReadout.vue'
+import PitchReadoutRow from './PitchReadoutRow.vue'
 import type { PitchSample } from './pitchLaneRecorder'
 import type {
   PitchLaneDetection,
@@ -258,10 +258,6 @@ const showReadout = computed(() => {
   )
 })
 
-/* Duet shows two columns, so both shrink a step and each says whose voice it
- * is; a single voice keeps the full-size, unlabelled readout. */
-const isDuet = computed(() => props.laneDetections.length > 1)
-
 defineExpose({ stopSequence, stopReplay, isPlayingSequence })
 </script>
 
@@ -274,25 +270,15 @@ defineExpose({ stopSequence, stopReplay, isPlayingSequence })
         154px the widest key occupies in any locale; from md the key adds its
         coverage column, so 14rem covers the ~202px that leaves.
       -->
-      <div
-        class="flex w-full items-center justify-around gap-2 [grid-area:1/1] sm:gap-4"
+      <PitchReadoutRow
+        class="[grid-area:1/1]"
         :class="[
           showReadout ? 'visible' : 'pointer-events-none invisible',
           isVoiceTypeRibbonVisible ? 'min-[716px]:ps-48 md:ps-56' : '',
         ]"
-      >
-        <PitchReadout
-          v-for="lane in props.laneDetections"
-          :key="lane.laneId"
-          :noteInfo="lane.noteInfo"
-          :isClean="lane.isClean"
-          :frequency="lane.frequency"
-          :clarity="lane.clarity"
-          :isVisible="showReadout"
-          :laneId="isDuet ? lane.laneId : undefined"
-          :isCompact="isDuet"
-        />
-      </div>
+        :laneDetections="props.laneDetections"
+        :isVisible="showReadout"
+      />
 
       <PitchIdleControls
         :class="isVoiceTypeRibbonVisible ? 'min-[716px]:ps-48 md:ps-56' : ''"

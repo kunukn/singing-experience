@@ -1,0 +1,47 @@
+<script setup lang="ts">
+import PitchReadout from './PitchReadout.vue'
+import { PITCH_LANE_IDS, type PitchLaneDetection } from './pitchLanes'
+
+type Props = {
+  /* One entry per singing voice: one 'low' lane alone, both lanes in duet */
+  laneDetections: PitchLaneDetection[]
+  isVisible: boolean
+  /* Duet voices one above the other at full size, high voice on top, for a
+   * screen with nothing else on it. Off: side by side, each a step smaller. */
+  isStacked?: boolean
+}
+
+const props = withDefaults(defineProps<Props>(), { isStacked: false })
+
+/* Duet shows two readouts, so each says whose voice it is */
+const isDuet = computed(() => props.laneDetections.length > 1)
+
+/* Stacked reads high at the top (Vertical Ordering in design-rules.md) */
+const orderedLanes = computed(() =>
+  props.isStacked
+    ? props.laneDetections.toSorted(
+        (a, b) =>
+          PITCH_LANE_IDS.indexOf(b.laneId) - PITCH_LANE_IDS.indexOf(a.laneId),
+      )
+    : props.laneDetections,
+)
+</script>
+
+<template>
+  <div
+    class="flex w-full items-center"
+    :class="isStacked ? 'flex-col gap-6' : 'justify-around gap-2 sm:gap-4'"
+  >
+    <PitchReadout
+      v-for="lane in orderedLanes"
+      :key="lane.laneId"
+      :noteInfo="lane.noteInfo"
+      :isClean="lane.isClean"
+      :frequency="lane.frequency"
+      :clarity="lane.clarity"
+      :isVisible="isVisible"
+      :laneId="isDuet ? lane.laneId : undefined"
+      :isCompact="isDuet && !isStacked"
+    />
+  </div>
+</template>
