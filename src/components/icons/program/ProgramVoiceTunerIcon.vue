@@ -1,5 +1,5 @@
 <template>
-  <ProgramIconTile hue="fuchsia">
+  <ProgramIconTile hue="teal">
     <!-- The readout's sharp/flat track, thumb dead centre, beside a microphone -->
     <rect
       x="8"

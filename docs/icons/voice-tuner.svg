@@ -1,7 +1,7 @@
 <svg width="40" height="40" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <style>
-    svg { --icon-strong: #c026d3; --icon-accent: #d946ef; --icon-light: #ffffff; }
-    @media (prefers-color-scheme: dark) { svg { --icon-strong: #e879f9; --icon-accent: #e879f9; --icon-light: #f4f4f5; } }
+    svg { --icon-strong: #0d9488; --icon-accent: #14b8a6; --icon-light: #ffffff; }
+    @media (prefers-color-scheme: dark) { svg { --icon-strong: #2dd4bf; --icon-accent: #2dd4bf; --icon-light: #f4f4f5; } }
   </style>
   <rect x="1" y="1" width="38" height="38" rx="10" fill="var(--icon-strong)" fill-opacity="0.16"></rect>
   <rect x="8" y="8" width="6" height="24" rx="3" stroke="var(--icon-strong)" stroke-width="1.5"></rect>
