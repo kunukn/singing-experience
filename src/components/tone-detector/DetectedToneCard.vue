@@ -23,7 +23,8 @@ const { t } = useI18n()
     }"
     :class="{ 'text-(--p-text-muted-color) opacity-30': !props.isClean }"
   >
-    <div v-if="props.isClean">
+    <!-- Always rendered (hidden when unclean) so the Hz line keeps its y position -->
+    <div :class="{ invisible: !props.isClean }" :aria-hidden="!props.isClean">
       <span class="text-5xl font-bold tracking-tight sm:text-7xl">
         {{ toAccidentalGlyph(props.note) }}
       </span>
