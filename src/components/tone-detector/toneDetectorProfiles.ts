@@ -15,6 +15,10 @@ export type ToneDetectorProfile = {
   /* ms a tone must be gone before its card is dropped — see
    * useMultiToneDetection */
   releaseMs: number
+  /* Run the Two singers band split alongside the spectrum, to catch the
+   * octave and twelfth duets the spectrum hears as one note — see
+   * mergeDuetTones */
+  bandSplit: boolean
 }
 
 export const TONE_DETECTOR_PROFILES: Record<
@@ -27,7 +31,7 @@ export const TONE_DETECTOR_PROFILES: Record<
    * bins it sweeps. Two tones at most, so a singer's strong overtone or a room
    * resonance can never add a third card.
    */
-  voices: { fftSize: 4096, maxTones: 2, releaseMs: 120 },
+  voices: { fftSize: 4096, maxTones: 2, releaseMs: 120, bandSplit: true },
   /*
    * Chords, piano first. 8192 points is ~170 ms, too slow for a moving voice
    * but fine for a held chord, and its 5.9 Hz bins resolve twice as low: whole
@@ -35,5 +39,10 @@ export const TONE_DETECTOR_PROFILES: Record<
    * The longer release rides out the beating between a piano's unison strings,
    * which dips a decaying note under the threshold for a frame or two.
    */
-  instruments: { fftSize: 8192, maxTones: MAX_TONES, releaseMs: 250 },
+  instruments: {
+    fftSize: 8192,
+    maxTones: MAX_TONES,
+    releaseMs: 250,
+    bandSplit: false,
+  },
 }

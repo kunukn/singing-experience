@@ -1,6 +1,8 @@
 import type { DetectedTone } from '@/components/tone-detector/toneDetectionTypes'
 import { frequencyToNote } from '@/utils/noteUtils'
 import { acquireMicStream, releaseMicStream } from '@/utils/microphoneStream'
+import { createBandSplitLanes } from './bandSplitLanes'
+import { mergeDuetTones } from './duetMerge'
 import { detectFundamentals } from './toneDetection'
 import type { ToneDetectorProfile } from './toneDetectorProfiles'
 import { updateToneTracks, type ToneTrack } from './toneTracking'
@@ -32,6 +34,7 @@ type ToneDetectionConfig = {
 export function useMultiToneDetection(config: ToneDetectionConfig) {
   const { t } = useI18n()
   const { sensitivity, noiseGate, profile } = config
+  const { clarityThreshold } = useSettings()
 
   const detectedTones = ref<DetectedTone[]>([])
   const isListening = ref(false)
@@ -41,6 +44,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
   let analyserNode: AnalyserNode | null = null
   let mediaStream: MediaStream | null = null
   let animationFrameId: number | null = null
+  let bandSplit: ReturnType<typeof createBandSplitLanes> | null = null
   let tracks: ToneTrack[] = []
   let wasListeningBeforeHidden = false
 
@@ -58,17 +62,26 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
     })
 
     const now = performance.now()
+    const spectralHz = fundamentals.map((peak) => peak.frequency)
+    const frequencies = bandSplit
+      ? mergeDuetTones(
+          spectralHz,
+          bandSplit.read(
+            clarityThreshold.value,
+            now,
+            spectralHz.length > 0 ? Math.min(...spectralHz) : null,
+          ),
+        )
+      : spectralHz
 
     /* Match this frame's fundamentals onto the running tracks and smooth them,
      * so a note with vibrato keeps one identity instead of flickering between
      * neighbouring semitones. A sustained note dips under the threshold for the
      * odd frame; without the release window its card would vanish and have to
      * re-earn ONSET_DEBOUNCE_MS, which reads as flicker. */
-    tracks = updateToneTracks(
-      tracks,
-      fundamentals.map((peak) => peak.frequency),
-      now,
-    ).filter((track) => now - track.lastSeenAt <= profile.value.releaseMs)
+    tracks = updateToneTracks(tracks, frequencies, now).filter(
+      (track) => now - track.lastSeenAt <= profile.value.releaseMs,
+    )
 
     const tones: DetectedTone[] = []
     const seenMidi = new Set<number>()
@@ -128,6 +141,9 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
 
       const source = audioContext.createMediaStreamSource(mediaStream)
       source.connect(analyserNode)
+      bandSplit = profile.value.bandSplit
+        ? createBandSplitLanes(audioContext, source)
+        : null
 
       const spectrum = new Float32Array(analyserNode.frequencyBinCount)
 
@@ -161,6 +177,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
     }
 
     analyserNode = null
+    bandSplit = null
     tracks = []
     detectedTones.value = []
   }

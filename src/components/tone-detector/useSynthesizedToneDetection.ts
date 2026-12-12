@@ -1,6 +1,8 @@
 import type { DetectedTone } from '@/components/tone-detector/toneDetectionTypes'
 import type { NoteName } from '@/utils/noteUtils'
 import { frequencyToNote, noteToFrequency } from '@/utils/noteUtils'
+import { createBandSplitLanes } from './bandSplitLanes'
+import { mergeDuetTones } from './duetMerge'
 import { detectFundamentals } from './toneDetection'
 import {
   TONE_DETECTOR_PROFILES,
@@ -57,6 +59,7 @@ export function useSynthesizedToneDetection(
   const sensitivity = settings?.sensitivity ?? ref(5)
   const noiseGate = settings?.noiseGate ?? ref(5)
   const profile = settings?.profile ?? ref(TONE_DETECTOR_PROFILES.voices)
+  const { clarityThreshold } = useSettings()
 
   const detectedTones = ref<DetectedTone[]>([])
   const isListening = ref(false)
@@ -64,6 +67,10 @@ export function useSynthesizedToneDetection(
 
   let audioContext: AudioContext | null = null
   let analyserNode: AnalyserNode | null = null
+  /* Every oscillator sums here, standing in for the mic source node: the
+   * analyser and the band split both listen to it, as on the real page. */
+  let mixNode: GainNode | null = null
+  let bandSplit: ReturnType<typeof createBandSplitLanes> | null = null
   /* Float32Array<ArrayBuffer>, not plain Float32Array: getFloatFrequencyData
    * rejects the ArrayBufferLike-widened form. */
   let spectrum: Float32Array<ArrayBuffer> | null = null
@@ -81,7 +88,7 @@ export function useSynthesizedToneDetection(
   /* Rebuild the oscillator bank to match the current config. Cheap enough to do
    * wholesale on any change — these are a handful of nodes. */
   function syncVoices() {
-    if (!audioContext || !analyserNode) return
+    if (!audioContext || !mixNode) return
 
     for (const voice of voices) {
       voice.oscillator.stop()
@@ -101,7 +108,7 @@ export function useSynthesizedToneDetection(
       gain.gain.value = TONE_GAIN
 
       oscillator.connect(gain)
-      gain.connect(analyserNode)
+      gain.connect(mixNode)
       oscillator.start()
 
       voices.push({ oscillator, gain })
@@ -117,7 +124,7 @@ export function useSynthesizedToneDetection(
     const result: DetectedTone[] = []
     const seenMidi = new Set<number>()
 
-    for (const peak of detectFundamentals(
+    const spectralHz = detectFundamentals(
       spectrum,
       audioContext.sampleRate,
       analyserNode.fftSize,
@@ -126,8 +133,20 @@ export function useSynthesizedToneDetection(
         noiseGate: noiseGate.value,
         maxTones: profile.value.maxTones,
       },
-    )) {
-      const info = frequencyToNote(peak.frequency)
+    ).map((peak) => peak.frequency)
+    const frequencies = bandSplit
+      ? mergeDuetTones(
+          spectralHz,
+          bandSplit.read(
+            clarityThreshold.value,
+            performance.now(),
+            spectralHz.length > 0 ? Math.min(...spectralHz) : null,
+          ),
+        )
+      : spectralHz
+
+    for (const frequency of frequencies) {
+      const info = frequencyToNote(frequency)
       if (!info) continue
       if (seenMidi.has(info.midiNote)) continue
 
@@ -155,6 +174,11 @@ export function useSynthesizedToneDetection(
       analyserNode.fftSize = profile.value.fftSize
       analyserNode.smoothingTimeConstant = SMOOTHING_TIME_CONSTANT
       spectrum = new Float32Array(analyserNode.frequencyBinCount)
+      mixNode = audioContext.createGain()
+      mixNode.connect(analyserNode)
+      bandSplit = profile.value.bandSplit
+        ? createBandSplitLanes(audioContext, mixNode)
+        : null
 
       /* Analysed but never routed to the speakers — this is a measurement rig,
        * and a wall of sawtooths is unpleasant to develop against. */
@@ -190,6 +214,8 @@ export function useSynthesizedToneDetection(
     }
 
     analyserNode = null
+    mixNode = null
+    bandSplit = null
     spectrum = null
     detectedTones.value = []
   }
