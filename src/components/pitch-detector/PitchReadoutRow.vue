@@ -23,17 +23,20 @@ const props = withDefaults(defineProps<Props>(), {
   isCompact: false,
 })
 
+/* Both lanes in one sample, so a duet's two readouts change together */
+const sampledLanes = useSampledReadout(() => props.laneDetections)
+
 /* Duet shows two readouts, so each says whose voice it is */
-const isDuet = computed(() => props.laneDetections.length > 1)
+const isDuet = computed(() => sampledLanes.value.length > 1)
 
 /* Stacked reads high at the top (Vertical Ordering in design-rules.md) */
 const orderedLanes = computed(() =>
   props.isStacked
-    ? props.laneDetections.toSorted(
+    ? sampledLanes.value.toSorted(
         (a, b) =>
           PITCH_LANE_IDS.indexOf(b.laneId) - PITCH_LANE_IDS.indexOf(a.laneId),
       )
-    : props.laneDetections,
+    : sampledLanes.value,
 )
 </script>
 

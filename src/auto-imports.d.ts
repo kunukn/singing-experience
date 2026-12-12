@@ -30,6 +30,7 @@ declare global {
   const MIN_REFERENCE_PITCH: typeof import('./composables/useReferencePitch').MIN_REFERENCE_PITCH
   const ONSET_DEBOUNCE_MS: typeof import('./composables/usePitchDetection').ONSET_DEBOUNCE_MS
   const PLAYBACK_VOLUME_STEP: typeof import('./composables/useSettings').PLAYBACK_VOLUME_STEP
+  const READOUT_SAMPLE_MS: typeof import('./composables/useSampledReadout').READOUT_SAMPLE_MS
   const REFERENCE_PITCH_BUTTON_STEP: typeof import('./composables/useReferencePitch').REFERENCE_PITCH_BUTTON_STEP
   const REFERENCE_PITCH_PRESETS: typeof import('./composables/useReferencePitch').REFERENCE_PITCH_PRESETS
   const REFERENCE_PITCH_STEP: typeof import('./composables/useReferencePitch').REFERENCE_PITCH_STEP
@@ -153,6 +154,7 @@ declare global {
   const useRoute: typeof import('vue-router').useRoute
   const useRouteFocus: typeof import('./composables/useRouteFocus').useRouteFocus
   const useRouter: typeof import('vue-router').useRouter
+  const useSampledReadout: typeof import('./composables/useSampledReadout').useSampledReadout
   const useSavedRecordingsCleanup: typeof import('./composables/useSavedRecordingsCleanup').useSavedRecordingsCleanup
   const useScaleModeGroups: typeof import('./composables/useScaleModeGroups').useScaleModeGroups
   const useScaleModeLabel: typeof import('./composables/useScaleModeGroups').useScaleModeLabel
@@ -241,6 +243,7 @@ declare module 'vue' {
     readonly MIN_REFERENCE_PITCH: UnwrapRef<typeof import('./composables/useReferencePitch')['MIN_REFERENCE_PITCH']>
     readonly ONSET_DEBOUNCE_MS: UnwrapRef<typeof import('./composables/usePitchDetection')['ONSET_DEBOUNCE_MS']>
     readonly PLAYBACK_VOLUME_STEP: UnwrapRef<typeof import('./composables/useSettings')['PLAYBACK_VOLUME_STEP']>
+    readonly READOUT_SAMPLE_MS: UnwrapRef<typeof import('./composables/useSampledReadout')['READOUT_SAMPLE_MS']>
     readonly REFERENCE_PITCH_BUTTON_STEP: UnwrapRef<typeof import('./composables/useReferencePitch')['REFERENCE_PITCH_BUTTON_STEP']>
     readonly REFERENCE_PITCH_PRESETS: UnwrapRef<typeof import('./composables/useReferencePitch')['REFERENCE_PITCH_PRESETS']>
     readonly REFERENCE_PITCH_STEP: UnwrapRef<typeof import('./composables/useReferencePitch')['REFERENCE_PITCH_STEP']>
@@ -364,6 +367,7 @@ declare module 'vue' {
     readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>
     readonly useRouteFocus: UnwrapRef<typeof import('./composables/useRouteFocus')['useRouteFocus']>
     readonly useRouter: UnwrapRef<typeof import('vue-router')['useRouter']>
+    readonly useSampledReadout: UnwrapRef<typeof import('./composables/useSampledReadout')['useSampledReadout']>
     readonly useSavedRecordingsCleanup: UnwrapRef<typeof import('./composables/useSavedRecordingsCleanup')['useSavedRecordingsCleanup']>
     readonly useScaleModeGroups: UnwrapRef<typeof import('./composables/useScaleModeGroups')['useScaleModeGroups']>
     readonly useScaleModeLabel: UnwrapRef<typeof import('./composables/useScaleModeGroups')['useScaleModeLabel']>

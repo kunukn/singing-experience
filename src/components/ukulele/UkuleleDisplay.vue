@@ -46,11 +46,11 @@ const referenceA4 = defineModel<number>('referenceA4', { required: true })
 const { t, locale } = useI18n()
 const { isDark } = useDarkMode()
 
-/* The reading on screen: live, except while the in-tune bell drowns the string */
+/* The reading: live, except while the in-tune bell drowns the string */
 const {
-  noteInfo: shownNoteInfo,
-  frequency: shownFrequency,
-  isClean: isShownClean,
+  noteInfo: heldNoteInfo,
+  frequency: heldFrequency,
+  isClean: isHeldClean,
   hold: holdBellReading,
   release: releaseBellReading,
 } = useBellHold({
@@ -58,6 +58,19 @@ const {
   frequency: () => props.frequency,
   isClean: () => props.isClean,
 })
+
+/* The reading on screen, sampled so the Hz and % can be read. The in-tune
+ * bell below keeps every frame. */
+const shownReading = useSampledReadout(() => ({
+  noteInfo: heldNoteInfo.value,
+  frequency: heldFrequency.value,
+  isClean: isHeldClean.value,
+  clarity: props.clarity,
+}))
+const shownNoteInfo = computed(() => shownReading.value.noteInfo)
+const shownFrequency = computed(() => shownReading.value.frequency)
+const isShownClean = computed(() => shownReading.value.isClean)
+const shownClarity = computed(() => shownReading.value.clarity)
 
 const formattedReferenceA4 = computed(() =>
   formatReferencePitch(referenceA4.value, locale.value),
@@ -182,8 +195,8 @@ const {
   reset: resetInTuneBell,
 } = useInTuneBell({
   strings: () => [...leftStrings.value, ...rightStrings.value],
-  noteInfo: shownNoteInfo,
-  isClean: isShownClean,
+  noteInfo: heldNoteInfo,
+  isClean: isHeldClean,
   isListening: () => props.isListening,
   onBell: (string) => {
     holdBellReading((BELL_DURATION_S + TONE_MODE_RELEASE_S.bell) * 1000)
@@ -512,7 +525,7 @@ watch(
         <span class="text-(--p-surface-500)">{{ t('generic.hz') }}</span>
 
         <span class="text-end tabular-nums"
-          >{{ Math.round(clarity * 100) }}%</span
+          >{{ Math.round(shownClarity * 100) }}%</span
         >
         <span class="text-(--p-surface-500)">{{
           t('pitchDetector.clarity')

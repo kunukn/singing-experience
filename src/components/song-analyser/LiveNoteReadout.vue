@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
-const { noteInfo } = defineProps<{
+const props = defineProps<{
   noteInfo: NoteInfo | null
 }>()
 
+const noteInfo = useSampledReadout(() => props.noteInfo)
+
 const label = computed(() =>
-  noteInfo ? midiToNoteLabel(noteInfo.midiNote).label : null,
+  noteInfo.value ? midiToNoteLabel(noteInfo.value.midiNote).label : null,
 )
-const cents = computed(() => noteInfo?.cents ?? null)
+const cents = computed(() => noteInfo.value?.cents ?? null)
 </script>
 
 <template>
