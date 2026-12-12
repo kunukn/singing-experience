@@ -1,4 +1,4 @@
-import { midiToFrequency } from '@/utils/noteUtils'
+import { frequencyToMidi } from '@/utils/noteUtils'
 
 /*
  * Two-singer ("duet") preview: split the mic signal at a crossover frequency
@@ -51,12 +51,106 @@ const TESTED_HARMONICS = [2, 3, 4]
 const BAND_EDGE_MARGIN_SEMITONES = 1
 
 /*
- * Where to split the two bands: the midpoint of the selected voice range. For
- * the "Men & Women" range (C3–C5, midi 48–72) that lands exactly on C4, the
- * boundary between a comfortable male and a comfortable female octave.
+ * Where the split rests before, and between, duets: the midpoint of the
+ * selected voice range. For the "Men & Women" range (C3–C5, midi 48–72) that
+ * lands exactly on C4, the boundary between a comfortable male and a
+ * comfortable female octave. stepCrossover moves the split away from here
+ * while two voices are heard.
  */
-export function crossoverFrequency(midiMin: number, midiMax: number): number {
-  return midiToFrequency((midiMin + midiMax) / 2)
+export function restCrossoverMidi(midiMin: number, midiMax: number): number {
+  return (midiMin + midiMax) / 2
+}
+
+/*
+ * Semitones — the closest two lanes may be for the split to move between them.
+ * Below a minor third the filters can't separate the voices wherever the split
+ * sits. It also catches one voice read by both lanes because it sits right on
+ * the split (see BAND_EDGE_MARGIN_SEMITONES). Chasing that would keep the
+ * split parked on the solo voice.
+ */
+export const CROSSOVER_MIN_GAP_SEMITONES = 3
+
+/* ms — time constant of the split's glide toward its target. Long enough that
+ * a single-frame misread barely moves it, short enough to follow a new pair of
+ * notes within about a second (three time constants ≈ 95 %). */
+export const CROSSOVER_GLIDE_MS = 300
+
+/* ms — how long the split holds its place after the duet stops before it
+ * glides back to rest. Longer than a breath between phrases, so a singer
+ * breathing doesn't send the split back to where it fails for this pair. */
+export const CROSSOVER_RELAX_AFTER_MS = 2000
+
+export type AdaptiveCrossover = {
+  /* Fractional MIDI note, so the split can sit between two semitones */
+  midi: number
+  /* ms since both lanes last held voices far enough apart to split between */
+  msSinceDuet: number
+}
+
+export type CrossoverStepInput = {
+  /* The lanes' pitches after every gate, so an artefact never moves the split */
+  lowHz: number | null
+  highHz: number | null
+  /* restCrossoverMidi of the selected range */
+  restMidi: number
+  elapsedMs: number
+}
+
+/*
+ * Halfway between the two voices, in semitones, or null when there aren't two
+ * voices far enough apart. Halfway in MIDI is the geometric mean in Hz, which
+ * puts each voice the same number of semitones from the split, so each band
+ * attenuates the other voice by the same amount.
+ */
+function duetMidpointMidi(
+  lowHz: number | null,
+  highHz: number | null,
+): number | null {
+  if (lowHz === null || highHz === null) return null
+
+  const lowMidi = frequencyToMidi(lowHz)
+  const highMidi = frequencyToMidi(highHz)
+  if (highMidi - lowMidi < CROSSOVER_MIN_GAP_SEMITONES) return null
+
+  return (lowMidi + highMidi) / 2
+}
+
+/*
+ * One frame of the adaptive split.
+ *
+ * A fixed split at the middle of the range only works when the voices sit on
+ * either side of it, about an octave apart. A man on C4 and a woman on G4
+ * fail: the man sits on the split itself, so he is just as loud in the high
+ * band as in the low one. Centring the split between the two voices gives each
+ * band the most separation that interval allows.
+ *
+ * The split only moves once both lanes already report a voice, so it can't
+ * rescue a pair the rest position never hears. It refines a duet the bands
+ * can already roughly tell apart, which is the common case: one lane
+ * flickering while the other holds.
+ */
+export function stepCrossover(
+  current: AdaptiveCrossover,
+  input: CrossoverStepInput,
+): AdaptiveCrossover {
+  const duetMidi = duetMidpointMidi(input.lowHz, input.highHz)
+  const msSinceDuet =
+    duetMidi === null ? current.msSinceDuet + input.elapsedMs : 0
+
+  let target = duetMidi
+  if (target === null) {
+    target =
+      msSinceDuet >= CROSSOVER_RELAX_AFTER_MS ? input.restMidi : current.midi
+  }
+
+  /* Exponential glide that depends on elapsed time, so the speed is the same
+   * at 60 Hz and 120 Hz frame rates */
+  const glide = 1 - Math.exp(-input.elapsedMs / CROSSOVER_GLIDE_MS)
+
+  return {
+    midi: current.midi + (target - current.midi) * glide,
+    msSinceDuet,
+  }
 }
 
 /* Loudness of one time-domain frame. */

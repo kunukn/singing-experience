@@ -356,9 +356,9 @@ export function guitarMidiMax(tuning: readonly number[]): number {
  * The board's ceiling as the duet split sees it — deliberately NOT
  * GUITAR_MAX_FRET.
  *
- * The crossover between the two singers' lanes is the midpoint of the range it
- * is handed (see crossoverFrequency in @/utils/duetBandSplit), so frets drawn
- * above this one would walk that boundary up with them. The split separates two
+ * The crossover between the two singers' lanes rests at the midpoint of the
+ * range it is handed (see restCrossoverMidi in @/utils/duetBandSplit), so frets
+ * drawn above this one would walk that boundary up with them. The split separates two
  * voices, not two halves of however much neck is on screen: at 15 the crossover
  * sits between B3 and C4, and lengthening the fingerboard must not push an alto
  * into the low band. The tuning still moves it, which is the point — retuning

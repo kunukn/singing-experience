@@ -2,14 +2,20 @@ import { describe, expect, it, test } from 'vitest'
 import { midiToFrequency } from '@/utils/noteUtils'
 import {
   BAND_SILENCE_RMS,
-  crossoverFrequency,
+  CROSSOVER_GLIDE_MS,
+  CROSSOVER_MIN_GAP_SEMITONES,
+  CROSSOVER_RELAX_AFTER_MS,
+  type AdaptiveCrossover,
+  type CrossoverStepInput,
   HARMONIC_ENERGY_FLOOR_DB,
   HARMONIC_MATCH_TOLERANCE_CENTS,
   isHarmonicOf,
   isPitchInBand,
   relativeEnergyDb,
+  restCrossoverMidi,
   rootMeanSquare,
   shouldShowHighLane,
+  stepCrossover,
 } from './duetBandSplit'
 
 const C3 = midiToFrequency(48)
@@ -21,33 +27,21 @@ const D4 = midiToFrequency(62)
 /* A frame loud enough to clear BAND_SILENCE_RMS in the gate tests. */
 const AUDIBLE_RMS = 0.08
 
-describe('crossoverFrequency', () => {
-  it('splits the "Men & Women" duet range at C4', () => {
+describe('restCrossoverMidi', () => {
+  test('splits the "Men & Women" duet range at C4', () => {
     /* C3–C5 (48–72) — the midpoint is exactly C4, the boundary between a
      * comfortable male and a comfortable female octave. */
-    expect(crossoverFrequency(48, 72)).toBeCloseTo(261.63, 1)
+    expect(restCrossoverMidi(48, 72)).toBe(60)
   })
 
-  it('splits the choir range at its midpoint', () => {
+  test('splits the choir range at its midpoint', () => {
     /* E2–C6 (40–84) — midpoint 62 = D4. */
-    expect(crossoverFrequency(40, 84)).toBeCloseTo(293.66, 1)
-  })
-
-  test('splits the voice-type ranges on a whole semitone', () => {
-    /* C4–C6 (60–84) — midpoint 72 = C5. */
-    expect(crossoverFrequency(60, 84)).toBeCloseTo(523.25, 1)
-    /* A3–A5 (57–81) — midpoint 69 = A4 = 440 Hz. */
-    expect(crossoverFrequency(57, 81)).toBeCloseTo(440, 1)
+    expect(restCrossoverMidi(40, 84)).toBe(62)
   })
 
   test('lands between semitones for a span with no middle note', () => {
-    /* Alto–Soprano F3–C6 (53–84) — midpoint 68.5, a quarter tone above G♯4
-     * (415.30 Hz) and below A4 (440 Hz). */
-    const crossover = crossoverFrequency(53, 84)
-
-    expect(crossover).toBeCloseTo(427.47, 1)
-    expect(crossover).toBeGreaterThan(midiToFrequency(68))
-    expect(crossover).toBeLessThan(midiToFrequency(69))
+    /* Alto–Soprano F3–C6 (53–84) — a quarter tone above G♯4. */
+    expect(restCrossoverMidi(53, 84)).toBe(68.5)
   })
 })
 
@@ -129,7 +123,7 @@ describe('isHarmonicOf', () => {
 
 describe('isPitchInBand', () => {
   /* The "Men & Women" range splits at C4. */
-  const crossover = crossoverFrequency(48, 72)
+  const crossover = midiToFrequency(restCrossoverMidi(48, 72))
 
   it('accepts a pitch on its own side of the crossover', () => {
     expect(isPitchInBand(C3, crossover, 'low')).toBe(true)
@@ -269,5 +263,138 @@ describe('shouldShowHighLane', () => {
         lowRms: 0.09,
       }),
     ).toBe(false)
+  })
+})
+
+describe('stepCrossover', () => {
+  /* ~60 Hz animation frames */
+  const FRAME_MS = 16
+
+  /* The "Men & Women" range rests at C4. */
+  const REST_MIDI = restCrossoverMidi(48, 72)
+  const G4 = midiToFrequency(67)
+
+  const atRest: AdaptiveCrossover = { midi: REST_MIDI, msSinceDuet: 0 }
+
+  function runFrames(
+    start: AdaptiveCrossover,
+    durationMs: number,
+    lanes: Pick<CrossoverStepInput, 'lowHz' | 'highHz'>,
+  ): AdaptiveCrossover {
+    let crossover = start
+    for (let elapsed = 0; elapsed < durationMs; elapsed += FRAME_MS) {
+      crossover = stepCrossover(crossover, {
+        ...lanes,
+        restMidi: REST_MIDI,
+        elapsedMs: FRAME_MS,
+      })
+    }
+
+    return crossover
+  }
+
+  test('settles halfway between a man on C4 and a woman on G4', () => {
+    /* The case the fixed split fails: the man sits on C4, the split itself.
+     * Halfway between midi 60 and 67 is 63.5, a quarter tone above D♯4. */
+    const settled = runFrames(atRest, 3000, { lowHz: C4, highHz: G4 })
+
+    expect(settled.midi).toBeCloseTo(63.5, 2)
+  })
+
+  test('glides rather than jumping on a single frame', () => {
+    const afterOneFrame = runFrames(atRest, FRAME_MS, {
+      lowHz: C4,
+      highHz: G4,
+    })
+
+    expect(afterOneFrame.midi).toBeGreaterThan(REST_MIDI)
+    expect(afterOneFrame.midi).toBeLessThan(REST_MIDI + 0.5)
+  })
+
+  test('is about two-thirds of the way there after one glide time constant', () => {
+    /* Halfway between C4 and G4 is 3.5 semitones above rest; 1 − 1/e ≈ 63 % */
+    const afterGlide = runFrames(atRest, CROSSOVER_GLIDE_MS, {
+      lowHz: C4,
+      highHz: G4,
+    })
+
+    expect(afterGlide.midi - REST_MIDI).toBeCloseTo(3.5 * 0.632, 1)
+  })
+
+  test('holds its place while one singer breathes', () => {
+    const adapted = runFrames(atRest, 3000, { lowHz: C4, highHz: G4 })
+    const duringBreath = runFrames(adapted, CROSSOVER_RELAX_AFTER_MS - 100, {
+      lowHz: C4,
+      highHz: null,
+    })
+
+    expect(duringBreath.midi).toBeCloseTo(adapted.midi, 6)
+  })
+
+  test('returns to rest once the duet has stopped', () => {
+    const adapted = runFrames(atRest, 3000, { lowHz: C4, highHz: G4 })
+    const afterDuet = runFrames(adapted, CROSSOVER_RELAX_AFTER_MS + 3000, {
+      lowHz: null,
+      highHz: null,
+    })
+
+    expect(afterDuet.midi).toBeCloseTo(REST_MIDI, 2)
+  })
+
+  test('starts the relax countdown again when the second voice returns', () => {
+    const adapted = runFrames(atRest, 3000, { lowHz: C4, highHz: G4 })
+    const almostRelaxed = runFrames(adapted, CROSSOVER_RELAX_AFTER_MS - 100, {
+      lowHz: C4,
+      highHz: null,
+    })
+    const rejoined = runFrames(almostRelaxed, FRAME_MS, {
+      lowHz: C4,
+      highHz: G4,
+    })
+    const nextBreath = runFrames(rejoined, CROSSOVER_RELAX_AFTER_MS - 100, {
+      lowHz: C4,
+      highHz: null,
+    })
+
+    expect(nextBreath.midi).toBeCloseTo(adapted.midi, 2)
+  })
+
+  test('stays put when both lanes hear one voice on the split', () => {
+    /* A solo voice on C4 passes both bands' semitone of slack; following that
+     * "pair" would park the split on the solo voice. */
+    const held = runFrames(atRest, 3000, {
+      lowHz: C4,
+      highHz: midiToFrequency(60 + CROSSOVER_MIN_GAP_SEMITONES - 1),
+    })
+
+    expect(held.midi).toBe(REST_MIDI)
+  })
+
+  test('follows voices exactly the minimum gap apart', () => {
+    const settled = runFrames(atRest, 3000, {
+      lowHz: C4,
+      highHz: midiToFrequency(60 + CROSSOVER_MIN_GAP_SEMITONES),
+    })
+
+    expect(settled.midi).toBeCloseTo(60 + CROSSOVER_MIN_GAP_SEMITONES / 2, 2)
+  })
+
+  test('moves at the same speed regardless of frame rate', () => {
+    /* 120 Hz and 30 Hz frames over the same 300 ms */
+    const step = (elapsedMs: number, frames: number) => {
+      let crossover = atRest
+      for (let i = 0; i < frames; i++) {
+        crossover = stepCrossover(crossover, {
+          lowHz: C4,
+          highHz: G4,
+          restMidi: REST_MIDI,
+          elapsedMs,
+        })
+      }
+
+      return crossover.midi
+    }
+
+    expect(step(300 / 36, 36)).toBeCloseTo(step(300 / 9, 9), 6)
   })
 })

@@ -47,8 +47,9 @@ export type ProgramHelp = {
 export const programHelpByKey: Record<string, ProgramHelp> = {
   pitchDetector: {
     /* Steps 4 and 5 are its limits: Two singers splits the selected voice
-     * range at its middle note (crossoverFrequency), so each voice keeps to
-     * one side and a shared note can't be told apart; and it hears one note
+     * range at its middle note (restCrossoverMidi) and then moves the split
+     * between the two voices (stepCrossover), so each voice keeps to one side
+     * and a shared note can't be told apart; and it hears one note
      * per voice, so chords go to the Tone Detector */
     stepCount: 5,
     terms: [

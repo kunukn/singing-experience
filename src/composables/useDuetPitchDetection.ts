@@ -14,10 +14,12 @@ import { PitchDetector } from 'pitchy'
 import {
   BAND_FILTER_STAGES,
   BAND_SILENCE_RMS,
-  crossoverFrequency,
   isPitchInBand,
+  restCrossoverMidi,
   rootMeanSquare,
   shouldShowHighLane,
+  stepCrossover,
+  type AdaptiveCrossover,
 } from '@/utils/duetBandSplit'
 
 /*
@@ -27,7 +29,8 @@ import {
  * One microphone stream and one AudioContext, fanned out to two band-filtered
  * analysers so a low voice and a high voice can be detected at once. Each band
  * gets its own monophonic detector; see @/utils/duetBandSplit for why the split
- * is needed and how the high band is gated against a solo singer's harmonics.
+ * is needed, how the high band is gated against a solo singer's harmonics, and
+ * how the split follows the two voices (stepCrossover).
  *
  * Deliberately separate from usePitchDetection/useIdlePreview rather than an
  * option on them: those two are shared by ten other features, and none of them
@@ -50,6 +53,11 @@ const DEAF_PERIOD_MS = 1000
 /* Mirrors usePitchDetection.ts — ~23 ms window at 44.1 kHz. Unchanged from the
  * single-voice path, so latency is identical. */
 const FFT_SIZE = 2048
+
+/* Semitones — retune the filters only once the split has moved this far (5¢)
+ * since the last retune. Below that the filters' response barely changes, and
+ * it skips sixty AudioParam writes a second while the split holds still. */
+const CROSSOVER_RETUNE_SEMITONES = 0.05
 
 export type DuetLane = {
   previewMidi: number | null
@@ -135,9 +143,17 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
   const isListening = ref(false)
   const error = ref<string | null>(null)
 
-  const crossoverHz = computed(() =>
-    crossoverFrequency(toValue(options.midiMin), toValue(options.midiMax)),
+  const restMidi = computed(() =>
+    restCrossoverMidi(toValue(options.midiMin), toValue(options.midiMax)),
   )
+
+  /* Per-frame state, so deliberately not reactive: nothing renders it, and it
+   * changes sixty times a second while it glides */
+  let crossover: AdaptiveCrossover = { midi: restMidi.value, msSinceDuet: 0 }
+  let crossoverHz = midiToFrequency(crossover.midi)
+  /* Where the filters were last tuned to — see CROSSOVER_RETUNE_SEMITONES */
+  let tunedCrossoverMidi = crossover.midi
+  let previousTickTimestamp: number | null = null
 
   /*
    * Hard bounds from the selected voice range, a little wider than the keys.
@@ -195,7 +211,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     for (let stage = 0; stage < BAND_FILTER_STAGES; stage++) {
       const filter = context.createBiquadFilter()
       filter.type = type
-      filter.frequency.value = crossoverHz.value
+      filter.frequency.value = crossoverHz
       previous.connect(filter)
       previous = filter
       filters.push(filter)
@@ -254,7 +270,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
       pitch <= rangeMaxHz.value &&
       /* A pitch from outside this band is the other voice bleeding through —
        * see isPitchInBand. Without this a solo singer draws two lines. */
-      isPitchInBand(pitch, crossoverHz.value, band)
+      isPitchInBand(pitch, crossoverHz, band)
 
     if (!isUsable) {
       tracker.cleanSinceTimestamp = null
@@ -325,6 +341,24 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
           rms: high.rms,
         }
 
+    /* After the high-lane gate, so a solo singer's harmonic never pulls the
+     * split toward it */
+    const now = performance.now()
+    crossover = stepCrossover(crossover, {
+      lowHz: lowReading.value.frequency,
+      highHz: highReading.value.frequency,
+      restMidi: restMidi.value,
+      elapsedMs:
+        previousTickTimestamp === null ? 0 : now - previousTickTimestamp,
+    })
+    previousTickTimestamp = now
+    if (
+      Math.abs(crossover.midi - tunedCrossoverMidi) >=
+      CROSSOVER_RETUNE_SEMITONES
+    ) {
+      tuneCrossover(crossover.midi)
+    }
+
     if (isListening.value) {
       animationFrameId = requestAnimationFrame(() => tick(sampleRate))
     }
@@ -349,6 +383,10 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
 
       audioContext = new AudioContext()
       const source = audioContext.createMediaStreamSource(mediaStream)
+
+      /* Every session starts from rest: whoever sang last time may not be
+       * singing now */
+      resetCrossover()
 
       lowTracker = createTracker(audioContext, 'lowpass', source)
       highTracker = createTracker(audioContext, 'highpass', source)
@@ -388,15 +426,30 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     highReading.value = null
   }
 
-  /* The crossover follows the selected voice range. Retuning the existing
-   * biquads is enough — no reason to tear the graph down and reopen the mic. */
-  watch(crossoverHz, (frequency) => {
+  /* Retuning the existing biquads is enough — no reason to tear the graph
+   * down and reopen the mic. Each step of the glide is a small fraction of a
+   * semitone and only analysers listen, so the value is set directly rather
+   * than ramped. */
+  function tuneCrossover(midi: number) {
+    crossoverHz = midiToFrequency(midi)
+    tunedCrossoverMidi = midi
+
     for (const tracker of [lowTracker, highTracker]) {
       tracker?.filters.forEach((filter) => {
-        filter.frequency.value = frequency
+        filter.frequency.value = crossoverHz
       })
     }
-  })
+  }
+
+  function resetCrossover() {
+    crossover = { midi: restMidi.value, msSinceDuet: 0 }
+    previousTickTimestamp = null
+    tuneCrossover(crossover.midi)
+  }
+
+  /* A new range jumps the split straight to its new rest point. A glide over
+   * a range change would test pitches against a split from the old range. */
+  watch(restMidi, resetCrossover)
 
   function toLane(reading: LaneReading | null): DuetLane {
     if (isDeaf.value || !isEnabled.value) return EMPTY_LANE
