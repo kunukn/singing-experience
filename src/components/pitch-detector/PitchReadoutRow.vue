@@ -12,11 +12,15 @@ type Props = {
   /* A thin frame round each duet readout, so a side-by-side pair reads as two
    * voices rather than one long row of numbers. Ignored for a single voice. */
   isFramed?: boolean
+  /* A single voice a step smaller too, for a screen too short for the full
+   * size. A side-by-side duet is always compact. */
+  isCompact?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   isStacked: false,
   isFramed: false,
+  isCompact: false,
 })
 
 /* Duet shows two readouts, so each says whose voice it is */
@@ -47,7 +51,7 @@ const orderedLanes = computed(() =>
       :clarity="lane.clarity"
       :isVisible="isVisible"
       :laneId="isDuet ? lane.laneId : undefined"
-      :isCompact="isDuet && !isStacked"
+      :isCompact="isCompact || (isDuet && !isStacked)"
       :class="
         isFramed &&
         isDuet &&

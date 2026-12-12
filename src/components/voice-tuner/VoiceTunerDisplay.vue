@@ -24,9 +24,10 @@ const isDuetEnabled = defineModel<boolean>('isDuetEnabled', { required: true })
 
 const { t } = useI18n()
 
-/* Two stacked readouts don't fit under the header on a short screen (a phone
- * in landscape), so there the duet sits side by side, a step smaller, as on
- * the pitch detector. */
+/* A short screen (a phone in landscape) can't fit the full-size readout under
+ * the header: even one voice ran off the bottom in Safari on an iPhone. There
+ * every readout is a step smaller, and the duet sits side by side, as on the
+ * pitch detector. */
 const isShortViewport = useMediaQuery('(max-height: 599px)')
 
 const isMicDenied = computed(() => props.micPermission === 'denied')
@@ -77,6 +78,7 @@ const hint = computed(() =>
         :isVisible="isReadoutVisible"
         :isStacked="!isShortViewport"
         :isFramed="isShortViewport"
+        :isCompact="isShortViewport"
       />
       <p
         v-if="!isReadoutVisible"

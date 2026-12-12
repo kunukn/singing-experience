@@ -35,8 +35,11 @@ const LANE_HEADING_KEY: Record<PitchLaneId, string> = {
   high: 'pitchDetector.highVoice',
 }
 
+/* The compact bar grows on a wide screen only if it is tall too: a phone in
+ * landscape is wide enough for sm but has no height to spare (600px matches
+ * the Voice Tuner's short-screen query). */
 const centsBarHeight = computed(() =>
-  props.isCompact ? 'h-20 sm:h-28' : 'h-30 sm:h-40',
+  props.isCompact ? 'h-20 sm:[@media(min-height:600px)]:h-28' : 'h-30 sm:h-40',
 )
 
 /* The spelled-out "Sharp ♯" / "♭ Flat" set the bar column's width, which two
