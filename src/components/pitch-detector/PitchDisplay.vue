@@ -278,6 +278,7 @@ defineExpose({ stopSequence, stopReplay, isPlayingSequence })
         ]"
         :laneDetections="props.laneDetections"
         :isVisible="showReadout"
+        isFramed
       />
 
       <PitchIdleControls
