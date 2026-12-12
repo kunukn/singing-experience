@@ -422,7 +422,13 @@
   "toneDetector": {
     "tonesDetected": "{count} nada terdeteksi",
     "pressStart": "Tekan Mulai untuk mendeteksi nada",
-    "pageDescription": "Mendeteksi beberapa nada sekaligus (C2–C7). Nyanyikan harmoni, senandungkan beberapa not dan lihat setiap nada ditampilkan secara langsung.",
+    "tabs": {
+      "voices": "Suara",
+      "instruments": "Instrumen"
+    },
+    "voicesDescription": "Mendengar hingga dua suara sekaligus. Bernyanyilah sendiri atau dengan teman, dan setiap suara dapat notnya sendiri.",
+    "instrumentsDescription": "Mainkan akor di piano atau alat musik lain dan lihat setiap notnya, dari C2 sampai C7.",
+    "chordName": "Akor: {name}",
     "sensitivityDescription": "Seberapa pelan sebuah nada boleh terdengar di samping nada paling keras dan tetap muncul. Naikkan untuk menangkap suara pelan dalam akor.",
     "noiseGateDescription": "Mengatur volume minimum untuk mendeteksi nada. Tingkatkan jika kamu melihat nada palsu saat hening. Kurangi untuk menangkap suara yang lebih pelan.",
     "sensitivity": "Sensitivitas",

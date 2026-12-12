@@ -422,7 +422,13 @@
   "toneDetector": {
     "tonesDetected": "{count}音を検出",
     "pressStart": "開始を押すと音を検出します",
-    "pageDescription": "複数の音を同時に検出します（C2-C7）。ハモったり複数の音をハミングしたりして、各音をリアルタイムで確認できます。",
+    "tabs": {
+      "voices": "声",
+      "instruments": "楽器"
+    },
+    "voicesDescription": "最大2人の声を同時に聞き分けます。ひとりでも友だちとでも歌えて、声ごとに音が表示されます。",
+    "instrumentsDescription": "ピアノなどの楽器でコードを弾くと、C2〜C7の範囲で全部の音が見られます。",
+    "chordName": "コード: {name}",
     "sensitivityDescription": "いちばん大きい音のとなりで、どれくらい小さい音まで表示するか。上げると和音の中の小さい声も見つかるよ。",
     "noiseGateDescription": "音を検出するために必要な最小音量を設定します。無音時に誤検出が出る場合は上げてください。小さな音も拾いたい場合は下げてください。",
     "sensitivity": "感度",

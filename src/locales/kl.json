@@ -358,7 +358,13 @@
   "toneDetector": {
     "tonesDetected": "{count} nipi nassaarineqarput",
     "pressStart": "Aallartitsimik tooruk nipilerisarniarlutit",
-    "pageDescription": "Nipit ataatsimut nassaarinnaalerput (C2–C7). Erinarsortaruk, nipit amerlasuut niperusigit aamma nipi ataatsimik takusinnaavat.",
+    "tabs": {
+      "voices": "Voices",
+      "instruments": "Instruments"
+    },
+    "voicesDescription": "Hears up to two voices at once. Sing alone or with a friend, and each voice gets its own note.",
+    "instrumentsDescription": "Play a chord on a piano or another instrument and see every note in it, from C2 to C7.",
+    "chordName": "Chord: {name}",
     "sensitivityDescription": "Nipi annikitsoq nipimit nippisimanerpaamit sanianiittoq suli takuneqarsinnaavoq. Annersallisinnaaruk nipit annikitsut akkordimi nassaarniarlugit.",
     "noiseGateDescription": "Nipip annikillisimassusianik nassaarinissaq pillugu pilersitsisoq. Annersallisinnaaruk nipeqarnanit nassaarineqannginnissaanut. Annikillisinnaaruk nipit nippisimasuut nassaarinissaanut.",
     "sensitivity": "Nassaarisinnaanermi",

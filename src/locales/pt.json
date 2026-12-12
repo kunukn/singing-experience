@@ -422,7 +422,13 @@
   "toneDetector": {
     "tonesDetected": "{count} tom encontrado | {count} tons encontrados",
     "pressStart": "Toque Iniciar para encontrar tons",
-    "pageDescription": "Detecta vários tons ao mesmo tempo (C2–C7). Cante uma harmonia, murmure várias notas e veja cada tom exibido em tempo real.",
+    "tabs": {
+      "voices": "Vozes",
+      "instruments": "Instrumentos"
+    },
+    "voicesDescription": "Ouve até duas vozes ao mesmo tempo. Cante sozinho ou com um amigo, e cada voz ganha sua própria nota.",
+    "instrumentsDescription": "Toque um acorde no piano ou em outro instrumento e veja cada nota, de C2 a C7.",
+    "chordName": "Acorde: {name}",
     "sensitivityDescription": "Quão baixinha uma nota pode ser ao lado da mais forte e ainda aparecer. Aumente para captar vozes suaves num acorde.",
     "noiseGateDescription": "Define o volume mínimo necessário para detectar um tom. Aumente se você vir tons falsos durante o silêncio. Diminua para captar sons mais baixos.",
     "sensitivity": "Sensibilidade",

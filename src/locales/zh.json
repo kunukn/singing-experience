@@ -422,7 +422,13 @@
   "toneDetector": {
     "tonesDetected": "检测到 {count} 个音调",
     "pressStart": "按开始检测音调",
-    "pageDescription": "同时检测多个音调（C2–C7）。唱和声、哼几个音符，实时查看每个音调。",
+    "tabs": {
+      "voices": "人声",
+      "instruments": "乐器"
+    },
+    "voicesDescription": "同时听出最多两个人的声音。一个人唱或和朋友一起唱，每个声音都有自己的音符。",
+    "instrumentsDescription": "用钢琴或其他乐器弹一个和弦，看到其中的每个音（C2–C7）。",
+    "chordName": "和弦：{name}",
     "sensitivityDescription": "在最响的音旁边，多轻的音还能显示出来。调高就能听到和弦里轻轻的声音。",
     "noiseGateDescription": "设置检测音调所需的最低音量。如果在安静时看到虚假音调，请提高它。降低它以捕获更安静的声音。",
     "sensitivity": "灵敏度",

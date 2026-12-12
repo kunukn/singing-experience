@@ -34,8 +34,14 @@
 const MIN_PEAK_PROMINENCE_DB = 3
 const PROMINENCE_WINDOW = 4
 
-/* Practical range for detected tones: ~C2 (65 Hz) to ~C7 (2100 Hz). */
-export const MIN_FREQUENCY = 65
+/*
+ * Practical range for detected tones: C2 (65.4 Hz) to ~C7 (2100 Hz).
+ *
+ * The floor sits a quarter-tone below C2 so C2's own bin is always in range.
+ * At 65 Hz exactly, an 8192-point FFT (5.9 Hz bins) rounded the first bin up to
+ * 70.3 Hz, dropping C2's peak at 65.4 Hz, and a lone C2 was reported as C3.
+ */
+export const MIN_FREQUENCY = 63.5
 export const MAX_FREQUENCY = 2100
 
 /* Maximum number of simultaneous tones to report. */
@@ -114,10 +120,24 @@ export type SpectralPeak = { frequency: number; magnitude: number }
  *
  * Overtone filtering is NOT this control's job any more; the harmonic sieve
  * handles that at every setting. This only decides how quiet a SEPARATE note
- * may be next to the loudest one.
+ * may be next to the loudest one — see keepWithinRange.
  */
 const MIN_ADAPTIVE_RANGE_DB = 2
 const MAX_ADAPTIVE_RANGE_DB = 26
+
+/*
+ * dB below the loudest partial that peaks are collected for the sieve, at
+ * every slider setting.
+ *
+ * The slider used to set this window directly, which starved the sieve at the
+ * strict end. A piano's 2nd partial is often louder than its fundamental, and
+ * in C3+E3+G3 the C3's 3rd partial and the G3's 2nd both land on G4, stacking
+ * into the loudest bin of the frame. A 2 dB window then held G4 alone, and the
+ * chord was reported as G4. Collecting the full pool and applying the slider
+ * to the fundamentals the sieve finds (keepWithinRange) compares notes with
+ * notes instead of partials with partials.
+ */
+const PEAK_POOL_RANGE_DB = MAX_ADAPTIVE_RANGE_DB
 
 export function sensitivityToAdaptiveRange(sensitivity: number): number {
   const span = MAX_ADAPTIVE_RANGE_DB - MIN_ADAPTIVE_RANGE_DB
@@ -400,4 +420,62 @@ export function sieveFundamentals(
   /* Loudest first, matching what findPeaks returns — callers slice to a limit
    * and dedupe by note, and both want the strongest tones kept. */
   return fundamentals.sort((a, b) => b.magnitude - a.magnitude)
+}
+
+/*
+ * Drop fundamentals more than rangeDb below the loudest fundamental — the
+ * sensitivity slider's job. Measured on each note's own fundamental peak, so
+ * a partial two notes share (and so stack) cannot make one note look louder
+ * than the rest.
+ */
+export function keepWithinRange(
+  fundamentals: SpectralPeak[],
+  rangeDb: number,
+): SpectralPeak[] {
+  const loudest = fundamentals.reduce(
+    (max, peak) => Math.max(max, peak.magnitude),
+    -Infinity,
+  )
+
+  return fundamentals.filter((peak) => peak.magnitude >= loudest - rangeDb)
+}
+
+export type ToneDetectionSettings = {
+  /* 0–10 slider — see sensitivityToAdaptiveRange */
+  sensitivity: number
+  /* 0–10 slider — see noiseGateToFloorDb */
+  noiseGate: number
+  maxTones: number
+}
+
+/*
+ * The whole detection path for one frame: spectrum → peaks → sieve → the
+ * fundamentals the sliders let through, loudest first. One entry point so the
+ * live page, the synthesised test page and the unit tests cannot drift apart.
+ */
+export function detectFundamentals(
+  spectrum: Float32Array,
+  sampleRate: number,
+  fftSize: number,
+  settings: ToneDetectionSettings,
+): SpectralPeak[] {
+  const peaks = findPeaks(
+    spectrum,
+    sampleRate,
+    fftSize,
+    noiseGateToFloorDb(settings.noiseGate),
+    PEAK_POOL_RANGE_DB,
+  )
+
+  const fundamentals = sieveFundamentals(
+    peaks,
+    sampleRate / fftSize,
+    settings.maxTones,
+    estimateNoiseFloorDb(spectrum, sampleRate, fftSize),
+  )
+
+  return keepWithinRange(
+    fundamentals,
+    sensitivityToAdaptiveRange(settings.sensitivity),
+  )
 }

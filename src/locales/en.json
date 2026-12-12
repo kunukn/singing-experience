@@ -422,7 +422,13 @@
   "toneDetector": {
     "tonesDetected": "{count} tone found | {count} tones found",
     "pressStart": "Press Start to find tones",
-    "pageDescription": "Detects multiple tones at once (C2–C7). Sing a harmony, hum several notes and see each tone displayed in real time.",
+    "tabs": {
+      "voices": "Voices",
+      "instruments": "Instruments"
+    },
+    "voicesDescription": "Hears up to two voices at once. Sing alone or with a friend, and each voice gets its own note.",
+    "instrumentsDescription": "Play a chord on a piano or another instrument and see every note in it, from C2 to C7.",
+    "chordName": "Chord: {name}",
     "sensitivityDescription": "How quiet a note can be next to the loudest one and still show up. Raise it to catch soft voices in a chord.",
     "noiseGateDescription": "Sets the minimum volume required to detect a tone. Raise it if you see false tones during silence. Lower it to pick up quieter sounds.",
     "sensitivity": "Sensitivity",

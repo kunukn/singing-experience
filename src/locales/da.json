@@ -422,7 +422,13 @@
   "toneDetector": {
     "tonesDetected": "{count} tone fundet | {count} toner fundet",
     "pressStart": "Tryk Start for at finde toner",
-    "pageDescription": "Finder flere toner på én gang (C2–C7). Syng en harmoni, nyn flere toner og se hver tone vist i realtid.",
+    "tabs": {
+      "voices": "Stemmer",
+      "instruments": "Instrumenter"
+    },
+    "voicesDescription": "Hører op til to stemmer på én gang. Syng alene eller med en ven, og hver stemme får sin egen tone.",
+    "instrumentsDescription": "Spil en akkord på et klaver eller et andet instrument, og se hver tone i den, fra C2 til C7.",
+    "chordName": "Akkord: {name}",
     "sensitivityDescription": "Hvor svag en tone må være ved siden af den kraftigste og stadig blive vist. Skru op for at fange svage stemmer i en akkord.",
     "noiseGateDescription": "Hvor højt du skal synge, før appen hører dig. Hæv den, hvis du ser falske toner i stilheden. Sænk den for at fange svagere lyde.",
     "sensitivity": "Følsomhed",

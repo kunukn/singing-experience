@@ -1,14 +1,11 @@
 import type { DetectedTone } from '@/components/tone-detector/toneDetectionTypes'
 import type { NoteName } from '@/utils/noteUtils'
 import { frequencyToNote, noteToFrequency } from '@/utils/noteUtils'
+import { detectFundamentals } from './toneDetection'
 import {
-  MAX_TONES,
-  estimateNoiseFloorDb,
-  findPeaks,
-  noiseGateToFloorDb,
-  sensitivityToAdaptiveRange,
-  sieveFundamentals,
-} from './toneDetection'
+  TONE_DETECTOR_PROFILES,
+  type ToneDetectorProfile,
+} from './toneDetectorProfiles'
 
 /*
  * Developer harness for the tone detector: synthesises the configured tones
@@ -24,9 +21,8 @@ import {
  * filtering. A sine has nothing to suppress; a sawtooth has everything.
  */
 
-/* Analyser settings must match useMultiToneDetection.ts or this harness would
- * be measuring a different detector than the one that ships. */
-const FFT_SIZE = 4096
+/* Must match useMultiToneDetection.ts, as must the profile's FFT size, or this
+ * harness would be measuring a different detector than the one that ships. */
 const SMOOTHING_TIME_CONSTANT = 0.2
 
 /* Per-oscillator gain. Kept well under 1 so several tones can sum without the
@@ -55,10 +51,12 @@ export function useSynthesizedToneDetection(
   settings?: {
     sensitivity: Readonly<Ref<number>>
     noiseGate: Readonly<Ref<number>>
+    profile: Readonly<Ref<ToneDetectorProfile>>
   },
 ) {
   const sensitivity = settings?.sensitivity ?? ref(5)
   const noiseGate = settings?.noiseGate ?? ref(5)
+  const profile = settings?.profile ?? ref(TONE_DETECTOR_PROFILES.voices)
 
   const detectedTones = ref<DetectedTone[]>([])
   const isListening = ref(false)
@@ -116,23 +114,18 @@ export function useSynthesizedToneDetection(
 
     analyserNode.getFloatFrequencyData(spectrum)
 
-    const sampleRate = audioContext.sampleRate
-    const peaks = findPeaks(
-      spectrum,
-      sampleRate,
-      FFT_SIZE,
-      noiseGateToFloorDb(noiseGate.value),
-      sensitivityToAdaptiveRange(sensitivity.value),
-    )
-
     const result: DetectedTone[] = []
     const seenMidi = new Set<number>()
 
-    for (const peak of sieveFundamentals(
-      peaks,
-      sampleRate / FFT_SIZE,
-      MAX_TONES,
-      estimateNoiseFloorDb(spectrum, sampleRate, FFT_SIZE),
+    for (const peak of detectFundamentals(
+      spectrum,
+      audioContext.sampleRate,
+      analyserNode.fftSize,
+      {
+        sensitivity: sensitivity.value,
+        noiseGate: noiseGate.value,
+        maxTones: profile.value.maxTones,
+      },
     )) {
       const info = frequencyToNote(peak.frequency)
       if (!info) continue
@@ -159,7 +152,7 @@ export function useSynthesizedToneDetection(
     try {
       audioContext = new AudioContext()
       analyserNode = audioContext.createAnalyser()
-      analyserNode.fftSize = FFT_SIZE
+      analyserNode.fftSize = profile.value.fftSize
       analyserNode.smoothingTimeConstant = SMOOTHING_TIME_CONSTANT
       spectrum = new Float32Array(analyserNode.frequencyBinCount)
 
@@ -200,6 +193,14 @@ export function useSynthesizedToneDetection(
     spectrum = null
     detectedTones.value = []
   }
+
+  /* A new FFT size needs a new analyser and spectrum buffer */
+  watch(profile, () => {
+    if (!isListening.value) return
+
+    stop()
+    start()
+  })
 
   /* Config edits take effect live while listening. */
   watch(

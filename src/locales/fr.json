@@ -422,7 +422,13 @@
   "toneDetector": {
     "tonesDetected": "{count} ton trouvé | {count} tons trouvés",
     "pressStart": "Appuie sur Démarrer pour trouver les tons",
-    "pageDescription": "Détecte plusieurs tons à la fois (C2–C7). Chante une harmonie, fredonne plusieurs notes et vois chaque ton en temps réel.",
+    "tabs": {
+      "voices": "Voix",
+      "instruments": "Instruments"
+    },
+    "voicesDescription": "Entend jusqu'à deux voix à la fois. Chante seul ou avec un ami, et chaque voix a sa propre note.",
+    "instrumentsDescription": "Joue un accord au piano ou sur un autre instrument et vois chaque note, de C2 à C7.",
+    "chordName": "Accord : {name}",
     "sensitivityDescription": "À quel point une note peut être douce à côté de la plus forte et s'afficher quand même. Monte-le pour capter les voix douces d'un accord.",
     "noiseGateDescription": "À quel volume tu dois chanter pour que l'appli t'entende. Monte-le si tu vois de faux tons dans le silence. Baisse-le pour capter les sons plus faibles.",
     "sensitivity": "Sensibilité",

@@ -1,36 +1,37 @@
 import type { DetectedTone } from '@/components/tone-detector/toneDetectionTypes'
 import { frequencyToNote } from '@/utils/noteUtils'
 import { acquireMicStream, releaseMicStream } from '@/utils/microphoneStream'
-import {
-  MAX_TONES,
-  estimateNoiseFloorDb,
-  findPeaks,
-  noiseGateToFloorDb,
-  sensitivityToAdaptiveRange,
-  sieveFundamentals,
-} from './toneDetection'
+import { detectFundamentals } from './toneDetection'
+import type { ToneDetectorProfile } from './toneDetectorProfiles'
 import { updateToneTracks, type ToneTrack } from './toneTracking'
 
 /* ms to hold a tone before reporting onset — avoids transient flicker on brief sounds */
 const ONSET_DEBOUNCE_MS = 40
 
-/* ms a tone must be gone before its card is dropped. A sustained note dips
- * under the peak threshold for the odd frame; without a release window the card
- * vanishes and then has to re-earn ONSET_DEBOUNCE_MS, which reads as flicker. */
-const RELEASE_DEBOUNCE_MS = 120
-
 /* ±30 cents — only report a note when the frequency is within ~1.7% of perfect pitch */
 const MAX_CENTS_DEVIATION = 30
+
+/*
+ * The browser's voice-call processing, all off. Noise suppression is built to
+ * remove steady sound that isn't speech, and a held chord fading out is exactly
+ * that; automatic gain would pump the level the sliders are measured against.
+ * Echo cancellation can go too: this page plays nothing while it listens.
+ */
+const RAW_AUDIO: MediaTrackConstraints = {
+  echoCancellation: false,
+  noiseSuppression: false,
+  autoGainControl: false,
+}
 
 type ToneDetectionConfig = {
   sensitivity: Readonly<Ref<number>>
   noiseGate: Readonly<Ref<number>>
+  profile: Readonly<Ref<ToneDetectorProfile>>
 }
 
-export function useMultiToneDetection(config?: ToneDetectionConfig) {
+export function useMultiToneDetection(config: ToneDetectionConfig) {
   const { t } = useI18n()
-  const sensitivity = config?.sensitivity ?? ref(5)
-  const noiseGate = config?.noiseGate ?? ref(5)
+  const { sensitivity, noiseGate, profile } = config
 
   const detectedTones = ref<DetectedTone[]>([])
   const isListening = ref(false)
@@ -50,32 +51,24 @@ export function useMultiToneDetection(config?: ToneDetectionConfig) {
     sampleRate: number,
     fftSize: number,
   ) {
-    const rawPeaks = findPeaks(
-      spectrum,
-      sampleRate,
-      fftSize,
-      noiseGateToFloorDb(noiseGate.value),
-      sensitivityToAdaptiveRange(sensitivity.value),
-    )
-
-    const binWidth = sampleRate / fftSize
-    const fundamentals = sieveFundamentals(
-      rawPeaks,
-      binWidth,
-      MAX_TONES,
-      estimateNoiseFloorDb(spectrum, sampleRate, fftSize),
-    )
+    const fundamentals = detectFundamentals(spectrum, sampleRate, fftSize, {
+      sensitivity: sensitivity.value,
+      noiseGate: noiseGate.value,
+      maxTones: profile.value.maxTones,
+    })
 
     const now = performance.now()
 
     /* Match this frame's fundamentals onto the running tracks and smooth them,
      * so a note with vibrato keeps one identity instead of flickering between
-     * neighbouring semitones. */
+     * neighbouring semitones. A sustained note dips under the threshold for the
+     * odd frame; without the release window its card would vanish and have to
+     * re-earn ONSET_DEBOUNCE_MS, which reads as flicker. */
     tracks = updateToneTracks(
       tracks,
       fundamentals.map((peak) => peak.frequency),
       now,
-    ).filter((track) => now - track.lastSeenAt <= RELEASE_DEBOUNCE_MS)
+    ).filter((track) => now - track.lastSeenAt <= profile.value.releaseMs)
 
     const tones: DetectedTone[] = []
     const seenMidi = new Set<number>()
@@ -124,11 +117,12 @@ export function useMultiToneDetection(config?: ToneDetectionConfig) {
     error.value = null
 
     try {
-      mediaStream = await acquireMicStream({ audio: true })
+      mediaStream = await acquireMicStream({ audio: RAW_AUDIO })
       audioContext = new AudioContext()
       analyserNode = audioContext.createAnalyser()
-      // 4096-sample FFT: higher resolution than pitch detection to separate close tones
-      analyserNode.fftSize = 4096
+      /* Larger than pitch detection's 2048, to separate close tones — see
+       * toneDetectorProfiles for each tab's size */
+      analyserNode.fftSize = profile.value.fftSize
       // Light temporal smoothing (0.2) — reduces flicker while keeping transient response
       analyserNode.smoothingTimeConstant = 0.2
 
@@ -184,6 +178,16 @@ export function useMultiToneDetection(config?: ToneDetectionConfig) {
       void start()
     }
   }
+
+  /* A tab switch changes the FFT size, which needs a fresh analyser and
+   * spectrum buffer. Restarting is simplest, and the mic grant is already held,
+   * so it is silent. */
+  watch(profile, () => {
+    if (!isListening.value) return
+
+    stop()
+    void start()
+  })
 
   onMounted(() => {
     document.addEventListener('visibilitychange', handleVisibilityChange)

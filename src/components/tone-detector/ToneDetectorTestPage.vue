@@ -3,6 +3,12 @@ import type { NoteName } from '@/utils/noteUtils'
 import { NOTE_NAMES } from '@/utils/noteUtils'
 import SettingsSlider from './SettingsSlider.vue'
 import ToneDetectorDisplay from './ToneDetectorDisplay.vue'
+import {
+  DEFAULT_TONE_DETECTOR_TAB,
+  TONE_DETECTOR_PROFILES,
+  TONE_DETECTOR_TABS,
+  type ToneDetectorTab,
+} from './toneDetectorProfiles'
 import type { SimulatedToneConfig } from './useSynthesizedToneDetection'
 import { useSynthesizedToneDetection } from './useSynthesizedToneDetection'
 
@@ -33,9 +39,15 @@ const toneSlots = ref<SimulatedToneConfig[]>([
 const sensitivity = ref(5)
 const noiseGate = ref(5)
 
+/* The real page's tabs: each runs the detector with its own FFT size and
+ * tone limit, so the harness has to be able to measure both. */
+const activeTab = ref<ToneDetectorTab>(DEFAULT_TONE_DETECTOR_TAB)
+const profile = computed(() => TONE_DETECTOR_PROFILES[activeTab.value])
+
 const detection = useSynthesizedToneDetection(toneSlots, {
   sensitivity,
   noiseGate,
+  profile,
 })
 
 function addToneSlot() {
@@ -52,12 +64,29 @@ function removeToneSlot(index: number) {
 </script>
 
 <template>
-  <ToneDetectorDisplay :detection="detection">
+  <ToneDetectorDisplay
+    :detection="detection"
+    :description="
+      activeTab === 'instruments'
+        ? t('toneDetector.instrumentsDescription')
+        : t('toneDetector.voicesDescription')
+    "
+    :showChord="activeTab === 'instruments'"
+  >
     <div class="flex w-full flex-col gap-4">
       <p class="text-xs text-(--p-text-muted-color)">
         Oscillators feed the real detector — no microphone. A single sawtooth
         should report exactly one note.
       </p>
+
+      <PrimeSelectButton
+        v-model="activeTab"
+        :options="[...TONE_DETECTOR_TABS]"
+        :allowEmpty="false"
+        aria-label="Detector profile"
+        size="small"
+        class="self-start"
+      />
 
       <div
         v-for="(slot, index) in toneSlots"

@@ -106,6 +106,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
   ],
   fr: [
     'tools.sections.instruments',
+    'toneDetector.tabs.instruments',
     'songAnalyser.quality.standard',
     'songAnalyser.quality.studio',
     'generic.pause',

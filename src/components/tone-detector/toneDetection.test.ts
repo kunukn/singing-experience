@@ -3,13 +3,13 @@ import { frequencyToNote, noteToFrequency } from '@/utils/noteUtils'
 import type { NoteName } from '@/utils/noteUtils'
 import {
   MAX_TONES,
-  estimateNoiseFloorDb,
+  detectFundamentals,
   findPeaks,
-  noiseGateToFloorDb,
   sensitivityToAdaptiveRange,
   sieveFundamentals,
   type SpectralPeak,
 } from './toneDetection'
+import { TONE_DETECTOR_PROFILES } from './toneDetectorProfiles'
 
 /* Production settings — useMultiToneDetection.ts uses exactly these. */
 const SAMPLE_RATE = 48000
@@ -35,17 +35,22 @@ type Partial = { hz: number; db: number }
 const LOBE_WIDTH_BINS = 1.1
 const NOISE_FLOOR_DB = -110
 
-function buildSpectrum(partials: Partial[]): Float32Array {
+function buildSpectrum(partials: Partial[], fftSize = FFT_SIZE): Float32Array {
+  /* In bins, the window's main lobe is the same width at any FFT size, so
+   * LOBE_WIDTH_BINS holds for both tabs' sizes. */
+  const binWidth = SAMPLE_RATE / fftSize
+  const binCount = fftSize / 2
+
   /* Sum in linear amplitude — dB cannot be added. */
-  const linear = new Float64Array(BIN_COUNT).fill(
+  const linear = new Float64Array(binCount).fill(
     Math.pow(10, NOISE_FLOOR_DB / 20),
   )
 
   for (const partial of partials) {
-    const centerBin = partial.hz / BIN_WIDTH
+    const centerBin = partial.hz / binWidth
     const amplitude = Math.pow(10, partial.db / 20)
     const firstBin = Math.max(0, Math.floor(centerBin - 6))
-    const lastBin = Math.min(BIN_COUNT - 1, Math.ceil(centerBin + 6))
+    const lastBin = Math.min(binCount - 1, Math.ceil(centerBin + 6))
 
     for (let bin = firstBin; bin <= lastBin; bin++) {
       const distance = (bin - centerBin) / LOBE_WIDTH_BINS
@@ -53,8 +58,8 @@ function buildSpectrum(partials: Partial[]): Float32Array {
     }
   }
 
-  const spectrum = new Float32Array(BIN_COUNT)
-  for (let bin = 0; bin < BIN_COUNT; bin++) {
+  const spectrum = new Float32Array(binCount)
+  for (let bin = 0; bin < binCount; bin++) {
     spectrum[bin] = 20 * Math.log10(linear[bin])
   }
 
@@ -130,6 +135,32 @@ function sawtoothPartials(
   return partials
 }
 
+/*
+ * A piano-like tone, the timbre sawtoothPartials cannot stand in for:
+ *
+ * - The 2nd partial is the loudest and the fundamental sits 6 dB under it, as
+ *   on a piano's middle register. A sawtooth's fundamental is always loudest.
+ * - A dip at the 8th partial, where a hammer striking 1/8 along the string
+ *   leaves a node.
+ * - Partials run sharp: n·f0·√(1 + B·n²). B = 0.0003 is a typical mid-range
+ *   value; the 16th partial lands ~50¢ sharp, the edge of the sieve's window.
+ */
+const PIANO_PARTIAL_LEVELS_DB = [
+  -6, 0, -4, -8, -10, -14, -18, -32, -22, -25, -28, -31, -34, -37, -40, -43,
+]
+const PIANO_INHARMONICITY = 0.0003
+
+function pianoPartials(fundamentalHz: number, peakDb = -25): Partial[] {
+  return PIANO_PARTIAL_LEVELS_DB.map((levelDb, index) => {
+    const n = index + 1
+
+    return {
+      hz: n * fundamentalHz * Math.sqrt(1 + PIANO_INHARMONICITY * n * n),
+      db: peakDb + levelDb,
+    }
+  }).filter((partial) => partial.hz <= 2100)
+}
+
 const hzOf = (note: NoteName, octave: number) => noteToFrequency(note, octave)
 
 /* The full production path: spectrum → peaks → sieve → note names. */
@@ -137,24 +168,16 @@ function detectNotes(
   spectrum: Float32Array,
   sensitivity = DEFAULT_SENSITIVITY,
   noiseGate = DEFAULT_NOISE_GATE,
+  fftSize = FFT_SIZE,
 ): string[] {
-  const peaks = findPeaks(
-    spectrum,
-    SAMPLE_RATE,
-    FFT_SIZE,
-    noiseGateToFloorDb(noiseGate),
-    sensitivityToAdaptiveRange(sensitivity),
-  )
-
   const seen = new Set<number>()
   const notes: { midi: number; label: string }[] = []
 
-  for (const peak of sieveFundamentals(
-    peaks,
-    BIN_WIDTH,
-    MAX_TONES,
-    estimateNoiseFloorDb(spectrum, SAMPLE_RATE, FFT_SIZE),
-  )) {
+  for (const peak of detectFundamentals(spectrum, SAMPLE_RATE, fftSize, {
+    sensitivity,
+    noiseGate,
+    maxTones: MAX_TONES,
+  })) {
     const info = frequencyToNote(peak.frequency)
     if (!info || seen.has(info.midiNote)) continue
 
@@ -282,6 +305,59 @@ describe('chords', () => {
     ])
 
     expect(detectNotes(spectrum)).toEqual(['C4'])
+  })
+})
+
+describe('piano', () => {
+  const triad = (octave: number, fftSize = FFT_SIZE) =>
+    buildSpectrum(
+      [
+        ...pianoPartials(hzOf('C', octave)),
+        ...pianoPartials(hzOf('E', octave)),
+        ...pianoPartials(hzOf('G', octave)),
+      ],
+      fftSize,
+    )
+
+  it('reports one note for a piano C3, despite its louder 2nd partial', () => {
+    expect(detectNotes(buildSpectrum(pianoPartials(hzOf('C', 3))))).toEqual([
+      'C3',
+    ])
+  })
+
+  it('resolves C3+E3+G3 at every sensitivity, the strictest included', () => {
+    /* C3's 3rd partial and G3's 2nd both land on G4 and stack into the
+     * loudest bin. When the slider narrowed the peak pool itself, the strict
+     * end held only that bin and reported G4 alone. */
+    for (const sensitivity of [0, 5, 10]) {
+      expect(detectNotes(triad(3), sensitivity)).toEqual(['C3', 'E3', 'G3'])
+    }
+  })
+
+  it('resolves C2+E2+G2 at the Instruments tab FFT size', () => {
+    /* 17 Hz between C2 and E2 is 1.5 bins at 4096 points, too close, and 2.9
+     * bins at 8192. */
+    const fftSize = TONE_DETECTOR_PROFILES.instruments.fftSize
+
+    expect(
+      detectNotes(
+        triad(2, fftSize),
+        DEFAULT_SENSITIVITY,
+        DEFAULT_NOISE_GATE,
+        fftSize,
+      ),
+    ).toEqual(['C2', 'E2', 'G2'])
+  })
+
+  it('hears a lone C2 at the Instruments tab FFT size', () => {
+    /* With the floor at exactly 65 Hz the first bin rounded up to 70.3 Hz,
+     * dropping C2's own peak at 65.4 Hz, and C2 was reported as C3. */
+    const fftSize = TONE_DETECTOR_PROFILES.instruments.fftSize
+    const spectrum = buildSpectrum(pianoPartials(hzOf('C', 2)), fftSize)
+
+    expect(
+      detectNotes(spectrum, DEFAULT_SENSITIVITY, DEFAULT_NOISE_GATE, fftSize),
+    ).toEqual(['C2'])
   })
 })
 
