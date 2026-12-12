@@ -729,7 +729,9 @@
     "pitchDetector": {
       "step1": "Tryk på Start, og syng en hvilken som helst tone.",
       "step2": "Det store bogstav er din tone. Bjælken ved siden af viser, om du er lidt for høj eller for lav.",
-      "step3": "Åbn fanen Fokus for at holde én tone og få et niveau."
+      "step3": "Åbn fanen Fokus for at holde én tone og få et niveau.",
+      "step4": "To sangere deler dit stemmeleje ved den midterste tone: den ene stemme bliver under den, den anden over — cirka en oktav fra hinanden. Er I en mand og en kvinde, så vælg Mænd & kvinder. Synger I samme tone? Så kan den ikke skelne jeres stemmer fra hinanden.",
+      "step5": "Den viser én tone pr. stemme, ikke akkorder. Spiller du akkorder? Prøv Tonedetektor."
     },
     "warmUp": {
       "step1": "Vælg din stemme og et mønster, og tryk så på Start.",
@@ -775,7 +777,7 @@
       "step1": "Slå Se min stemme til, og syng en tone.",
       "step2": "Det store bogstav er din tone. Bjælken ved siden af viser, om du er lidt for høj eller for lav.",
       "step3": "Synger du med en ven? Slå To sangere til. Den lyse stemme vises øverst, den dybe nedenunder.",
-      "step4": "To sangere virker, når den ene stemme bliver under C4 og den anden over, begge mellem C3 og C5 — cirka en oktav fra hinanden, som en mand og en kvinde.",
+      "step4": "To sangere virker, når den ene stemme bliver under C4 og den anden over, begge mellem C3 og C5 — cirka en oktav fra hinanden, som en mand og en kvinde. Synger I samme tone? Så kan den ikke skelne jeres stemmer fra hinanden.",
       "step5": "Den viser én tone pr. stemme, ikke akkorder. Spiller du akkorder? Prøv Tonedetektor."
     },
     "tuner": {

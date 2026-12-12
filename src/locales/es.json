@@ -729,7 +729,9 @@
     "pitchDetector": {
       "step1": "Pulsa Iniciar y canta cualquier nota.",
       "step2": "La letra grande es tu nota. La barra de al lado muestra si vas un poco sostenido o bemol.",
-      "step3": "Abre la pestaña Enfoque para mantener una nota y ganar un nivel."
+      "step3": "Abre la pestaña Enfoque para mantener una nota y ganar un nivel.",
+      "step4": "«Dos voces» divide tu rango de voz en su nota central: una voz queda por debajo y la otra por encima, más o menos a una octava. Para un hombre y una mujer, elige «Hombres y mujeres». ¿La misma nota para los dos? No puede distinguir las voces.",
+      "step5": "Muestra una nota por voz, no acordes. ¿Tocas acordes? Prueba el Detector de tonos."
     },
     "warmUp": {
       "step1": "Elige tu voz y un patrón, y luego pulsa Iniciar.",
@@ -775,7 +777,7 @@
       "step1": "Activa «Ver mi voz» y canta una nota.",
       "step2": "La letra grande es tu nota. La barra de al lado muestra si vas un poco sostenido o bemol.",
       "step3": "¿Cantas con alguien? Activa «Dos voces». La voz aguda sale arriba y la grave, debajo.",
-      "step4": "«Dos voces» funciona cuando una voz queda por debajo de C4 y la otra por encima, las dos entre C3 y C5: más o menos a una octava, como un hombre y una mujer.",
+      "step4": "«Dos voces» funciona cuando una voz queda por debajo de C4 y la otra por encima, las dos entre C3 y C5: más o menos a una octava, como un hombre y una mujer. ¿La misma nota para los dos? No puede distinguir las voces.",
       "step5": "Muestra una nota por voz, no acordes. ¿Tocas acordes? Prueba el Detector de tonos."
     },
     "tuner": {

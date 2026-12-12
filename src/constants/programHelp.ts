@@ -46,7 +46,11 @@ export type ProgramHelp = {
 /* Keyed by `Program.key` in programs.ts, plus `home` and `records` for the pages that aren't programs — the help button reads it by route */
 export const programHelpByKey: Record<string, ProgramHelp> = {
   pitchDetector: {
-    stepCount: 3,
+    /* Steps 4 and 5 are its limits: Two singers splits the selected voice
+     * range at its middle note (crossoverFrequency), so each voice keeps to
+     * one side and a shared note can't be told apart; and it hears one note
+     * per voice, so chords go to the Tone Detector */
+    stepCount: 5,
     terms: [
       'note',
       'octave',

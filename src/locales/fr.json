@@ -729,7 +729,9 @@
     "pitchDetector": {
       "step1": "Appuie sur Démarrer et chante n'importe quelle note.",
       "step2": "La grande lettre, c'est ta note. La barre à côté montre si tu es un peu dièse ou bémol.",
-      "step3": "Ouvre l'onglet Focus pour tenir une note et gagner un niveau."
+      "step3": "Ouvre l'onglet Focus pour tenir une note et gagner un niveau.",
+      "step4": "« Deux voix » coupe ta tessiture à sa note du milieu : une voix reste en dessous, l'autre au-dessus, à peu près une octave d'écart. Pour un homme et une femme, choisis « Hommes et femmes ». Vous chantez la même note ? Il ne peut pas distinguer vos voix.",
+      "step5": "Il montre une note par voix, pas d'accords. Tu joues des accords ? Essaie le Détecteur de tons."
     },
     "warmUp": {
       "step1": "Choisis ta voix et un motif, puis appuie sur Démarrer.",
@@ -775,7 +777,7 @@
       "step1": "Active « Voir ma voix » et chante une note.",
       "step2": "La grande lettre, c'est ta note. La barre à côté montre si tu es un peu dièse ou bémol.",
       "step3": "Tu chantes avec quelqu'un ? Active « Deux voix ». La voix aiguë s'affiche en haut, la grave en dessous.",
-      "step4": "« Deux voix » marche quand une voix reste sous C4 et l'autre au-dessus, toutes les deux entre C3 et C5 : à peu près une octave d'écart, comme un homme et une femme.",
+      "step4": "« Deux voix » marche quand une voix reste sous C4 et l'autre au-dessus, toutes les deux entre C3 et C5 : à peu près une octave d'écart, comme un homme et une femme. Vous chantez la même note ? Il ne peut pas distinguer vos voix.",
       "step5": "Il montre une note par voix, pas d'accords. Tu joues des accords ? Essaie le Détecteur de tons."
     },
     "tuner": {

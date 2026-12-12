@@ -729,7 +729,9 @@
     "pitchDetector": {
       "step1": "Tekan Mulai dan nyanyikan nada apa saja.",
       "step2": "Huruf besar itu nadamu. Bar di sebelahnya menunjukkan apakah nadamu sedikit terlalu tinggi atau terlalu rendah.",
-      "step3": "Buka tab Fokus untuk menahan satu nada dan dapat level."
+      "step3": "Buka tab Fokus untuk menahan satu nada dan dapat level.",
+      "step4": "“Dua penyanyi” membagi rentang suaramu di nada tengahnya: satu suara di bawahnya, yang lain di atasnya — kira-kira satu oktaf terpisah. Untuk laki-laki dan perempuan, pilih “Pria & wanita”. Menyanyikan nada yang sama? Suara kalian tidak bisa dibedakan.",
+      "step5": "Menampilkan satu nada per suara, bukan akor. Main akor? Coba Detektor Nada Ganda."
     },
     "warmUp": {
       "step1": "Pilih suaramu dan sebuah pola, lalu tekan Mulai.",
@@ -775,7 +777,7 @@
       "step1": "Nyalakan “Lihat suaraku” dan nyanyikan satu nada.",
       "step2": "Huruf besar itu nadamu. Bar di sebelahnya menunjukkan apakah nadamu sedikit terlalu tinggi atau terlalu rendah.",
       "step3": "Bernyanyi bersama teman? Nyalakan “Dua penyanyi”. Suara tinggi tampil di atas, suara rendah di bawahnya.",
-      "step4": "“Dua penyanyi” berfungsi kalau satu suara di bawah C4 dan yang lain di atasnya, keduanya antara C3 dan C5 — kira-kira satu oktaf terpisah, seperti laki-laki dan perempuan.",
+      "step4": "“Dua penyanyi” berfungsi kalau satu suara di bawah C4 dan yang lain di atasnya, keduanya antara C3 dan C5 — kira-kira satu oktaf terpisah, seperti laki-laki dan perempuan. Menyanyikan nada yang sama? Suara kalian tidak bisa dibedakan.",
       "step5": "Menampilkan satu nada per suara, bukan akor. Main akor? Coba Detektor Nada Ganda."
     },
     "tuner": {

@@ -729,7 +729,9 @@
     "pitchDetector": {
       "step1": "Drück auf Start und sing irgendeinen Ton.",
       "step2": "Der große Buchstabe ist dein Ton. Der Balken daneben zeigt, ob du ein bisschen zu hoch oder zu tief bist.",
-      "step3": "Öffne den Tab Fokus, halte einen Ton und hol dir ein Level."
+      "step3": "Öffne den Tab Fokus, halte einen Ton und hol dir ein Level.",
+      "step4": "„Zwei Stimmen“ teilt deinen Stimmumfang am mittleren Ton: Eine Stimme bleibt darunter, die andere darüber – etwa eine Oktave auseinander. Für einen Mann und eine Frau wähl „Männer & Frauen“. Singt ihr denselben Ton? Dann kann es eure Stimmen nicht auseinanderhalten.",
+      "step5": "Es zeigt einen Ton pro Stimme, keine Akkorde. Spielst du Akkorde? Probier den Tondetektor."
     },
     "warmUp": {
       "step1": "Wähl deine Stimme und ein Muster und drück dann auf Start.",
@@ -775,7 +777,7 @@
       "step1": "Schalte „Meine Stimme sehen“ ein und sing einen Ton.",
       "step2": "Der große Buchstabe ist dein Ton. Der Balken daneben zeigt, ob du ein bisschen zu hoch oder zu tief bist.",
       "step3": "Singst du mit jemandem zusammen? Schalte „Zwei Stimmen“ ein. Die hohe Stimme steht oben, die tiefe darunter.",
-      "step4": "„Zwei Stimmen“ klappt, wenn eine Stimme unter C4 bleibt und die andere darüber, beide zwischen C3 und C5 – etwa eine Oktave auseinander, wie ein Mann und eine Frau.",
+      "step4": "„Zwei Stimmen“ klappt, wenn eine Stimme unter C4 bleibt und die andere darüber, beide zwischen C3 und C5 – etwa eine Oktave auseinander, wie ein Mann und eine Frau. Singt ihr denselben Ton? Dann kann es eure Stimmen nicht auseinanderhalten.",
       "step5": "Es zeigt einen Ton pro Stimme, keine Akkorde. Spielst du Akkorde? Probier den Tondetektor."
     },
     "tuner": {

@@ -581,7 +581,9 @@
     "pitchDetector": {
       "step1": "Press Aallartitsit and sing any note.",
       "step2": "The big letter is your note. The bar next to it shows if you're a bit too high or too low.",
-      "step3": "Open the Focus tab to hold one note and earn a level."
+      "step3": "Open the Focus tab to hold one note and earn a level.",
+      "step4": "Erinarsortut marluk splits your voice range at its middle note: one voice stays below it, the other above — about an octave apart. For a man and a woman, pick Angutit aamma arnat. Singing the same note? It can't tell your voices apart.",
+      "step5": "It shows one note per voice, not chords. Playing chords? Try Nipilerisoq."
     },
     "warmUp": {
       "step1": "Pick your voice and a pattern, then press Aallartitsit.",
@@ -627,7 +629,7 @@
       "step1": "Turn on Nipaat takunniaruk and sing a note.",
       "step2": "The big letter is your note. The bar next to it shows if you're a bit too high or too low.",
       "step3": "Singing with a friend? Turn on Erinarsortut marluk. The high voice shows on top, the low voice below.",
-      "step4": "Erinarsortut marluk works when one voice stays below C4 and the other above it, both between C3 and C5 — about an octave apart, like a man and a woman.",
+      "step4": "Erinarsortut marluk works when one voice stays below C4 and the other above it, both between C3 and C5 — about an octave apart, like a man and a woman. Singing the same note? It can't tell your voices apart.",
       "step5": "It shows one note per voice, not chords. Playing chords? Try Nipilerisoq."
     },
     "tuner": {
