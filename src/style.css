@@ -7,6 +7,25 @@
  * `max-xs:` in templates; JS uses PHONE_MEDIA_QUERY (constants/breakpoints). */
 @theme {
   --breakpoint-xs: 30rem;
+  /* Tailwind's default stack behind Accidentals (below) */
+  --font-sans:
+    Accidentals, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* Only ♭ ♮ ♯, drawn by scripts/build-accidentals-font.py. The system fonts
+ * disagree on them: Android has none in Roboto and falls back to Noto Music,
+ * whose sharp hangs below the baseline, while SF Pro draws a bold one on it.
+ * The unicode-range keeps every other character on the system font. It's
+ * under 1 KB, so Vite inlines it into the CSS: no request, and it works
+ * offline. The weight axis follows the text, so a bold note gets a bold sharp
+ * rather than a synthesised one. */
+@font-face {
+  font-family: Accidentals;
+  src: url('./assets/fonts/accidentals.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  unicode-range: U+266D-266F;
 }
 
 @layer base {
