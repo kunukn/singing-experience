@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { toAccidentalGlyph } from '@/utils/noteUtils'
-import { textColorAtMidi } from '@/utils/pitchColors'
+import { directionalTextColor } from '@/utils/pitchColors'
 
 type Props = {
   note: string
   octave: number
-  midiNote: number
+  cents: number
   frequency: number
   isClean: boolean
 }
@@ -13,13 +13,17 @@ type Props = {
 const props = defineProps<Props>()
 
 const { t } = useI18n()
+const { isDark } = useDarkMode()
 </script>
 
 <template>
+  <!-- Shared cents colours: green clean, blue flat, yellow → red sharp -->
   <div
     class="flex flex-col items-center transition-colors duration-150"
     :style="{
-      color: props.isClean ? textColorAtMidi(props.midiNote) : undefined,
+      color: props.isClean
+        ? directionalTextColor(props.cents, isDark)
+        : undefined,
     }"
     :class="{ 'text-(--p-text-muted-color) opacity-30': !props.isClean }"
   >

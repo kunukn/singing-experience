@@ -65,7 +65,7 @@ onUnmounted(() => {
             :key="tone.midiNote"
             :note="tone.note"
             :octave="tone.octave"
-            :midiNote="tone.midiNote"
+            :cents="tone.cents"
             :frequency="tone.frequency"
             :isClean="tone.isClean"
           />
