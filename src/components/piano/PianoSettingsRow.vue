@@ -155,7 +155,7 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
         <ToggleIconButton
           v-model="isDuetEnabled"
           control="duet"
-          :disabled="!isPreviewEnabled || micPermission === 'denied'"
+          :disabled="micPermission === 'denied'"
         />
 
         <ToggleIconButton

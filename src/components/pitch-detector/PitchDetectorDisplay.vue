@@ -426,7 +426,7 @@ onUnmounted(() => {
         v-model="isDuetEnabled"
         control="duet"
         :class="{ invisible: isFocusTab }"
-        :disabled="!isPreviewEnabled || micPermission === 'denied'"
+        :disabled="micPermission === 'denied'"
       />
 
       <ToggleIconButton

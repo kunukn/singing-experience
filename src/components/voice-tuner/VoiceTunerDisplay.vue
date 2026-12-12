@@ -60,7 +60,7 @@ const hint = computed(() =>
       <ToggleIconButton
         v-model="isDuetEnabled"
         control="duet"
-        :disabled="!isPreviewEnabled || isMicDenied"
+        :disabled="isMicDenied"
       />
     </div>
 
