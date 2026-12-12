@@ -122,6 +122,10 @@
         "name": "DO RE MI",
         "description": "Singe die Tonleiter — DO RE MI FA SO LA TI DO. Halte jede Note einige Sekunden, um weiterzukommen."
       },
+      "voiceTuner": {
+        "name": "Gesangs-Stimmgerät",
+        "description": "Sing einen Ton und sieh, welcher es ist und ob du ein bisschen zu hoch oder zu tief bist — für eine oder zwei Stimmen."
+      },
       "tuner": {
         "name": "Instrument-Stimmgerät",
         "description": "Zupfe eine Saite — sieh die Note, die Cent-Abweichung und höre einen Glockenton, sobald sie perfekt gestimmt ist."
@@ -766,6 +770,11 @@
       "step1": "Drück auf Start.",
       "step2": "Sing, summ oder spiel mehrere Töne gleichzeitig.",
       "step3": "Jeder Ton, den du machst, erscheint auf dem Bildschirm."
+    },
+    "voiceTuner": {
+      "step1": "Schalte „Meine Stimme sehen“ ein und sing einen Ton.",
+      "step2": "Der große Buchstabe ist dein Ton. Der Balken daneben zeigt, ob du ein bisschen zu hoch oder zu tief bist.",
+      "step3": "Singst du mit jemandem zusammen? Schalte „Zwei Stimmen“ ein. Die hohe Stimme steht oben, die tiefe darunter."
     },
     "tuner": {
       "step1": "Wähl dein Instrument und die Stimmung und drück dann auf Start.",

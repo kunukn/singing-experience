@@ -122,6 +122,10 @@
         "name": "DÓ RÉ MI",
         "description": "Cante a escala — DÓ RÉ MI FÁ SOL LÁ SI DÓ. Segure cada nota por alguns segundos para avançar."
       },
+      "voiceTuner": {
+        "name": "Afinador de voz",
+        "description": "Cante uma nota e veja qual é e se você está um pouco alto ou baixo — para uma ou duas vozes."
+      },
       "tuner": {
         "name": "Afinador de instrumento",
         "description": "Toque uma corda — veja a nota, o desvio em cents e ouça um sino quando estiver perfeitamente afinada."
@@ -766,6 +770,11 @@
       "step1": "Aperte Iniciar.",
       "step2": "Cante, cantarole ou toque várias notas ao mesmo tempo.",
       "step3": "Cada tom que você faz aparece na tela."
+    },
+    "voiceTuner": {
+      "step1": "Ligue “Ver minha voz” e cante uma nota.",
+      "step2": "A letra grande é a sua nota. A barra ao lado mostra se você está um pouco alto (sustenido) ou baixo (bemol).",
+      "step3": "Cantando com alguém? Ligue “Duas vozes”. A voz aguda aparece em cima, a grave embaixo."
     },
     "tuner": {
       "step1": "Escolha seu instrumento e a afinação, depois aperte Iniciar.",

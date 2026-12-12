@@ -122,6 +122,10 @@
         "name": "DO RÉ MI",
         "description": "Chante la gamme — DO RÉ MI FA SOL LA SI DO. Tiens chaque note quelques secondes pour continuer."
       },
+      "voiceTuner": {
+        "name": "Accordeur de voix",
+        "description": "Chante une note et vois laquelle c'est, et si tu es un peu dièse ou bémol — pour une ou deux voix."
+      },
       "tuner": {
         "name": "Accordeur d'instrument",
         "description": "Pince une corde — vois la note, l'écart en cents, et entends un carillon quand elle est parfaitement accordée."
@@ -766,6 +770,11 @@
       "step1": "Appuie sur Démarrer.",
       "step2": "Chante, fredonne ou joue plusieurs notes en même temps.",
       "step3": "Chaque son que tu fais apparaît à l'écran."
+    },
+    "voiceTuner": {
+      "step1": "Active « Voir ma voix » et chante une note.",
+      "step2": "La grande lettre, c'est ta note. La barre à côté montre si tu es un peu dièse ou bémol.",
+      "step3": "Tu chantes avec quelqu'un ? Active « Deux voix ». La voix aiguë s'affiche en haut, la grave en dessous."
     },
     "tuner": {
       "step1": "Choisis ton instrument et ton accord, puis appuie sur Démarrer.",

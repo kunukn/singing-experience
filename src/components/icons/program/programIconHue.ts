@@ -7,6 +7,7 @@ export type ProgramIconHue =
   | 'sky'
   | 'indigo'
   | 'purple'
+  | 'fuchsia'
   | 'rose'
   | 'red'
   | 'orange'

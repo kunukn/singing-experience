@@ -18,6 +18,7 @@ import ProgramMelodyWriterIcon from '@/components/icons/program/ProgramMelodyWri
 import ProgramToneDetectorIcon from '@/components/icons/program/ProgramToneDetectorIcon.vue'
 import ProgramTunerIcon from '@/components/icons/program/ProgramTunerIcon.vue'
 import ProgramVoiceRangeFinderIcon from '@/components/icons/program/ProgramVoiceRangeFinderIcon.vue'
+import ProgramVoiceTunerIcon from '@/components/icons/program/ProgramVoiceTunerIcon.vue'
 import ProgramSongAnalyserIcon from '@/components/icons/program/ProgramSongAnalyserIcon.vue'
 import ProgramWarmUpIcon from '@/components/icons/program/ProgramWarmUpIcon.vue'
 
@@ -164,6 +165,12 @@ export const tools: Program[] = [
     route: '/tone-detector',
     section: 'seeYourVoice',
     stage: 'alpha',
+  },
+  {
+    key: 'voiceTuner',
+    icon: ProgramVoiceTunerIcon,
+    route: '/voice-tuner',
+    section: 'instruments',
   },
   {
     key: 'tuner',

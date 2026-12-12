@@ -110,6 +110,11 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
     controls: ['seeMyVoice', 'liveNotes'],
   },
   toneDetector: { stepCount: 3, terms: ['note', 'octave', 'chord', 'harmony'] },
+  voiceTuner: {
+    stepCount: 3,
+    terms: ['note', 'octave', 'sharpFlat', 'cents', 'hz', 'clarity'],
+    controls: ['seeMyVoice', 'duet'],
+  },
   tuner: {
     stepCount: 3,
     terms: [

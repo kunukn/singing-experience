@@ -27,7 +27,7 @@ export const ROUTE_META: Record<string, DocumentMeta> = {
   '/tools': {
     title: 'Music Tools',
     description:
-      'Pitch detector, vocal warm-up, notes on the staff, guitar and ukulele tuner, playable piano and guitar, scale detector, melody writer, song analyser and polyphonic tone detector. Free, runs in your browser.',
+      'Pitch detector, vocal warm-up, notes on the staff, voice tuner, guitar and ukulele tuner, playable piano and guitar, scale detector, melody writer, song analyser and polyphonic tone detector. Free, runs in your browser.',
   },
   '/games': {
     title: 'Singing Games',
@@ -53,6 +53,11 @@ export const ROUTE_META: Record<string, DocumentMeta> = {
     title: 'Music Notes on the Staff',
     description:
       'See every note on the staff with its name, tap to hear it, and sing it back. Learn to read music in your browser.',
+  },
+  '/voice-tuner': {
+    title: 'Voice Tuner — Which Note Am I Singing?',
+    description:
+      'Sing and see your note, octave and how sharp or flat you are, right away. Works for two singers at once. Free, runs in your browser.',
   },
   '/tuner': {
     title: 'Instrument Tuner',

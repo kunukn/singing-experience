@@ -122,6 +122,10 @@
         "name": "DO RE MI",
         "description": "Sing through the scale — DO RE MI FA SO LA TI DO. Hold each note for a few seconds to advance."
       },
+      "voiceTuner": {
+        "name": "Voice Tuner",
+        "description": "Sing a note and see which one it is, and if you're a bit sharp or flat — for one singer or two."
+      },
       "tuner": {
         "name": "Instrument Tuner",
         "description": "Pluck a string — see the note, cents deviation, and hear a chime when it's perfectly in tune."
@@ -766,6 +770,11 @@
       "step1": "Press Start.",
       "step2": "Sing, hum or play several notes at once.",
       "step3": "Every tone you make shows up on screen."
+    },
+    "voiceTuner": {
+      "step1": "Turn on See my voice and sing a note.",
+      "step2": "The big letter is your note. The bar next to it shows if you're a bit sharp or flat.",
+      "step3": "Singing with a friend? Turn on Two singers. The high voice shows on top, the low voice below."
     },
     "tuner": {
       "step1": "Pick your instrument and tuning, then press Start.",

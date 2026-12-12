@@ -122,6 +122,10 @@
         "name": "DO RE MI",
         "description": "Syng gennem skalaen — DO RE MI FA SO LA TI DO. Hold hver tone i nogle sekunder for at gå videre."
       },
+      "voiceTuner": {
+        "name": "Stemmetuner",
+        "description": "Syng en tone, og se hvilken det er, og om du er lidt for høj eller for lav — for én eller to sangere."
+      },
       "tuner": {
         "name": "Instrumentstemmer",
         "description": "Knips en streng — se noten, cent-afvigelsen, og hør en klokke, når strengen er helt i stemning."
@@ -766,6 +770,11 @@
       "step1": "Tryk på Start.",
       "step2": "Syng, nyn eller spil flere toner på én gang.",
       "step3": "Hver tone, du laver, dukker op på skærmen."
+    },
+    "voiceTuner": {
+      "step1": "Slå Se min stemme til, og syng en tone.",
+      "step2": "Det store bogstav er din tone. Bjælken ved siden af viser, om du er lidt for høj eller for lav.",
+      "step3": "Synger du med en ven? Slå To sangere til. Den lyse stemme vises øverst, den dybe nedenunder."
     },
     "tuner": {
       "step1": "Vælg dit instrument og din stemning, og tryk så på Start.",

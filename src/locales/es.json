@@ -122,6 +122,10 @@
         "name": "DO RE MI",
         "description": "Canta la escala — DO RE MI FA SO LA TI DO. Mantén cada nota durante unos segundos para avanzar."
       },
+      "voiceTuner": {
+        "name": "Afinador de voz",
+        "description": "Canta una nota y mira cuál es y si vas un poco sostenido o bemol — para una o dos voces."
+      },
       "tuner": {
         "name": "Afinador de instrumento",
         "description": "Pulsa una cuerda — mira la nota, la desviación en cents y escucha un timbre cuando esté perfectamente afinada."
@@ -766,6 +770,11 @@
       "step1": "Pulsa Iniciar.",
       "step2": "Canta, tararea o toca varias notas a la vez.",
       "step3": "Cada tono que haces aparece en la pantalla."
+    },
+    "voiceTuner": {
+      "step1": "Activa «Ver mi voz» y canta una nota.",
+      "step2": "La letra grande es tu nota. La barra de al lado muestra si vas un poco sostenido o bemol.",
+      "step3": "¿Cantas con alguien? Activa «Dos voces». La voz aguda sale arriba y la grave, debajo."
     },
     "tuner": {
       "step1": "Elige tu instrumento y la afinación, y luego pulsa Iniciar.",

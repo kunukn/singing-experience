@@ -122,6 +122,10 @@
         "name": "DO RE MI",
         "description": "Imba kupitia mizani — DO RE MI FA SO LA TI DO. Shikilia kila noti kwa sekunde chache ili kuendelea."
       },
+      "voiceTuner": {
+        "name": "Kirekebishaji cha Sauti",
+        "description": "Imba noti moja uone ni ipi, na kama uko juu kidogo au chini kidogo — kwa mwimbaji mmoja au wawili."
+      },
       "tuner": {
         "name": "Kirekebishaji cha Ala za Muziki",
         "description": "Piga nyuzi — angalia noti, upotevu wa senti, na sikia mlio wa kengele wakati nyuzi imelinganishwa kikamilifu."
@@ -766,6 +770,11 @@
       "step1": "Bonyeza “Anza”.",
       "step2": "Imba, vuma au piga noti kadhaa kwa wakati mmoja.",
       "step3": "Kila toni unayotoa inaonekana kwenye skrini."
+    },
+    "voiceTuner": {
+      "step1": "Washa “Ona sauti yangu” uimbe noti moja.",
+      "step2": "Herufi kubwa ni noti yako. Upau ulio kando yake unaonyesha kama uko juu kidogo au chini kidogo.",
+      "step3": "Unaimba na rafiki? Washa “Waimbaji wawili”. Sauti ya juu inaonekana juu, sauti ya chini chini yake."
     },
     "tuner": {
       "step1": "Chagua ala yako na jinsi ya kurekebisha, kisha bonyeza “Anza”.",

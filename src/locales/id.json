@@ -122,6 +122,10 @@
         "name": "DO RE MI",
         "description": "Nyanyikan tangga nada — DO RE MI FA SO LA TI DO. Tahan setiap not selama beberapa detik untuk melanjutkan."
       },
+      "voiceTuner": {
+        "name": "Penala Suara",
+        "description": "Nyanyikan satu nada dan lihat nada apa itu, dan apakah sedikit terlalu tinggi atau terlalu rendah — untuk satu atau dua penyanyi."
+      },
       "tuner": {
         "name": "Penala Instrumen",
         "description": "Petik senar — lihat not, deviasi sen, dan dengarkan dentingan saat senar selaras sempurna."
@@ -766,6 +770,11 @@
       "step1": "Tekan Mulai.",
       "step2": "Nyanyikan, senandungkan, atau mainkan beberapa nada sekaligus.",
       "step3": "Setiap nada yang kamu buat muncul di layar."
+    },
+    "voiceTuner": {
+      "step1": "Nyalakan “Lihat suaraku” dan nyanyikan satu nada.",
+      "step2": "Huruf besar itu nadamu. Bar di sebelahnya menunjukkan apakah nadamu sedikit terlalu tinggi atau terlalu rendah.",
+      "step3": "Bernyanyi bersama teman? Nyalakan “Dua penyanyi”. Suara tinggi tampil di atas, suara rendah di bawahnya."
     },
     "tuner": {
       "step1": "Pilih alat musik dan penalaanmu, lalu tekan Mulai.",

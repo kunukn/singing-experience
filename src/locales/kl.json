@@ -108,6 +108,10 @@
         "name": "DO RE MI",
         "description": "Niperutigit DO RE MI FA SO LA TI DO. Nota ataatsimik secondsit qassiit tigusimaaruk siusinnaannginnarlutit."
       },
+      "voiceTuner": {
+        "name": "Voice Tuner",
+        "description": "Sing a note and see which one it is, and if you're a bit too high or too low — for one singer or two."
+      },
       "tuner": {
         "name": "Instrument Tuner",
         "description": "Streng-imik nivinngarit — nota, cent-afvigelse takusinnaavat, aamma nipi tusarsinnaavat strengi naammattumik aalajangerneranut."
@@ -618,6 +622,11 @@
       "step1": "Press Aallartitsit.",
       "step2": "Sing, hum or play several notes at once.",
       "step3": "Every tone you make shows up on screen."
+    },
+    "voiceTuner": {
+      "step1": "Turn on Nipaat takunniaruk and sing a note.",
+      "step2": "The big letter is your note. The bar next to it shows if you're a bit too high or too low.",
+      "step3": "Singing with a friend? Turn on Erinarsortut marluk. The high voice shows on top, the low voice below."
     },
     "tuner": {
       "step1": "Pick your instrument and tuning, then press Aallartitsit.",
