@@ -171,6 +171,7 @@ export const tools: Program[] = [
     icon: ProgramVoiceTunerIcon,
     route: '/voice-tuner',
     section: 'instruments',
+    stage: 'beta',
   },
   {
     key: 'tuner',
