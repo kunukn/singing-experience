@@ -8,9 +8,16 @@ type Props = {
   isCompact?: boolean
 }
 
-withDefaults(defineProps<Props>(), { isCompact: false })
+const props = withDefaults(defineProps<Props>(), { isCompact: false })
 
 const { t } = useI18n()
+
+/* Clarity is measured for every frame, room noise included, so with nobody
+ * singing it wandered (61%, 58%, 64% …) beside a "- Hz". It blanks with the
+ * Hz: frequency is null exactly when there is no clean pitch. */
+const clarityLabel = computed(() =>
+  props.frequency != null ? `${Math.round(props.clarity * 100)}` : '-',
+)
 </script>
 
 <template>
@@ -27,7 +34,7 @@ const { t } = useI18n()
       {{ frequency != null ? Math.round(frequency) : '-' }}
       <span class="text-(--p-surface-500)">{{ t('generic.hz') }}</span>
     </span>
-    <span>{{ Math.round(clarity * 100) }}%</span>
+    <span>{{ clarityLabel }}%</span>
   </div>
 
   <div
@@ -40,7 +47,7 @@ const { t } = useI18n()
     }}</span>
     <span class="text-(--p-surface-500)">{{ t('generic.hz') }}</span>
 
-    <span class="text-end tabular-nums">{{ Math.round(clarity * 100) }}%</span>
+    <span class="text-end tabular-nums">{{ clarityLabel }}%</span>
     <span class="text-(--p-surface-500)">{{ t('pitchDetector.clarity') }}</span>
   </div>
 </template>
