@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
-import { CENTS_DEAD_ZONE, NEAR_ZERO_CENTS_TEXT } from '@/utils/centsText'
 import { DEFAULT_MY_VOICE_RANGE } from '@/utils/normalizeVoiceRange'
 import { FAMOUS_SINGERS } from './famousSingers'
 import { formatNote } from './voiceRangeNotes'
@@ -275,27 +274,23 @@ describe('VoiceTypeComparison', () => {
       expect(label.attributes('data-side')).toBe('end')
     })
 
-    test('should read a note inside the cents dead zone as about zero', () => {
+    test('should spell out a small deviation exactly', () => {
       const E3 = 52
-      const justOutsideCents = CENTS_DEAD_ZONE + 1
       /* Cents are hundredths of a semitone */
       const textOf = (cents: number) =>
         liveLabelOf(E3 + cents / 100)
           .text()
           .replace(/\s+/g, ' ')
 
-      expect(textOf(CENTS_DEAD_ZONE)).toBe(`E3 ${NEAR_ZERO_CENTS_TEXT}`)
-      expect(textOf(-CENTS_DEAD_ZONE)).toBe(`E3 ${NEAR_ZERO_CENTS_TEXT}`)
-      expect(textOf(justOutsideCents)).toBe(`E3 +${justOutsideCents}¢`)
+      expect(textOf(2)).toBe('E3 +2¢')
+      expect(textOf(-2)).toBe('E3 -2¢')
     })
 
     test('should put the label before the line past the middle', () => {
       /* C5 */
       const label = liveLabelOf(72)
 
-      expect(label.text().replace(/\s+/g, ' ')).toBe(
-        `C5 ${NEAR_ZERO_CENTS_TEXT}`,
-      )
+      expect(label.text().replace(/\s+/g, ' ')).toBe('C5 0¢')
       expect(label.attributes('data-side')).toBe('start')
     })
 

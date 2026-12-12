@@ -3,7 +3,6 @@ import {
   animationProgress,
   easeOutCubic,
 } from '@/components/note-rush/noteRushEffects'
-import { isNearZeroCents, NEAR_ZERO_CENTS_TEXT } from '@/utils/centsText'
 import { resolveCssColor } from '@/utils/cssColor'
 import { frequencyToMidi, midiToNoteLabel } from '@/utils/noteUtils'
 import { resolveEffectiveMidi } from '@/utils/pitchLineRenderer'
@@ -73,7 +72,7 @@ type Props = {
   shouldColorByCents?: boolean
   /* Write the cents beside the preview line's note name ("G3 +12¢"). Only
    * applies while shouldColorByCents is on, and is off with Snap: a snapped
-   * pitch always reads ≈0¢, which would claim the singer is in tune. */
+   * pitch always reads 0¢, which would claim the singer is in tune. */
   shouldShowCents?: boolean
   /* Where the bird perches when there is no pitch (idle screen with preview
    * off): the bird is drawn here instead of being hidden, so it is never
@@ -1109,16 +1108,12 @@ function drawPreviewLine(
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = color
   /* Signed cents after the note name ("G3 +12¢"), so a held note's drift
-   * reads as a number, not just as the line moving. Inside the shared dead
-   * zone it says ≈0¢ instead of flickering -1¢ / +2¢. The text opens with
+   * reads as a number, not just as the line moving. The text opens with
    * the note letter, so it stays left-to-right in an RTL canvas too. */
   const noteLabel = midiToNoteLabel(rounded).label
   let labelText = noteLabel
   if (cents != null && props.shouldShowCents) {
-    const centsText = isNearZeroCents(cents)
-      ? NEAR_ZERO_CENTS_TEXT
-      : `${cents > 0 ? '+' : ''}${cents}¢`
-    labelText = `${noteLabel} ${centsText}`
+    labelText = `${noteLabel} ${cents > 0 ? '+' : ''}${cents}¢`
   }
   ctx.fillText(labelText, dotX + labelSign * 16, y - LABEL_LIFT)
 

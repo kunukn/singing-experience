@@ -4,7 +4,7 @@ import { midiToNoteLabel } from '@/utils/noteUtils'
 import { directionalTextColor, voiceTypeColor } from '@/utils/pitchColors'
 import { VOICE_TYPES } from '@/utils/voiceRangeSegments'
 import { FAMOUS_SINGERS } from './famousSingers'
-import { centsLabel } from './useLiveCents'
+import { formatSignedCents } from './useLiveCents'
 import { centsOffNearest } from './useRangeFinder'
 import {
   compareWithVoiceTypes,
@@ -441,7 +441,7 @@ const liveLabel = computed(() => {
 
   return {
     note: formatNote(Math.round(props.liveMidi)),
-    centsText: centsLabel(cents),
+    centsText: formatSignedCents(cents),
     centsColor: directionalTextColor(cents, isDark.value),
     side: liveLeft.value < 50 ? 'end' : 'start',
   }

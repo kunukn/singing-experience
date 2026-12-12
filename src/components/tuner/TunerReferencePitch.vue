@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { isNearZeroCents, NEAR_ZERO_CENTS_TEXT } from '@/utils/centsText'
 import {
   A4_FREQUENCY,
   toAccidentalGlyph,
@@ -107,13 +106,11 @@ const liveNoteLabel = computed(() =>
     : '–',
 )
 
-/* SVG text, so it shares CentsLabel's dead zone rather than the component */
+/* SVG text, so it formats like CentsLabel rather than using the component */
 const liveCentsLabel = computed(() => {
   const cents = match.medianCents.value
 
   if (cents === null) return ''
-
-  if (isNearZeroCents(cents)) return NEAR_ZERO_CENTS_TEXT
 
   return `${centsFormatter.value.format(Math.round(cents))}¢`
 })

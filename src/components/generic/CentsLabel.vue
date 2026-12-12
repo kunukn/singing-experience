@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { isNearZeroCents, NEAR_ZERO_CENTS_TEXT } from '@/utils/centsText'
-
 const { cents, color } = defineProps<{
   /* null = no pitch; the label keeps its space so neighbours hold still */
   cents: number | null
@@ -20,16 +18,10 @@ const centsFormat = computed(
     }),
 )
 
-/* No pitch shows the placeholder invisibly, so the label keeps a real width.
- * Inside the dead zone the text reads ≈0¢; the colour and data-cents stay
- * exact. */
-const centsText = computed(() => {
-  if (cents === null) return null
-
-  if (isNearZeroCents(cents)) return NEAR_ZERO_CENTS_TEXT
-
-  return `${centsFormat.value.format(cents)}¢`
-})
+/* No pitch shows the placeholder invisibly, so the label keeps a real width */
+const centsText = computed(() =>
+  cents === null ? null : `${centsFormat.value.format(cents)}¢`,
+)
 </script>
 
 <template>
