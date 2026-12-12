@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import PitchReadoutRow from '@/components/pitch-detector/PitchReadoutRow.vue'
 import type { PitchLaneDetection } from '@/components/pitch-detector/pitchLanes'
-import { programControls } from '@/constants/programControls'
 import { VOICE_RANGES } from '@/constants/voiceRanges'
+import VoiceTunerDisplay from './VoiceTunerDisplay.vue'
 
 /*
  * The pitch detector's readout and nothing else: a quick "which note am I
  * singing?" check on a phone. No Start button — "See my voice" is the switch,
  * and both toggles share their stored state with every other page.
  */
-
-const { t } = useI18n()
 
 const { isPreviewEnabled } = useSettings()
 const { isDuetEnabled } = useDuetMode()
@@ -84,55 +81,13 @@ const laneDetections = computed<PitchLaneDetection[]>(() => {
     },
   ]
 })
-
-const isReadoutVisible = computed(
-  () => isPreviewEnabled.value && micPermission.value === 'granted',
-)
-
-/* A blocked mic disables both toggles, so the hint can't point at them then */
-const hint = computed(() =>
-  micPermission.value === 'denied'
-    ? t('errors.microphoneDenied')
-    : t('generic.turnOnPreview', {
-        toggle: t(programControls.seeMyVoice.labelKey),
-      }),
-)
 </script>
 
 <template>
-  <div
-    class="flex flex-1 flex-col items-center gap-8"
-    data-testid="voice-tuner"
-  >
-    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
-      <ToggleIconButton
-        v-model="isPreviewEnabled"
-        control="seeMyVoice"
-        :disabled="micPermission === 'denied'"
-      />
-      <ToggleIconButton
-        v-model="isDuetEnabled"
-        control="duet"
-        :disabled="!isPreviewEnabled || micPermission === 'denied'"
-      />
-    </div>
-
-    <!-- The hint and the readouts share one cell, and the readouts hide with
-         `invisible`, so turning "See my voice" on moves nothing -->
-    <div class="grid w-full max-w-md place-items-center">
-      <PitchReadoutRow
-        class="[grid-area:1/1]"
-        :class="isReadoutVisible ? 'visible' : 'invisible'"
-        :laneDetections="laneDetections"
-        :isVisible="isReadoutVisible"
-        isStacked
-      />
-      <p
-        v-if="!isReadoutVisible"
-        class="text-center text-(--p-text-muted-color) [grid-area:1/1]"
-      >
-        {{ hint }}
-      </p>
-    </div>
-  </div>
+  <VoiceTunerDisplay
+    v-model:isPreviewEnabled="isPreviewEnabled"
+    v-model:isDuetEnabled="isDuetEnabled"
+    :laneDetections="laneDetections"
+    :micPermission="micPermission"
+  />
 </template>

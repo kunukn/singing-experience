@@ -164,6 +164,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/_debug/voice-tuner': RouteRecordInfo<
+      '/_debug/voice-tuner',
+      '/_debug/voice-tuner',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/_debug/warm-up': RouteRecordInfo<
       '/_debug/warm-up',
       '/_debug/warm-up',
@@ -499,6 +506,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/_debug/voice-range-finder.vue': {
       routes:
         | '/_debug/voice-range-finder'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/voice-tuner.vue': {
+      routes:
+        | '/_debug/voice-tuner'
       views:
         | never
       pathParamNames:

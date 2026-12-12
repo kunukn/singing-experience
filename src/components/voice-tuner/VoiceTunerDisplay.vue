@@ -1,0 +1,79 @@
+<script setup lang="ts">
+import PitchReadoutRow from '@/components/pitch-detector/PitchReadoutRow.vue'
+import type { PitchLaneDetection } from '@/components/pitch-detector/pitchLanes'
+import { programControls } from '@/constants/programControls'
+
+/*
+ * What the Voice Tuner shows: the two toggles and the readouts. It never
+ * touches a microphone, so the real page and the debug page can feed it from
+ * different sources.
+ */
+type Props = {
+  /* One 'low' lane alone, both lanes with two singers */
+  laneDetections: PitchLaneDetection[]
+  micPermission: PermissionState | null
+}
+
+const props = defineProps<Props>()
+
+const isPreviewEnabled = defineModel<boolean>('isPreviewEnabled', {
+  required: true,
+})
+const isDuetEnabled = defineModel<boolean>('isDuetEnabled', { required: true })
+
+const { t } = useI18n()
+
+const isMicDenied = computed(() => props.micPermission === 'denied')
+
+const isReadoutVisible = computed(
+  () => isPreviewEnabled.value && props.micPermission === 'granted',
+)
+
+/* A blocked mic disables both toggles, so the hint can't point at them then */
+const hint = computed(() =>
+  isMicDenied.value
+    ? t('errors.microphoneDenied')
+    : t('generic.turnOnPreview', {
+        toggle: t(programControls.seeMyVoice.labelKey),
+      }),
+)
+</script>
+
+<template>
+  <div
+    class="flex flex-1 flex-col items-center gap-8"
+    data-testid="voice-tuner"
+  >
+    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+      <ToggleIconButton
+        v-model="isPreviewEnabled"
+        control="seeMyVoice"
+        :disabled="isMicDenied"
+      />
+      <ToggleIconButton
+        v-model="isDuetEnabled"
+        control="duet"
+        :disabled="!isPreviewEnabled || isMicDenied"
+      />
+    </div>
+
+    <!-- The hint and the readouts share one cell, and the readouts hide with
+         `invisible`, so turning "See my voice" on moves nothing -->
+    <div class="grid w-full max-w-md place-items-center">
+      <PitchReadoutRow
+        class="[grid-area:1/1]"
+        :class="isReadoutVisible ? 'visible' : 'invisible'"
+        :laneDetections="laneDetections"
+        :isVisible="isReadoutVisible"
+        isStacked
+      />
+      <p
+        v-if="!isReadoutVisible"
+        class="text-center text-(--p-text-muted-color) [grid-area:1/1]"
+        data-testid="voice-tuner-hint"
+      >
+        {{ hint }}
+      </p>
+    </div>
+  </div>
+</template>
