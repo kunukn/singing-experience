@@ -1,4 +1,5 @@
 import en from '@/locales/en.json'
+import { pluralRules } from '@/utils/pluralRules'
 import { createI18n } from 'vue-i18n'
 
 type MessageSchema = typeof en
@@ -12,6 +13,7 @@ export const i18n = createI18n({
   locale: savedLocale,
   fallbackLocale: 'en',
   messages: { en },
+  pluralRules,
 })
 
 const loadedLocales = new Set<string>(['en'])

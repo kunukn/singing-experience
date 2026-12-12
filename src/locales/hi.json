@@ -420,7 +420,7 @@
     }
   },
   "toneDetector": {
-    "tonesDetected": "{count} स्वर पहचाने गए",
+    "tonesDetected": "{count} स्वर पहचाना गया | {count} स्वर पहचाने गए",
     "pressStart": "स्वर पहचानने के लिए शुरू दबाएँ",
     "tabs": {
       "voices": "आवाज़ें",
