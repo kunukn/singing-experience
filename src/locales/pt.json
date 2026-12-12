@@ -420,7 +420,7 @@
     }
   },
   "toneDetector": {
-    "tonesDetected": "{count} tons encontrados",
+    "tonesDetected": "{count} tom encontrado | {count} tons encontrados",
     "pressStart": "Toque Iniciar para encontrar tons",
     "pageDescription": "Detecta vários tons ao mesmo tempo (C2–C7). Cante uma harmonia, murmure várias notas e veja cada tom exibido em tempo real.",
     "sensitivityDescription": "Quão baixinha uma nota pode ser ao lado da mais forte e ainda aparecer. Aumente para captar vozes suaves num acorde.",

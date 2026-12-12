@@ -420,7 +420,7 @@
     }
   },
   "toneDetector": {
-    "tonesDetected": "{count} tones found",
+    "tonesDetected": "{count} tone found | {count} tones found",
     "pressStart": "Press Start to find tones",
     "pageDescription": "Detects multiple tones at once (C2–C7). Sing a harmony, hum several notes and see each tone displayed in real time.",
     "sensitivityDescription": "How quiet a note can be next to the loudest one and still show up. Raise it to catch soft voices in a chord.",

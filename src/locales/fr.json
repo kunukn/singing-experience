@@ -420,7 +420,7 @@
     }
   },
   "toneDetector": {
-    "tonesDetected": "{count} tons trouvés",
+    "tonesDetected": "{count} ton trouvé | {count} tons trouvés",
     "pressStart": "Appuie sur Démarrer pour trouver les tons",
     "pageDescription": "Détecte plusieurs tons à la fois (C2–C7). Chante une harmonie, fredonne plusieurs notes et vois chaque ton en temps réel.",
     "sensitivityDescription": "À quel point une note peut être douce à côté de la plus forte et s'afficher quand même. Monte-le pour capter les voix douces d'un accord.",

@@ -420,7 +420,7 @@
     }
   },
   "toneDetector": {
-    "tonesDetected": "{count} tonos encontrados",
+    "tonesDetected": "{count} tono encontrado | {count} tonos encontrados",
     "pressStart": "Pulsa Iniciar para encontrar tonos",
     "pageDescription": "Detecta múltiples tonos a la vez (C2–C7). Canta una armonía, tararea varias notas y observa cada tono en tiempo real.",
     "sensitivityDescription": "Cómo de bajito puede sonar una nota al lado de la más fuerte y aun así aparecer. Súbelo para captar voces suaves en un acorde.",

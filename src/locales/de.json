@@ -420,7 +420,7 @@
     }
   },
   "toneDetector": {
-    "tonesDetected": "{count} Töne gefunden",
+    "tonesDetected": "{count} Ton gefunden | {count} Töne gefunden",
     "pressStart": "Drück Start, um Töne zu finden",
     "pageDescription": "Erkennt mehrere Töne gleichzeitig (C2–C7). Singe eine Harmonie, summe mehrere Noten und sieh jeden Ton in Echtzeit.",
     "sensitivityDescription": "Wie leise ein Ton neben dem lautesten sein darf und trotzdem angezeigt wird. Dreh ihn hoch, um leise Stimmen in einem Akkord zu finden.",

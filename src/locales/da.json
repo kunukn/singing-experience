@@ -420,7 +420,7 @@
     }
   },
   "toneDetector": {
-    "tonesDetected": "{count} toner fundet",
+    "tonesDetected": "{count} tone fundet | {count} toner fundet",
     "pressStart": "Tryk Start for at finde toner",
     "pageDescription": "Finder flere toner på én gang (C2–C7). Syng en harmoni, nyn flere toner og se hver tone vist i realtid.",
     "sensitivityDescription": "Hvor svag en tone må være ved siden af den kraftigste og stadig blive vist. Skru op for at fange svage stemmer i en akkord.",

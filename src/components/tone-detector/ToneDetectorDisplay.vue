@@ -73,7 +73,13 @@ onUnmounted(() => {
       </div>
 
       <p class="text-xs text-(--p-surface-500) tabular-nums">
-        {{ t('toneDetector.tonesDetected', { count: detectedTones.length }) }}
+        {{
+          t(
+            'toneDetector.tonesDetected',
+            { count: detectedTones.length },
+            detectedTones.length,
+          )
+        }}
       </p>
     </div>
 
