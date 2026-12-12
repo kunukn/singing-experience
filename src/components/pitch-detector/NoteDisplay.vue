@@ -12,7 +12,6 @@ type Props = {
 
 const props = withDefaults(defineProps<Props>(), { isCompact: false })
 
-const { t } = useI18n()
 const { isDark } = useDarkMode()
 
 const noteColor = computed(() =>
@@ -61,7 +60,7 @@ const noteSlotHeight = computed(() =>
         </span>
       </div>
       <p v-else class="text-sm text-(--p-text-muted-color)">
-        {{ t('generic.listening') }}
+        <ListeningLabel />
       </p>
     </div>
 

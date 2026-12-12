@@ -492,7 +492,7 @@ watch(
           </span>
         </div>
         <div v-else class="row-start-2 text-(--p-text-muted-color)">
-          <p class="text-sm">{{ t('generic.listening') }}</p>
+          <p class="text-sm"><ListeningLabel /></p>
         </div>
 
         <!--

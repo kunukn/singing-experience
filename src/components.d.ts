@@ -80,6 +80,7 @@ declare module 'vue' {
     LandingPage: typeof import('./components/LandingPage.vue')['default']
     LandingStartHere: typeof import('./components/LandingStartHere.vue')['default']
     LanguageSwitcher: typeof import('./components/generic/LanguageSwitcher.vue')['default']
+    ListeningLabel: typeof import('./components/generic/ListeningLabel.vue')['default']
     LiveNoteReadout: typeof import('./components/song-analyser/LiveNoteReadout.vue')['default']
     LiveWaveform: typeof import('./components/song-analyser/LiveWaveform.vue')['default']
     MelodyMap: typeof import('./components/song-analyser/MelodyMap.vue')['default']

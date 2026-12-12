@@ -446,13 +446,14 @@ defineExpose({ detector })
           </PrimeChip>
         </template>
         <span v-else class="text-sm text-(--p-text-muted-color)">
-          {{
-            isListening
-              ? t('generic.listening')
-              : isVoiceEnabled
+          <ListeningLabel v-if="isListening" />
+          <template v-else>
+            {{
+              isVoiceEnabled
                 ? t('scaleDetector.noNotesYet')
                 : t('scaleDetector.noNotesYetPianoOnly')
-          }}
+            }}
+          </template>
         </span>
       </div>
 

@@ -64,7 +64,7 @@ onUnmounted(() => {
           v-if="detectedTones.length === 0"
           class="text-sm text-(--p-text-muted-color)"
         >
-          {{ t('generic.listening') }}
+          <ListeningLabel />
         </p>
 
         <div
