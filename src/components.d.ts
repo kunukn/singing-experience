@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AccidentalsTestPage: typeof import('./components/accidentals/AccidentalsTestPage.vue')['default']
     ActiveBarHighlight: typeof import('./components/grace-kelly/ActiveBarHighlight.vue')['default']
     AmbientWaves: typeof import('./components/generic/AmbientWaves.vue')['default']
     ArrowUpIcon: typeof import('./components/icons/ArrowUpIcon.vue')['default']

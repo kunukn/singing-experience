@@ -45,6 +45,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/_debug/accidentals': RouteRecordInfo<
+      '/_debug/accidentals',
+      '/_debug/accidentals',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/_debug/circle-of-fifths': RouteRecordInfo<
       '/_debug/circle-of-fifths',
       '/_debug/circle-of-fifths',
@@ -370,6 +377,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/_debug/index.vue': {
       routes:
         | '/_debug/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/accidentals.vue': {
+      routes:
+        | '/_debug/accidentals'
       views:
         | never
       pathParamNames:
