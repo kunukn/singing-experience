@@ -17,10 +17,3 @@ Expected: A sung C5 on the Voices tab shows one card
 Actual: C5 + C7 in about a quarter of readings: C5's 4th partial sits at the 2100 Hz top of the range, and when vibrato carries it over, collectSeries stops before it (`target > MAX_FREQUENCY`) while findPeaks still lists it, so it is reported as a note of its own
 Repro: Tone Detector → Voices → Start → play .temp/voice-tones/out/high-C5.wav (sung C5 with vibrato) from a speaker
 Workaround: none
-
-2026-12-12
-Component: src/composables/useSimulatedPitchDetection.ts
-Expected: below the clarity threshold, frequency and noteInfo are null, as usePitchDetection reports them
-Actual: frequency (and noteInfo) stay set on unclear frames, so debug pages show "Listening..." beside "196 Hz / 0%", and PitchStats' "-%" blank (keyed on frequency null) never shows there
-Repro: /_debug/voice-tuner → drag Singer A's Clarity slider to 0%
-Workaround: none

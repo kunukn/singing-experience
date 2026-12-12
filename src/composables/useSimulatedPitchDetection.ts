@@ -19,6 +19,7 @@ type SimulationConfig = {
 const SIMULATED_VOICE_LEVEL = 0.1
 
 export function useSimulatedPitchDetection(config: SimulationConfig) {
+  const { clarityThreshold } = useSettings()
   const frequency = ref<number | null>(null)
   const noteInfo = ref<NoteInfo | null>(null)
   const clarity = ref(0)
@@ -46,21 +47,29 @@ export function useSimulatedPitchDetection(config: SimulationConfig) {
   function tick() {
     if (!isListening.value) return
 
-    const simulatedHz = computeSimulatedFrequency()
-    frequency.value = Math.round(simulatedHz * 10) / 10
-    const detected = frequencyToNote(
-      simulatedHz,
-      prevMidi,
-      toValue(config.referenceA4),
-    )
-    noteInfo.value = detected
-    prevMidi = detected?.midiNote
     clarity.value = Math.min(1, Math.max(0, config.clarity.value))
-    // 0.85 matches CLARITY_THRESHOLD in usePitchDetection — keeps simulation consistent
-    isClean.value = clarity.value >= 0.85
     /* Clarity 0 is the voice switched off; anything above it is sound, clean
      * or not */
     level.value = clarity.value > 0 ? SIMULATED_VOICE_LEVEL : 0
+    /* Gated as usePitchDetection gates the mic, on the same user setting:
+     * below the threshold there is no pitch, only a clarity. A frequency left
+     * set there showed "196 Hz" beside "Listening..." on the debug pages. */
+    isClean.value = clarity.value >= clarityThreshold.value
+
+    if (isClean.value) {
+      const simulatedHz = computeSimulatedFrequency()
+      frequency.value = Math.round(simulatedHz * 10) / 10
+      const detected = frequencyToNote(
+        simulatedHz,
+        prevMidi,
+        toValue(config.referenceA4),
+      )
+      noteInfo.value = detected
+      prevMidi = detected?.midiNote
+    } else {
+      frequency.value = null
+      noteInfo.value = null
+    }
 
     animationFrameId = requestAnimationFrame(tick)
   }
