@@ -81,7 +81,7 @@ const hint = computed(() =>
         :laneDetections="laneDetections"
         :isVisible="isReadoutVisible"
         :isStacked="!isShortViewport"
-        :isFramed="isShortViewport"
+        isFramed
         :isCompact="isShortViewport"
       />
       <p
