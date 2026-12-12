@@ -37,10 +37,16 @@ const clarityLabel = computed(() =>
     <span>{{ clarityLabel }}%</span>
   </div>
 
+  <!-- Baseline, not centre: a long label breaks at its soft hyphen on a phone
+       (Greenlandic "Paatsin-naaneq"), and the number belongs beside its first
+       line, not floating between the two. The label alone is leading-tight so
+       its two halves read as one word; one-line rows keep their height from
+       the number beside it. Not leading-none: Devanagari and Bengali marks
+       would touch the next line. -->
   <div
     v-else
     v-show="isListening"
-    class="grid grid-cols-[auto_auto] items-center gap-x-1 text-(--p-text-muted-color) tabular-nums"
+    class="grid grid-cols-[auto_auto] items-baseline gap-x-1 text-(--p-text-muted-color) tabular-nums"
   >
     <span class="min-w-12 text-end tabular-nums">{{
       frequency != null ? Math.round(frequency) : '-'
@@ -48,6 +54,8 @@ const clarityLabel = computed(() =>
     <span class="text-(--p-surface-500)">{{ t('generic.hz') }}</span>
 
     <span class="text-end tabular-nums">{{ clarityLabel }}%</span>
-    <span class="text-(--p-surface-500)">{{ t('pitchDetector.clarity') }}</span>
+    <span class="leading-tight text-(--p-surface-500)">{{
+      t('pitchDetector.clarity')
+    }}</span>
   </div>
 </template>
