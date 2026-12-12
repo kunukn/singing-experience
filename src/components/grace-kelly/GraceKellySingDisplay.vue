@@ -24,7 +24,18 @@ type Props = {
   /* An audible instance — the ♪/Mute toggle plays the melody out loud so the
    * singer can hear it first. Never active at the same time as `game`. */
   previewGame: GraceKellyResult
+  /* Replaces the microphone, for the debug page: a simulated singer. With it
+   * the "See your voice" preview stays off too, so the page never asks for
+   * the mic. */
+  detection?: SingDetection
 }
+
+/* The part of a pitch detection the sing flow reads. start() may be sync: the
+ * simulated detection's is. */
+type SingDetection = Pick<
+  ReturnType<typeof usePitchDetection>,
+  'frequency' | 'isClean' | 'isListening' | 'error' | 'stop'
+> & { start: () => void | Promise<void> }
 
 const props = defineProps<Props>()
 
@@ -108,7 +119,8 @@ const {
   error,
   start: startMic,
   stop: stopMic,
-} = usePitchDetection({
+} = props.detection ??
+usePitchDetection({
   /* No onset debounce — fast melodies re-articulate many short notes, and even
    * a small re-onset lag eats a meaningful slice of an eighth's dwell window. */
   onsetDebounceMs: 0,
@@ -154,7 +166,7 @@ const {
   micPermission,
 } = useIdlePreview({
   isGameActive: isRunning,
-  isEnabled: isPreviewEnabled,
+  isEnabled: props.detection ? ref(false) : isPreviewEnabled,
 })
 
 /* Begin the silent timeline and open the mic together. */
@@ -441,7 +453,7 @@ const vozLabel = computed(() =>
       <ToggleIconButton
         v-model="isPreviewEnabled"
         control="seeMyVoice"
-        :disabled="micPermission === 'denied' || isBusy"
+        :disabled="!!detection || micPermission === 'denied' || isBusy"
       />
 
       <ToggleIconButton

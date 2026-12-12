@@ -65,6 +65,7 @@ declare module 'vue' {
     GraceKellySettingsRow: typeof import('./components/grace-kelly/GraceKellySettingsRow.vue')['default']
     GraceKellySingDisplay: typeof import('./components/grace-kelly/GraceKellySingDisplay.vue')['default']
     GraceKellySingSheet: typeof import('./components/grace-kelly/GraceKellySingSheet.vue')['default']
+    GraceKellyTestPage: typeof import('./components/grace-kelly/GraceKellyTestPage.vue')['default']
     GuitarDisplay: typeof import('./components/guitar/GuitarDisplay.vue')['default']
     GuitarPage: typeof import('./components/guitar/GuitarPage.vue')['default']
     GuitarScaleSelect: typeof import('./components/guitar/GuitarScaleSelect.vue')['default']

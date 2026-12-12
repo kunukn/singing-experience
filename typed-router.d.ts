@@ -66,6 +66,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/_debug/grace-kelly-challenge': RouteRecordInfo<
+      '/_debug/grace-kelly-challenge',
+      '/_debug/grace-kelly-challenge',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/_debug/guitar': RouteRecordInfo<
       '/_debug/guitar',
       '/_debug/guitar',
@@ -401,6 +408,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/_debug/do-re-mi.vue': {
       routes:
         | '/_debug/do-re-mi'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/grace-kelly-challenge.vue': {
+      routes:
+        | '/_debug/grace-kelly-challenge'
       views:
         | never
       pathParamNames:
