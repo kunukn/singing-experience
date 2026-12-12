@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PitchReadoutRow from '@/components/pitch-detector/PitchReadoutRow.vue'
 import type { PitchLaneDetection } from '@/components/pitch-detector/pitchLanes'
-import { useMediaQuery } from '@vueuse/core'
+import { refThrottled, useMediaQuery } from '@vueuse/core'
 import { programControls } from '@/constants/programControls'
 
 /*
@@ -23,6 +23,18 @@ const isPreviewEnabled = defineModel<boolean>('isPreviewEnabled', {
 const isDuetEnabled = defineModel<boolean>('isDuetEnabled', { required: true })
 
 const { t } = useI18n()
+
+/* Detection runs every animation frame (60–120×/s), too fast to read the Hz
+ * and % digits. The whole reading is sampled at once, not field by field, so
+ * the note, cents bar, Hz and % always come from the same frame — a note
+ * crossing F#→G can't show G beside F#'s Hz. 100 ms matches the cents bar's
+ * duration-100 transition, so the bar still glides between samples. Leading
+ * and trailing edges both on: onset shows at once, silence never sticks. */
+const READOUT_SAMPLE_MS = 100
+const sampledLaneDetections = refThrottled(
+  toRef(props, 'laneDetections'),
+  READOUT_SAMPLE_MS,
+)
 
 /* A short screen (a phone in landscape) can't fit the full-size readout under
  * the header: even one voice ran off the bottom in Safari on an iPhone. There
@@ -78,7 +90,7 @@ const hint = computed(() =>
       <PitchReadoutRow
         class="[grid-area:1/1]"
         :class="isReadoutVisible ? 'visible' : 'invisible'"
-        :laneDetections="laneDetections"
+        :laneDetections="sampledLaneDetections"
         :isVisible="isReadoutVisible"
         :isStacked="!isShortViewport"
         isFramed
