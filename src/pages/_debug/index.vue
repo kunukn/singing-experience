@@ -54,9 +54,11 @@ const groupedPaths = new Set(
   [...toolPages, ...gamePages, ...iconPages].map((page) => page.path),
 )
 
+/* Tools and Games show how many pages they list. Icons is a single page, and
+ * Other's count would leave out the Rainbow link below its pages. */
 const groups = [
-  { title: 'Tools', pages: toolPages },
-  { title: 'Games', pages: gamePages },
+  { title: 'Tools', pages: toolPages, isCounted: true },
+  { title: 'Games', pages: gamePages, isCounted: true },
   { title: 'Icons', pages: iconPages },
   {
     title: 'Other',
@@ -82,7 +84,10 @@ const linkClass =
       class="flex flex-col gap-3"
       :data-group="group.title"
     >
-      <h2 class="text-lg font-semibold">{{ group.title }}</h2>
+      <h2 class="text-lg font-semibold">
+        {{ group.title }}
+        <template v-if="group.isCounted">({{ group.pages.length }})</template>
+      </h2>
       <ul class="flex flex-col gap-4">
         <li
           v-for="page in group.pages"
