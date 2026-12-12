@@ -46,7 +46,7 @@ const {
   isGameActive: computed(() => false),
   isEnabled: isSinglePreviewEnabled,
   /* Same noise-spike guard as the duet below. The readout samples only every
-   * 100 ms (VoiceTunerDisplay), so an ungated spike frame that happened to be
+   * 50 ms (VoiceTunerDisplay), so an ungated spike frame that happened to be
    * sampled would stay on screen for the whole sample, not one frame. */
   rejectSpikes: true,
 })
