@@ -12,6 +12,14 @@ This document provides coding standards and architectural principles for AI codi
 - **Testing**: vitest (unit and component), Playwright (end-to-end)
 - **Package Manager**: npm
 
+## Dependency Updates
+
+**Free open-source licenses only.** Every dependency, dev tools included, must use a free open-source license such as MIT. The allowed list is `ALLOWED_LICENSES` in [third-party-licenses.js](scripts/third-party-licenses.js). Never update to a version under a commercial, custom or `SEE LICENSE IN …` license, even if it is the latest.
+
+- **PrimeVue stays on its last MIT major.** `primevue` 5+, `@primeuix/themes` 3+ and `primeicons` 8+ use PrimeTek's own license. Keep `primevue` 4.x, `@primeuix/themes` 2.x and `primeicons` 7.x, and take only patch and minor updates within those majors.
+- **Check the license before any major bump:** `npm view <package>@<version> license`. A major version is where a license change usually happens.
+- After updating, run `npm run licenses`. It fails on a bundled library whose license is not allowed, but it does not see dev dependencies.
+
 ## Directory Structure
 
 ```
