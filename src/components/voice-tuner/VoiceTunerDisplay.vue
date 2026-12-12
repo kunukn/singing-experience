@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import PitchReadoutRow from '@/components/pitch-detector/PitchReadoutRow.vue'
 import type { PitchLaneDetection } from '@/components/pitch-detector/pitchLanes'
-import { refThrottled, useMediaQuery } from '@vueuse/core'
 import { programControls } from '@/constants/programControls'
+import { refThrottled, useMediaQuery } from '@vueuse/core'
 
 /*
  * What the Voice Tuner shows: the two toggles and the readouts. It never
