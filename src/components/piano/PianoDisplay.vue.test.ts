@@ -439,10 +439,11 @@ describe('PianoDisplay - press and release', () => {
     const wrapper = mountDisplay()
 
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyQ' }))
-    const pressed = wrapper.emitted('notePressed')
+    /* Hold the record: @vue/test-utils 2.6+ returns a fresh one after unmount. */
+    const emitted = wrapper.emitted<[number]>()
     wrapper.unmount()
 
-    expect(pressed?.map(([midi]) => midi)).toEqual([60])
-    expect(wrapper.emitted('noteReleased')?.map(([midi]) => midi)).toEqual([60])
+    expect(emitted.notePressed?.map(([midi]) => midi)).toEqual([60])
+    expect(emitted.noteReleased?.map(([midi]) => midi)).toEqual([60])
   })
 })

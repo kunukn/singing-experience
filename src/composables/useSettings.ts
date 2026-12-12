@@ -80,12 +80,10 @@ if (
 }
 
 /* Written as "not inside" so an unreadable value (NaN) heals too. */
-if (
-  !(
-    playbackVolume.value >= MIN_PLAYBACK_VOLUME &&
-    playbackVolume.value <= MAX_PLAYBACK_VOLUME
-  )
-) {
+if (!(
+  playbackVolume.value >= MIN_PLAYBACK_VOLUME &&
+  playbackVolume.value <= MAX_PLAYBACK_VOLUME
+)) {
   playbackVolume.value = DEFAULT_PLAYBACK_VOLUME
 }
 
