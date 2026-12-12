@@ -17,14 +17,15 @@
  *    upper note adds no peak the lower one does not already explain. Measured:
  *    C4 + C5 (2:1) reports C4 alone, and C3 + G4 (3:1, a twelfth) reports C3
  *    alone. Octaves are the common case; twelfths and double octaves behave the
- *    same way. Guessing at it from the even/odd partial balance is possible but
- *    fragile, and would cost accuracy on ordinary single notes.
+ *    same way. Guessing at it from the even/odd partial LEVELS is fragile: a
+ *    vowel's formants raise single partials as much as a second voice does.
  *
- *    Note this is the mirror of the duet detection (@/utils/duetBandSplit),
- *    which splits by frequency band and so CAN separate a twelfth while being
- *    weaker elsewhere. Neither approach beats the physics on exact octaves.
- *    Both compared, with ideas not yet tried:
- *    docs/research/two-voice-detection-2026-12-12.md
+ *    The Voices tab gets past it by looking at partial FREQUENCIES instead:
+ *    two singers never match exactly, so their shared partials drift off the
+ *    lower voice's exact multiples (partialDrift.ts, merged in duetMerge.ts).
+ *    Nothing can separate an exact octave sung with no vibrato and perfect
+ *    tuning; then the two voices really are one waveform. Compared, with ideas
+ *    not yet tried: docs/research/two-voice-detection-2026-12-12.md
  */
 
 /*

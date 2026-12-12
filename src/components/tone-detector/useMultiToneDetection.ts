@@ -3,9 +3,14 @@ import { frequencyToNote } from '@/utils/noteUtils'
 import { acquireMicStream, releaseMicStream } from '@/utils/microphoneStream'
 import { createBandSplitLanes } from './bandSplitLanes'
 import { mergeDuetTones } from './duetMerge'
+import { createSeriesVoiceTracker } from './partialDrift'
 import { detectFundamentals } from './toneDetection'
 import type { ToneDetectorProfile } from './toneDetectorProfiles'
-import { updateToneTracks, type ToneTrack } from './toneTracking'
+import {
+  byDisplayPriority,
+  updateToneTracks,
+  type ToneTrack,
+} from './toneTracking'
 
 /* ms to hold a tone before reporting onset — avoids transient flicker on brief sounds */
 const ONSET_DEBOUNCE_MS = 40
@@ -45,6 +50,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
   let mediaStream: MediaStream | null = null
   let animationFrameId: number | null = null
   let bandSplit: ReturnType<typeof createBandSplitLanes> | null = null
+  let seriesVoice: ReturnType<typeof createSeriesVoiceTracker> | null = null
   let tracks: ToneTrack[] = []
   let wasListeningBeforeHidden = false
 
@@ -63,16 +69,15 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
 
     const now = performance.now()
     const spectralHz = fundamentals.map((peak) => peak.frequency)
-    const frequencies = bandSplit
-      ? mergeDuetTones(
-          spectralHz,
-          bandSplit.read(
-            clarityThreshold.value,
-            now,
-            spectralHz.length > 0 ? Math.min(...spectralHz) : null,
-          ),
-        )
-      : spectralHz
+    const lowestHz = spectralHz.length > 0 ? Math.min(...spectralHz) : null
+    const frequencies =
+      bandSplit && seriesVoice
+        ? mergeDuetTones(
+            spectralHz,
+            bandSplit.read(clarityThreshold.value, now, lowestHz),
+            seriesVoice.read(spectrum, sampleRate, fftSize, lowestHz, now),
+          )
+        : spectralHz
 
     /* Match this frame's fundamentals onto the running tracks and smooth them,
      * so a note with vibrato keeps one identity instead of flickering between
@@ -86,7 +91,9 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
     const tones: DetectedTone[] = []
     const seenMidi = new Set<number>()
 
-    for (const track of tracks) {
+    /* At most maxTones cards, the tones heard this frame first — see
+     * byDisplayPriority. */
+    for (const track of byDisplayPriority(tracks, now)) {
       /* Named from the smoothed frequency, with the track's own previous note
        * as the hysteresis reference. */
       const info = frequencyToNote(track.smoothedFrequency, track.previousMidi)
@@ -97,6 +104,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
       if (now - track.firstSeenAt < ONSET_DEBOUNCE_MS) continue
       /* Two tracks can smooth onto the same note — keep the first. */
       if (seenMidi.has(info.midiNote)) continue
+      if (tones.length >= profile.value.maxTones) continue
 
       seenMidi.add(info.midiNote)
       tones.push({
@@ -144,6 +152,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
       bandSplit = profile.value.bandSplit
         ? createBandSplitLanes(audioContext, source)
         : null
+      seriesVoice = profile.value.bandSplit ? createSeriesVoiceTracker() : null
 
       const spectrum = new Float32Array(analyserNode.frequencyBinCount)
 
@@ -178,6 +187,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
 
     analyserNode = null
     bandSplit = null
+    seriesVoice = null
     tracks = []
     detectedTones.value = []
   }

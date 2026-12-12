@@ -2,12 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { noteToFrequency } from '@/utils/noteUtils'
 import { mergeDuetTones } from './duetMerge'
 
+const A4 = noteToFrequency('A', 4)
+const A5 = noteToFrequency('A', 5)
 const C2 = noteToFrequency('C', 2)
 const C3 = noteToFrequency('C', 3)
 const E3 = noteToFrequency('E', 3)
 const C4 = noteToFrequency('C', 4)
 const E4 = noteToFrequency('E', 4)
 const G4 = noteToFrequency('G', 4)
+const G5 = noteToFrequency('G', 5)
+
+const NO_LANES = { lowHz: null, highHz: null }
 
 describe('mergeDuetTones', () => {
   it('adds the upper voice of an octave the spectrum hears as one', () => {
@@ -44,5 +49,38 @@ describe('mergeDuetTones', () => {
   it('adds nothing when the spectrum hears nothing', () => {
     /* The spectrum is the gate: lanes alone may be room tone */
     expect(mergeDuetTones([], { lowHz: C3, highHz: C4 })).toEqual([])
+  })
+
+  describe('with a series voice', () => {
+    it('adds the voice the series found', () => {
+      expect(
+        mergeDuetTones([C3], NO_LANES, { voiceHz: C4, isMeasurable: true }),
+      ).toEqual([C3, C4])
+    })
+
+    it('drops a stray partial of the voice it found', () => {
+      /* A C3 + C4 duet showed C3 + G5: G5 is C4's 3rd partial */
+      expect(
+        mergeDuetTones([C3, G5], NO_LANES, { voiceHz: C4, isMeasurable: true }),
+      ).toEqual([C3, C4])
+    })
+
+    it('stands aside when the spectrum hears a voice it cannot explain', () => {
+      /* C3 + E4 is the spectrum's own pair; E4's partials are what drifted */
+      expect(
+        mergeDuetTones([C3, E4], NO_LANES, { voiceHz: C4, isMeasurable: true }),
+      ).toEqual([C3, E4])
+    })
+
+    it('overrules the band split when the series was measured', () => {
+      /* Through a room, a solo A4's 2nd partial passed the high lane's gate */
+      expect(
+        mergeDuetTones(
+          [A4],
+          { lowHz: A4, highHz: A5 },
+          { voiceHz: null, isMeasurable: true },
+        ),
+      ).toEqual([A4])
+    })
   })
 })

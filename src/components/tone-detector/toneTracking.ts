@@ -118,3 +118,24 @@ export function updateToneTracks(
 
   return updated.sort((a, b) => a.smoothedFrequency - b.smoothedFrequency)
 }
+
+/*
+ * The order tracks claim the display's maxTones cards in: tracks heard this
+ * frame first, then the longest-held.
+ *
+ * Each frame's detection keeps to maxTones, but a track nobody claimed stays
+ * on screen for the release window. When a tone moves to a new note faster
+ * than the tracker follows (an octave duet's stray partial hopping between G5
+ * and D6), the old track and the new one were both shown, and a duet grew a
+ * third card. Listed first, a track heard now always beats one fading out.
+ */
+export function byDisplayPriority(
+  tracks: readonly ToneTrack[],
+  now: number,
+): ToneTrack[] {
+  return [...tracks].sort(
+    (a, b) =>
+      Number(b.lastSeenAt === now) - Number(a.lastSeenAt === now) ||
+      a.firstSeenAt - b.firstSeenAt,
+  )
+}

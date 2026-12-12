@@ -15,9 +15,9 @@ export type ToneDetectorProfile = {
   /* ms a tone must be gone before its card is dropped — see
    * useMultiToneDetection */
   releaseMs: number
-  /* Run the Two singers band split alongside the spectrum, to catch the
-   * octave and twelfth duets the spectrum hears as one note — see
-   * mergeDuetTones */
+  /* Look for a second voice the spectrum hears as one note, an octave or a
+   * twelfth above: from the drift of the shared partials (partialDrift.ts)
+   * and, for pure tones, the Two singers band split — see mergeDuetTones */
   bandSplit: boolean
 }
 

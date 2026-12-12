@@ -3,6 +3,7 @@ import type { NoteName } from '@/utils/noteUtils'
 import { frequencyToNote, noteToFrequency } from '@/utils/noteUtils'
 import { createBandSplitLanes } from './bandSplitLanes'
 import { mergeDuetTones } from './duetMerge'
+import { createSeriesVoiceTracker } from './partialDrift'
 import { detectFundamentals } from './toneDetection'
 import {
   TONE_DETECTOR_PROFILES,
@@ -71,6 +72,7 @@ export function useSynthesizedToneDetection(
    * analyser and the band split both listen to it, as on the real page. */
   let mixNode: GainNode | null = null
   let bandSplit: ReturnType<typeof createBandSplitLanes> | null = null
+  let seriesVoice: ReturnType<typeof createSeriesVoiceTracker> | null = null
   /* Float32Array<ArrayBuffer>, not plain Float32Array: getFloatFrequencyData
    * rejects the ArrayBufferLike-widened form. */
   let spectrum: Float32Array<ArrayBuffer> | null = null
@@ -134,16 +136,22 @@ export function useSynthesizedToneDetection(
         maxTones: profile.value.maxTones,
       },
     ).map((peak) => peak.frequency)
-    const frequencies = bandSplit
-      ? mergeDuetTones(
-          spectralHz,
-          bandSplit.read(
-            clarityThreshold.value,
-            performance.now(),
-            spectralHz.length > 0 ? Math.min(...spectralHz) : null,
-          ),
-        )
-      : spectralHz
+    const now = performance.now()
+    const lowestHz = spectralHz.length > 0 ? Math.min(...spectralHz) : null
+    const frequencies =
+      bandSplit && seriesVoice
+        ? mergeDuetTones(
+            spectralHz,
+            bandSplit.read(clarityThreshold.value, now, lowestHz),
+            seriesVoice.read(
+              spectrum,
+              audioContext.sampleRate,
+              analyserNode.fftSize,
+              lowestHz,
+              now,
+            ),
+          )
+        : spectralHz
 
     for (const frequency of frequencies) {
       const info = frequencyToNote(frequency)
@@ -179,6 +187,7 @@ export function useSynthesizedToneDetection(
       bandSplit = profile.value.bandSplit
         ? createBandSplitLanes(audioContext, mixNode)
         : null
+      seriesVoice = profile.value.bandSplit ? createSeriesVoiceTracker() : null
 
       /* Analysed but never routed to the speakers — this is a measurement rig,
        * and a wall of sawtooths is unpleasant to develop against. */
@@ -216,6 +225,7 @@ export function useSynthesizedToneDetection(
     analyserNode = null
     mixNode = null
     bandSplit = null
+    seriesVoice = null
     spectrum = null
     detectedTones.value = []
   }

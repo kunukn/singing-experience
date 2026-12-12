@@ -1,6 +1,10 @@
 import { describe, expect, it, test } from 'vitest'
 import { frequencyToNote, noteToFrequency } from '@/utils/noteUtils'
-import { updateToneTracks, type ToneTrack } from './toneTracking'
+import {
+  byDisplayPriority,
+  updateToneTracks,
+  type ToneTrack,
+} from './toneTracking'
 
 const C4 = noteToFrequency('C', 4)
 const C_SHARP_4 = noteToFrequency('C#', 4)
@@ -158,5 +162,28 @@ describe('vibrato stability', () => {
     expect(tracks).toHaveLength(1)
     expect(labels[29]).toEqual(['C4'])
     expect(labels.at(-1)).toEqual(['C#4'])
+  })
+})
+
+describe('byDisplayPriority', () => {
+  const track = (hz: number, firstSeenAt: number, lastSeenAt: number) => ({
+    smoothedFrequency: hz,
+    observedFrequency: hz,
+    firstSeenAt,
+    lastSeenAt,
+    previousMidi: undefined,
+  })
+
+  it('puts tones heard this frame before a fading one', () => {
+    /* The fading track is the older one, so age alone would keep it */
+    const fading = track(C4, 0, 900)
+    const heard = track(G4, 800, 1000)
+    const held = track(E4, 100, 1000)
+
+    expect(byDisplayPriority([fading, heard, held], 1000)).toEqual([
+      held,
+      heard,
+      fading,
+    ])
   })
 })

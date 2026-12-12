@@ -13,6 +13,8 @@ The first test with two real singers showed Two singers finding only the lower v
 
 Later that day the Tone Detector was split into a **Voices** and an **Instruments** tab (commit `f25e2658`), and the Voices tab got a hybrid of both methods (commit `4841b80b`, see [The Hybrid on the Voices Tab](#the-hybrid-on-the-voices-tab)). Measured with oscillators, the hybrid separates a pure-tone octave but not a bright one: the band split's high lane keeps finding the lower voice. Nobody has tried it with real voices yet.
 
+Tested with sung-vowel test tones through the speaker, the Voices tab missed every octave and twelfth, and sometimes showed three cards. It now finds the upper voice from how its partials **drift** off the lower voice's exact multiples (see [Partial drift](#partial-drift)). Measured through the speaker, C3 + C4, A3 + A4 and C3 + G4 now show both voices in 86–97% of readings; before, the upper voice never showed. Solo voices still show one note.
+
 Unless marked as measured, the numbers below are calculations, not measurements.
 
 ---
@@ -140,7 +142,7 @@ A piano's 2nd partial is often louder than its fundamental. In C3+E3+G3, C3's 3r
 
 ## The Hybrid on the Voices Tab
 
-Code: `src/components/tone-detector/duetMerge.ts` (pure, unit-tested) and `bandSplitLanes.ts` (the Web Audio graph). This is idea 2 from the list below, built into the Tone Detector rather than into Two singers.
+Code: `src/components/tone-detector/duetMerge.ts` (pure, unit-tested) and `bandSplitLanes.ts` (the Web Audio graph). This is old idea 2 (see [Tried](#tried)), built into the Tone Detector rather than into Two singers.
 
 ### How it works
 
@@ -170,19 +172,66 @@ A probe on the high lane showed the cause. With sawtooth C3 + G4, the high band'
 
 This is the band split's version of the spectrum's whole-number-ratio limit. It also applied to Two singers itself whenever the lower voice was bright. Sung vowels turned out to behave like the sawtooth, not the sine: their formants keep the overtones strong. Two singers now cancels the lower voice out of the high band, which separates intervals that aren't whole-number ratios (see [Harmonic cancellation](#harmonic-cancellation)). An octave or twelfth cancels along with the lower voice, so this limit still holds for those.
 
+### Partial drift
+
+Code: `src/components/tone-detector/partialDrift.ts` (pure, unit-tested), used by `mergeDuetTones`.
+
+**Problem.** Tested with the sung-vowel test tones (see [Testing with one singer](#harmonic-cancellation)) through the MacBook speaker and mic, the Voices tab showed C3 alone for C3 + C4, A3 alone for A3 + A4, and C3 plus wrong notes for C3 + G4. The wrong notes (G5, D6, E6) are the upper voice's own partials. With vibrato they stray more than the sieve's 50¢ from the lower voice's multiples, so the sieve reports them as notes of their own. When the stray partial hopped between two notes, both stayed on screen through the 120 ms release, and a duet showed three cards.
+
+**Levels don't work.** Idea 2 below suggested checking whether every 2nd partial stands above its neighbours. Measured offline on the test tones, it can't tell a duet from a solo: the median excess was +6.2 dB for C3 + C4, +0.9 dB for A3 + A4, and +6.2 dB for a solo A4. The vowel's formants decide which partials are loud.
+
+**Frequencies do.** One voice is one vibrating source: all its partials stay at exact multiples of its fundamental, vibrato and jitter included. Two singers never match exactly, so in an octave duet every 2nd partial is a blend of two sources and drifts off the exact multiple, while the odd partials stay put. `measureSeriesDrift` takes the spectrum's lowest tone, finds each partial up to 3 kHz at sub-bin precision, fits the lower voice's fundamental from the partials only it has, and compares the average drift, in cents, of the shared partials with that of the others. It does this for multiples 2, 3 and 4. Partials less than 20 dB above the noise floor are skipped: a noise peak's position is random.
+
+Measured offline, drift of the shared partials minus the others (p10 / median / p90):
+
+| Test tone                            | Octave (every 2nd) | Twelfth (every 3rd) |
+| ------------------------------------ | ------------------ | ------------------- |
+| Every solo, C3 to C5, and the glides | ≤ 0.1¢ at p90      | ≤ 0.1¢ at p90       |
+| C3 + C4                              | 1.6 / 9.8 / 20.6¢  | —                   |
+| A3 + A4                              | 1.8 / 11.2 / 20.5¢ | —                   |
+| C3 + G4                              | —                  | 1.7 / 12.6 / 26.9¢  |
+
+One frame is noisy: as the two vibratos cross, the blend briefly sits on the exact multiple. `createSeriesVoiceTracker` smooths each multiple's drift over ~250 ms, reports a voice once the smoothed drift reaches 4¢ and drops it below 2¢, and starts over when the lower tone moves by more than 0.7 semitone.
+
+**Merging.** The series voice is added only when it and the lowest tone explain every tone the spectrum hears, each within 60¢ of one of their first 16 partials. That drops the stray partials (C3 + G5 becomes C3 + C4) and keeps the series voice out of a pair the spectrum separated itself: with A3 + C5 and G3 + E4, the second voice's partials make the lower voice's series drift too.
+
+**The band split is now a fallback for pure tones.** Through the room, a solo A4's 2nd partial passed the high lane's energy gate, and A4 showed A4 + A5 (or an off-pitch card near 860 Hz) in 15 of 20 readings, before this change as well as after. So the band split may only add a voice when the spectrum had too few partials to measure drift, which is the sine case it exists for. When the drift could be measured and found nothing, there is no second voice.
+
+**The third card.** `byDisplayPriority` (in `toneTracking.ts`) orders the tracks for the display, those heard this frame first, and the page shows at most the tab's `maxTones`.
+
+**Measured live** through the MacBook speaker and mic, 20 to 40 readings per file:
+
+| Test tone                       | Before                        | After                     |
+| ------------------------------- | ----------------------------- | ------------------------- |
+| C3 + C4                         | C3 (+ G5 in 13 of 20)         | C3 C4 in 89%              |
+| A3 + A4                         | A3                            | A3 A4 in 97–100%          |
+| C3 + G4                         | C3 + G5 / D6, 3 cards in 6/20 | C3 G4 in 86–100%          |
+| A3 + C5, G3 + E4                | both                          | both, 100%                |
+| Solo C3, E3, G3, A3, C4, E4, G4 | one note                      | one note, 94–100%         |
+| Solo A4 glide                   | A4 + A5 / ~860 Hz in 15/20    | A4, 20 of 20              |
+| Solo C5                         | not run                       | C5 + C7 in 26%, see below |
+
+The rest of each row is the lower note alone, mostly in the first ~¼ s while the smoothing builds up. Fed into the page directly (no speaker), C3 + C4 showed both in 97% and A3 + A4 in 92%.
+
+**Limits.**
+
+- Two voices in perfect tune with no vibrato are one waveform; nothing separates them. The debug page's oscillators are exactly that, so a sawtooth octave there now shows only the lower note. Before, the band split found the upper one in 3 of 8 readings. Sine octaves still go through the band split.
+- The test tones' vibratos run at different rates (5.3–5.9 Hz) and drift independently. Real singers who lock their vibrato together would drift less. This needs testing with two real voices (idea 1).
+- Solo C5 shows a false C7 in about a quarter of readings. That comes from the spectrum, not from this: C5's 4th partial sits at the 2100 Hz top of the detector's range and drops out of C5's series when vibrato carries it over. Logged in `BUGS.md`.
+
 ---
 
 ## The Two Approaches Side by Side
 
-| Interval / case                        | Two singers (band split)                   | Tone Detector (spectrum)               | Voices tab (hybrid)                       |
-| -------------------------------------- | ------------------------------------------ | -------------------------------------- | ----------------------------------------- |
-| Octave, voices either side of C4       | ✅ pure tones; ❌ bright tones (measured)  | ❌ whole-number ratio                  | ✅ pure tones; ❌ bright tones (measured) |
-| Twelfth (3:1)                          | ❌ C3 + G4 sung vowels (measured)          | ❌ whole-number ratio                  | ❌ sawtooth (measured)                    |
-| Fifth or sixth across the split        | ✅ A3 + C5, G3 + E4 sung vowels (measured) | ✅ above G3                            | ✅ as the spectrum                        |
-| Fourth, both below the split (C3 + F3) | ❌ both in one band                        | ✅ on paper; unverified                | ✅ as the spectrum                        |
-| Semitone low in the range              | ❌                                         | ❌ below G4 (Voices), G3 (Instruments) | ❌ below G4                               |
-| The same note                          | ❌                                         | ❌                                     | ❌                                        |
-| Analysis window                        | 2048 samples (~46 ms at 44.1 kHz)          | 4096 or 8192 samples (~85 / ~170 ms)   | 4096 spectrum + 2048 per lane             |
+| Interval / case                        | Two singers (band split)                   | Tone Detector (spectrum)               | Voices tab (hybrid)                                       |
+| -------------------------------------- | ------------------------------------------ | -------------------------------------- | --------------------------------------------------------- |
+| Octave, voices either side of C4       | ✅ pure tones; ❌ bright tones (measured)  | ❌ whole-number ratio                  | ✅ sung vowels, pure tones; ❌ steady sawtooth (measured) |
+| Twelfth (3:1)                          | ❌ C3 + G4 sung vowels (measured)          | ❌ whole-number ratio                  | ✅ C3 + G4 sung vowels; ❌ steady sawtooth (measured)     |
+| Fifth or sixth across the split        | ✅ A3 + C5, G3 + E4 sung vowels (measured) | ✅ above G3                            | ✅ as the spectrum                                        |
+| Fourth, both below the split (C3 + F3) | ❌ both in one band                        | ✅ on paper; unverified                | ✅ as the spectrum                                        |
+| Semitone low in the range              | ❌                                         | ❌ below G4 (Voices), G3 (Instruments) | ❌ below G4                                               |
+| The same note                          | ❌                                         | ❌                                     | ❌                                                        |
+| Analysis window                        | 2048 samples (~46 ms at 44.1 kHz)          | 4096 or 8192 samples (~85 / ~170 ms)   | 4096 spectrum + 2048 per lane                             |
 
 ---
 
@@ -207,15 +256,16 @@ Most pitch libraries follow one note at a time. The project only allows the lice
 
 - **A spectrum and band-split hybrid** (old idea 2) and **seeding the split from the spectrum** (old idea 3): built into the Tone Detector's Voices tab, the other way round from the original idea. The spectrum leads and the band split fills its octave gap. See [The Hybrid on the Voices Tab](#the-hybrid-on-the-voices-tab). It works for pure tones and partly for a sawtooth octave.
 - **Harmonic cancellation in Two singers**: each band cancels the other voice when its own frame fails. Fixed A3 + C5 and G3 + E4 with sung-vowel test tones. See [Harmonic cancellation](#harmonic-cancellation).
+- **Overtone balance for the octave gap** (old idea 2), on the Voices tab. Partial levels failed as predicted; partial frequencies work. Fixed C3 + C4, A3 + A4 and C3 + G4 with sung-vowel test tones. See [Partial drift](#partial-drift).
 
 ### Not yet tried
 
 1. **Test the Voices tab with two real voices.** An octave, a twelfth and C3 + F3. No code needed. It shows where real voices fall between the sine and sawtooth rows, and whether the hybrid is worth more work.
-2. **Overtone balance for the octave gap.** For a single tone _f_, check whether every 2nd (or 3rd) partial stands above the level its neighbours predict; a voice at 2_f_ (3_f_) raises exactly those. It's the only evidence the spectrum has for an exact octave. Fragile: a vowel's formants raise single partials too, and `toneDetection.ts` warns it would cost accuracy on ordinary notes. Only worth building against real duet recordings, and only on the Voices tab.
-3. **Feed Two singers from the spectrum.** The reverse direction: give `useDuetPitchDetection` the spectrum's tones, both to seed its split and to fill a lane when both voices sit in one band (C3 + F3). Needs the spectrum analyser in that composable's graph, which three features share.
-4. **Basic Pitch for recordings.** Run it on a finished take in the Song Analyser, where a second of delay doesn't matter.
-5. **Loosen the help copy** in all 17 locales once real-voice tests show how close the adaptive split can go.
-6. **Harmonic cancellation in the Voices tab's band split** (`bandSplitLanes.ts`). It has the same high-band problem. The hybrid only asks it for whole-number ratios, though, which cancellation can't separate, so expect little gain there.
+2. **Feed Two singers from the spectrum.** The reverse direction: give `useDuetPitchDetection` the spectrum's tones, both to seed its split and to fill a lane when both voices sit in one band (C3 + F3). Needs the spectrum analyser in that composable's graph, which three features share.
+3. **Basic Pitch for recordings.** Run it on a finished take in the Song Analyser, where a second of delay doesn't matter.
+4. **Loosen the help copy** in all 17 locales once real-voice tests show how close the adaptive split can go.
+5. **Harmonic cancellation in the Voices tab's band split** (`bandSplitLanes.ts`). It has the same high-band problem. The hybrid only asks it for whole-number ratios, though, which cancellation can't separate, so expect little gain there.
+6. **Partial drift in Two singers.** The same measurement could find an octave or twelfth there, where harmonic cancellation can't. Two singers has no spectrum analyser today; `useDuetPitchDetection` would need one.
 7. **Retest Two singers with two real voices** after harmonic cancellation, especially a twelfth: real vibrato may separate what the steady test tones and room could not.
 
 ## Files
@@ -224,7 +274,8 @@ Most pitch libraries follow one note at a time. The project only allows the lice
 - `src/composables/useDuetPitchDetection.ts`: Web Audio graph and per-frame loop for Two singers
 - `src/components/tone-detector/toneDetection.ts`: spectrum peaks to tones (`detectFundamentals` is the single entry point)
 - `src/components/tone-detector/toneDetectorProfiles.ts`: each tab's FFT size, tone limit, release and band-split switch
-- `src/components/tone-detector/duetMerge.ts`: when the band split may add a voice to the spectrum's tones
+- `src/components/tone-detector/duetMerge.ts`: when the series voice or the band split may add a voice to the spectrum's tones
+- `src/components/tone-detector/partialDrift.ts`: the series voice, from the drift of the shared partials
 - `src/components/tone-detector/bandSplitLanes.ts`: the band split on the Tone Detector's own source, with the spectrum-seeded split
 - `/_debug/tone-detector`: oscillators through the real detector, with a voices/instruments switch; the source of the measurements above
 - `src/components/voice-tuner/`: the Voice Tuner page; `/_debug/voice-tuner` drives it with simulated singers

@@ -1,0 +1,306 @@
+import { estimateNoiseFloorDb } from './toneDetection'
+
+/*
+ * Finding a second voice hidden in the first one's harmonic series: the
+ * octave (and twelfth, and double octave) the spectrum cannot hear.
+ *
+ * When one voice sings C3 and another C4, every partial of the C4 lands on an
+ * even partial of the C3, so the spectrum's sieve explains the whole pair as a
+ * single C3 (toneDetection.ts, limit 2). The levels give little away: a vowel's
+ * formants raise and lower single partials by more than a second voice adds.
+ * Measured on sung-vowel test tones, a solo A4 raised its even partials as much
+ * as a C3 + C4 duet did.
+ *
+ * Frequencies do give it away. One voice is one vibrating source, so all its
+ * partials move together and stay at exact multiples of the fundamental,
+ * vibrato and all. Two singers never match each other exactly: each has their
+ * own tuning and vibrato. So in a duet the shared partials (every 2nd for an
+ * octave, every 3rd for a twelfth) are a blend of two sources and drift off
+ * the exact multiples, while the others stay put. Measured on the test tones,
+ * a solo's even partials sit within 0.1¢ of where its odd ones predict;
+ * an octave duet's drift by 10¢ on average.
+ *
+ * Nothing here can find an upper voice in perfect unison tuning with no
+ * vibrato: then the two really are one waveform.
+ */
+
+/* The intervals looked for, as multiples of the lower voice: an octave, a
+ * twelfth, a double octave. Higher ones leave too few shared partials below
+ * MAX_PARTIAL_HZ to measure. */
+const MULTIPLES = [2, 3, 4] as const
+
+/* Partials measured up to here. Above it a voice's partials are weak and
+ * close to the noise. */
+const MAX_PARTIAL_HZ = 3000
+
+/* A partial must stand this far above the spectrum's noise floor to be
+ * measured. A noise peak's position is random, and would add drift to both
+ * groups at random. */
+const MIN_PARTIAL_ABOVE_FLOOR_DB = 20
+
+/* How far either side of k·f0 to look for partial k: 4%, about 2/3 of a
+ * semitone, never tighter than 1.5 bins (the low partials are only a few bins
+ * apart) and never past 40% of the way to the next partial. */
+const PARTIAL_SEARCH_RATIO = 0.04
+const MIN_SEARCH_BINS = 1.5
+const MAX_SEARCH_FRACTION_OF_F0 = 0.4
+
+/* Each group needs this many partials, or the average is one partial's
+ * noise. */
+const MIN_PARTIALS_PER_GROUP = 2
+
+export type SeriesDrift = {
+  /* Which multiple of the fundamental the hidden voice would sit at */
+  multiple: number
+  /* Cents: average drift of the shared partials minus that of the others */
+  driftCents: number
+  /* Where the shared partials put the hidden voice */
+  frequency: number
+}
+
+type Partial = { harmonic: number; frequency: number }
+
+/* The strongest local maximum within searchHz of targetHz, at sub-bin
+ * precision (a parabola through its bin and its neighbours, as findPeaks). */
+function findPartial(
+  spectrum: Float32Array,
+  binWidth: number,
+  targetHz: number,
+  searchHz: number,
+  minLevelDb: number,
+): number | null {
+  const first = Math.max(2, Math.floor((targetHz - searchHz) / binWidth))
+  const last = Math.min(
+    spectrum.length - 2,
+    Math.ceil((targetHz + searchHz) / binWidth),
+  )
+
+  let bestBin = -1
+  for (let bin = first; bin <= last; bin++) {
+    const level = spectrum[bin]
+    if (level < minLevelDb) continue
+    if (level <= spectrum[bin - 1] || level < spectrum[bin + 1]) continue
+    if (bestBin < 0 || level > spectrum[bestBin]) bestBin = bin
+  }
+  if (bestBin < 0) return null
+
+  const left = spectrum[bestBin - 1]
+  const centre = spectrum[bestBin]
+  const right = spectrum[bestBin + 1]
+  const curvature = 2 * centre - left - right
+  const offset = curvature === 0 ? 0 : (0.5 * (right - left)) / curvature
+
+  return (bestBin + offset) * binWidth
+}
+
+/*
+ * For each multiple in MULTIPLES, how much more the partials it shares with a
+ * voice at that multiple drift than the partials only the fundamental's own
+ * voice has. Near 0 for one voice; clearly positive when a second voice sits
+ * at that multiple. Empty when the series is too thin to say.
+ */
+export function measureSeriesDrift(
+  spectrum: Float32Array,
+  sampleRate: number,
+  fftSize: number,
+  fundamentalHz: number,
+  noiseFloorDb: number,
+): SeriesDrift[] {
+  const binWidth = sampleRate / fftSize
+  const minLevelDb = noiseFloorDb + MIN_PARTIAL_ABOVE_FLOOR_DB
+  const partials: Partial[] = []
+
+  for (
+    let harmonic = 1;
+    harmonic * fundamentalHz <= MAX_PARTIAL_HZ;
+    harmonic++
+  ) {
+    const targetHz = harmonic * fundamentalHz
+    const searchHz = Math.min(
+      Math.max(targetHz * PARTIAL_SEARCH_RATIO, MIN_SEARCH_BINS * binWidth),
+      fundamentalHz * MAX_SEARCH_FRACTION_OF_F0,
+    )
+    const frequency = findPartial(
+      spectrum,
+      binWidth,
+      targetHz,
+      searchHz,
+      minLevelDb,
+    )
+    if (frequency !== null) partials.push({ harmonic, frequency })
+  }
+
+  const drifts: SeriesDrift[] = []
+
+  for (const multiple of MULTIPLES) {
+    const shared = partials.filter((p) => p.harmonic % multiple === 0)
+    const own = partials.filter((p) => p.harmonic % multiple !== 0)
+    if (
+      shared.length < MIN_PARTIALS_PER_GROUP ||
+      own.length < MIN_PARTIALS_PER_GROUP
+    )
+      continue
+
+    /* The lower voice's true fundamental, from the partials only it has —
+     * least squares through the origin, so high partials, whose position is
+     * most precise in cents, weigh most. */
+    const fundamental =
+      own.reduce((sum, p) => sum + p.harmonic * p.frequency, 0) /
+      own.reduce((sum, p) => sum + p.harmonic * p.harmonic, 0)
+    const meanDrift = (group: Partial[]) =>
+      group.reduce(
+        (sum, p) =>
+          sum +
+          Math.abs(1200 * Math.log2(p.frequency / (p.harmonic * fundamental))),
+        0,
+      ) / group.length
+
+    /* The hidden voice's own fundamental, from the shared partials: partial
+     * k·multiple is its partial k. */
+    const frequency =
+      shared.reduce(
+        (sum, p) => sum + (p.harmonic / multiple) * p.frequency,
+        0,
+      ) / shared.reduce((sum, p) => sum + (p.harmonic / multiple) ** 2, 0)
+
+    drifts.push({
+      multiple,
+      driftCents: meanDrift(shared) - meanDrift(own),
+      frequency,
+    })
+  }
+
+  return drifts
+}
+
+/*
+ * Cents of smoothed drift that switch a hidden voice on, and below which it
+ * goes off again. One frame's drift is noisy: as two vibratos pass through
+ * the same pitch the blend briefly sits on the exact multiple. Measured on
+ * the test tones, solos stay under 0.5¢ and octave duets average 10¢.
+ */
+const DRIFT_ON_CENTS = 4
+const DRIFT_OFF_CENTS = 2
+
+/* ms — time constant of the smoothing. Long enough to ride out the moments
+ * the two vibratos cross, short enough to follow a new note. */
+const DRIFT_SMOOTHING_MS = 250
+
+/* Semitones the fundamental may move before the smoothing starts over: a new
+ * note is a new pair. */
+const NEW_NOTE_SEMITONES = 0.7
+
+export type SeriesReading = {
+  /* The hidden voice, or null */
+  voiceHz: number | null
+  /* Whether this frame's series had enough partials to measure. When it did
+   * and found no hidden voice, there is none: see mergeDuetTones. */
+  isMeasurable: boolean
+}
+
+/*
+ * Frame-to-frame state over measureSeriesDrift: smooths each multiple's
+ * drift and reports the hidden voice's frequency while one is present.
+ */
+export function createSeriesVoiceTracker() {
+  const smoothed = new Map<number, number>()
+  let previousFundamentalHz: number | null = null
+  let previousTimestamp: number | null = null
+  let activeMultiple: number | null = null
+
+  function reset() {
+    smoothed.clear()
+    previousFundamentalHz = null
+    activeMultiple = null
+  }
+
+  /* One frame. fundamentalHz is the tone the drifts were measured against,
+   * or null with no tone; returns the hidden voice's Hz, or null. */
+  function update(
+    fundamentalHz: number | null,
+    drifts: readonly SeriesDrift[],
+    now: number,
+  ): number | null {
+    const elapsedMs = previousTimestamp === null ? 0 : now - previousTimestamp
+    previousTimestamp = now
+
+    if (fundamentalHz === null) {
+      reset()
+      return null
+    }
+    if (
+      previousFundamentalHz !== null &&
+      Math.abs(12 * Math.log2(fundamentalHz / previousFundamentalHz)) >
+        NEW_NOTE_SEMITONES
+    ) {
+      reset()
+    }
+    previousFundamentalHz = fundamentalHz
+
+    /* Frame-rate independent, like stepCrossover */
+    const weight = 1 - Math.exp(-elapsedMs / DRIFT_SMOOTHING_MS)
+    for (const multiple of MULTIPLES) {
+      const drift = drifts.find((d) => d.multiple === multiple)
+      /* A frame too thin to measure counts as no drift */
+      const value = drift ? Math.max(0, drift.driftCents) : 0
+      const previous = smoothed.get(multiple)
+      smoothed.set(
+        multiple,
+        previous === undefined
+          ? value * weight
+          : previous + (value - previous) * weight,
+      )
+    }
+
+    if (
+      activeMultiple !== null &&
+      (smoothed.get(activeMultiple) ?? 0) < DRIFT_OFF_CENTS
+    ) {
+      activeMultiple = null
+    }
+    if (activeMultiple === null) {
+      let best: number | null = null
+      for (const multiple of MULTIPLES) {
+        const value = smoothed.get(multiple) ?? 0
+        if (
+          value >= DRIFT_ON_CENTS &&
+          (best === null || value > (smoothed.get(best) ?? 0))
+        )
+          best = multiple
+      }
+      activeMultiple = best
+    }
+    if (activeMultiple === null) return null
+
+    const drift = drifts.find((d) => d.multiple === activeMultiple)
+
+    return drift ? drift.frequency : fundamentalHz * activeMultiple
+  }
+
+  /* update, measured straight from an analyser's dB spectrum */
+  function read(
+    spectrum: Float32Array,
+    sampleRate: number,
+    fftSize: number,
+    fundamentalHz: number | null,
+    now: number,
+  ): SeriesReading {
+    const drifts =
+      fundamentalHz === null
+        ? []
+        : measureSeriesDrift(
+            spectrum,
+            sampleRate,
+            fftSize,
+            fundamentalHz,
+            estimateNoiseFloorDb(spectrum, sampleRate, fftSize),
+          )
+
+    return {
+      voiceHz: update(fundamentalHz, drifts, now),
+      isMeasurable: drifts.length > 0,
+    }
+  }
+
+  return { update, read, reset }
+}
