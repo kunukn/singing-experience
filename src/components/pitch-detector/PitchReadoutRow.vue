@@ -55,7 +55,7 @@ const orderedLanes = computed(() =>
       :class="
         isFramed &&
         isDuet &&
-        'rounded-lg border border-(--p-content-border-color) p-1 sm:px-3 sm:py-2'
+        'rounded-lg border border-(--p-content-border-color) p-1 sm:px-3 sm:[@media(min-height:600px)]:py-2'
       "
     />
   </div>

@@ -49,7 +49,7 @@ const hint = computed(() =>
 <template>
   <div
     class="flex flex-1 flex-col items-center"
-    :class="isShortViewport ? 'gap-4' : 'gap-8'"
+    :class="isShortViewport ? 'gap-2' : 'gap-8'"
     data-testid="voice-tuner"
   >
     <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
