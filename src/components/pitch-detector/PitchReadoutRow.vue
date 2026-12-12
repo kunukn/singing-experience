@@ -38,9 +38,17 @@ const orderedLanes = computed(() =>
 </script>
 
 <template>
+  <!-- A side-by-side duet is two equal columns, each readout hugging the
+       middle, so the gap sits on the centre line whatever each readout's width -->
   <div
-    class="flex w-full items-center"
-    :class="isStacked ? 'flex-col gap-6' : 'justify-around gap-2 sm:gap-4'"
+    class="w-full items-center"
+    :class="
+      isStacked
+        ? 'flex flex-col gap-6'
+        : isDuet
+          ? 'grid grid-cols-[1fr_1fr] gap-2 *:first:justify-self-end *:last:justify-self-start sm:gap-4'
+          : 'flex justify-center'
+    "
   >
     <PitchReadout
       v-for="lane in orderedLanes"

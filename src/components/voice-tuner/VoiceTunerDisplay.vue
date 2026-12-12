@@ -52,7 +52,11 @@ const hint = computed(() =>
     :class="isShortViewport ? 'gap-2' : 'gap-8'"
     data-testid="voice-tuner"
   >
-    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+    <!-- Two equal columns, each button hugging the middle, so the gap sits on
+         the screen's centre line and lines up with the duet readouts below -->
+    <div
+      class="grid grid-cols-[1fr_1fr] items-center gap-2 *:first:justify-self-end *:last:justify-self-start sm:gap-4"
+    >
       <ToggleIconButton
         v-model="isPreviewEnabled"
         control="seeMyVoice"
