@@ -165,6 +165,9 @@ const {
   isGameActive,
   isPlayingSequence,
   isEnabled: isSinglePreviewEnabled,
+  /* Same noise-spike guard as the duet below and the recording detector in
+   * PitchDetectorPage: the readout shows the raw* refs directly */
+  rejectSpikes: true,
 })
 
 const {

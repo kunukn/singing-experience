@@ -7,6 +7,11 @@ type IdlePreviewOptions = {
   isGameActive: Ref<boolean> | ComputedRef<boolean>
   isPlayingSequence?: Ref<boolean> | ComputedRef<boolean>
   isEnabled?: Ref<boolean> | WritableComputedRef<boolean>
+  /* Gate the raw* refs against one- or two-frame noise spikes (see
+   * usePitchDetection's rejectSpikes). For a caller that shows the raw
+   * reading itself, such as the Voice Tuner, so a 20 ms C6 blip during a held
+   * D#3 never reaches the screen. stableNoteInfo has its own guard. */
+  rejectSpikes?: boolean
 }
 
 export function useIdlePreview(options: IdlePreviewOptions) {
@@ -17,7 +22,10 @@ export function useIdlePreview(options: IdlePreviewOptions) {
   /* softRawAudio — NS/AGC off so a held preview note registers, EC kept on
    * because idle screens can play a reference tone through the speaker while the
    * preview mic listens (IDLE_DEAF_PERIOD_MS masks the overlap). */
-  const detection = usePitchDetection({ softRawAudio: true })
+  const detection = usePitchDetection({
+    softRawAudio: true,
+    rejectSpikes: options.rejectSpikes,
+  })
 
   /* A noise blip can read as a clean, far-off pitch for a frame or two; the
    * stabilizer keeps the line on the sung note until a change has held. */
