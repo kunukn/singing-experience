@@ -774,7 +774,9 @@
     "voiceTuner": {
       "step1": "Washa “Ona sauti yangu” uimbe noti moja.",
       "step2": "Herufi kubwa ni noti yako. Upau ulio kando yake unaonyesha kama uko juu kidogo au chini kidogo.",
-      "step3": "Unaimba na rafiki? Washa “Waimbaji wawili”. Sauti ya juu inaonekana juu, sauti ya chini chini yake."
+      "step3": "Unaimba na rafiki? Washa “Waimbaji wawili”. Sauti ya juu inaonekana juu, sauti ya chini chini yake.",
+      "step4": "“Waimbaji wawili” inafanya kazi sauti moja ikiwa chini ya C4 na nyingine juu yake, zote kati ya C3 na C5 — takriban oktava moja mbali, kama mwanamume na mwanamke.",
+      "step5": "Inaonyesha noti moja kwa kila sauti, si kodi. Unapiga kodi? Jaribu Kipimo cha Toni Nyingi."
     },
     "tuner": {
       "step1": "Chagua ala yako na jinsi ya kurekebisha, kisha bonyeza “Anza”.",

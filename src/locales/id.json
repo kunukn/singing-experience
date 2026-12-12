@@ -774,7 +774,9 @@
     "voiceTuner": {
       "step1": "Nyalakan “Lihat suaraku” dan nyanyikan satu nada.",
       "step2": "Huruf besar itu nadamu. Bar di sebelahnya menunjukkan apakah nadamu sedikit terlalu tinggi atau terlalu rendah.",
-      "step3": "Bernyanyi bersama teman? Nyalakan “Dua penyanyi”. Suara tinggi tampil di atas, suara rendah di bawahnya."
+      "step3": "Bernyanyi bersama teman? Nyalakan “Dua penyanyi”. Suara tinggi tampil di atas, suara rendah di bawahnya.",
+      "step4": "“Dua penyanyi” berfungsi kalau satu suara di bawah C4 dan yang lain di atasnya, keduanya antara C3 dan C5 — kira-kira satu oktaf terpisah, seperti laki-laki dan perempuan.",
+      "step5": "Menampilkan satu nada per suara, bukan akor. Main akor? Coba Detektor Nada Ganda."
     },
     "tuner": {
       "step1": "Pilih alat musik dan penalaanmu, lalu tekan Mulai.",

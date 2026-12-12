@@ -774,7 +774,9 @@
     "voiceTuner": {
       "step1": "Activa «Ver mi voz» y canta una nota.",
       "step2": "La letra grande es tu nota. La barra de al lado muestra si vas un poco sostenido o bemol.",
-      "step3": "¿Cantas con alguien? Activa «Dos voces». La voz aguda sale arriba y la grave, debajo."
+      "step3": "¿Cantas con alguien? Activa «Dos voces». La voz aguda sale arriba y la grave, debajo.",
+      "step4": "«Dos voces» funciona cuando una voz queda por debajo de C4 y la otra por encima, las dos entre C3 y C5: más o menos a una octava, como un hombre y una mujer.",
+      "step5": "Muestra una nota por voz, no acordes. ¿Tocas acordes? Prueba el Detector de tonos."
     },
     "tuner": {
       "step1": "Elige tu instrumento y la afinación, y luego pulsa Iniciar.",

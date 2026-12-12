@@ -774,7 +774,9 @@
     "voiceTuner": {
       "step1": "Active « Voir ma voix » et chante une note.",
       "step2": "La grande lettre, c'est ta note. La barre à côté montre si tu es un peu dièse ou bémol.",
-      "step3": "Tu chantes avec quelqu'un ? Active « Deux voix ». La voix aiguë s'affiche en haut, la grave en dessous."
+      "step3": "Tu chantes avec quelqu'un ? Active « Deux voix ». La voix aiguë s'affiche en haut, la grave en dessous.",
+      "step4": "« Deux voix » marche quand une voix reste sous C4 et l'autre au-dessus, toutes les deux entre C3 et C5 : à peu près une octave d'écart, comme un homme et une femme.",
+      "step5": "Il montre une note par voix, pas d'accords. Tu joues des accords ? Essaie le Détecteur de tons."
     },
     "tuner": {
       "step1": "Choisis ton instrument et ton accord, puis appuie sur Démarrer.",

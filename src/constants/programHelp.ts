@@ -111,7 +111,10 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
   },
   toneDetector: { stepCount: 3, terms: ['note', 'octave', 'chord', 'harmony'] },
   voiceTuner: {
-    stepCount: 3,
+    /* Steps 4 and 5 are its limits: Two singers needs one voice either side
+     * of C4 within C3–C5 (the crossover and range VoiceTunerPage uses), and it
+     * hears one note per voice, so chords go to the Tone Detector */
+    stepCount: 5,
     terms: ['note', 'octave', 'sharpFlat', 'cents', 'hz', 'clarity'],
     controls: ['seeMyVoice', 'duet'],
   },

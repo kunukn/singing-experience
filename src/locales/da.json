@@ -774,7 +774,9 @@
     "voiceTuner": {
       "step1": "Slå Se min stemme til, og syng en tone.",
       "step2": "Det store bogstav er din tone. Bjælken ved siden af viser, om du er lidt for høj eller for lav.",
-      "step3": "Synger du med en ven? Slå To sangere til. Den lyse stemme vises øverst, den dybe nedenunder."
+      "step3": "Synger du med en ven? Slå To sangere til. Den lyse stemme vises øverst, den dybe nedenunder.",
+      "step4": "To sangere virker, når den ene stemme bliver under C4 og den anden over, begge mellem C3 og C5 — cirka en oktav fra hinanden, som en mand og en kvinde.",
+      "step5": "Den viser én tone pr. stemme, ikke akkorder. Spiller du akkorder? Prøv Tonedetektor."
     },
     "tuner": {
       "step1": "Vælg dit instrument og din stemning, og tryk så på Start.",
