@@ -13,6 +13,7 @@ const NOISE_FLOOR_DB = -110
 
 const C3 = noteToFrequency('C', 3)
 const C4 = noteToFrequency('C', 4)
+const C5 = noteToFrequency('C', 5)
 const G4 = noteToFrequency('G', 4)
 
 const centsAbove = (hz: number, cents: number) => hz * 2 ** (cents / 1200)
@@ -86,6 +87,18 @@ describe('measureSeriesDrift', () => {
     expect(driftAt(all, 3)).toBeGreaterThan(4)
     expect(driftAt(all, 3)).toBeGreaterThan(driftAt(all, 2))
   })
+
+  /* Every 4th partial is also an even one, so a double octave must not read
+   * as an octave, nor an octave as a double octave. Measured live: C3 + C5
+   * showed C3 + C4, and C4 + C5 found a voice at C6. */
+  it('tells a double octave from an octave', () => {
+    const doubleOctave = drifts([...voice(C3), ...voice(centsAbove(C5, 15))])
+    const octave = drifts([...voice(C3), ...voice(centsAbove(C4, 15))])
+
+    expect(driftAt(doubleOctave, 4)).toBeGreaterThan(4)
+    expect(driftAt(doubleOctave, 2)).toBeLessThan(2)
+    expect(driftAt(octave, 2)).toBeGreaterThan(driftAt(octave, 4))
+  })
 })
 
 describe('createSeriesVoiceTracker', () => {
@@ -119,10 +132,55 @@ describe('createSeriesVoiceTracker', () => {
     expect(tracker.update(C3, octave(30), 500)).toBeNull()
   })
 
+  /* Measured through a room: a solo straight-tone C3 read 16.7¢ and 14.4¢
+   * in single frames among frames near 0, and showed a phantom C5 */
+  it('ignores scattered spikes in a solo', () => {
+    const tracker = createSeriesVoiceTracker()
+    let reading: number | null = null
+    for (let frame = 0; frame < 60; frame++) {
+      const isSpike = frame % 3 === 0
+      reading = tracker.update(
+        C3,
+        [
+          { multiple: 2, driftCents: 0, frequency: C4 },
+          { multiple: 3, driftCents: 0, frequency: 1.5 * C4 },
+          { multiple: 4, driftCents: isSpike ? 16 : 0, frequency: C5 },
+        ],
+        frame * FRAME_MS,
+      )
+      expect(reading).toBeNull()
+    }
+  })
+
   it('reports a voice whose drift holds, and drops it when the drift goes', () => {
     const tracker = createSeriesVoiceTracker()
 
     expect(run(tracker, octave(10), 0, 600)).toBe(C4)
     expect(run(tracker, octave(0), 600, 1000)).toBeNull()
+  })
+
+  /* An octave voice drifts the 4th partials too, often more than the 2·odd
+   * ones when a low voice has few partials. A double octave can't drift the
+   * 2·odd ones, so a drifting octave wins. Measured live: C4 + C5 read C6. */
+  it('prefers the octave when the double octave drifts as well', () => {
+    const tracker = createSeriesVoiceTracker()
+    const both: SeriesDrift[] = [
+      { multiple: 2, driftCents: 8, frequency: C4 },
+      { multiple: 3, driftCents: 0, frequency: 1.5 * C4 },
+      { multiple: 4, driftCents: 15, frequency: 2 * C4 },
+    ]
+
+    expect(run(tracker, both, 0, 600)).toBe(C4)
+  })
+
+  it('reports a double octave when only the 4th partials drift', () => {
+    const tracker = createSeriesVoiceTracker()
+    const doubleOctave: SeriesDrift[] = [
+      { multiple: 2, driftCents: 0, frequency: C4 },
+      { multiple: 3, driftCents: 0, frequency: 1.5 * C4 },
+      { multiple: 4, driftCents: 12, frequency: C5 },
+    ]
+
+    expect(run(tracker, doubleOctave, 0, 600)).toBe(C5)
   })
 })

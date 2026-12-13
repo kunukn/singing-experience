@@ -163,7 +163,16 @@ export function measureSeriesDrift(
   const drifts: SeriesDrift[] = []
 
   for (const multiple of MULTIPLES) {
-    const shared = partials.filter((p) => p.harmonic % multiple === 0)
+    /* A partial a larger multiple also owns says nothing about this one:
+     * every 4th partial is even too, so with an octave it would count the
+     * double octave's partials, and C3 + C5 read as C3 + C4. Only 2·odd
+     * partials (2, 6, 10 …) tell an octave from a double octave. */
+    const larger = MULTIPLES.filter((m) => m > multiple && m % multiple === 0)
+    const shared = partials.filter(
+      (p) =>
+        p.harmonic % multiple === 0 &&
+        larger.every((m) => p.harmonic % m !== 0),
+    )
     const own = partials.filter((p) => p.harmonic % multiple !== 0)
     if (
       shared.length < MIN_PARTIALS_PER_GROUP ||
@@ -216,6 +225,13 @@ const DRIFT_OFF_CENTS = 2
  * the two vibratos cross, short enough to follow a new note. */
 const DRIFT_SMOOTHING_MS = 250
 
+/* Frames in the median taken before the smoothing (~80 ms at 60 fps). One
+ * frame's drift can spike: through a room, a solo straight-tone C3 read 16.7¢
+ * and 14.4¢ in single frames among frames near 0, and the smoothing alone
+ * let a cluster of them through as a phantom C5. A duet drifts frame after
+ * frame, so its median stays up. */
+const DRIFT_MEDIAN_FRAMES = 5
+
 /* Semitones the fundamental may move before the smoothing starts over: a new
  * note is a new pair. */
 const NEW_NOTE_SEMITONES = 0.7
@@ -234,12 +250,14 @@ export type SeriesReading = {
  */
 export function createSeriesVoiceTracker() {
   const smoothed = new Map<number, number>()
+  const recent = new Map<number, number[]>()
   let previousFundamentalHz: number | null = null
   let previousTimestamp: number | null = null
   let activeMultiple: number | null = null
 
   function reset() {
     smoothed.clear()
+    recent.clear()
     previousFundamentalHz = null
     activeMultiple = null
   }
@@ -272,7 +290,13 @@ export function createSeriesVoiceTracker() {
     for (const multiple of MULTIPLES) {
       const drift = drifts.find((d) => d.multiple === multiple)
       /* A frame too thin to measure counts as no drift */
-      const value = drift ? Math.max(0, drift.driftCents) : 0
+      const frames = recent.get(multiple) ?? []
+      frames.push(drift ? Math.max(0, drift.driftCents) : 0)
+      if (frames.length > DRIFT_MEDIAN_FRAMES) frames.shift()
+      recent.set(multiple, frames)
+      const value = [...frames].sort((a, b) => a - b)[
+        Math.floor(frames.length / 2)
+      ]
       const previous = smoothed.get(multiple)
       smoothed.set(
         multiple,
@@ -282,19 +306,31 @@ export function createSeriesVoiceTracker() {
       )
     }
 
+    /* A drifting octave drifts the 4th partials too, so the double octave
+     * only counts while the octave (its divisor) does not drift. The reverse
+     * can't happen: a double octave leaves the 2·odd partials alone. */
+    const isOn = (multiple: number) =>
+      (smoothed.get(multiple) ?? 0) >= DRIFT_ON_CENTS
+    const isExplainedBySmaller = (multiple: number) =>
+      MULTIPLES.some(
+        (divisor) =>
+          divisor < multiple && multiple % divisor === 0 && isOn(divisor),
+      )
+
     if (
       activeMultiple !== null &&
-      (smoothed.get(activeMultiple) ?? 0) < DRIFT_OFF_CENTS
+      ((smoothed.get(activeMultiple) ?? 0) < DRIFT_OFF_CENTS ||
+        isExplainedBySmaller(activeMultiple))
     ) {
       activeMultiple = null
     }
     if (activeMultiple === null) {
       let best: number | null = null
       for (const multiple of MULTIPLES) {
-        const value = smoothed.get(multiple) ?? 0
+        if (!isOn(multiple) || isExplainedBySmaller(multiple)) continue
         if (
-          value >= DRIFT_ON_CENTS &&
-          (best === null || value > (smoothed.get(best) ?? 0))
+          best === null ||
+          (smoothed.get(multiple) ?? 0) > (smoothed.get(best) ?? 0)
         )
           best = multiple
       }
