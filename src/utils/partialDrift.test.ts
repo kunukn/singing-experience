@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { noteToFrequency } from '@/utils/noteUtils'
 import {
   createSeriesVoiceTracker,
+  hasVoiceOctaveBelow,
   measureSeriesDrift,
   type SeriesDrift,
 } from './partialDrift'
@@ -63,6 +64,47 @@ function drifts(partials: { hz: number; db: number }[]): SeriesDrift[] {
 
 const driftAt = (all: SeriesDrift[], multiple: number) =>
   all.find((d) => d.multiple === multiple)!.driftCents
+
+describe('hasVoiceOctaveBelow', () => {
+  const below = (partials: { hz: number; db: number }[], pitchHz: number) =>
+    hasVoiceOctaveBelow(
+      spectrumOf(partials),
+      SAMPLE_RATE,
+      FFT_SIZE,
+      pitchHz,
+      NOISE_FLOOR_DB,
+    )
+  const F3 = noteToFrequency('F', 3)
+
+  it('finds C3 under a low lane that reads C4 in C3 + C4', () => {
+    expect(below([...voice(C3), ...voice(centsAbove(C4, 15))], C4)).toBe(true)
+  })
+
+  /* A man's straight tone often has a weak fundamental: the low band then
+   * holds mostly C4, from both voices */
+  it('finds it with the fundamental missing', () => {
+    const lowVoice = voice(C3).slice(1)
+
+    expect(below([...lowVoice, ...voice(centsAbove(C4, 15))], C4)).toBe(true)
+  })
+
+  it('finds nothing under a solo C4', () => {
+    expect(below(voice(C4), C4)).toBe(false)
+  })
+
+  it('finds nothing under the lower voice of C4 + C5', () => {
+    expect(below([...voice(C4), ...voice(centsAbove(C5, 15))], C4)).toBe(false)
+  })
+
+  /* C4 is 3 × F2: a fifth above fills a third of the slots under F3 */
+  it('finds nothing under the lower voice of a fifth, F3 + C4', () => {
+    expect(below([...voice(F3), ...voice(C4)], F3)).toBe(false)
+  })
+
+  it('finds nothing under the lower voice of C4 + G4', () => {
+    expect(below([...voice(C4), ...voice(G4)], C4)).toBe(false)
+  })
+})
 
 describe('measureSeriesDrift', () => {
   it('finds no drift in one voice', () => {

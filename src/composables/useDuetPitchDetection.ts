@@ -22,6 +22,26 @@ import {
   stepCrossover,
   type AdaptiveCrossover,
 } from '@/utils/duetBandSplit'
+import {
+  createSeriesVoiceTracker,
+  estimateNoiseFloorDb,
+  hasVoiceOctaveBelow,
+  type SeriesReading,
+} from '@/utils/partialDrift'
+
+/* An unfiltered spectrum of the mic, to find an upper voice at 2, 3 or 4
+ * times the low lane from how its partials drift (see partialDrift.ts): the
+ * octave, twelfth and double octave the band split can't separate. 4096
+ * points, as the Tone Detector's Voices tab, where the drift thresholds were
+ * measured. */
+const SPECTRUM_FFT_SIZE = 4096
+const SPECTRUM_SMOOTHING = 0.2
+
+/* Cents — a high-band reading this close to the low lane is the low voice
+ * read twice (a voice on the split), not a second singer */
+const SAME_VOICE_CENTS = 50
+
+const centsBetween = (a: number, b: number) => Math.abs(1200 * Math.log2(a / b))
 
 /*
  * Two-singer pitch detection, shared by the piano, the guitar and the pitch
@@ -208,6 +228,9 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
   let animationFrameId: number | null = null
   let lowTracker: LaneTracker | null = null
   let highTracker: LaneTracker | null = null
+  let spectrumAnalyser: AnalyserNode | null = null
+  let spectrum: Float32Array<ArrayBuffer> | null = null
+  const seriesTracker = createSeriesVoiceTracker()
   let wasListeningBeforeHidden = false
 
   const isDeaf = ref(false)
@@ -441,6 +464,36 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     return { ...tracker.heldReading, clarity: detectedClarity, rms, pitch }
   }
 
+  /* The low band can read the upper voice of an octave (see
+   * hasVoiceOctaveBelow). When the spectrum shows a voice an octave below
+   * the reading, that voice is the low lane's. */
+  function lowerToVoiceBelow(
+    measured: FrameMeasurement,
+    sampleRate: number,
+  ): FrameMeasurement {
+    if (!measured.isUsable || !spectrum) return measured
+    const belowHz = measured.pitch / 2
+    if (belowHz < rangeMinHz.value) return measured
+    const noiseFloorDb = estimateNoiseFloorDb(
+      spectrum,
+      sampleRate,
+      SPECTRUM_FFT_SIZE,
+    )
+    if (
+      !hasVoiceOctaveBelow(
+        spectrum,
+        sampleRate,
+        SPECTRUM_FFT_SIZE,
+        measured.pitch,
+        noiseFloorDb,
+      )
+    ) {
+      return measured
+    }
+
+    return { ...measured, pitch: belowHz }
+  }
+
   function tick(sampleRate: number) {
     if (!lowTracker || !highTracker) return
 
@@ -449,46 +502,104 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
      * offer a pitch on its own; the high band then cancels the low lane's. */
     const lowFrame = sampleBand(lowTracker, 'low', sampleRate)
     const highFrame = sampleBand(highTracker, 'high', sampleRate)
+    /* The spectrum, for the octave-below check and the series voice */
+    if (spectrumAnalyser && spectrum) {
+      spectrumAnalyser.getFloatFrequencyData(spectrum)
+    }
 
     const low = trackLane(
       lowTracker,
-      rescueByCancelling(
-        lowTracker,
-        'low',
+      lowerToVoiceBelow(
+        rescueByCancelling(
+          lowTracker,
+          'low',
+          sampleRate,
+          lowFrame,
+          highVoiceToCancel(highFrame),
+        ),
         sampleRate,
-        lowFrame,
-        highVoiceToCancel(highFrame),
       ),
     )
+    const bandHigh = rescueByCancelling(
+      highTracker,
+      'high',
+      sampleRate,
+      highFrame,
+      low.pitch,
+    )
+
+    /* The series voice, from the drift of the low voice's partials */
+    const now = performance.now()
+    let series: SeriesReading = { voiceHz: null, isMeasurable: false }
+    if (spectrum) {
+      series = seriesTracker.read(
+        spectrum,
+        sampleRate,
+        SPECTRUM_FFT_SIZE,
+        low.pitch,
+        now,
+      )
+    }
+
+    /* The band's own high reading leads when it is a voice of its own: more
+     * than SAME_VOICE_CENTS from the low lane and from the series voice.
+     * Otherwise (nothing, or the low voice read twice on the split) the series
+     * voice takes the high lane, past the harmonic gate: the drift has already
+     * shown a second source, which the gate's level test can't. */
+    const isBandOwnVoice =
+      bandHigh.isUsable &&
+      (low.pitch === null ||
+        centsBetween(bandHigh.pitch, low.pitch) > SAME_VOICE_CENTS)
+    const seriesHz = series.voiceHz
+    const isSeriesInRange =
+      seriesHz !== null &&
+      seriesHz >= rangeMinHz.value &&
+      seriesHz <= rangeMaxHz.value
+    const isSeriesHigh =
+      isSeriesInRange &&
+      (!isBandOwnVoice ||
+        centsBetween(bandHigh.pitch, seriesHz!) <= SAME_VOICE_CENTS)
+
     const high = trackLane(
       highTracker,
-      rescueByCancelling(highTracker, 'high', sampleRate, highFrame, low.pitch),
+      isSeriesHigh
+        ? {
+            pitch: seriesHz!,
+            clarity: bandHigh.clarity,
+            rms: bandHigh.rms,
+            isUsable: true,
+          }
+        : bandHigh,
     )
 
     lowReading.value = low
-    highReading.value = shouldShowHighLane({
-      highHz: high.frequency,
-      lowHz: low.frequency,
-      highRms: high.rms,
-      lowRms: low.rms,
-    })
-      ? high
-      : {
-          frequency: null,
-          noteInfo: null,
-          clarity: high.clarity,
-          rms: high.rms,
-          pitch: null,
-        }
+    highReading.value =
+      isSeriesHigh ||
+      shouldShowHighLane({
+        highHz: high.frequency,
+        lowHz: low.frequency,
+        highRms: high.rms,
+        lowRms: low.rms,
+      })
+        ? high
+        : {
+            frequency: null,
+            noteInfo: null,
+            clarity: high.clarity,
+            rms: high.rms,
+            pitch: null,
+          }
 
     previousHighPitch = highReading.value.pitch
 
     /* After the high-lane gate, so a solo singer's harmonic never pulls the
      * split toward it */
-    const now = performance.now()
     crossover = stepCrossover(crossover, {
       lowHz: lowReading.value.frequency,
-      highHz: highReading.value.frequency,
+      /* A series voice doesn't come from the band split, so it doesn't move
+       * it. Gliding to between C3 and C4 let the upper voice into the
+       * low band, and the low lane flipped between them. */
+      highHz: isSeriesHigh ? null : highReading.value.frequency,
       restMidi: restMidi.value,
       elapsedMs:
         previousTickTimestamp === null ? 0 : now - previousTickTimestamp,
@@ -533,6 +644,13 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
       lowTracker = createTracker(audioContext, 'lowpass', source)
       highTracker = createTracker(audioContext, 'highpass', source)
 
+      spectrumAnalyser = audioContext.createAnalyser()
+      spectrumAnalyser.fftSize = SPECTRUM_FFT_SIZE
+      spectrumAnalyser.smoothingTimeConstant = SPECTRUM_SMOOTHING
+      source.connect(spectrumAnalyser)
+      spectrum = new Float32Array(spectrumAnalyser.frequencyBinCount)
+      seriesTracker.reset()
+
       isListening.value = true
       tick(audioContext.sampleRate)
     } catch (caught) {
@@ -564,6 +682,9 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
 
     lowTracker = null
     highTracker = null
+    spectrumAnalyser = null
+    spectrum = null
+    seriesTracker.reset()
     previousHighPitch = null
     lowReading.value = null
     highReading.value = null
@@ -587,6 +708,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
   function resetCrossover() {
     crossover = { midi: restMidi.value, msSinceDuet: 0 }
     previousTickTimestamp = null
+    seriesTracker.reset()
     tuneCrossover(crossover.midi)
   }
 

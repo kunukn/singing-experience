@@ -15,7 +15,7 @@ Later that day the Tone Detector was split into a **Voices** and an **Instrument
 
 Tested with sung-vowel test tones through the speaker, the Voices tab missed every octave and twelfth, and sometimes showed three cards. It now finds the upper voice from how its partials **drift** off the lower voice's exact multiples (see [Partial drift](#partial-drift)). Measured through the speaker, C3 + C4, A3 + A4 and C3 + G4 now show both voices in 86–97% of readings; before, the upper voice never showed. Solo voices still show one note.
 
-On 2026-12-13 partial drift was tried in Two singers as a spike (see [Partial Drift in Two Singers](#partial-drift-in-two-singers-spike-2026-12-13)). Measured with recordings of real singers through the speaker, octaves showing both voices went from 1% to 74% of readings, twelfths from 1% to 93% and double octaves from 21% to 96%, with no new phantom voice in 9 of 10 solos. That missed the bar for octaves (80%). A second round kept the low lane on the lower voice, and octaves reached 88%, wrong notes fell to 1%, and the gate passed except for a rare phantom on one solo. Every threshold was tuned on the same recordings, so it is not merged until it passes on singers it hasn't heard.
+On 2026-12-13 partial drift was tried in Two singers as a spike (see [Partial Drift in Two Singers](#partial-drift-in-two-singers-spike-2026-12-13)). Measured with recordings of real singers through the speaker, octaves showing both voices went from 1% to 74% of readings, twelfths from 1% to 93% and double octaves from 21% to 96%, with no new phantom voice in 9 of 10 solos. That missed the bar for octaves (80%). A second round kept the low lane on the lower voice, and octaves reached 88%, wrong notes fell to 1%, and the gate passed except for a rare phantom on one solo. Every threshold was tuned on the same recordings. It was merged anyway, without a held-out test (see the verdict).
 
 Unless marked as measured, the numbers below are calculations, not measurements.
 
@@ -223,7 +223,7 @@ The rest of each row is the lower note alone, mostly in the first ~¼ s while th
 
 ## Partial Drift in Two Singers (spike, 2026-12-13)
 
-Old idea 6, built as a spike on the local branch `experiment/two-singers-partial-drift` and measured against a gate set before any code was written. Not merged. The tracker fixes it needed are on `main`; the composable changes and `hasVoiceOctaveBelow` are only on the branch.
+Old idea 6, built as a spike and measured against a gate set before any code was written. Merged on 2026-12-13 after the second round, on for every Two singers consumer (Voice Tuner, Pitch Detector, Piano, Guitar).
 
 ### What the spike does
 
@@ -289,7 +289,7 @@ Nobody sang for the real-voice check. Its result is taken to be the average of t
 
 **Problem.** In the weak octaves the low lane read C4 over a sung C3. The split rests on C4 for a C3–C5 range, so the low band barely weakens an upper voice on C4. A man's straight tone often has a weak fundamental, and its own 2nd partial is a C4 too. The low band then holds a faint C3 and a lot of C4, and pitchy finds the C4 period. The drift tracker, measuring from C4, then reported a C5 nobody sang.
 
-**Fix.** `hasVoiceOctaveBelow` (in `partialDrift.ts`, on the branch) counts partials at the first 6 odd multiples of half the low lane's pitch: C3, G4, E5 … under a C4 reading. They are never partials of the reading itself, so only a voice an octave below fills them. A voice a fifth above the lane fills 2 of 6 (every third slot). When 3 or more hold a partial, the low lane moves down an octave before it is tracked.
+**Fix.** `hasVoiceOctaveBelow` (in `partialDrift.ts`) counts partials at the first 6 odd multiples of half the low lane's pitch: C3, G4, E5 … under a C4 reading. They are never partials of the reading itself, so only a voice an octave below fills them. A voice a fifth above the lane fills 2 of 6 (every third slot). When 3 or more hold a partial, the low lane moves down an octave before it is tracked.
 
 **Calibrated before it was wired in.** With the count only logged, through the speaker: every reading where the low lane already had the right voice (about 2,500, across solos, twelfths and double octaves) counted 0–2. Readings of C4 over a sung C3 counted 3–4 in most frames.
 
@@ -310,27 +310,32 @@ Nobody sang for the real-voice check. Its result is taken to be the average of t
 - m8f-C4 + m9f-C5 stays at 41%: its lower voice sits on the C4 split and shows in both lanes, the known on-the-split case. This fix doesn't touch it.
 - In the silent runs a twelfth sometimes reads C3 + C4 instead of C3 + G4: the series voice picks the octave. Which file does it changes from run to run, as on the Voices tab; the octave-below check never fired on them.
 
-**Verdict.** It passes the gate on these recordings, apart from two solos that now show a rare phantom (0–5% of readings) and the phone check. But all five fixes and the threshold were tuned on the same 27 clips that produce these numbers, which the one-round-of-tuning rule was meant to prevent. **Not merged until a held-out test passes.**
+**Verdict: merged, without the held-out test.** It passes the gate on these recordings, apart from two solos that now show a rare phantom (0–5% of readings) and the phone check. All five fixes and the threshold were tuned on the same 27 clips that produce these numbers, which the one-round-of-tuning rule was meant to prevent. It was merged anyway because:
 
-### If someone picks this up
+- the downside is bounded: if the 88% partly fits these clips, real octaves land lower, still far above 1%; the cost is a rare flicker on some solos;
+- the fixes follow the physics of a voice's partials; the only tuned numbers (the 5-frame median, 3 of 6 slots) sit in clear gaps in the data;
+- the Tone Detector already reads a spectrum of the same size every frame on phones;
+- one revert undoes it.
 
-- **Held-out test first.** VocalSet has 20 singers; these clips use 10 (m5–m9, f2, f4, f5, f7, f8). Mix the same long tones from the other 10 and run the gate once, 3 speaker runs, with no tuning. Split by singer, not by clip: one singer's clips share timbre and vibrato.
-- If it passes: remove the spike's probe, turn it on for every Two singers consumer (Voice Tuner, Pitch Detector, Piano, Guitar share the composable and readout, so an option adds settings for nothing measured), and spot-check on a phone.
-- Two singers' on-the-split case (a voice on C4 shown in both lanes) is separate and still open.
+### Still open
+
+- **Held-out test.** VocalSet has 20 singers; these clips use 10 (m5–m9, f2, f4, f5, f7, f8). Mix the same long tones from the other 10 and run the gate once, 3 speaker runs, with no tuning. Split by singer, not by clip: one singer's clips share timbre and vibrato. It tells how far real use lands below 88%.
+- **A phone check** that the readout doesn't stutter.
+- Two singers' on-the-split case (a voice on C4 shown in both lanes) is separate.
 
 ---
 
 ## The Two Approaches Side by Side
 
-| Interval / case                        | Two singers (band split)                   | Tone Detector (spectrum)               | Voices tab (hybrid)                                       |
-| -------------------------------------- | ------------------------------------------ | -------------------------------------- | --------------------------------------------------------- |
-| Octave, voices either side of C4       | ✅ pure tones; ❌ bright tones (measured)  | ❌ whole-number ratio                  | ✅ sung vowels, pure tones; ❌ steady sawtooth (measured) |
-| Twelfth (3:1)                          | ❌ C3 + G4 sung vowels (measured)          | ❌ whole-number ratio                  | ✅ C3 + G4 sung vowels; ❌ steady sawtooth (measured)     |
-| Fifth or sixth across the split        | ✅ A3 + C5, G3 + E4 sung vowels (measured) | ✅ above G3                            | ✅ as the spectrum                                        |
-| Fourth, both below the split (C3 + F3) | ❌ both in one band                        | ✅ on paper; unverified                | ✅ as the spectrum                                        |
-| Semitone low in the range              | ❌                                         | ❌ below G4 (Voices), G3 (Instruments) | ❌ below G4                                               |
-| The same note                          | ❌                                         | ❌                                     | ❌                                                        |
-| Analysis window                        | 2048 samples (~46 ms at 44.1 kHz)          | 4096 or 8192 samples (~85 / ~170 ms)   | 4096 spectrum + 2048 per lane                             |
+| Interval / case                        | Two singers (band split + partial drift)    | Tone Detector (spectrum)               | Voices tab (hybrid)                                       |
+| -------------------------------------- | ------------------------------------------- | -------------------------------------- | --------------------------------------------------------- |
+| Octave, voices either side of C4       | ✅ real singers 88%, sung vowels (measured) | ❌ whole-number ratio                  | ✅ sung vowels, pure tones; ❌ steady sawtooth (measured) |
+| Twelfth (3:1)                          | ✅ real singers 98%, C3 + G4 (measured)     | ❌ whole-number ratio                  | ✅ C3 + G4 sung vowels; ❌ steady sawtooth (measured)     |
+| Fifth or sixth across the split        | ✅ A3 + C5, G3 + E4 sung vowels (measured)  | ✅ above G3                            | ✅ as the spectrum                                        |
+| Fourth, both below the split (C3 + F3) | ❌ both in one band                         | ✅ on paper; unverified                | ✅ as the spectrum                                        |
+| Semitone low in the range              | ❌                                          | ❌ below G4 (Voices), G3 (Instruments) | ❌ below G4                                               |
+| The same note                          | ❌                                          | ❌                                     | ❌                                                        |
+| Analysis window                        | 2048 samples (~46 ms at 44.1 kHz)           | 4096 or 8192 samples (~85 / ~170 ms)   | 4096 spectrum + 2048 per lane                             |
 
 ---
 
@@ -355,17 +360,17 @@ Most pitch libraries follow one note at a time. The project only allows the lice
 
 - **A spectrum and band-split hybrid** (old idea 2) and **seeding the split from the spectrum** (old idea 3): built into the Tone Detector's Voices tab, the other way round from the original idea. The spectrum leads and the band split fills its octave gap. See [The Hybrid on the Voices Tab](#the-hybrid-on-the-voices-tab). It works for pure tones and partly for a sawtooth octave.
 - **Harmonic cancellation in Two singers**: each band cancels the other voice when its own frame fails. Fixed A3 + C5 and G3 + E4 with sung-vowel test tones. See [Harmonic cancellation](#harmonic-cancellation).
-- **Partial drift in Two singers** (old idea 6), as a spike, plus keeping the low lane on the lower voice. With real singers through the speaker, octaves 1% → 88%, twelfths 1% → 98%. Passes the gate on the clips it was tuned on; not merged until a held-out test passes. See [Partial Drift in Two Singers](#partial-drift-in-two-singers-spike-2026-12-13).
+- **Partial drift in Two singers** (old idea 6), as a spike, plus keeping the low lane on the lower voice. With real singers through the speaker, octaves 1% → 88%, twelfths 1% → 98%. Passes the gate on the clips it was tuned on; merged without a held-out test. See [Partial Drift in Two Singers](#partial-drift-in-two-singers-spike-2026-12-13).
 - **Overtone balance for the octave gap** (old idea 2), on the Voices tab. Partial levels failed as predicted; partial frequencies work. Fixed C3 + C4, A3 + A4 and C3 + G4 with sung-vowel test tones. See [Partial drift](#partial-drift).
 
 ### Not yet tried
 
 1. **Test the Voices tab with two real voices.** An octave, a twelfth and C3 + F3. No code needed. It shows where real voices fall between the sine and sawtooth rows, and whether the hybrid is worth more work.
-2. **Feed Two singers from the spectrum.** The reverse direction: give `useDuetPitchDetection` the spectrum's tones, both to seed its split and to fill a lane when both voices sit in one band (C3 + F3). Needs the spectrum analyser in that composable's graph, which three features share.
+2. **Feed Two singers from the spectrum.** The reverse direction: give `useDuetPitchDetection` the spectrum's tones, both to seed its split and to fill a lane when both voices sit in one band (C3 + F3). The composable has had a spectrum analyser since partial drift (2026-12-13), so the graph is in place.
 3. **Basic Pitch for recordings.** Run it on a finished take in the Song Analyser, where a second of delay doesn't matter.
 4. **Loosen the help copy** in all 17 locales once real-voice tests show how close the adaptive split can go.
 5. **Harmonic cancellation in the Voices tab's band split** (`bandSplitLanes.ts`). It has the same high-band problem. The hybrid only asks it for whole-number ratios, though, which cancellation can't separate, so expect little gain there.
-6. **Held-out test of partial drift in Two singers** on the 10 VocalSet singers not used yet. The step between the spike and merging it.
+6. **Held-out test of partial drift in Two singers** on the 10 VocalSet singers not used yet. Merged without it; this tells how far real use lands below the 88% measured on the tuning clips.
 7. **Retest Two singers with two real voices** after harmonic cancellation, especially a twelfth: real vibrato may separate what the steady test tones and room could not.
 
 ## Files

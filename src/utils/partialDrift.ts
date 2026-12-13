@@ -229,6 +229,68 @@ export function measureSeriesDrift(
   return drifts
 }
 
+/* The first odd multiples of pitch/2 looked at (1, 3, 5 … 11), and how many
+ * must be there. Only a voice an octave below has partials there: they are
+ * never multiples of the pitch itself. A fifth above that voice fills every
+ * third slot (3, 9 …), 2 of 6. Measured through the room on real singers,
+ * a lane reading its own voice found 0–2 in every reading, and a lane reading
+ * C4 over a sung C3 found 3–4 in most. */
+const OCTAVE_BELOW_SLOTS = 6
+const MIN_OCTAVE_BELOW_FOUND = 3
+
+/* How many of the OCTAVE_BELOW_SLOTS odd multiples of pitchHz/2 hold a
+ * partial: the evidence for a voice an octave below pitchHz. */
+function countOctaveBelowPartials(
+  spectrum: Float32Array,
+  sampleRate: number,
+  fftSize: number,
+  pitchHz: number,
+  noiseFloorDb: number,
+): number {
+  const binWidth = sampleRate / fftSize
+  const belowHz = pitchHz / 2
+  const minLevelDb = noiseFloorDb + MIN_PARTIAL_ABOVE_FLOOR_DB
+  let found = 0
+
+  for (let slot = 0; slot < OCTAVE_BELOW_SLOTS; slot++) {
+    const targetHz = (2 * slot + 1) * belowHz
+    if (targetHz > MAX_PARTIAL_HZ) break
+    const searchHz = Math.min(
+      Math.max(targetHz * PARTIAL_SEARCH_RATIO, MIN_SEARCH_BINS * binWidth),
+      belowHz * MAX_SEARCH_FRACTION_OF_F0,
+    )
+    if (findPartial(spectrum, binWidth, targetHz, searchHz, minLevelDb)) {
+      found++
+    }
+  }
+
+  return found
+}
+
+/*
+ * Whether a voice sings an octave below pitchHz. In Two singers the low
+ * lane can lock onto the upper voice of an octave: with the split resting on
+ * C4, a C3 + C4 duet's low band holds a faint C3 and a lot of C4 (the upper
+ * voice, and the lower voice's 2nd partial), and the pitch detector reads C4.
+ */
+export function hasVoiceOctaveBelow(
+  spectrum: Float32Array,
+  sampleRate: number,
+  fftSize: number,
+  pitchHz: number,
+  noiseFloorDb: number,
+): boolean {
+  return (
+    countOctaveBelowPartials(
+      spectrum,
+      sampleRate,
+      fftSize,
+      pitchHz,
+      noiseFloorDb,
+    ) >= MIN_OCTAVE_BELOW_FOUND
+  )
+}
+
 /*
  * Cents of smoothed drift that switch a hidden voice on, and below which it
  * goes off again. One frame's drift is noisy: as two vibratos pass through
