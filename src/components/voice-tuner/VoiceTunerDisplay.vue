@@ -60,18 +60,14 @@ const hint = computed(() =>
     data-testid="voice-tuner"
   >
     <!-- Two equal columns, each button hugging the middle, so the gap sits on
-         the screen's centre line and lines up with the duet readouts below.
-         The gap is a middle track, not `gap`: grid grows it to 1rem from
-         spare room before the 1fr columns take any, and it gives back down to
-         0.5rem when a long label needs the width. The second button skips it
-         with col-start-3. -->
+         the screen's centre line and lines up with the duet readouts below. -->
     <div
-      class="grid grid-cols-[1fr_minmax(0.5rem,1rem)_1fr] items-center *:first:justify-self-end *:last:col-start-3 *:last:justify-self-start"
+      class="grid grid-cols-2 items-center gap-4 *:first:justify-self-end *:last:justify-self-start"
     >
       <ToggleIconButton
         v-model="isPreviewEnabled"
         control="seeMyVoice"
-        labelFrom="xs"
+        labelFrom="always"
         :disabled="isMicDenied"
       />
       <ToggleIconButton
