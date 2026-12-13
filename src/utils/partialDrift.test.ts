@@ -99,6 +99,20 @@ describe('measureSeriesDrift', () => {
     expect(driftAt(doubleOctave, 2)).toBeLessThan(2)
     expect(driftAt(octave, 2)).toBeGreaterThan(driftAt(octave, 4))
   })
+
+  /* A C5 has one 2·odd partial below 3 kHz (its 2nd). Unmeasurable, the
+   * Voices tab fell back to its band split, and a solo C5 showed C5 + C6 */
+  it('still measures the octave of a high voice', () => {
+    const all = measureSeriesDrift(
+      spectrumOf(voice(C5)),
+      SAMPLE_RATE,
+      FFT_SIZE,
+      C5,
+      NOISE_FLOOR_DB,
+    )
+
+    expect(Math.abs(driftAt(all, 2))).toBeLessThan(0.5)
+  })
 })
 
 describe('createSeriesVoiceTracker', () => {

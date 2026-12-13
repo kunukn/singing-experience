@@ -168,10 +168,27 @@ export function measureSeriesDrift(
      * double octave's partials, and C3 + C5 read as C3 + C4. Only 2·odd
      * partials (2, 6, 10 …) tell an octave from a double octave. */
     const larger = MULTIPLES.filter((m) => m > multiple && m % multiple === 0)
-    const shared = partials.filter(
-      (p) =>
-        p.harmonic % multiple === 0 &&
-        larger.every((m) => p.harmonic % m !== 0),
+    const isOwnShared = (harmonic: number) =>
+      harmonic % multiple === 0 && larger.every((m) => harmonic % m !== 0)
+    /* A high voice has too few of those below MAX_PARTIAL_HZ (a C5 has one
+     * 2·odd partial, its 2nd). Then take every shared partial, as before:
+     * its double octave is out of range anyway, and an unmeasurable series
+     * lets the Voices tab's band split add the solo's own 2nd partial as a
+     * voice. Counted from where partials can be, not from those loud enough
+     * this frame: a quiet 2·odd partial in a low voice must not let a
+     * twelfth's 6th and 12th partials into the octave test. */
+    let ownSlots = 0
+    for (
+      let harmonic = 1;
+      harmonic * fundamentalHz <= MAX_PARTIAL_HZ;
+      harmonic++
+    ) {
+      if (isOwnShared(harmonic)) ownSlots++
+    }
+    const shared = partials.filter((p) =>
+      ownSlots >= MIN_PARTIALS_PER_GROUP
+        ? isOwnShared(p.harmonic)
+        : p.harmonic % multiple === 0,
     )
     const own = partials.filter((p) => p.harmonic % multiple !== 0)
     if (
