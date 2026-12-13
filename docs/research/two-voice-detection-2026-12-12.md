@@ -106,6 +106,7 @@ The last row is the case the fixed split failed: a man on C4 with a woman on G4.
 - **Both voices on one side of the split** (C3 + F3 with the split at C4): the low detector follows one voice, and the split never moves because the high lane hears nothing valid. The adaptive split can't rescue a pair the rest position never hears.
 - **The same note, or within 3 semitones**: inseparable by filtering anywhere. The help text says so.
 - **Wrong subharmonic lock**: if the low lane reads the two voices' shared subharmonic (C3 for C4 + G4, a 3:2 pair) while it is still within the range slack, the split settles too low. The range bounds and the jump gate make this less likely; nothing rules it out.
+- **Over time**: every measurement used held tones. Moving melodies, crossing voices and unequal loudness are unmeasured; see [Tracking over time](#tracking-over-time-what-the-measurements-dont-cover).
 - **Help copy**: step 4 of the Voice Tuner and Pitch Detector help ("one voice below C4, the other above … about an octave apart") is still correct advice but now stricter than the code needs. It was left unchanged on purpose: rewording it means 17 locales.
 
 ---
@@ -317,8 +318,21 @@ Nobody sang for the real-voice check. Its result is taken to be the average of t
 - the Tone Detector already reads a spectrum of the same size every frame on phones;
 - one revert undoes it.
 
+### Tracking over time: what the measurements don't cover
+
+Every measurement above used long held tones at equal loudness, scored from 0.6 s into each clip. That measures a held note once it has settled. The Pitch Detector draws two lines over time, and is judged on how continuous they are, note changes included. Not measured; from the code's timings:
+
+- **Moving melodies in octaves or twelfths.** The series voice starts over when the low voice moves more than 0.7 semitone (`NEW_NOTE_SEMITONES`), and needs ~250 ms of smoothing plus a 5-frame median. The median time to show both voices on held tones was ~500 ms. With notes shorter than about half a second the upper line will come and go; held notes are fine.
+- **Close harmony** (thirds, seconds) or both voices on one side of the split: one line. The band split can't separate them (see [Known limits](#known-limits)), and partial drift only looks at 2, 3 and 4 times the low voice.
+- **Crossing voices.** The lanes are low and high, not singer A and singer B. When the voices cross, the colours swap singers. It follows two pitch ranges, not two people.
+- **Unequal loudness.** Every mix had both voices at equal loudness. A singer closer to the mic can push the other below the band's level gate, the harmonic gate's 12 dB test, or the 20 dB partial threshold. Untested.
+- **Unison, or a voice on C4 itself:** one line, or the same note in both lanes (known).
+
+Expected result: a "Men & Women" duet in held notes (a choir exercise, a slow ballad in parallel sixths or octaves) gives two lines most of the time. Typical pop singing, with fast notes and close harmony, gives a steady low line and an upper line in stretches.
+
 ### Still open
 
+- **Test over time with moving melodies.** Choir recordings with a separate track per singer (the Choral Singing Dataset is one; check its licence) give real duets of moving melodies, plus ground truth for each voice. Mix a soprano and a bass track and measure the share of frames where both lanes are right and the typical length of a gap in the upper line.
 - **Held-out test.** VocalSet has 20 singers; these clips use 10 (m5–m9, f2, f4, f5, f7, f8). Mix the same long tones from the other 10 and run the gate once, 3 speaker runs, with no tuning. Split by singer, not by clip: one singer's clips share timbre and vibrato. It tells how far real use lands below 88%.
 - **A phone check** that the readout doesn't stutter.
 - Two singers' on-the-split case (a voice on C4 shown in both lanes) is separate.
