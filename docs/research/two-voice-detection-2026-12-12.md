@@ -15,6 +15,8 @@ Later that day the Tone Detector was split into a **Voices** and an **Instrument
 
 Tested with sung-vowel test tones through the speaker, the Voices tab missed every octave and twelfth, and sometimes showed three cards. It now finds the upper voice from how its partials **drift** off the lower voice's exact multiples (see [Partial drift](#partial-drift)). Measured through the speaker, C3 + C4, A3 + A4 and C3 + G4 now show both voices in 86–97% of readings; before, the upper voice never showed. Solo voices still show one note.
 
+On 2026-12-13 partial drift was tried in Two singers as a spike (see [Partial Drift in Two Singers](#partial-drift-in-two-singers-spike-2026-12-13)). Measured with recordings of real singers through the speaker, octaves showing both voices went from 1% to 74% of readings, twelfths from 1% to 93% and double octaves from 21% to 96%, with no new phantom voice in 9 of 10 solos. It missed its own bar for octaves (80%), and was not merged.
+
 Unless marked as measured, the numbers below are calculations, not measurements.
 
 ---
@@ -219,6 +221,76 @@ The rest of each row is the lower note alone, mostly in the first ~¼ s while th
 - The test tones' vibratos run at different rates (5.3–5.9 Hz) and drift independently. Real singers who lock their vibrato together would drift less. This needs testing with two real voices (idea 1).
 - Solo C5 shows a false C7 in about a quarter of readings. That comes from the spectrum, not from this: C5's 4th partial sits at the 2100 Hz top of the detector's range and drops out of C5's series when vibrato carries it over. Logged in `BUGS.md`.
 
+## Partial Drift in Two Singers (spike, 2026-12-13)
+
+Idea 6 below, built as a spike on the local branch `experiment/two-singers-partial-drift` and measured against a gate set before any code was written. Not merged.
+
+### What the spike does
+
+- `useDuetPitchDetection` gets a third `AnalyserNode` on the unfiltered signal (FFT 4096, smoothing 0.2) and feeds `createSeriesVoiceTracker` with the low lane's pitch.
+- When the high band hears nothing of its own (nothing usable, or the low voice again within 50¢), the series voice fills the high lane. It skips the harmonic gate, which exists to drop exactly that partial.
+- A series-filled high lane does not move the adaptive split. When it did, the split glided toward the upper voice and the low lane flipped between C3 and C4.
+
+### Measured on what
+
+- **Test tones:** the sung-vowel files (the 5 duets, 8 solos and 2 glides used for the Voices tab).
+- **Real singers:** 40 long tones (C3, C4, G4, C5; straight and forte) from [VocalSet](https://zenodo.org/records/1442513) (CC BY 4.0), fetched one file at a time by HTTP range request instead of the 6 GB zip. Mixed into 17 duets at equal loudness (8 octaves, 4 double octaves, 5 twelfths) and 10 solos. VocalSet has no G3, so the twelfths' upper voice is a real C4 shifted up 19 semitones + 3¢ with ffmpeg. Its vibrato is real, if a little fast.
+- **How:** one 232 s file (a 1 s A4 marker, then every clip with 1.5 s gaps) played through the MacBook speakers into its mic, with the Voice Tuner open in headless Chromium. The lanes were read from the page every 50 ms, from 0.6 s into each clip. A reading counts when its note is within a semitone. The same file fed directly as a fake microphone gave the silent runs. 25–110 readings per clip. The scripts were scratch work and are not in the repo.
+- Through the room, the same code differs by 5–10 points between runs on a single file, so every speaker number below is the mean of 3 runs.
+
+### Results through the speaker
+
+Both voices shown, in % of readings:
+
+| Duet                                         | Before    | Spike         |
+| -------------------------------------------- | --------- | ------------- |
+| Test tones C3 + C4 · A3 + A4 · C3 + G4       | 0 · 0 · 0 | 86 · 96 · 100 |
+| Test tones A3 + C5 · G3 + E4 (worked before) | 92 · 100  | 100 · 100     |
+| Real octaves (8)                             | 1         | 74            |
+| Real twelfths (5)                            | 1         | 93            |
+| Real double octaves (4)                      | 21        | 96            |
+
+- **Octaves, per file:** 5 of 8 show both voices in 83–100%. The 3 weak ones are m8s-C3 + f4s-C4 (2%), m8f-C4 + m9f-C5 (41%) and m6s-C3 + f8s-C4 (62%). In those the lanes show a wrong note, mostly C4 in the low lane, in 23–71% of readings. Two of the three did that before the spike too (53% and 24%), and m8s-C3 + f4s-C4 is 22¢ out of tune. The weakness is the band split's low lane, not the drift.
+- **Wrong notes** in duets overall: 9% before, 5% after.
+- **Phantom voices on solos:** none on 9 of 10 solos off C4. A straight-tone C3 (m6s), sung ~40¢ sharp, showed a C5 in 5% (0, 5 and 10% in the three runs; 0% before). Solos on C4 show C4 in both lanes as before (the known on-the-split case).
+- **Time to show both voices:** median ~490 ms (666 ms before).
+- **Main-thread script time,** headless: +8 to +20 ms per second, about 0.15–0.3 ms per frame. Not traced on a phone.
+- Fed silently (no room), octaves went from 6% to 84%, twelfths from 4% to ~90% and double octaves from 30% to 100%.
+
+### What the real singers taught the tracker
+
+The test tones never showed these; the VocalSet duets did. Each is now in `partialDrift.ts` with a unit test that failed first:
+
+1. **Octave vs double octave.** A double octave drifts every 4th partial, and those are even, so it also passed the octave test (C3 + C5 read as C3 + C4). The octave test now uses only the 2·odd partials (2, 6, 10 …): the 4th partials belong to the double octave.
+2. **A drifting octave also drifts every 4th partial.** C4 + C5 reported a voice at C6. The tracker now drops a multiple that a smaller one already explains (4 when 2 is on).
+3. **One-frame spikes.** Through the room, a solo C3 read 16.7¢ and 14.4¢ in single frames between frames near 0, and the 250 ms smoothing let a cluster through as a C5 (25% of readings). A 5-frame median before the smoothing took it to 0–10%.
+4. **High voices have few 2·odd partials.** A C5 has one below 3 kHz, so fix 1 left the octave group empty, and the Voices tab's band split showed a solo C5 as C5 + C6 (phantoms 3% → 13%). With fewer than two 2·odd partials in range, the octave test takes every even partial again.
+
+Re-measured on the Voices tab (silent, real singers), the four fixes together: phantoms on solos 3% → 2%, double octaves 55% → 66%, octaves 68% → 69%. Twelfths read 67% before and 54–67% after, the same as two runs of unchanged code differ.
+
+### Gate verdict
+
+| #   | Bar                                                                       | Result                                              |
+| --- | ------------------------------------------------------------------------- | --------------------------------------------------- |
+| V1  | Test-tone octave and twelfth duets ≥ 80% each                             | ✅ 86 · 96 · 100%                                   |
+| V1  | Real voices, same bar (stands in for one person singing over a test tone) | ❌ octaves 74%; ✅ twelfths 93%, double octaves 96% |
+| V2  | Phantoms ≤ 5% per solo, no worse than before                              | ⚠️ one solo 5% (0–10%), was 0%                      |
+| V3  | A3 + C5, G3 + E4 ≥ 95%                                                    | ✅ 100 · 100%                                       |
+| V4  | Right notes                                                               | ✅ wrong 9% → 5%                                    |
+| V5  | Median ≤ 500 ms                                                           | ✅ ~490 ms                                          |
+| V6  | ≤ 1 ms per frame                                                          | ✅ headless; phone not checked                      |
+| —   | One round of tuning                                                       | ❌ four fixes were needed                           |
+
+Nobody sang for the real-voice check. Its result is taken to be the average of the VocalSet duets, as agreed.
+
+**Not merged:** octaves, the case that matters most (a man and a woman singing the same tune), miss the bar by 6 points, and one solo got a rare phantom it didn't have. The value is plain, though: the upper voice of an octave went from never shown to shown three readings in four.
+
+### If someone picks this up
+
+- Fix the low lane in octave duets first. In the 3 weak files it reads the upper voice, before the spike as well. That alone could put octaves over 80%; then re-run the same gate.
+- The four tracker fixes are independent of Two singers and help the Voices tab (above). They can go to `main` on their own.
+- Open question: drift for every Two singers consumer (Voice Tuner, Pitch Detector, Piano, Guitar) or an option on the Voice Tuner first. Only the Voice Tuner was measured.
+
 ---
 
 ## The Two Approaches Side by Side
@@ -256,6 +328,7 @@ Most pitch libraries follow one note at a time. The project only allows the lice
 
 - **A spectrum and band-split hybrid** (old idea 2) and **seeding the split from the spectrum** (old idea 3): built into the Tone Detector's Voices tab, the other way round from the original idea. The spectrum leads and the band split fills its octave gap. See [The Hybrid on the Voices Tab](#the-hybrid-on-the-voices-tab). It works for pure tones and partly for a sawtooth octave.
 - **Harmonic cancellation in Two singers**: each band cancels the other voice when its own frame fails. Fixed A3 + C5 and G3 + E4 with sung-vowel test tones. See [Harmonic cancellation](#harmonic-cancellation).
+- **Partial drift in Two singers** (old idea 6), as a spike. Octaves 1% → 74%, twelfths 1% → 93% with real singers through the speaker; short of the 80% bar for octaves, not merged. See [Partial Drift in Two Singers](#partial-drift-in-two-singers-spike-2026-12-13).
 - **Overtone balance for the octave gap** (old idea 2), on the Voices tab. Partial levels failed as predicted; partial frequencies work. Fixed C3 + C4, A3 + A4 and C3 + G4 with sung-vowel test tones. See [Partial drift](#partial-drift).
 
 ### Not yet tried
@@ -265,7 +338,7 @@ Most pitch libraries follow one note at a time. The project only allows the lice
 3. **Basic Pitch for recordings.** Run it on a finished take in the Song Analyser, where a second of delay doesn't matter.
 4. **Loosen the help copy** in all 17 locales once real-voice tests show how close the adaptive split can go.
 5. **Harmonic cancellation in the Voices tab's band split** (`bandSplitLanes.ts`). It has the same high-band problem. The hybrid only asks it for whole-number ratios, though, which cancellation can't separate, so expect little gain there.
-6. **Partial drift in Two singers.** The same measurement could find an octave or twelfth there, where harmonic cancellation can't. Two singers has no spectrum analyser today; `useDuetPitchDetection` would need one.
+6. **Keep Two singers' low lane on the lower voice in an octave.** In 3 of 8 real octaves it reads the upper voice. Fixing that is the step between the partial-drift spike and its 80% bar.
 7. **Retest Two singers with two real voices** after harmonic cancellation, especially a twelfth: real vibrato may separate what the steady test tones and room could not.
 
 ## Files
