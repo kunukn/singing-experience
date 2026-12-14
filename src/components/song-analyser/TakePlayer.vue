@@ -16,6 +16,8 @@ type Props = {
   blob: Blob
   mimeType: string
   recordedAt: Date
+  /* Added to the download names, for a version of the take. */
+  fileNameSuffix?: string
 }
 
 const props = defineProps<Props>()
@@ -28,7 +30,9 @@ const { t, locale } = useI18n()
 
 const audioElement = useTemplateRef<HTMLAudioElement>('audioElement')
 const audioUrl = useObjectUrl(() => props.blob)
-const fileName = computed(() => takeFileName(props.mimeType, props.recordedAt))
+const fileName = computed(() =>
+  takeFileName(props.mimeType, props.recordedAt, props.fileNameSuffix),
+)
 
 /* Takes from the older MediaRecorder version are already compressed. */
 const canMakeSmallFile = computed(() => props.mimeType.startsWith('audio/wav'))
@@ -108,7 +112,11 @@ async function downloadSmallFile() {
   if (smallFileUrl.value) {
     saveFile(
       smallFileUrl.value,
-      takeFileName(SMALL_FILE_MIME_TYPE, props.recordedAt),
+      takeFileName(
+        SMALL_FILE_MIME_TYPE,
+        props.recordedAt,
+        props.fileNameSuffix,
+      ),
     )
   }
 }

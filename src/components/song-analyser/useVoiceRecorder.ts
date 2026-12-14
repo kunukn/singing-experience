@@ -53,7 +53,13 @@ function isCaptureSupported() {
   )
 }
 
-export function useVoiceRecorder() {
+type VoiceRecorderOptions = {
+  /* Where a finished take goes. The Song Analyser's store unless a program
+   * keeps its own. */
+  onTake?: (take: Take) => void
+}
+
+export function useVoiceRecorder({ onTake }: VoiceRecorderOptions = {}) {
   const status = ref<RecorderStatus>('idle')
   const elapsedMs = ref(0)
   const errorKey = ref<RecorderErrorKey | null>(null)
@@ -61,7 +67,7 @@ export function useVoiceRecorder() {
    * Web Audio refuses a proxied MediaStream. */
   const liveStream = shallowRef<MediaStream | null>(null)
 
-  const takeStore = useVoiceTakeStore()
+  const handleTake = onTake ?? useVoiceTakeStore().setTake
   const wakeLock = useWakeLock()
   const bitDepth = useRecordingBitDepth()
 
@@ -128,7 +134,7 @@ export function useVoiceRecorder() {
       return
     }
 
-    takeStore.setTake({
+    handleTake({
       blob: encodeWav(
         trimSilence(samples, sampleRate),
         sampleRate,

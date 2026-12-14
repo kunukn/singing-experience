@@ -29,6 +29,14 @@ describe('recorderFormat', () => {
       'voice-recording-2026-11-04-1530.wav',
     )
   })
+
+  test('adds a suffix before the extension', () => {
+    const recordedAt = new Date(2026, 10, 4, 15, 30)
+
+    expect(takeFileName('audio/mp4', recordedAt, 'echo')).toBe(
+      'voice-recording-2026-11-04-1530-echo.m4a',
+    )
+  })
 })
 
 describe('formatFileSize', () => {

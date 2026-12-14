@@ -149,6 +149,20 @@ afterEach(() => {
 })
 
 describe('useVoiceRecorder', () => {
+  test('should hand the take to onTake and leave the Song Analyser alone', async () => {
+    const onTake = vi.fn()
+    scope = effectScope()
+    const recorder = scope.run(() => useVoiceRecorder({ onTake }))!
+
+    await recorder.start()
+    FakeAudioWorkletNode.latest.deliver(createTone(1))
+    recorder.stop()
+
+    expect(onTake).toHaveBeenCalledTimes(1)
+    expect(onTake.mock.calls[0][0].stopReason).toBe('user')
+    expect(useVoiceTakeStore().take).toBeNull()
+  })
+
   test('should save a trimmed 16-bit WAV and release the mic on stop', async () => {
     const recorder = createRecorder()
 

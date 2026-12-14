@@ -17,8 +17,13 @@ export function fileExtensionFor(mimeType: string): string {
   return 'webm'
 }
 
-/* voice-recording-2026-11-04-1530.m4a, in the singer's own time zone. */
-export function takeFileName(mimeType: string, recordedAt: Date): string {
+/* voice-recording-2026-11-04-1530.m4a, in the singer's own time zone. A
+ * suffix names a version of the take: voice-recording-2026-11-04-1530-echo.wav */
+export function takeFileName(
+  mimeType: string,
+  recordedAt: Date,
+  suffix?: string,
+): string {
   const pad = (value: number) => String(value).padStart(2, '0')
   const date = [
     recordedAt.getFullYear(),
@@ -27,7 +32,9 @@ export function takeFileName(mimeType: string, recordedAt: Date): string {
   ].join('-')
   const time = `${pad(recordedAt.getHours())}${pad(recordedAt.getMinutes())}`
 
-  return `voice-recording-${date}-${time}.${fileExtensionFor(mimeType)}`
+  const name = suffix ? `${date}-${time}-${suffix}` : `${date}-${time}`
+
+  return `voice-recording-${name}.${fileExtensionFor(mimeType)}`
 }
 
 /* "576 kB" / "5.8 MB", in decimal units like the "MB a minute" copy. */
