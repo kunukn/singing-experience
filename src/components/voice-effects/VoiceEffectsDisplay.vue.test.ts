@@ -268,11 +268,12 @@ describe('VoiceEffectsDisplay - amount', () => {
 const NOTES_MAP_TOGGLE = '[data-testid="effects-notes-map-toggle"]'
 
 /* One note, sung 20 cents flat and moved up to C4. happy-dom draws nothing, so
- * the empty track and line are never read. */
+ * the empty track and lines are never read. */
 const AUTOTUNE_MAP: AutotuneMap = {
   durationMs: TEN_SECONDS_MS,
   track: createPitchTrack({ samples: new Float32Array(), sampleRate: 1 }),
   sungMidi: new Float32Array(),
+  targetMidi: new Float32Array(),
   autotuneNotes: [{ midi: 60, startMs: 3000, endMs: 4000, centsFromGrid: -20 }],
 }
 
@@ -304,14 +305,16 @@ describe('VoiceEffectsDisplay - notes map', () => {
     expect(wrapper.emitted('update:isNotesMapOpen')).toEqual([[true]])
   })
 
-  test('should show where autotune moves the notes only with autotune on', async () => {
+  test('should show where autotune moves the voice only with autotune on', async () => {
     const map = await mountWithNotesMap(false)
 
     expect(map.props('notes')).toEqual([])
+    expect(map.props('targetLine')).toBeNull()
 
     await wrapper.setProps({ isAutotuneOn: true })
 
     expect(map.props('notes')).toEqual(AUTOTUNE_MAP.autotuneNotes)
+    expect(map.props('targetLine')).toBe(AUTOTUNE_MAP.targetMidi)
   })
 
   test('should place the playhead in the whole take, from the start of the part kept', async () => {

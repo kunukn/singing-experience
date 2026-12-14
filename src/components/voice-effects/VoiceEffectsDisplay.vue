@@ -330,12 +330,15 @@ function handleRecord() {
 }
 
 const NO_NOTES: MapNote[] = []
-/* The blocks are autotune's notes, so they come and go with it; the line is
- * always what was sung. */
+/* The blocks and the straight line are autotune's, so they come and go with
+ * it; the wavy line is always what was sung. */
 const notesMapNotes = computed(() =>
   isAutotuneOn.value && props.notesMap
     ? props.notesMap.autotuneNotes
     : NO_NOTES,
+)
+const notesMapTargetLine = computed(() =>
+  isAutotuneOn.value && props.notesMap ? props.notesMap.targetMidi : null,
 )
 const notesMapProgressPercent = computed(() =>
   Math.round(props.notesMapProgress * 100),
@@ -689,6 +692,7 @@ function formatClock(ms: number): string {
               :durationMs="notesMap.durationMs"
               :track="notesMap.track"
               :pitchLine="notesMap.sungMidi"
+              :targetLine="notesMapTargetLine"
               :notes="notesMapNotes"
               :playheadMs="notesMapPlayheadMs"
               :ariaLabel="t('voiceEffects.notesMap.ariaLabel')"

@@ -1166,7 +1166,7 @@
       "ariaLabel": "Mapa de las notas que cantaste y adónde las lleva la autoafinación",
       "tracking": "Buscando tus notas…",
       "failed": "No se encontraron tus notas. Prueba una grabación distinta.",
-      "hint": "La línea es lo que cantaste. Activa la autoafinación para ver a qué notas te lleva: los bloques verdes estaban afinados, de amarillo a rojo iban altos y los azules iban bajos. Toca el mapa para saltar a ese momento."
+      "hint": "La línea ondulada es lo que cantaste. Activa la autoafinación para ver la línea morada que hace con ella, recta en cada nota. Los bloques muestran cuánto te desviaste: verde afinado, de amarillo a rojo alto, azul bajo. Toca el mapa para saltar a ese momento."
     }
   },
   "records": {

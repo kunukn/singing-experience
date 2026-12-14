@@ -30,6 +30,10 @@ const NOTE_LABEL_WIDTH_PX = 34
 const TIME_LABEL_HALF_WIDTH_PX = 14
 const TIME_TICK_MARK_HEIGHT_PX = 4
 const NOTE_FILL_OPACITY = 0.6
+const PITCH_LINE_WIDTH_PX = 1.5
+/* A touch wider than the sung line, which is drawn over it, so the step shows
+ * where the two meet. */
+const TARGET_LINE_WIDTH_PX = 2.5
 /* Blocks stay visible even in a wide range, where a semitone is only a few px. */
 const MIN_NOTE_HEIGHT_PX = 4
 const NOTE_CORNER_RADIUS_PX = 4
@@ -56,6 +60,8 @@ type Props = {
   track: PitchTrack
   /* Pitch per track frame, as MIDI; NaN when unvoiced */
   pitchLine: Float32Array
+  /* Where each frame is moved to, as MIDI; NaN where nothing is moved */
+  targetLine?: Float32Array | null
   notes: MapNote[]
   playheadMs: number
   ariaLabel: string
@@ -283,12 +289,13 @@ function drawNotes(
   }
 }
 
-function drawPitchLine(
+function drawLine(
   context: CanvasRenderingContext2D,
   scrollLeft: number,
   width: number,
+  line: Float32Array,
 ) {
-  const { track, pitchLine } = props
+  const { track } = props
   const axis = timeAxis.value
   const firstTime = contentXToTime(scrollLeft, axis)
   const lastTime = contentXToTime(scrollLeft + width, axis)
@@ -301,14 +308,12 @@ function drawPitchLine(
     frameIndexAt(track, Math.max(firstTime, lastTime)) + 1,
   )
 
-  context.strokeStyle = resolveCssColor('--p-text-color', '#888888')
-  context.lineWidth = 1.5
   context.lineJoin = 'round'
   context.beginPath()
 
   let isDrawing = false
   for (let frame = from; frame <= to; frame++) {
-    const midi = pitchLine[frame]
+    const midi = line[frame]
     if (Number.isNaN(midi)) {
       isDrawing = false
       continue
@@ -408,7 +413,19 @@ function draw() {
   context.rect(0, 0, width, MAP_HEIGHT_PX - TIME_AXIS_HEIGHT_PX)
   context.clip()
   drawNotes(context, scrollLeft, width)
-  drawPitchLine(context, scrollLeft, width)
+  if (props.targetLine) {
+    /* Violet says "what", not "how in tune", so it keeps off the pitch hues;
+     * the darker shade on light surfaces, the lighter on dark. */
+    context.strokeStyle = resolveCssColor(
+      isDark.value ? '--p-violet-400' : '--p-violet-600',
+      '#888888',
+    )
+    context.lineWidth = TARGET_LINE_WIDTH_PX
+    drawLine(context, scrollLeft, width, props.targetLine)
+  }
+  context.strokeStyle = resolveCssColor('--p-text-color', '#888888')
+  context.lineWidth = PITCH_LINE_WIDTH_PX
+  drawLine(context, scrollLeft, width, props.pitchLine)
   drawCutParts(context, scrollLeft, width)
   context.restore()
 
@@ -560,6 +577,7 @@ watch(
     () => props.durationMs,
     () => props.track,
     () => props.pitchLine,
+    () => props.targetLine,
     () => props.notes,
     () => props.keepWindow,
     isRtl,

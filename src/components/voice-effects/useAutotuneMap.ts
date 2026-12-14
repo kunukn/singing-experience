@@ -18,6 +18,8 @@ export type AutotuneMap = {
   track: PitchTrack
   /* The pitch sung, per frame, as MIDI against A440; NaN when not sung */
   sungMidi: Float32Array
+  /* The pitch autotune moves each frame to, as MIDI; NaN when not sung */
+  targetMidi: Float32Array
   /* Where autotune moves each note */
   autotuneNotes: MapNote[]
 }
@@ -67,6 +69,7 @@ export function useAutotuneMap(
         durationMs: (source.samples.length / source.sampleRate) * 1000,
         track,
         sungMidi: targets.sungMidi,
+        targetMidi: targets.targetMidi,
         autotuneNotes: buildAutotuneNotes(track, targets),
       }
       mapsByTake.set(currentTake, result)
