@@ -1,3 +1,5 @@
+import { midiToNoteLabel } from '@/utils/noteUtils'
+
 import type { TakeNote } from './takeNotes'
 import { percentile } from './takeStats'
 
@@ -20,6 +22,14 @@ export type MapNote = Pick<
   TakeNote,
   'midi' | 'startMs' | 'endMs' | 'centsFromGrid'
 >
+
+/* A note and how far off it, as the map's label shows it: "G♯3 +7¢". */
+export function noteWithCentsLabel(midi: number, cents: number): string {
+  const roundedCents = Math.round(cents)
+  const sign = roundedCents > 0 ? '+' : ''
+
+  return `${midiToNoteLabel(midi).label} ${sign}${roundedCents}¢`
+}
 
 /* The part of the take that is kept, in ms from its start. */
 export type MapWindow = { startMs: number; endMs: number }

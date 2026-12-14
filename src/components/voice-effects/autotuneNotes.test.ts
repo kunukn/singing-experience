@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 
 import type { PitchTrack } from '@/components/song-analyser/pitchTrack'
 
-import { buildAutotuneNotes } from './autotuneNotes'
+import { buildAutotuneNotes, findSungNote } from './autotuneNotes'
 
 /* Only the timing fields are read: 20 ms frames, centred 10 ms in */
 const TRACK = { hopMs: 20, windowMs: 20 } as PitchTrack
@@ -44,5 +44,35 @@ describe('buildAutotuneNotes', () => {
     expect(build([Number.NaN, Number.NaN], [Number.NaN, Number.NaN])).toEqual(
       [],
     )
+  })
+})
+
+describe('findSungNote', () => {
+  const A_SHARP_3 = 58
+  const B_3 = 59
+
+  test('keeps the target when the singer was nearer it', () => {
+    const sung = findSungNote({
+      midi: A_SHARP_3,
+      startMs: 0,
+      endMs: 100,
+      centsFromGrid: 42,
+    })
+
+    expect(sung.midi).toBe(A_SHARP_3)
+    expect(sung.cents).toBeCloseTo(42)
+  })
+
+  test('names the next note up when the singer was past halfway to it', () => {
+    /* Autotune kept the note on A♯3, but 58¢ sharp is nearer B3 */
+    const sung = findSungNote({
+      midi: A_SHARP_3,
+      startMs: 0,
+      endMs: 100,
+      centsFromGrid: 58,
+    })
+
+    expect(sung.midi).toBe(B_3)
+    expect(sung.cents).toBeCloseTo(-42)
   })
 })

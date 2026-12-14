@@ -914,7 +914,9 @@
       "ariaLabel": "Map of the notes you sang, and where Autotune moves them",
       "tracking": "Finding your notes…",
       "failed": "Failed to find your notes. Try a different recording.",
-      "hint": "The wavy line is what you sang. Turn on Autotune to see the purple line it makes of it, straight on each note. The blocks show how far off you were: green in tune, yellow to red sharp, blue flat. Tap the map to jump to that moment."
+      "hint": "The wavy line is what you sang. Turn on Autotune to see the purple line it makes of it, straight on each note. The blocks show how far off you were: green in tune, yellow to red sharp, blue flat. Tap the map to jump to that moment.",
+      "sungNote": "You sang {note}",
+      "autotuneNote": "Autotune: {note}"
     }
   }
 }

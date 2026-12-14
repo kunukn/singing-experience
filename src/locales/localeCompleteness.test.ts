@@ -43,6 +43,7 @@ const LANGUAGE_NEUTRAL_PREFIXES = ['singTheKeys.songs.']
 const COGNATES_BY_LOCALE: Record<string, string[]> = {
   da: [
     'voiceEffects.autotune',
+    'voiceEffects.notesMap.autotuneNote',
     'voiceEffects.effects.original',
     'voiceEffects.effects.robot',
     'voiceEffects.effects.monster',
@@ -69,6 +70,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
   ],
   de: [
     'voiceEffects.autotune',
+    'voiceEffects.notesMap.autotuneNote',
     'voiceEffects.effects.original',
     'voiceEffects.effects.echo',
     'voiceEffects.effects.monster',
@@ -150,6 +152,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
   ],
   id: [
     'voiceEffects.autotune',
+    'voiceEffects.notesMap.autotuneNote',
     'voiceEffects.effects.robot',
     'voiceEffects.effects.monster',
     'doReMi.targetHz',
@@ -201,6 +204,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
   ],
   sw: [
     'voiceEffects.autotune',
+    'voiceEffects.notesMap.autotuneNote',
     'songAnalyser.quality.studio',
     'generic.tempo',
     'home.programs.piano.name',

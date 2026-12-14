@@ -6,6 +6,19 @@ import {
 
 import type { RetuneTargets } from './autotune'
 
+/* The note nearest what was sung under an autotune note, and how far off it:
+ * sung 58¢ sharp of A♯3 is nearer B3, 42¢ flat. Autotune keeps a note on its
+ * target past the halfway point, so the two can differ. */
+export function findSungNote({ midi, centsFromGrid }: MapNote): {
+  midi: number
+  cents: number
+} {
+  const sungMidi = midi + centsFromGrid / 100
+  const nearestMidi = Math.round(sungMidi)
+
+  return { midi: nearestMidi, cents: (sungMidi - nearestMidi) * 100 }
+}
+
 /*
  * The notes autotune moves the singer to, for the notes map: each run of sung
  * frames on one target is a note. Its cents say how far the singer was from

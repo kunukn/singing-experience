@@ -1166,7 +1166,9 @@
       "ariaLabel": "Karte der Töne, die du gesungen hast, und wohin Autotune sie schiebt",
       "tracking": "Wir suchen deine Töne …",
       "failed": "Deine Töne wurden nicht gefunden. Probier eine andere Aufnahme.",
-      "hint": "Die wellige Linie ist das, was du gesungen hast. Schalte Autotune ein, um die lila Linie zu sehen, die es daraus macht, gerade auf jedem Ton. Die Blöcke zeigen, wie weit du daneben lagst: grün sauber, gelb bis rot zu hoch, blau zu tief. Tippe auf die Karte, um zu dieser Stelle zu springen."
+      "hint": "Die wellige Linie ist das, was du gesungen hast. Schalte Autotune ein, um die lila Linie zu sehen, die es daraus macht, gerade auf jedem Ton. Die Blöcke zeigen, wie weit du daneben lagst: grün sauber, gelb bis rot zu hoch, blau zu tief. Tippe auf die Karte, um zu dieser Stelle zu springen.",
+      "sungNote": "Du hast {note} gesungen",
+      "autotuneNote": "Autotune: {note}"
     }
   },
   "records": {

@@ -9,6 +9,7 @@ import { directionalCleanColor } from '@/utils/pitchColors'
 import {
   contentWidthFor,
   contentXToTime,
+  noteWithCentsLabel,
   pitchRangeForTake,
   scrollLeftToReveal,
   startScrollLeft,
@@ -44,13 +45,17 @@ const LABEL_BACKING_OPACITY = 0.85
 const CUT_PART_OPACITY = 0.7
 /* Gap between the pointer and the note label beside it. */
 const HOVER_LABEL_GAP_PX = 8
-/* Puts the label just above a mouse pointer. */
-const MOUSE_LABEL_OFFSET_Y_PX = 30
+/* Between the label's bottom and a mouse pointer: just above it. The label grows
+ * upwards, so a two-line label clears the pointer too. */
+const MOUSE_LABEL_GAP_Y_PX = 6
 /* Clears a fingertip, which would otherwise cover a label beside the tap. */
-const TOUCH_LABEL_OFFSET_Y_PX = 48
+const TOUCH_LABEL_GAP_Y_PX = 24
 /* A fingertip is about 10 mm across, and note blocks can be 4 px tall, so a tap
  * this close to a note counts as on it. */
 const TOUCH_HIT_TOLERANCE_PX = 16
+/* A mouse this close to the target line counts as on it: a few px either side
+ * of its stroke. */
+const MOUSE_LINE_HIT_TOLERANCE_PX = 6
 /* Long enough to read, gone before it gets in the way. */
 const TAP_LABEL_MS = 3000
 
@@ -67,6 +72,9 @@ type Props = {
   ariaLabel: string
   /* Shades the time outside it, for a take trimmed to this part */
   keepWindow?: MapWindow | null
+  /* The label for a note under the pointer; one line per \n. Defaults to the
+   * note and its cents, "G♯3 +7¢". */
+  noteLabel?: (note: MapNote) => string
 }
 
 const props = defineProps<Props>()
@@ -84,6 +92,7 @@ const canvasElement = useTemplateRef<HTMLCanvasElement>('canvasElement')
 
 const viewportWidth = ref(0)
 type NoteHit = { note: MapNote; x: number; y: number }
+type Point = { x: number; y: number }
 
 /* Touch has no hover, so a tap shows the label for a moment instead. */
 const hover = shallowRef<(NoteHit & { isTouch: boolean }) | null>(null)
@@ -117,24 +126,24 @@ const hoverLabel = computed(() => {
   if (!hover.value) return ''
 
   const { note } = hover.value
-  const cents = Math.round(note.centsFromGrid)
-  const sign = cents > 0 ? '+' : ''
 
-  return `${midiToNoteLabel(note.midi).label} ${sign}${cents}¢`
+  return (
+    props.noteLabel?.(note) ?? noteWithCentsLabel(note.midi, note.centsFromGrid)
+  )
 })
 
-/* A tap's label flips to the left in the right half, so it stays on a phone's
- * screen. */
+/* The label flips to the left in the right half, so it stays inside the map:
+ * past its edge it would widen the page and bring up a scrollbar. */
 const hoverLabelStyle = computed(() => {
   if (!hover.value) return {}
 
   const { x, y, isTouch } = hover.value
-  const isFlipped = isTouch && x > viewportWidth.value / 2
+  const isFlipped = x > viewportWidth.value / 2
 
   return {
     left: `${isFlipped ? x - HOVER_LABEL_GAP_PX : x + HOVER_LABEL_GAP_PX}px`,
-    top: `${y - (isTouch ? TOUCH_LABEL_OFFSET_Y_PX : MOUSE_LABEL_OFFSET_Y_PX)}px`,
-    transform: isFlipped ? 'translateX(-100%)' : undefined,
+    top: `${y - (isTouch ? TOUCH_LABEL_GAP_Y_PX : MOUSE_LABEL_GAP_Y_PX)}px`,
+    transform: `translate(${isFlipped ? '-100%' : '0'}, -100%)`,
   }
 })
 
@@ -478,6 +487,94 @@ function findNoteAt(
   return nearest ? { note: nearest, x: event.clientX - bounds.left, y } : null
 }
 
+function distanceToSegment(
+  point: Point,
+  start: Point,
+  end: Point,
+): { distance: number; ratio: number } {
+  const dx = end.x - start.x
+  const dy = end.y - start.y
+  const lengthSquared = dx * dx + dy * dy
+  /* How far along the segment the nearest point is, 0 at start, 1 at end */
+  const ratio =
+    lengthSquared === 0
+      ? 0
+      : Math.max(
+          0,
+          Math.min(
+            1,
+            ((point.x - start.x) * dx + (point.y - start.y) * dy) /
+              lengthSquared,
+          ),
+        )
+
+  return {
+    distance: Math.hypot(
+      point.x - (start.x + ratio * dx),
+      point.y - (start.y + ratio * dy),
+    ),
+    ratio,
+  }
+}
+
+/* The note the target line is on, nearest the pointer. Its steps from one note
+ * to the next run outside the blocks, so they need a hit test of their own; a
+ * step belongs to whichever note the pointer is nearer. */
+function findNoteOnTargetLine(
+  event: MouseEvent,
+  tolerancePx: number,
+): NoteHit | null {
+  const line = props.targetLine
+  const scroller = scrollerElement.value
+  if (!line || !scroller) return null
+
+  const { track } = props
+  const axis = timeAxis.value
+  const bounds = scroller.getBoundingClientRect()
+  const pointer = { x: pointerToContentX(event), y: event.clientY - bounds.top }
+  const timeMs = contentXToTime(pointer.x, axis)
+  const slackMs = Math.abs(
+    contentXToTime(pointer.x + tolerancePx, axis) - timeMs,
+  )
+  const from = Math.max(0, frameIndexAt(track, timeMs - slackMs) - 1)
+  const to = Math.min(
+    track.frameCount - 1,
+    frameIndexAt(track, timeMs + slackMs) + 1,
+  )
+
+  const framePoint = (frame: number): Point => ({
+    x: timeToContentX(frameTimeMs(track, frame), axis),
+    y: midiToY(line[frame]),
+  })
+
+  let nearestFrame = -1
+  let nearestDistance = tolerancePx
+  for (let frame = from; frame < to; frame++) {
+    if (Number.isNaN(line[frame]) || Number.isNaN(line[frame + 1])) continue
+
+    const { distance, ratio } = distanceToSegment(
+      pointer,
+      framePoint(frame),
+      framePoint(frame + 1),
+    )
+    if (distance <= nearestDistance) {
+      nearestDistance = distance
+      nearestFrame = ratio < 0.5 ? frame : frame + 1
+    }
+  }
+  if (nearestFrame < 0) return null
+
+  const frameMs = frameTimeMs(track, nearestFrame)
+  const note = props.notes.find(
+    (candidate) =>
+      candidate.midi === line[nearestFrame] &&
+      frameMs >= candidate.startMs &&
+      frameMs <= candidate.endMs,
+  )
+
+  return note ? { note, x: event.clientX - bounds.left, y: pointer.y } : null
+}
+
 function halfNoteRowPx(): number {
   return Math.max(MIN_NOTE_HEIGHT_PX, semitoneHeight()) / 2
 }
@@ -491,10 +588,11 @@ function handleClick(event: MouseEvent) {
 
   if (lastPointerType !== 'touch') return
 
-  const hit = findNoteAt(event, {
-    pitchPx: Math.max(halfNoteRowPx(), TOUCH_HIT_TOLERANCE_PX),
-    timePx: TOUCH_HIT_TOLERANCE_PX,
-  })
+  const hit =
+    findNoteAt(event, {
+      pitchPx: Math.max(halfNoteRowPx(), TOUCH_HIT_TOLERANCE_PX),
+      timePx: TOUCH_HIT_TOLERANCE_PX,
+    }) ?? findNoteOnTargetLine(event, TOUCH_HIT_TOLERANCE_PX)
   if (!hit) {
     stopTapLabelTimer()
     hover.value = null
@@ -510,7 +608,9 @@ function handleClick(event: MouseEvent) {
 function handlePointerMove(event: PointerEvent) {
   if (event.pointerType === 'touch') return
 
-  const hit = findNoteAt(event, { pitchPx: halfNoteRowPx(), timePx: 0 })
+  const hit =
+    findNoteAt(event, { pitchPx: halfNoteRowPx(), timePx: 0 }) ??
+    findNoteOnTargetLine(event, MOUSE_LINE_HIT_TOLERANCE_PX)
   hover.value = hit ? { ...hit, isTouch: false } : null
 }
 
@@ -613,8 +713,8 @@ watch(
     </div>
     <div
       v-if="hover"
-      dir="ltr"
-      class="pointer-events-none absolute z-10 rounded bg-(--p-content-background) px-2 py-1 text-xs whitespace-nowrap text-(--p-text-color) shadow-md"
+      dir="auto"
+      class="pointer-events-none absolute z-10 rounded bg-(--p-content-background) px-2 py-1 text-xs whitespace-pre text-(--p-text-color) shadow-md"
       :style="hoverLabelStyle"
       data-testid="melody-map-tooltip"
       :data-touch="hover.isTouch"

@@ -1166,7 +1166,9 @@
       "ariaLabel": "Kort over de toner, du sang, og hvor Autotune flytter dem hen",
       "tracking": "Finder dine toner …",
       "failed": "Dine toner kunne ikke findes. Prøv en anden optagelse.",
-      "hint": "Den bølgede linje er det, du sang. Slå Autotune til for at se den lilla linje, den laver ud af det, lige på hver tone. Blokkene viser, hvor langt fra du var: grøn ren, gul til rød for høj, blå for lav. Tryk på kortet for at hoppe til det sted."
+      "hint": "Den bølgede linje er det, du sang. Slå Autotune til for at se den lilla linje, den laver ud af det, lige på hver tone. Blokkene viser, hvor langt fra du var: grøn ren, gul til rød for høj, blå for lav. Tryk på kortet for at hoppe til det sted.",
+      "sungNote": "Du sang {note}",
+      "autotuneNote": "Autotune: {note}"
     }
   },
   "records": {

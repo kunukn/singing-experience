@@ -1166,7 +1166,9 @@
       "ariaLabel": "Mapa das notas que você cantou e para onde a afinação automática as leva",
       "tracking": "Procurando suas notas…",
       "failed": "Não deu para achar suas notas. Tente uma gravação diferente.",
-      "hint": "A linha ondulada é o que você cantou. Ligue a afinação automática para ver a linha roxa que ela faz, reta em cada nota. Os blocos mostram o quanto você se afastou: verde afinado, de amarelo a vermelho alto, azul baixo. Toque no mapa para ir até esse momento."
+      "hint": "A linha ondulada é o que você cantou. Ligue a afinação automática para ver a linha roxa que ela faz, reta em cada nota. Os blocos mostram o quanto você se afastou: verde afinado, de amarelo a vermelho alto, azul baixo. Toque no mapa para ir até esse momento.",
+      "sungNote": "Você cantou {note}",
+      "autotuneNote": "Afinação automática: {note}"
     }
   },
   "records": {

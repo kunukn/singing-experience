@@ -1166,7 +1166,9 @@
       "ariaLabel": "Ramani ya noti ulizoimba, na Autotune inazipeleka wapi",
       "tracking": "Tunatafuta noti zako…",
       "failed": "Imeshindwa kupata noti zako. Jaribu rekodi nyingine.",
-      "hint": "Mstari wa mawimbi ni ulichoimba. Washa Autotune uone mstari wa zambarau unaoutengeneza, ulionyooka kwenye kila noti. Vitalu vinaonyesha ulikosea kiasi gani: kijani sawa, njano hadi nyekundu juu, buluu chini. Gusa ramani kuruka hadi wakati huo."
+      "hint": "Mstari wa mawimbi ni ulichoimba. Washa Autotune uone mstari wa zambarau unaoutengeneza, ulionyooka kwenye kila noti. Vitalu vinaonyesha ulikosea kiasi gani: kijani sawa, njano hadi nyekundu juu, buluu chini. Gusa ramani kuruka hadi wakati huo.",
+      "sungNote": "Uliimba {note}",
+      "autotuneNote": "Autotune: {note}"
     }
   },
   "records": {

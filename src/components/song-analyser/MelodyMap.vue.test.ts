@@ -10,7 +10,12 @@ import {
   timeToContentX,
   type MapNote,
 } from './melodyMapGeometry'
-import { createPitchTrack } from './pitchTrack'
+import {
+  ANALYSIS_SAMPLE_RATE,
+  createPitchTrack,
+  frameTimeMs,
+  type PitchTrack,
+} from './pitchTrack'
 
 const TOOLTIP = '[data-testid="melody-map-tooltip"]'
 const SCROLLER = '[role="img"]'
@@ -45,13 +50,22 @@ const SWEEP_HEIGHT_PX = 400
 /* px past the block's edge: outside it for a mouse, well inside a fingertip. */
 const JUST_OUTSIDE_PX = 3
 
-function mountMap() {
+function mountMap({
+  notes = NOTES,
+  track = createPitchTrack({ samples: new Float32Array(), sampleRate: 1 }),
+  noteLabel,
+}: {
+  notes?: MapNote[]
+  track?: PitchTrack
+  noteLabel?: (note: MapNote) => string
+} = {}) {
   return mount(MelodyMap, {
     props: {
       durationMs: DURATION_MS,
-      track: createPitchTrack({ samples: new Float32Array(), sampleRate: 1 }),
+      track,
       pitchLine: new Float32Array(),
-      notes: NOTES,
+      notes,
+      noteLabel,
       playheadMs: 0,
       ariaLabel: 'Melody',
     },
@@ -86,12 +100,12 @@ async function hover(
   })
 }
 
-/* Where the G♯3 block sits, found by sweeping a mouse down the map through the
- * middle of the note, so the tests don't restate the map's private layout. */
-async function findGSharpBlock(wrapper: ReturnType<typeof mountMap>) {
+/* Where a block sits, found by sweeping a mouse down the map through the
+ * middle of its note, so the tests don't restate the map's private layout. */
+async function findBlock(wrapper: ReturnType<typeof mountMap>, timeMs: number) {
   const rows: number[] = []
   for (let y = 0; y < SWEEP_HEIGHT_PX; y++) {
-    await hover(wrapper, xAt(3000), y)
+    await hover(wrapper, xAt(timeMs), y)
     if (wrapper.find(TOOLTIP).exists()) rows.push(y)
   }
   await wrapper.get(SCROLLER).trigger('pointerleave', { pointerType: 'mouse' })
@@ -100,6 +114,10 @@ async function findGSharpBlock(wrapper: ReturnType<typeof mountMap>) {
   const bottom = rows[rows.length - 1]
 
   return { centerY: (top + bottom) / 2, bottom }
+}
+
+function findGSharpBlock(wrapper: ReturnType<typeof mountMap>) {
+  return findBlock(wrapper, 3000)
 }
 
 beforeEach(() => {
@@ -199,5 +217,75 @@ describe('MelodyMap - note label', () => {
 
     await hover(wrapper, xAt(3000), block.bottom + JUST_OUTSIDE_PX)
     expect(wrapper.find(TOOLTIP).exists()).toBe(false)
+  })
+
+  test('should show the label the page gives for a note', async () => {
+    const wrapper = mountMap({
+      noteLabel: (note) => `Sung ${note.midi}\nHeard ${note.midi}`,
+    })
+    const block = await findGSharpBlock(wrapper)
+
+    await hover(wrapper, xAt(3000), block.centerY)
+
+    expect(wrapper.get(TOOLTIP).text()).toBe(
+      `Sung ${G_SHARP_3}\nHeard ${G_SHARP_3}`,
+    )
+  })
+})
+
+/* G♯3 straight into C4, the way autotune moves a sung leap: the target line
+ * steps up four semitones between two frames, outside both blocks. */
+const STEP_NOTES: MapNote[] = [
+  { midi: G_SHARP_3, startMs: 2000, endMs: 4000, centsFromGrid: 7 },
+  { midi: C_4, startMs: 4000, endMs: 6000, centsFromGrid: -3 },
+]
+
+function createStepLine() {
+  const track = createPitchTrack({
+    samples: new Float32Array((DURATION_MS / 1000) * ANALYSIS_SAMPLE_RATE),
+    sampleRate: ANALYSIS_SAMPLE_RATE,
+  })
+  const line = Float32Array.from({ length: track.frameCount }, (_, frame) => {
+    const note = STEP_NOTES.find(
+      ({ startMs, endMs }) =>
+        frameTimeMs(track, frame) >= startMs &&
+        frameTimeMs(track, frame) < endMs,
+    )
+
+    return note ? note.midi : Number.NaN
+  })
+
+  return { track, line }
+}
+
+describe('MelodyMap - target line label', () => {
+  test('should show the nearer note for a mouse on the step between two notes', async () => {
+    const { track, line } = createStepLine()
+    const wrapper = mountMap({ notes: STEP_NOTES, track })
+    const fromY = (await findBlock(wrapper, 3000)).centerY
+    const toY = (await findBlock(wrapper, 5000)).centerY
+    const firstUpperFrame = line.indexOf(C_4)
+    const stepFromMs = frameTimeMs(track, firstUpperFrame - 1)
+    const stepToMs = frameTimeMs(track, firstUpperFrame)
+
+    /* A point on the step, a quarter or three quarters of the way up */
+    function stepPoint(ratio: number) {
+      return [
+        xAt(stepFromMs + (stepToMs - stepFromMs) * ratio),
+        fromY + (toY - fromY) * ratio,
+      ] as const
+    }
+
+    /* Outside both blocks: no label without the line */
+    await hover(wrapper, ...stepPoint(0.25))
+    expect(wrapper.find(TOOLTIP).exists()).toBe(false)
+
+    await wrapper.setProps({ targetLine: line })
+
+    await hover(wrapper, ...stepPoint(0.25))
+    expect(wrapper.get(TOOLTIP).text()).toBe(G_SHARP_3_LABEL)
+
+    await hover(wrapper, ...stepPoint(0.75))
+    expect(wrapper.get(TOOLTIP).text()).toBe('C4 -3¢')
   })
 })

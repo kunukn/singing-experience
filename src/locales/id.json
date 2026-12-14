@@ -1166,7 +1166,9 @@
       "ariaLabel": "Peta nada yang kamu nyanyikan, dan ke mana Autotune memindahkannya",
       "tracking": "Mencari nada-nadamu…",
       "failed": "Nada-nadamu tidak ditemukan. Coba rekaman lain.",
-      "hint": "Garis bergelombang adalah yang kamu nyanyikan. Nyalakan Autotune untuk melihat garis ungu hasilnya, lurus di setiap nada. Blok menunjukkan seberapa jauh kamu meleset: hijau pas, kuning sampai merah terlalu tinggi, biru terlalu rendah. Ketuk peta untuk melompat ke saat itu."
+      "hint": "Garis bergelombang adalah yang kamu nyanyikan. Nyalakan Autotune untuk melihat garis ungu hasilnya, lurus di setiap nada. Blok menunjukkan seberapa jauh kamu meleset: hijau pas, kuning sampai merah terlalu tinggi, biru terlalu rendah. Ketuk peta untuk melompat ke saat itu.",
+      "sungNote": "Kamu menyanyikan {note}",
+      "autotuneNote": "Autotune: {note}"
     }
   },
   "records": {

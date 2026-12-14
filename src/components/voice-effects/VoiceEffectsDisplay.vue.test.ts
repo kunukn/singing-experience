@@ -317,6 +317,15 @@ describe('VoiceEffectsDisplay - notes map', () => {
     expect(map.props('targetLine')).toBe(AUTOTUNE_MAP.targetMidi)
   })
 
+  test('should label a note with what was sung and what autotune makes of it', async () => {
+    const map = await mountWithNotesMap(true)
+    const describeNote = map.props('noteLabel')!
+
+    expect(describeNote(AUTOTUNE_MAP.autotuneNotes[0])).toBe(
+      'You sang C4 -20¢\nAutotune: C4',
+    )
+  })
+
   test('should place the playhead in the whole take, from the start of the part kept', async () => {
     const map = await mountWithNotesMap(true)
 

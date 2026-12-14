@@ -5,7 +5,10 @@ import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
 import MelodyMap from '@/components/song-analyser/MelodyMap.vue'
-import type { MapNote } from '@/components/song-analyser/melodyMapGeometry'
+import {
+  noteWithCentsLabel,
+  type MapNote,
+} from '@/components/song-analyser/melodyMapGeometry'
 import {
   megabytesPerMinute,
   useRecordingBitDepth,
@@ -23,8 +26,9 @@ import {
   type RecorderStatus,
   type Take,
 } from '@/components/song-analyser/useVoiceRecorder'
-import type { NoteInfo } from '@/utils/noteUtils'
+import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
+import { findSungNote } from './autotuneNotes'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
 import {
@@ -340,6 +344,19 @@ const notesMapNotes = computed(() =>
 const notesMapTargetLine = computed(() =>
   isAutotuneOn.value && props.notesMap ? props.notesMap.targetMidi : null,
 )
+/* Both sides of autotune: what was sung under the note, and the note heard */
+function describeAutotuneNote(note: MapNote): string {
+  const sung = findSungNote(note)
+
+  return [
+    t('voiceEffects.notesMap.sungNote', {
+      note: noteWithCentsLabel(sung.midi, sung.cents),
+    }),
+    t('voiceEffects.notesMap.autotuneNote', {
+      note: midiToNoteLabel(note.midi).label,
+    }),
+  ].join('\n')
+}
 const notesMapProgressPercent = computed(() =>
   Math.round(props.notesMapProgress * 100),
 )
@@ -693,6 +710,7 @@ function formatClock(ms: number): string {
               :track="notesMap.track"
               :pitchLine="notesMap.sungMidi"
               :targetLine="notesMapTargetLine"
+              :noteLabel="describeAutotuneNote"
               :notes="notesMapNotes"
               :playheadMs="notesMapPlayheadMs"
               :ariaLabel="t('voiceEffects.notesMap.ariaLabel')"
