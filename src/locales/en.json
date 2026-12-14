@@ -1160,7 +1160,14 @@
     "trimEnd": "End of the part to keep",
     "autotune": "Autotune",
     "rendering": "Adding the effect…",
-    "renderFailed": "Failed to add the effect. Try another one or a different recording."
+    "renderFailed": "Failed to add the effect. Try another one or a different recording.",
+    "notesMap": {
+      "title": "See your notes",
+      "ariaLabel": "Map of the notes you sang, and where Autotune moves them",
+      "tracking": "Finding your notes…",
+      "failed": "Failed to find your notes. Try a different recording.",
+      "hint": "The line is what you sang. Turn on Autotune to see the notes it moves you to: green blocks were in tune, yellow to red were sharp, blue were flat. Tap the map to jump to that moment."
+    }
   },
   "records": {
     "title": "Best scores",

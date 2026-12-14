@@ -7,17 +7,19 @@ import {
 } from '@/components/song-analyser/uploadedTake'
 import { useVoiceRecorder } from '@/components/song-analyser/useVoiceRecorder'
 
+import { useAutotuneMap } from './useAutotuneMap'
 import { useEffectRender } from './useEffectRender'
 import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 
 const store = useVoiceEffectsStore()
-const { take, effect, amount, isAutotuneOn, trim, settings } =
+const { take, effect, amount, isAutotuneOn, trim, isNotesMapOpen, settings } =
   storeToRefs(store)
 const recorder = useVoiceRecorder({ onTake: store.setTake })
 const { rendered, isRendering, hasFailed, durationMs } = useEffectRender(
   take,
   settings,
 )
+const notesMap = useAutotuneMap(take, isNotesMapOpen)
 
 const { isPreviewEnabled } = useSettings()
 
@@ -100,6 +102,7 @@ async function handleUpload(file: File) {
     v-model:amount="amount"
     v-model:isAutotuneOn="isAutotuneOn"
     v-model:trim="trim"
+    v-model:isNotesMapOpen="isNotesMapOpen"
     :status="recorder.status.value"
     :elapsedMs="recorder.elapsedMs.value"
     :take="take"
@@ -111,6 +114,9 @@ async function handleUpload(file: File) {
     :hasRenderFailed="hasFailed"
     :durationMs="durationMs"
     :previewNote="previewNote"
+    :notesMap="notesMap.map.value"
+    :notesMapStatus="notesMap.status.value"
+    :notesMapProgress="notesMap.progress.value"
     @record="handleRecord"
     @stop="recorder.stop()"
     @upload="handleUpload"

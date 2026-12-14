@@ -1160,7 +1160,14 @@
     "trimEnd": "Fin de la partie à garder",
     "autotune": "Autotune",
     "rendering": "Ajout de l’effet…",
-    "renderFailed": "Impossible d’ajouter l’effet. Essaie un autre effet ou un autre enregistrement."
+    "renderFailed": "Impossible d’ajouter l’effet. Essaie un autre effet ou un autre enregistrement.",
+    "notesMap": {
+      "title": "Voir tes notes",
+      "ariaLabel": "Carte des notes que tu as chantées, et où l’Autotune les déplace",
+      "tracking": "On cherche tes notes…",
+      "failed": "Impossible de trouver tes notes. Essaie un autre enregistrement.",
+      "hint": "La ligne, c’est ce que tu as chanté. Active l’Autotune pour voir sur quelles notes il te place : les blocs verts étaient justes, du jaune au rouge trop hauts, les bleus trop bas. Touche la carte pour aller à ce moment."
+    }
   },
   "records": {
     "title": "Meilleurs scores",

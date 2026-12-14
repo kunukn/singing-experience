@@ -1160,7 +1160,14 @@
     "trimEnd": "Ende vom Teil, den du behältst",
     "autotune": "Autotune",
     "rendering": "Effekt wird hinzugefügt…",
-    "renderFailed": "Der Effekt konnte nicht hinzugefügt werden. Probier einen anderen oder eine andere Aufnahme."
+    "renderFailed": "Der Effekt konnte nicht hinzugefügt werden. Probier einen anderen oder eine andere Aufnahme.",
+    "notesMap": {
+      "title": "Deine Töne ansehen",
+      "ariaLabel": "Karte der Töne, die du gesungen hast, und wohin Autotune sie schiebt",
+      "tracking": "Wir suchen deine Töne …",
+      "failed": "Deine Töne wurden nicht gefunden. Probier eine andere Aufnahme.",
+      "hint": "Die Linie ist das, was du gesungen hast. Schalte Autotune ein, um zu sehen, auf welche Töne es dich schiebt: Grüne Blöcke waren sauber, gelbe bis rote zu hoch, blaue zu tief. Tippe auf die Karte, um zu dieser Stelle zu springen."
+    }
   },
   "records": {
     "title": "Bestleistungen",

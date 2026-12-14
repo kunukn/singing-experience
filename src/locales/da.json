@@ -1160,7 +1160,14 @@
     "trimEnd": "Slut på delen du beholder",
     "autotune": "Autotune",
     "rendering": "Tilføjer effekten…",
-    "renderFailed": "Effekten kunne ikke tilføjes. Prøv en anden effekt eller en anden optagelse."
+    "renderFailed": "Effekten kunne ikke tilføjes. Prøv en anden effekt eller en anden optagelse.",
+    "notesMap": {
+      "title": "Se dine toner",
+      "ariaLabel": "Kort over de toner, du sang, og hvor Autotune flytter dem hen",
+      "tracking": "Finder dine toner …",
+      "failed": "Dine toner kunne ikke findes. Prøv en anden optagelse.",
+      "hint": "Linjen er det, du sang. Slå Autotune til for at se, hvilke toner den flytter dig til: grønne blokke var rene, gule til røde var for høje, blå var for lave. Tryk på kortet for at hoppe til det sted."
+    }
   },
   "records": {
     "title": "Bedste resultater",

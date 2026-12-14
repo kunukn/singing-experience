@@ -7,6 +7,7 @@ import {
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 import { encodeWav } from '@/components/song-analyser/wavEncoder'
 
+import { useAutotuneMap } from './useAutotuneMap'
 import { useEffectRender } from './useEffectRender'
 import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 import {
@@ -33,6 +34,8 @@ const { rendered, isRendering, hasFailed, durationMs } = useEffectRender(
   take,
   settings,
 )
+const isNotesMapOpen = ref(false)
+const notesMap = useAutotuneMap(take, isNotesMapOpen)
 /* A new take starts whole */
 watch(take, () => {
   trim.value = null
@@ -91,6 +94,7 @@ watch(presetName, loadPreset, { immediate: true })
       v-model:amount="amount"
       v-model:isAutotuneOn="isAutotuneOn"
       v-model:trim="trim"
+      v-model:isNotesMapOpen="isNotesMapOpen"
       status="idle"
       :elapsedMs="0"
       :take="take"
@@ -100,6 +104,9 @@ watch(presetName, loadPreset, { immediate: true })
       :isRendering="isRendering"
       :hasRenderFailed="hasFailed"
       :durationMs="durationMs"
+      :notesMap="notesMap.map.value"
+      :notesMapStatus="notesMap.status.value"
+      :notesMapProgress="notesMap.progress.value"
     />
   </div>
 </template>

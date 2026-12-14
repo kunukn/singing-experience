@@ -1160,7 +1160,14 @@
     "trimEnd": "Final de la parte que guardas",
     "autotune": "Autoafinación",
     "rendering": "Poniendo el efecto…",
-    "renderFailed": "No se pudo poner el efecto. Prueba otro o una grabación distinta."
+    "renderFailed": "No se pudo poner el efecto. Prueba otro o una grabación distinta.",
+    "notesMap": {
+      "title": "Ver tus notas",
+      "ariaLabel": "Mapa de las notas que cantaste y adónde las lleva la autoafinación",
+      "tracking": "Buscando tus notas…",
+      "failed": "No se encontraron tus notas. Prueba una grabación distinta.",
+      "hint": "La línea es lo que cantaste. Activa la autoafinación para ver a qué notas te lleva: los bloques verdes estaban afinados, de amarillo a rojo iban altos y los azules iban bajos. Toca el mapa para saltar a ese momento."
+    }
   },
   "records": {
     "title": "Mejores puntuaciones",

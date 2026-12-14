@@ -4,6 +4,8 @@ import { useFileDialog, watchDebounced } from '@vueuse/core'
 import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
+import MelodyMap from '@/components/song-analyser/MelodyMap.vue'
+import type { MapNote } from '@/components/song-analyser/melodyMapGeometry'
 import {
   megabytesPerMinute,
   useRecordingBitDepth,
@@ -23,6 +25,7 @@ import {
 } from '@/components/song-analyser/useVoiceRecorder'
 import type { NoteInfo } from '@/utils/noteUtils'
 
+import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
 import {
   AMOUNT_MAX,
@@ -57,9 +60,17 @@ type Props = {
   durationMs: number | null
   /* The note heard by "See my voice" before recording. */
   previewNote?: NoteInfo | null
+  /* The notes sung and where autotune moves them, once found */
+  notesMap?: AutotuneMap | null
+  notesMapStatus?: AutotuneMapStatus
+  notesMapProgress?: number
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  notesMap: null,
+  notesMapStatus: 'idle',
+  notesMapProgress: 0,
+})
 
 const emit = defineEmits<{
   record: []
@@ -72,6 +83,9 @@ const effect = defineModel<VoiceEffect>('effect', { required: true })
 const amount = defineModel<number>('amount', { required: true })
 const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
 const trim = defineModel<TrimWindow | null>('trim', { required: true })
+const isNotesMapOpen = defineModel<boolean>('isNotesMapOpen', {
+  default: false,
+})
 
 const { t, locale } = useI18n()
 
@@ -313,6 +327,46 @@ const { noteRecordPress } = useRecordStopFocus(
 function handleRecord() {
   noteRecordPress()
   emit('record')
+}
+
+const NO_NOTES: MapNote[] = []
+/* The blocks are autotune's notes, so they come and go with it; the line is
+ * always what was sung. */
+const notesMapNotes = computed(() =>
+  isAutotuneOn.value && props.notesMap
+    ? props.notesMap.autotuneNotes
+    : NO_NOTES,
+)
+const notesMapProgressPercent = computed(() =>
+  Math.round(props.notesMapProgress * 100),
+)
+
+const takePlayer = useTemplateRef<InstanceType<typeof TakePlayer>>('takePlayer')
+/* Where the player is in the take it plays, which starts at the trim */
+const playerMs = ref(0)
+watch(
+  () => props.rendered,
+  () => {
+    playerMs.value = 0
+  },
+)
+
+/* The kept part, in ms of the whole take */
+const keptPart = computed(() => ({
+  startMs: trim.value?.startMs ?? 0,
+  endMs: trim.value?.endMs ?? props.notesMap?.durationMs ?? 0,
+}))
+
+/* The map shows the whole take. An echo rings on past the kept part, so the
+ * playhead waits at its end. */
+const notesMapPlayheadMs = computed(() =>
+  Math.min(keptPart.value.endMs, keptPart.value.startMs + playerMs.value),
+)
+
+function handleNotesMapSeek(timeMs: number) {
+  const { startMs, endMs } = keptPart.value
+
+  takePlayer.value?.seekTo(Math.min(endMs, Math.max(startMs, timeMs)) - startMs)
 }
 
 function formatClock(ms: number): string {
@@ -595,11 +649,58 @@ function formatClock(ms: number): string {
 
       <TakePlayer
         v-if="rendered"
+        ref="takePlayer"
         :blob="rendered.blob"
         :mimeType="rendered.mimeType"
         :recordedAt="take.recordedAt"
         :fileNameSuffix="rendered.fileNameSuffix"
+        @playheadChange="playerMs = $event"
       />
+
+      <!-- Closed until asked for: finding the notes takes a moment on a long
+           take -->
+      <CollapsibleSection
+        v-model:open="isNotesMapOpen"
+        :title="t('voiceEffects.notesMap.title')"
+        toggleTestId="effects-notes-map-toggle"
+        data-testid="effects-notes-map"
+        :data-status="notesMapStatus"
+      >
+        <div class="flex flex-col gap-2">
+          <template v-if="notesMapStatus === 'tracking'">
+            <p class="text-sm text-(--p-text-muted-color)">
+              {{ t('voiceEffects.notesMap.tracking') }}
+            </p>
+            <PrimeProgressBar
+              :value="notesMapProgressPercent"
+              :showValue="false"
+              class="h-2"
+            />
+          </template>
+          <p
+            v-else-if="notesMapStatus === 'failed'"
+            class="text-sm text-(--p-red-400)"
+            data-testid="effects-notes-map-error"
+          >
+            {{ t('voiceEffects.notesMap.failed') }}
+          </p>
+          <template v-else-if="notesMap">
+            <MelodyMap
+              :durationMs="notesMap.durationMs"
+              :track="notesMap.track"
+              :pitchLine="notesMap.sungMidi"
+              :notes="notesMapNotes"
+              :playheadMs="notesMapPlayheadMs"
+              :ariaLabel="t('voiceEffects.notesMap.ariaLabel')"
+              :keepWindow="trim"
+              @seek="handleNotesMapSeek"
+            />
+            <p class="text-xs text-(--p-text-muted-color)">
+              {{ t('voiceEffects.notesMap.hint') }}
+            </p>
+          </template>
+        </div>
+      </CollapsibleSection>
     </template>
   </div>
 </template>

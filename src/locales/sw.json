@@ -1160,7 +1160,14 @@
     "trimEnd": "Mwisho wa sehemu ya kubaki",
     "autotune": "Autotune",
     "rendering": "Inaongeza doido…",
-    "renderFailed": "Imeshindwa kuongeza doido. Jaribu jingine au rekodi nyingine."
+    "renderFailed": "Imeshindwa kuongeza doido. Jaribu jingine au rekodi nyingine.",
+    "notesMap": {
+      "title": "Ona noti zako",
+      "ariaLabel": "Ramani ya noti ulizoimba, na Autotune inazipeleka wapi",
+      "tracking": "Tunatafuta noti zako…",
+      "failed": "Imeshindwa kupata noti zako. Jaribu rekodi nyingine.",
+      "hint": "Mstari ni ulichoimba. Washa Autotune uone noti inazokupeleka: vitalu vya kijani vilikuwa sawa, njano hadi nyekundu vilikuwa juu, buluu vilikuwa chini. Gusa ramani kuruka hadi wakati huo."
+    }
   },
   "records": {
     "title": "Alama bora",

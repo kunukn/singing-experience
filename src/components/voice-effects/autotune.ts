@@ -27,11 +27,16 @@ const KEEP_TARGET_SEMITONES = 0.6
  * pitch ratio, 1 where nothing is sung. */
 type Retune = { periodSeconds: Float32Array; ratio: Float32Array }
 
-/* Every sung frame snapped to the nearest semitone, the hard "robot" autotune */
-export function planRetune(track: PitchTrack): Retune {
+/* Per pitch-track frame, as MIDI: the pitch sung and the semitone it is
+ * snapped to. Both NaN where nothing is sung. */
+export type RetuneTargets = { sungMidi: Float32Array; targetMidi: Float32Array }
+
+/* Where each sung frame goes: the nearest semitone, the hard "robot" autotune.
+ * The notes map draws these too, so what it shows is what is heard. */
+export function findRetuneTargets(track: PitchTrack): RetuneTargets {
   const soundGateDb = findSoundGateDb(track.rmsDb)
-  const periodSeconds = new Float32Array(track.frameCount)
-  const ratio = new Float32Array(track.frameCount)
+  const sungMidi = new Float32Array(track.frameCount).fill(Number.NaN)
+  const targetMidi = new Float32Array(track.frameCount).fill(Number.NaN)
   let target: number | null = null
 
   for (let frame = 0; frame < track.frameCount; frame++) {
@@ -44,8 +49,6 @@ export function planRetune(track: PitchTrack): Retune {
 
     if (!isSung) {
       target = null
-      periodSeconds[frame] = UNVOICED_PERIOD_SECONDS
-      ratio[frame] = 1
       continue
     }
 
@@ -53,8 +56,28 @@ export function planRetune(track: PitchTrack): Retune {
     if (target === null || Math.abs(midi - target) > KEEP_TARGET_SEMITONES) {
       target = Math.round(midi)
     }
-    periodSeconds[frame] = 1 / hz
-    ratio[frame] = 2 ** ((target - midi) / 12)
+    sungMidi[frame] = midi
+    targetMidi[frame] = target
+  }
+
+  return { sungMidi, targetMidi }
+}
+
+/* Every sung frame snapped to the nearest semitone, the hard "robot" autotune */
+export function planRetune(track: PitchTrack): Retune {
+  const { sungMidi, targetMidi } = findRetuneTargets(track)
+  const periodSeconds = new Float32Array(track.frameCount)
+  const ratio = new Float32Array(track.frameCount)
+
+  for (let frame = 0; frame < track.frameCount; frame++) {
+    if (Number.isNaN(sungMidi[frame])) {
+      periodSeconds[frame] = UNVOICED_PERIOD_SECONDS
+      ratio[frame] = 1
+      continue
+    }
+
+    periodSeconds[frame] = 1 / track.hz[frame]
+    ratio[frame] = 2 ** ((targetMidi[frame] - sungMidi[frame]) / 12)
   }
 
   return { periodSeconds, ratio }

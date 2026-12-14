@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest'
 
-import { autotune } from './autotune'
+import {
+  createFrameTracker,
+  createPitchTrack,
+} from '@/components/song-analyser/pitchTrack'
+
+import { autotune, findRetuneTargets } from './autotune'
 
 /* Two rates, like the app: the pitch is found at one and the take retuned at
  * another, so a mix-up between the two would show. */
@@ -101,5 +106,34 @@ describe('autotune', () => {
     expect(
       Math.max(...tuned.subarray(0, silence.length - 400).map(Math.abs)),
     ).toBe(0)
+  })
+})
+
+describe('findRetuneTargets', () => {
+  /* 452 Hz is A4 (MIDI 69) about 47 cents sharp */
+  test('pairs each sung frame with the semitone it is snapped to', () => {
+    const tone = createTone(452, 1, TRACK_RATE)
+    const track = createPitchTrack(tone)
+    createFrameTracker(tone, track)(0, track.frameCount)
+
+    const { sungMidi, targetMidi } = findRetuneTargets(track)
+    const middle = Math.floor(track.frameCount / 2)
+
+    expect(targetMidi[middle]).toBe(69)
+    expect(sungMidi[middle]).toBeCloseTo(69.47, 1)
+  })
+
+  test('marks silence as not sung', () => {
+    const silence = {
+      samples: new Float32Array(TRACK_RATE),
+      sampleRate: TRACK_RATE,
+    }
+    const track = createPitchTrack(silence)
+    createFrameTracker(silence, track)(0, track.frameCount)
+
+    const { sungMidi, targetMidi } = findRetuneTargets(track)
+
+    expect(sungMidi.every(Number.isNaN)).toBe(true)
+    expect(targetMidi.every(Number.isNaN)).toBe(true)
   })
 })

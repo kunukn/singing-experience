@@ -1160,7 +1160,14 @@
     "trimEnd": "Akhir bagian yang disimpan",
     "autotune": "Autotune",
     "rendering": "Menambahkan efek…",
-    "renderFailed": "Efek gagal ditambahkan. Coba efek lain atau rekaman lain."
+    "renderFailed": "Efek gagal ditambahkan. Coba efek lain atau rekaman lain.",
+    "notesMap": {
+      "title": "Lihat nada-nadamu",
+      "ariaLabel": "Peta nada yang kamu nyanyikan, dan ke mana Autotune memindahkannya",
+      "tracking": "Mencari nada-nadamu…",
+      "failed": "Nada-nadamu tidak ditemukan. Coba rekaman lain.",
+      "hint": "Garisnya adalah yang kamu nyanyikan. Nyalakan Autotune untuk melihat nada yang dituju: blok hijau sudah pas, kuning sampai merah terlalu tinggi, biru terlalu rendah. Ketuk peta untuk melompat ke saat itu."
+    }
   },
   "records": {
     "title": "Skor terbaik",

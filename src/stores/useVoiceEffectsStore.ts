@@ -36,7 +36,7 @@ function isAmount(value: number) {
  * singer's Save recordings setting is on, as in useVoiceTakeStore. Saving is
  * never awaited: memory stays the source of truth.
  *
- * The effect, its amount and autotune are the singer's
+ * The effect, its amount, autotune and "See your notes" are the singer's
  * choices, kept across takes, so they are stored as settings instead: a
  * reload keeps them whatever Save recordings says, and "Reset to defaults"
  * clears them.
@@ -53,6 +53,8 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   const isAutotuneOn = useLocalStorage('syng.voiceEffectsAutotune', false)
   /* Belongs to one take: a new take starts whole. */
   const trim = shallowRef<TrimWindow | null>(null)
+  /* "See your notes" stays as the singer left it, across takes */
+  const isNotesMapOpen = useLocalStorage('syng.voiceEffectsNotesMap', false)
   const { isSaveRecordingsEnabled } = useSettings()
 
   /* Heal a value persisted by an older or hand-edited build. */
@@ -127,6 +129,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     amount,
     isAutotuneOn,
     trim,
+    isNotesMapOpen,
     settings,
     setTake,
     clear,

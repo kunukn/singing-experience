@@ -3,6 +3,9 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
 
+import MelodyMap from '@/components/song-analyser/MelodyMap.vue'
+import { createPitchTrack } from '@/components/song-analyser/pitchTrack'
+import TakePlayer from '@/components/song-analyser/TakePlayer.vue'
 import type {
   RecorderStatus,
   Take,
@@ -10,6 +13,7 @@ import type {
 import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
 import en from '@/locales/en.json'
 
+import type { AutotuneMap } from './useAutotuneMap'
 import { DEFAULT_AMOUNT, MIN_TRIM_MS, TRIM_STEP_MS } from './voiceEffects'
 import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 
@@ -258,5 +262,64 @@ describe('VoiceEffectsDisplay - amount', () => {
     await amountHandle().trigger('keydown', { code: 'ArrowRight' })
 
     expect(amountLevel()).toBe('6 of 10')
+  })
+})
+
+const NOTES_MAP_TOGGLE = '[data-testid="effects-notes-map-toggle"]'
+
+/* One note, sung 20 cents flat and moved up to C4. happy-dom draws nothing, so
+ * the empty track and line are never read. */
+const AUTOTUNE_MAP: AutotuneMap = {
+  durationMs: TEN_SECONDS_MS,
+  track: createPitchTrack({ samples: new Float32Array(), sampleRate: 1 }),
+  sungMidi: new Float32Array(),
+  autotuneNotes: [{ midi: 60, startMs: 3000, endMs: 4000, centsFromGrid: -20 }],
+}
+
+async function mountWithNotesMap(isAutotuneOn: boolean) {
+  await mountWithTake({ startMs: 2000, endMs: 6000 })
+  await wrapper.setProps({
+    isAutotuneOn,
+    isNotesMapOpen: true,
+    notesMap: AUTOTUNE_MAP,
+    notesMapStatus: 'ready',
+    rendered: {
+      blob: new Blob([], { type: 'audio/wav' }),
+      mimeType: 'audio/wav',
+    },
+  })
+
+  return wrapper.getComponent(MelodyMap)
+}
+
+describe('VoiceEffectsDisplay - notes map', () => {
+  test('should start closed and ask to open when the singer opens it', async () => {
+    await mountWithTake(null)
+    const toggle = wrapper.get(NOTES_MAP_TOGGLE)
+
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+
+    await toggle.trigger('click')
+
+    expect(wrapper.emitted('update:isNotesMapOpen')).toEqual([[true]])
+  })
+
+  test('should show where autotune moves the notes only with autotune on', async () => {
+    const map = await mountWithNotesMap(false)
+
+    expect(map.props('notes')).toEqual([])
+
+    await wrapper.setProps({ isAutotuneOn: true })
+
+    expect(map.props('notes')).toEqual(AUTOTUNE_MAP.autotuneNotes)
+  })
+
+  test('should place the playhead in the whole take, from the start of the part kept', async () => {
+    const map = await mountWithNotesMap(true)
+
+    wrapper.getComponent(TakePlayer).vm.$emit('playheadChange', 1000)
+    await wrapper.vm.$nextTick()
+
+    expect(map.props('playheadMs')).toBe(3000)
   })
 })

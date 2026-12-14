@@ -194,11 +194,12 @@ describe('useVoiceEffectsStore - Save recordings off', () => {
 })
 
 describe('useVoiceEffectsStore - effect settings', () => {
-  test('should keep the effect, amount and autotune for the next page load', async () => {
+  test('should keep the effect, amount, autotune and notes map for the next page load', async () => {
     const store = useVoiceEffectsStore()
     store.effect = 'robot'
     store.amount = 70
     store.isAutotuneOn = true
+    store.isNotesMapOpen = true
     await nextTick()
     store.$dispose()
 
@@ -208,6 +209,7 @@ describe('useVoiceEffectsStore - effect settings', () => {
     expect(reloaded.effect).toBe('robot')
     expect(reloaded.amount).toBe(70)
     expect(reloaded.isAutotuneOn).toBe(true)
+    expect(reloaded.isNotesMapOpen).toBe(true)
   })
 
   test('should keep the effect settings whatever Save recordings says', async () => {

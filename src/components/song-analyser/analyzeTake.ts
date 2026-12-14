@@ -94,7 +94,8 @@ function yieldToPage(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-async function fillPitchTrack(
+/* Fills the track in batches, handing the page back between them. */
+export async function fillPitchTrack(
   source: TakeSource,
   track: PitchTrack,
   { onProgress, signal }: AnalyzeOptions,
