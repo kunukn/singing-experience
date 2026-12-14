@@ -1020,6 +1020,9 @@
     },
     "focusLock": {
       "description": "Mengunci nada latihan supaya tidak mengikuti suaramu."
+    },
+    "autotune": {
+      "description": "Memindahkan setiap nada yang kamu nyanyikan ke nada benar terdekat, untuk suara pop ala robot. Bisa dipakai dengan efek apa pun."
     }
   },
   "songAnalyser": {
@@ -1149,6 +1152,7 @@
       "underwater": "Di bawah air"
     },
     "amount": "Seberapa banyak",
+    "autotune": "Autotune",
     "rendering": "Menambahkan efek…",
     "renderFailed": "Efek gagal ditambahkan. Coba efek lain atau rekaman lain."
   },

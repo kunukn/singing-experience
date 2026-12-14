@@ -1020,6 +1020,9 @@
     },
     "focusLock": {
       "description": "Hält den Übungston fest, damit er nicht deiner Stimme folgt."
+    },
+    "autotune": {
+      "description": "Schiebt jeden Ton, den du singst, auf den nächsten richtigen Ton – für diesen Roboter-Pop-Sound. Klappt mit jedem Effekt."
     }
   },
   "songAnalyser": {
@@ -1149,6 +1152,7 @@
       "underwater": "Unter Wasser"
     },
     "amount": "Wie viel",
+    "autotune": "Autotune",
     "rendering": "Effekt wird hinzugefügt…",
     "renderFailed": "Der Effekt konnte nicht hinzugefügt werden. Probier einen anderen oder eine andere Aufnahme."
   },

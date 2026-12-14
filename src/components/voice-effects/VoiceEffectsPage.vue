@@ -9,7 +9,7 @@ import { useEffectRender } from './useEffectRender'
 import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 
 const store = useVoiceEffectsStore()
-const { take, effect, amount, settings } = storeToRefs(store)
+const { take, effect, amount, isAutotuneOn, settings } = storeToRefs(store)
 const recorder = useVoiceRecorder({ onTake: store.setTake })
 const { rendered, isRendering, hasFailed } = useEffectRender(take, settings)
 
@@ -46,6 +46,7 @@ async function handleUpload(file: File) {
   <VoiceEffectsDisplay
     v-model:effect="effect"
     v-model:amount="amount"
+    v-model:isAutotuneOn="isAutotuneOn"
     :status="recorder.status.value"
     :elapsedMs="recorder.elapsedMs.value"
     :take="take"

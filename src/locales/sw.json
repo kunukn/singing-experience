@@ -1020,6 +1020,9 @@
     },
     "focusLock": {
       "description": "Inashikilia noti ya mazoezi isibadilike, ili isifuate sauti yako."
+    },
+    "autotune": {
+      "description": "Inasogeza kila noti unayoimba hadi noti sahihi iliyo karibu, kwa sauti ile ya pop ya roboti. Inafanya kazi na doido lolote."
     }
   },
   "songAnalyser": {
@@ -1149,6 +1152,7 @@
       "underwater": "Chini ya maji"
     },
     "amount": "Kiasi gani",
+    "autotune": "Autotune",
     "rendering": "Inaongeza doido…",
     "renderFailed": "Imeshindwa kuongeza doido. Jaribu jingine au rekodi nyingine."
   },

@@ -6,6 +6,7 @@ import {
   type WavBitDepth,
 } from '@/components/song-analyser/wavEncoder'
 
+import { autotune } from './autotune'
 import { renderEffect } from './renderEffect'
 import {
   fileNameSuffix,
@@ -57,7 +58,9 @@ async function decodeForEffects(take: Take): Promise<DecodedTake> {
 /*
  * The take with the chosen effect on it, as a file to play and download.
  *
- * Every render starts from the raw take, so effects never pile up. Renders run
+ * Every render starts from the raw take, so effects never pile up. Autotune
+ * comes first and is kept on its own, so trying effects on an autotuned take
+ * doesn't find the pitch again each time. Renders run
  * offline, much faster than the take plays, and are kept by their settings, so
  * going back to an effect already heard is instant. A render that finishes
  * after the singer has picked something else is kept for later but not shown.
@@ -73,6 +76,7 @@ export function useEffectRender(
   /* Map keeps insertion order: the first key is the one used longest ago. */
   const cache = new Map<string, RenderedTake>()
   let decoded: Promise<DecodedTake> | null = null
+  let autotuned: Promise<TakeSource> | null = null
   let requestCount = 0
 
   function remember(key: string, result: RenderedTake) {
@@ -83,13 +87,26 @@ export function useEffectRender(
     }
   }
 
+  /* The pitch is found at the analysis rate, like the Song Analyser does,
+   * and the full-quality take is retuned. */
+  function autotuneOnce(currentTake: Take, source: TakeSource) {
+    autotuned ??= decodeTake(currentTake.blob)
+      .then((trackSource) => autotune(source, trackSource))
+      .then((samples) => ({ samples, sampleRate: source.sampleRate }))
+
+    return autotuned
+  }
+
   async function renderFor(
     currentTake: Take,
     current: EffectSettings,
   ): Promise<RenderedTake> {
     decoded ??= decodeForEffects(currentTake)
     const { source, bitDepth } = await decoded
-    const samples = await renderEffect(source, current.effect, current.amount)
+    const base = current.isAutotuneOn
+      ? await autotuneOnce(currentTake, source)
+      : source
+    const samples = await renderEffect(base, current.effect, current.amount)
 
     return {
       blob: encodeWav(samples, source.sampleRate, bitDepth),
@@ -150,6 +167,7 @@ export function useEffectRender(
   watch(take, () => {
     cache.clear()
     decoded = null
+    autotuned = null
   })
   watch([take, settings], update, { immediate: true })
 

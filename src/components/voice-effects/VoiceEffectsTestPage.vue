@@ -20,10 +20,11 @@ const presetName = ref<SyntheticPresetName>('steadyScale')
 const take = shallowRef<Take | null>(null)
 const effect = ref<VoiceEffect>('echo')
 const amount = ref(DEFAULT_AMOUNT)
+const isAutotuneOn = ref(false)
 const settings = computed<EffectSettings>(() => ({
   effect: effect.value,
   amount: amount.value,
-  isAutotuneOn: false,
+  isAutotuneOn: isAutotuneOn.value,
 }))
 const { rendered, isRendering, hasFailed } = useEffectRender(take, settings)
 
@@ -78,6 +79,7 @@ watch(presetName, loadPreset, { immediate: true })
     <VoiceEffectsDisplay
       v-model:effect="effect"
       v-model:amount="amount"
+      v-model:isAutotuneOn="isAutotuneOn"
       status="idle"
       :elapsedMs="0"
       :take="take"

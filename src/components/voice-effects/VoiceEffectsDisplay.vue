@@ -59,6 +59,7 @@ const emit = defineEmits<{
 
 const effect = defineModel<VoiceEffect>('effect', { required: true })
 const amount = defineModel<number>('amount', { required: true })
+const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
 
 const { t } = useI18n()
 
@@ -277,6 +278,16 @@ function formatClock(ms: number): string {
           </div>
         </div>
       </fieldset>
+
+      <!-- Stacks on any effect, Original included -->
+      <div class="flex">
+        <ToggleIconButton
+          v-model="isAutotuneOn"
+          control="autotune"
+          labelFrom="always"
+          data-testid="effects-autotune"
+        />
+      </div>
 
       <!-- Kept in place for Original, so the player doesn't jump -->
       <div

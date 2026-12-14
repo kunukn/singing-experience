@@ -1020,6 +1020,9 @@
     },
     "focusLock": {
       "description": "Holder øvetonen fast, så den ikke følger din stemme."
+    },
+    "autotune": {
+      "description": "Flytter hver tone, du synger, hen til den nærmeste rigtige tone, så du får den robotagtige poplyd. Virker med alle effekter."
     }
   },
   "songAnalyser": {
@@ -1149,6 +1152,7 @@
       "underwater": "Under vandet"
     },
     "amount": "Hvor meget",
+    "autotune": "Autotune",
     "rendering": "Tilføjer effekten…",
     "renderFailed": "Effekten kunne ikke tilføjes. Prøv en anden effekt eller en anden optagelse."
   },

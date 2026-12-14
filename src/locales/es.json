@@ -1020,6 +1020,9 @@
     },
     "focusLock": {
       "description": "Deja fija la nota que practicas, para que no siga tu voz."
+    },
+    "autotune": {
+      "description": "Lleva cada nota que cantas a la nota correcta más cercana, para ese sonido pop de robot. Funciona con cualquier efecto."
     }
   },
   "songAnalyser": {
@@ -1149,6 +1152,7 @@
       "underwater": "Bajo el agua"
     },
     "amount": "Cuánto",
+    "autotune": "Autoafinación",
     "rendering": "Poniendo el efecto…",
     "renderFailed": "No se pudo poner el efecto. Prueba otro o una grabación distinta."
   },

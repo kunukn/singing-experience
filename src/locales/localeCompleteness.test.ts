@@ -42,6 +42,7 @@ const LANGUAGE_NEUTRAL_PREFIXES = ['singTheKeys.songs.']
 /* Words a language spells exactly like English — cognates and music terms */
 const COGNATES_BY_LOCALE: Record<string, string[]> = {
   da: [
+    'voiceEffects.autotune',
     'voiceEffects.effects.original',
     'voiceEffects.effects.robot',
     'voiceEffects.effects.monster',
@@ -67,6 +68,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   de: [
+    'voiceEffects.autotune',
     'voiceEffects.effects.original',
     'voiceEffects.effects.echo',
     'voiceEffects.effects.monster',
@@ -112,6 +114,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   fr: [
+    'voiceEffects.autotune',
     'voiceEffects.effects.robot',
     'tools.sections.instruments',
     'toneDetector.tabs.instruments',
@@ -146,6 +149,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRangeFinder.widthOctaves',
   ],
   id: [
+    'voiceEffects.autotune',
     'voiceEffects.effects.robot',
     'voiceEffects.effects.monster',
     'doReMi.targetHz',
@@ -196,6 +200,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   sw: [
+    'voiceEffects.autotune',
     'songAnalyser.quality.studio',
     'generic.tempo',
     'home.programs.piano.name',

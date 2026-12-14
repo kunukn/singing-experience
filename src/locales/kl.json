@@ -872,6 +872,9 @@
     },
     "focusLock": {
       "description": "Keeps the note to practise fixed, so it doesn't follow your voice."
+    },
+    "autotune": {
+      "description": "Moves every note you sing to the nearest right note, for that robot pop sound. Works with any effect."
     }
   },
   "records": {
@@ -897,6 +900,7 @@
       "underwater": "Underwater"
     },
     "amount": "How much",
+    "autotune": "Autotune",
     "rendering": "Adding the effect…",
     "renderFailed": "Failed to add the effect. Try another one or a different recording."
   }

@@ -6,6 +6,7 @@ import { decodeTake } from '@/components/song-analyser/decodeTake'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 import { encodeWav } from '@/components/song-analyser/wavEncoder'
 
+import { autotune } from './autotune'
 import { renderEffect } from './renderEffect'
 import { MAX_CACHED_RENDERS, useEffectRender } from './useEffectRender'
 import {
@@ -19,11 +20,16 @@ vi.mock('@/components/song-analyser/decodeTake', () => ({
   decodeTake: vi.fn(),
 }))
 
+vi.mock('./autotune', () => ({
+  autotune: vi.fn(),
+}))
+
 vi.mock('./renderEffect', () => ({
   renderEffect: vi.fn(),
 }))
 
 const SAMPLE_RATE = 8000
+const AUTOTUNED = new Float32Array(SAMPLE_RATE).fill(0.1)
 
 function createTake(): Take {
   return {
@@ -38,12 +44,12 @@ function createTake(): Take {
 
 let scope: EffectScope
 
-function setUp(effect: VoiceEffect = 'echo') {
+function setUp(effect: VoiceEffect = 'echo', isAutotuneOn = false) {
   const take = shallowRef<Take | null>(createTake())
   const settings = ref<EffectSettings>({
     effect,
     amount: DEFAULT_AMOUNT,
-    isAutotuneOn: false,
+    isAutotuneOn,
   })
   scope = effectScope()
   const render = scope.run(() => useEffectRender(take, settings))!
@@ -64,6 +70,7 @@ beforeEach(() => {
       samples: new Float32Array(SAMPLE_RATE),
       sampleRate: SAMPLE_RATE,
     }))
+  vi.mocked(autotune).mockReset().mockResolvedValue(AUTOTUNED)
   vi.mocked(renderEffect)
     .mockReset()
     .mockImplementation(async (source) => source.samples)
@@ -134,6 +141,19 @@ describe('useEffectRender', () => {
 
     expect(rendered.value?.fileNameSuffix).toBe('hall')
     expect(isRendering.value).toBe(false)
+  })
+
+  test('should autotune once and put each effect on the autotuned take', async () => {
+    const { settings, rendered } = setUp('echo', true)
+    await flushPromises()
+
+    await pick(settings, 'robot')
+
+    expect(autotune).toHaveBeenCalledTimes(1)
+    expect(
+      vi.mocked(renderEffect).mock.calls.map(([base]) => base.samples),
+    ).toEqual([AUTOTUNED, AUTOTUNED])
+    expect(rendered.value?.fileNameSuffix).toBe('autotune-robot')
   })
 
   test('should render again for a new take', async () => {

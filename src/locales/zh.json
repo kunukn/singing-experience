@@ -1020,6 +1020,9 @@
     },
     "focusLock": {
       "description": "固定要练习的音，不让它跟着你的声音变。"
+    },
+    "autotune": {
+      "description": "把你唱的每个音挪到最近的准音上，变成那种机器人流行乐的声音。可以和任何特效一起用。"
     }
   },
   "songAnalyser": {
@@ -1149,6 +1152,7 @@
       "underwater": "水下"
     },
     "amount": "强度",
+    "autotune": "自动修音",
     "rendering": "正在加特效…",
     "renderFailed": "特效没加上。换一个特效或换一段录音试试。"
   },

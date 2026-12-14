@@ -1020,6 +1020,9 @@
     },
     "focusLock": {
       "description": "Garde la note à travailler fixe, pour qu'elle ne suive pas ta voix."
+    },
+    "autotune": {
+      "description": "Place chaque note que tu chantes sur la bonne note la plus proche, pour ce son pop de robot. Marche avec tous les effets."
     }
   },
   "songAnalyser": {
@@ -1149,6 +1152,7 @@
       "underwater": "Sous l’eau"
     },
     "amount": "Combien",
+    "autotune": "Autotune",
     "rendering": "Ajout de l’effet…",
     "renderFailed": "Impossible d’ajouter l’effet. Essaie un autre effet ou un autre enregistrement."
   },
