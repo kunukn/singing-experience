@@ -1159,6 +1159,11 @@
     "trimStart": "Начало отрывка",
     "trimEnd": "Конец отрывка",
     "autotune": "Автотюн",
+    "transpose": "Тональность",
+    "transposeLower": "Ниже",
+    "transposeHigher": "Выше",
+    "transposeNone": "Та же тональность",
+    "transposeSteps": "Полутонов: {count}",
     "rendering": "Добавляем эффект…",
     "renderFailed": "Не получилось добавить эффект. Попробуй другой эффект или другую запись.",
     "notesMap": {

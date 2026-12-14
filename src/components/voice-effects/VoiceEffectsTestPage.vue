@@ -23,11 +23,13 @@ const take = shallowRef<Take | null>(null)
 const effect = ref<VoiceEffect>('echo')
 const amount = ref(DEFAULT_AMOUNT)
 const isAutotuneOn = ref(false)
+const transpose = ref(0)
 const trim = shallowRef<TrimWindow | null>(null)
 const settings = computed<EffectSettings>(() => ({
   effect: effect.value,
   amount: amount.value,
   isAutotuneOn: isAutotuneOn.value,
+  transpose: transpose.value,
   trim: trim.value,
 }))
 const { rendered, isRendering, hasFailed, durationMs } = useEffectRender(
@@ -93,6 +95,7 @@ watch(presetName, loadPreset, { immediate: true })
       v-model:effect="effect"
       v-model:amount="amount"
       v-model:isAutotuneOn="isAutotuneOn"
+      v-model:transpose="transpose"
       v-model:trim="trim"
       v-model:isNotesMapOpen="isNotesMapOpen"
       status="idle"

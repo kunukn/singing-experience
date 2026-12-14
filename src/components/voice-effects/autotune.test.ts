@@ -5,7 +5,12 @@ import {
   createPitchTrack,
 } from '@/components/song-analyser/pitchTrack'
 
-import { autotune, findRetuneTargets } from './autotune'
+import {
+  findPitchTrack,
+  findRetuneTargets,
+  retune,
+  type RetuneOptions,
+} from './autotune'
 
 /* Two rates, like the app: the pitch is found at one and the take retuned at
  * another, so a mix-up between the two would show. */
@@ -48,10 +53,13 @@ function measureHz(samples: Float32Array, sampleRate: number) {
   return loudestHz
 }
 
-function retune(hz: number, seconds = 1) {
-  return autotune(
-    createTone(hz, seconds, SOURCE_RATE),
-    createTone(hz, seconds, TRACK_RATE),
+const AUTOTUNE: RetuneOptions = { isAutotuneOn: true, transpose: 0 }
+
+function retuneTone(hz: number, options: RetuneOptions = AUTOTUNE) {
+  return retune(
+    createTone(hz, 1, SOURCE_RATE),
+    findPitchTrack(createTone(hz, 1, TRACK_RATE)),
+    options,
   )
 }
 
@@ -63,7 +71,7 @@ describe('autotune', () => {
   ])(
     'snaps $sungHz Hz to the nearest note, $expectedHz Hz',
     ({ sungHz, expectedHz }) => {
-      const tuned = retune(sungHz)
+      const tuned = retuneTone(sungHz)
 
       expect(Math.abs(measureHz(tuned, SOURCE_RATE) - expectedHz)).toBeLessThan(
         2,
@@ -75,7 +83,7 @@ describe('autotune', () => {
    * PSOLA then repeats a grain now and then. To the ear it's the same note. */
   test('leaves a note sung in tune almost as it was', () => {
     const sung = createTone(440, 1, SOURCE_RATE).samples
-    const tuned = retune(440)
+    const tuned = retuneTone(440)
     let product = 0
     let sungEnergy = 0
     let tunedEnergy = 0
@@ -97,15 +105,46 @@ describe('autotune', () => {
     const track = new Float32Array(TRACK_RATE / 2 + trackNote.length)
     track.set(trackNote, TRACK_RATE / 2)
 
-    const tuned = autotune(
+    const tuned = retune(
       { samples: source, sampleRate: SOURCE_RATE },
-      { samples: track, sampleRate: TRACK_RATE },
+      findPitchTrack({ samples: track, sampleRate: TRACK_RATE }),
+      { isAutotuneOn: true, transpose: -3 },
     )
 
     expect(tuned).toHaveLength(source.length)
     expect(
       Math.max(...tuned.subarray(0, silence.length - 400).map(Math.abs)),
     ).toBe(0)
+  })
+})
+
+describe('retune - transpose', () => {
+  test.each([
+    { transpose: 3, expectedHz: 523.3 }, // A4 up a minor third to C5
+    { transpose: -5, expectedHz: 329.6 }, // A4 down a fourth to E4
+  ])(
+    'moves 440 Hz by $transpose semitones to $expectedHz Hz',
+    ({ transpose, expectedHz }) => {
+      const moved = retuneTone(440, { isAutotuneOn: false, transpose })
+
+      expect(Math.abs(measureHz(moved, SOURCE_RATE) - expectedHz)).toBeLessThan(
+        2,
+      )
+    },
+  )
+
+  /* Without autotune the note keeps how far off it was: 452 Hz is about 47
+   * cents sharp of A4, so two semitones up stays 47 cents sharp of B4 */
+  test('keeps the sung tuning when autotune is off', () => {
+    const moved = retuneTone(452, { isAutotuneOn: false, transpose: 2 })
+
+    expect(Math.abs(measureHz(moved, SOURCE_RATE) - 507.4)).toBeLessThan(2)
+  })
+
+  test('snaps to the nearest note and then moves it when autotune is on', () => {
+    const moved = retuneTone(452, { isAutotuneOn: true, transpose: 2 })
+
+    expect(Math.abs(measureHz(moved, SOURCE_RATE) - 493.9)).toBeLessThan(2)
   })
 })
 

@@ -31,8 +31,8 @@ export type AutotuneMap = {
  *
  * The pitch is found here the same way the autotune worker finds it, from the
  * same decode, so the blocks show exactly where the sound was moved. The
- * worker finds it again for the sound: sharing one track between the two
- * would need the worker to send a track back as well as samples.
+ * render finds it again in the pitch worker for the sound: the map's search
+ * runs here in steps so it can show progress and stop for a new take.
  */
 export function useAutotuneMap(
   take: Readonly<Ref<Take | null>>,

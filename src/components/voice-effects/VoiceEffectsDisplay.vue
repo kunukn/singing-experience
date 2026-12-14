@@ -36,6 +36,8 @@ import {
   AMOUNT_MIN,
   AMOUNT_STEP,
   MIN_TRIM_MS,
+  TRANSPOSE_MAX,
+  TRANSPOSE_MIN,
   TRIM_STEP_MS,
   VOICE_EFFECTS,
   type TrimWindow,
@@ -86,6 +88,7 @@ const emit = defineEmits<{
 const effect = defineModel<VoiceEffect>('effect', { required: true })
 const amount = defineModel<number>('amount', { required: true })
 const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
+const transpose = defineModel<number>('transpose', { required: true })
 const trim = defineModel<TrimWindow | null>('trim', { required: true })
 const isNotesMapOpen = defineModel<boolean>('isNotesMapOpen', {
   default: false,
@@ -111,18 +114,25 @@ const qualityOptions = computed(() =>
   })),
 )
 
-/* The slider moves this at once; the effect follows when it rests. */
-const draftAmount = ref(amount.value)
-watch(amount, (value) => {
-  draftAmount.value = value
-})
-watchDebounced(
-  draftAmount,
-  (value) => {
-    amount.value = value
-  },
-  { debounce: SLIDER_SETTLE_MS },
-)
+/* The slider moves the draft at once; the model follows when it rests. */
+function useSettledDraft(model: Ref<number>) {
+  const draft = ref(model.value)
+  watch(model, (value) => {
+    draft.value = value
+  })
+  watchDebounced(
+    draft,
+    (value) => {
+      model.value = value
+    },
+    { debounce: SLIDER_SETTLE_MS },
+  )
+
+  return draft
+}
+
+const draftAmount = useSettledDraft(amount)
+const draftTranspose = useSettledDraft(transpose)
 
 /* The amount as a level, 1 to 10, not a percentage: the lowest step is the
  * effect's lightest setting, which still sounds. */
@@ -141,6 +151,30 @@ const amountReadout = computed(() => formatLevel(draftAmount.value))
 const amountReadoutSizer = computed(() => formatLevel(AMOUNT_MAX))
 const amountSliderPt = computed(() => ({
   handle: { 'aria-valuetext': amountReadout.value },
+}))
+
+/* +3 semitones, -2 semitones; the key sung has its own words */
+const signedFormat = computed(
+  () => new Intl.NumberFormat(locale.value, { signDisplay: 'exceptZero' }),
+)
+
+function formatTranspose(semitones: number) {
+  if (semitones === 0) return t('voiceEffects.transposeNone')
+
+  return t(
+    'voiceEffects.transposeSteps',
+    { count: signedFormat.value.format(semitones) },
+    Math.abs(semitones),
+  )
+}
+
+const transposeReadout = computed(() => formatTranspose(draftTranspose.value))
+/* Every width the readout can take, stacked, so it never changes width */
+const transposeReadoutSizers = computed(() =>
+  [0, TRANSPOSE_MIN, TRANSPOSE_MAX].map(formatTranspose),
+)
+const transposeSliderPt = computed(() => ({
+  handle: { 'aria-valuetext': transposeReadout.value },
 }))
 
 /* The trim handles, [start, end] in ms. Like the amount, the take is cut only
@@ -566,11 +600,54 @@ function formatClock(ms: number): string {
         />
       </div>
 
-      <!-- One grid for both sliders, so they start and end together: label,
-           slider, then the trim's times (under the slider on a phone) -->
+      <!-- One grid for all sliders, so they start and end together: label,
+           slider, then the readout (under the slider on a phone) -->
       <div
         class="grid grid-cols-[auto_minmax(0,20rem)_auto] items-center justify-start gap-x-4 gap-y-6"
       >
+        <!-- Stacks on any effect, like Autotune -->
+        <div
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+          data-testid="effect-transpose"
+        >
+          <span id="voice-effect-transpose" class="text-sm">
+            {{ t('voiceEffects.transpose') }}
+          </span>
+          <PrimeSlider
+            v-model="draftTranspose"
+            :min="TRANSPOSE_MIN"
+            :max="TRANSPOSE_MAX"
+            :step="1"
+            ariaLabelledby="voice-effect-transpose"
+            :pt="transposeSliderPt"
+          />
+          <span
+            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+          >
+            <span
+              v-for="sizer in transposeReadoutSizers"
+              :key="sizer"
+              class="invisible col-start-1 row-start-1"
+              aria-hidden="true"
+            >
+              {{ sizer }}
+            </span>
+            <span
+              class="col-start-1 row-start-1"
+              data-testid="effect-transpose-steps"
+            >
+              {{ transposeReadout }}
+            </span>
+          </span>
+          <span
+            class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
+            aria-hidden="true"
+          >
+            <span>{{ t('voiceEffects.transposeLower') }}</span>
+            <span>{{ t('voiceEffects.transposeHigher') }}</span>
+          </span>
+        </div>
+
         <!-- Kept in place for Original, so the player doesn't jump -->
         <div
           class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"

@@ -63,8 +63,15 @@ export function findRetuneTargets(track: PitchTrack): RetuneTargets {
   return { sungMidi, targetMidi }
 }
 
-/* Every sung frame snapped to the nearest semitone, the hard "robot" autotune */
-export function planRetune(track: PitchTrack): Retune {
+/* What the retune does to every sung frame: snap it to the nearest
+ * semitone (the hard "robot" autotune), move it by `transpose` semitones, or
+ * both. Both together are one ratio, so the take is cut into grains once. */
+export type RetuneOptions = { isAutotuneOn: boolean; transpose: number }
+
+export function planRetune(
+  track: PitchTrack,
+  { isAutotuneOn, transpose }: RetuneOptions,
+): Retune {
   const { sungMidi, targetMidi } = findRetuneTargets(track)
   const periodSeconds = new Float32Array(track.frameCount)
   const ratio = new Float32Array(track.frameCount)
@@ -77,7 +84,9 @@ export function planRetune(track: PitchTrack): Retune {
     }
 
     periodSeconds[frame] = 1 / track.hz[frame]
-    ratio[frame] = 2 ** ((targetMidi[frame] - sungMidi[frame]) / 12)
+    const heardMidi =
+      (isAutotuneOn ? targetMidi[frame] : sungMidi[frame]) + transpose
+    ratio[frame] = 2 ** ((heardMidi - sungMidi[frame]) / 12)
   }
 
   return { periodSeconds, ratio }
@@ -176,18 +185,25 @@ export function applyRetune(
   return output
 }
 
-/*
- * Snaps every sung note to the nearest semitone. `trackSource` is the same
- * take at the analysis rate, where the pitch is found; `source` is the take at
- * full quality, which is what gets retuned. Runs in one go: it's meant for the
- * pitch worker, where nothing waits on it.
- */
-export function autotune(
-  source: TakeSource,
-  trackSource: TakeSource,
-): Float32Array {
+/* The pitch of the whole take, found once and kept: retuning with other
+ * options reuses it. Runs in one go: it's meant for the pitch worker, where
+ * nothing waits on it. */
+export function findPitchTrack(trackSource: TakeSource): PitchTrack {
   const track = createPitchTrack(trackSource)
   createFrameTracker(trackSource, track)(0, track.frameCount)
 
-  return applyRetune(source, track, planRetune(track))
+  return track
+}
+
+/*
+ * Autotunes and/or transposes the take. `track` is found on the same take at
+ * the analysis rate; `source` is the take at full quality, which is what gets
+ * retuned.
+ */
+export function retune(
+  source: TakeSource,
+  track: PitchTrack,
+  options: RetuneOptions,
+): Float32Array {
+  return applyRetune(source, track, planRetune(track, options))
 }

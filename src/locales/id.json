@@ -1159,6 +1159,11 @@
     "trimStart": "Awal bagian yang disimpan",
     "trimEnd": "Akhir bagian yang disimpan",
     "autotune": "Autotune",
+    "transpose": "Nada dasar",
+    "transposeLower": "Lebih rendah",
+    "transposeHigher": "Lebih tinggi",
+    "transposeNone": "Nada dasar sama",
+    "transposeSteps": "{count} semiton",
     "rendering": "Menambahkan efek…",
     "renderFailed": "Efek gagal ditambahkan. Coba efek lain atau rekaman lain.",
     "notesMap": {

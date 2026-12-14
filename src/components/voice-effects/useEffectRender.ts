@@ -1,16 +1,20 @@
 import { decodeTake } from '@/components/song-analyser/decodeTake'
-import type { TakeSource } from '@/components/song-analyser/pitchTrack'
+import type {
+  PitchTrack,
+  TakeSource,
+} from '@/components/song-analyser/pitchTrack'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 import {
   encodeWav,
   type WavBitDepth,
 } from '@/components/song-analyser/wavEncoder'
 
-import { autotuneOffPage } from './pitchWorkerClient'
+import { findPitchTrackOffPage, retuneOffPage } from './pitchWorkerClient'
 import { renderEffect } from './renderEffect'
 import { trimSamples } from './trim'
 import {
   fileNameSuffix,
+  isRetuned,
   isUnchanged,
   renderKey,
   type EffectSettings,
@@ -38,7 +42,10 @@ type DecodedTake = { source: TakeSource; bitDepth: WavBitDepth }
 /* Slow work done once per take, kept with the take it belongs to */
 type TakeWork = {
   decoded?: Promise<DecodedTake>
-  autotuned?: Promise<TakeSource>
+  track?: Promise<PitchTrack>
+  /* The last retune only: a whole take per transpose step adds up fast while
+   * the slider moves, and the finished renders are cached anyway. */
+  retuned?: { key: string; result: Promise<TakeSource> }
 }
 
 /* A Studio recording stays Studio with an effect on; everything else, uploads
@@ -66,8 +73,10 @@ async function decodeForEffects(take: Take): Promise<DecodedTake> {
  * The take with the chosen effect on it, as a file to play and download.
  *
  * Every render starts from the raw take, so effects never pile up. Autotune
- * comes first and is kept on its own, so trying effects on an autotuned take
- * doesn't find the pitch again each time. Renders run
+ * and transpose come first, as one retune kept on its own, so trying effects
+ * on a retuned take doesn't retune again each time. The pitch the retune
+ * follows is found once per take, so moving the transpose slider only
+ * retunes. Renders run
  * offline, much faster than the take plays, and are kept by their settings, so
  * going back to an effect already heard is instant. A render that finishes
  * after the singer has picked something else is kept for later but not shown.
@@ -128,14 +137,36 @@ export function useEffectRender(
   }
 
   /* The pitch is found at the analysis rate, like the Song Analyser does,
-   * and the full-quality take is retuned, in the pitch worker. */
-  function autotuneOnce(currentTake: Take, source: TakeSource) {
+   * and the full-quality take is retuned, both in the pitch worker. */
+  function trackFor(currentTake: Take) {
     const work = workFor(currentTake)
-    work.autotuned ??= decodeTake(currentTake.blob)
-      .then((trackSource) => autotuneOffPage(source, trackSource))
-      .then((samples) => ({ samples, sampleRate: source.sampleRate }))
+    work.track ??= decodeTake(currentTake.blob).then(findPitchTrackOffPage)
 
-    return work.autotuned
+    return work.track
+  }
+
+  function retunedFor(
+    currentTake: Take,
+    source: TakeSource,
+    current: EffectSettings,
+  ) {
+    const work = workFor(currentTake)
+    const options = {
+      isAutotuneOn: current.isAutotuneOn,
+      transpose: current.transpose,
+    }
+    const key = `${options.isAutotuneOn}|${options.transpose}`
+
+    if (work.retuned?.key !== key) {
+      work.retuned = {
+        key,
+        result: trackFor(currentTake)
+          .then((track) => retuneOffPage(source, track, options))
+          .then((samples) => ({ samples, sampleRate: source.sampleRate })),
+      }
+    }
+
+    return work.retuned.result
   }
 
   async function renderFor(
@@ -143,11 +174,11 @@ export function useEffectRender(
     current: EffectSettings,
   ): Promise<RenderedTake> {
     const { source, bitDepth } = await decodedFor(currentTake)
-    /* Autotune finds the pitch on the whole take, then the trim cuts it, so
-     * moving the handles never autotunes again. The effect comes last, so an
-     * echo rings on past the end of the part kept. */
-    const tuned = current.isAutotuneOn
-      ? await autotuneOnce(currentTake, source)
+    /* The retune follows the pitch of the whole take, then the trim cuts it,
+     * so moving the handles never retunes again. The effect comes last, so
+     * an echo rings on past the end of the part kept. */
+    const tuned = isRetuned(current)
+      ? await retunedFor(currentTake, source, current)
       : source
     const base = current.trim ? trimSamples(tuned, current.trim) : tuned
     const samples = await renderEffect(base, current.effect, current.amount)

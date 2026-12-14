@@ -1159,6 +1159,11 @@
     "trimStart": "Début de la partie à garder",
     "trimEnd": "Fin de la partie à garder",
     "autotune": "Autotune",
+    "transpose": "Tonalité",
+    "transposeLower": "Plus grave",
+    "transposeHigher": "Plus aigu",
+    "transposeNone": "Même tonalité",
+    "transposeSteps": "{count} demi-ton | {count} demi-tons",
     "rendering": "Ajout de l’effet…",
     "renderFailed": "Impossible d’ajouter l’effet. Essaie un autre effet ou un autre enregistrement.",
     "notesMap": {

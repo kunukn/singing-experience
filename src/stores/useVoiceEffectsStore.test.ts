@@ -194,11 +194,12 @@ describe('useVoiceEffectsStore - Save recordings off', () => {
 })
 
 describe('useVoiceEffectsStore - effect settings', () => {
-  test('should keep the effect, amount, autotune and notes map for the next page load', async () => {
+  test('should keep the effect, amount, autotune, transpose and notes map for the next page load', async () => {
     const store = useVoiceEffectsStore()
     store.effect = 'robot'
     store.amount = 70
     store.isAutotuneOn = true
+    store.transpose = -3
     store.isNotesMapOpen = true
     await nextTick()
     store.$dispose()
@@ -209,6 +210,7 @@ describe('useVoiceEffectsStore - effect settings', () => {
     expect(reloaded.effect).toBe('robot')
     expect(reloaded.amount).toBe(70)
     expect(reloaded.isAutotuneOn).toBe(true)
+    expect(reloaded.transpose).toBe(-3)
     expect(reloaded.isNotesMapOpen).toBe(true)
   })
 
@@ -230,6 +232,8 @@ describe('useVoiceEffectsStore - effect settings', () => {
     { key: 'syng.voiceEffectsAmount', stored: '0' },
     { key: 'syng.voiceEffectsAmount', stored: '55' },
     { key: 'syng.voiceEffectsAmount', stored: '500' },
+    { key: 'syng.voiceEffectsTranspose', stored: '12' },
+    { key: 'syng.voiceEffectsTranspose', stored: '1.5' },
   ])(
     'should fall back to the default for a stored $key of $stored',
     ({ key, stored }) => {
@@ -243,6 +247,7 @@ describe('useVoiceEffectsStore - effect settings', () => {
 
       expect(store.effect).toBe(defaults.effect)
       expect(store.amount).toBe(DEFAULT_AMOUNT)
+      expect(store.transpose).toBe(0)
     },
   )
 })

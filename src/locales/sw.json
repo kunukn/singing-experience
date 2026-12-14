@@ -1159,6 +1159,11 @@
     "trimStart": "Mwanzo wa sehemu ya kubaki",
     "trimEnd": "Mwisho wa sehemu ya kubaki",
     "autotune": "Autotune",
+    "transpose": "Ufunguo",
+    "transposeLower": "Chini",
+    "transposeHigher": "Juu",
+    "transposeNone": "Ufunguo uleule",
+    "transposeSteps": "Nusu-toni {count}",
     "rendering": "Inaongeza doido…",
     "renderFailed": "Imeshindwa kuongeza doido. Jaribu jingine au rekodi nyingine.",
     "notesMap": {

@@ -1159,6 +1159,11 @@
     "trimStart": "残す部分のはじめ",
     "trimEnd": "残す部分のおわり",
     "autotune": "オートチューン",
+    "transpose": "キー",
+    "transposeLower": "低く",
+    "transposeHigher": "高く",
+    "transposeNone": "元のキー",
+    "transposeSteps": "{count}半音",
     "rendering": "エフェクトをかけているよ…",
     "renderFailed": "エフェクトをかけられなかったよ。別のエフェクトか別の録音で試してね。",
     "notesMap": {

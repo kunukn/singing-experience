@@ -1159,6 +1159,11 @@
     "trimStart": "रखने वाले हिस्से की शुरुआत",
     "trimEnd": "रखने वाले हिस्से का अंत",
     "autotune": "ऑटोट्यून",
+    "transpose": "स्केल",
+    "transposeLower": "नीचे",
+    "transposeHigher": "ऊपर",
+    "transposeNone": "वही स्केल",
+    "transposeSteps": "{count} सेमीटोन",
     "rendering": "इफ़ेक्ट लग रहा है…",
     "renderFailed": "इफ़ेक्ट नहीं लग पाया। कोई दूसरा इफ़ेक्ट या दूसरी रिकॉर्डिंग आज़माओ।",
     "notesMap": {

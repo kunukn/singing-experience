@@ -90,6 +90,7 @@ const STORAGE_KEYS = [
   'syng.voiceEffectsAutotune',
   'syng.voiceEffectsEffect',
   'syng.voiceEffectsNotesMap',
+  'syng.voiceEffectsTranspose',
   'syng.voiceRangeFamousSingers',
   'syng.voiceRangeSlots',
   'syng.voiceRangeSlotsExpanded',

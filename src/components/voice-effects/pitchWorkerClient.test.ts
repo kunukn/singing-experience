@@ -30,7 +30,7 @@ class FakeWorker extends EventTarget {
         FakeWorker.willFail
           ? new Event('error')
           : new MessageEvent('message', {
-              data: { id, samples: FakeWorker.answer },
+              data: { id, result: FakeWorker.answer },
             }),
       )
     })

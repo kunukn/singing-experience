@@ -1159,6 +1159,11 @@
     "trimStart": "Start på delen du beholder",
     "trimEnd": "Slut på delen du beholder",
     "autotune": "Autotune",
+    "transpose": "Toneart",
+    "transposeLower": "Dybere",
+    "transposeHigher": "Højere",
+    "transposeNone": "Samme toneart",
+    "transposeSteps": "{count} halvtone | {count} halvtoner",
     "rendering": "Tilføjer effekten…",
     "renderFailed": "Effekten kunne ikke tilføjes. Prøv en anden effekt eller en anden optagelse.",
     "notesMap": {

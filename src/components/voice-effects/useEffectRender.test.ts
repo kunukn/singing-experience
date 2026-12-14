@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { effectScope, nextTick, ref, shallowRef, type EffectScope } from 'vue'
 
 import { decodeTake } from '@/components/song-analyser/decodeTake'
+import { createPitchTrack } from '@/components/song-analyser/pitchTrack'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 import { encodeWav } from '@/components/song-analyser/wavEncoder'
 
-import { autotuneOffPage } from './pitchWorkerClient'
+import { findPitchTrackOffPage, retuneOffPage } from './pitchWorkerClient'
 import { renderEffect } from './renderEffect'
 import { MAX_CACHED_RENDERS, useEffectRender } from './useEffectRender'
 import {
@@ -21,7 +22,8 @@ vi.mock('@/components/song-analyser/decodeTake', () => ({
 }))
 
 vi.mock('./pitchWorkerClient', () => ({
-  autotuneOffPage: vi.fn(),
+  findPitchTrackOffPage: vi.fn(),
+  retuneOffPage: vi.fn(),
 }))
 
 vi.mock('./renderEffect', () => ({
@@ -47,12 +49,17 @@ let scope: EffectScope
 /* Runs the wait for a paint before each render, and everything after it */
 const settle = () => vi.runAllTimersAsync()
 
-function setUp(effect: VoiceEffect = 'echo', isAutotuneOn = false) {
+function setUp(
+  effect: VoiceEffect = 'echo',
+  isAutotuneOn = false,
+  transpose = 0,
+) {
   const take = shallowRef<Take | null>(createTake())
   const settings = ref<EffectSettings>({
     effect,
     amount: DEFAULT_AMOUNT,
     isAutotuneOn,
+    transpose,
     trim: null,
   })
   scope = effectScope()
@@ -63,6 +70,15 @@ function setUp(effect: VoiceEffect = 'echo', isAutotuneOn = false) {
 
 async function pick(settings: { value: EffectSettings }, effect: VoiceEffect) {
   settings.value = { ...settings.value, effect }
+  await nextTick()
+  await settle()
+}
+
+async function transposeTo(
+  settings: { value: EffectSettings },
+  transpose: number,
+) {
+  settings.value = { ...settings.value, transpose }
   await nextTick()
   await settle()
 }
@@ -84,7 +100,10 @@ beforeEach(() => {
       samples: new Float32Array(SAMPLE_RATE),
       sampleRate: SAMPLE_RATE,
     }))
-  vi.mocked(autotuneOffPage).mockReset().mockResolvedValue(AUTOTUNED)
+  vi.mocked(findPitchTrackOffPage)
+    .mockReset()
+    .mockImplementation(async (trackSource) => createPitchTrack(trackSource))
+  vi.mocked(retuneOffPage).mockReset().mockResolvedValue(AUTOTUNED)
   vi.mocked(renderEffect)
     .mockReset()
     .mockImplementation(async (source) => source.samples)
@@ -164,7 +183,7 @@ describe('useEffectRender', () => {
 
     await pick(settings, 'robot')
 
-    expect(autotuneOffPage).toHaveBeenCalledTimes(1)
+    expect(retuneOffPage).toHaveBeenCalledTimes(1)
     expect(
       vi.mocked(renderEffect).mock.calls.map(([base]) => base.samples),
     ).toEqual([AUTOTUNED, AUTOTUNED])
@@ -187,7 +206,7 @@ describe('useEffectRender', () => {
         finishDecode.set(blob, () => resolve(source))
       })
     })
-    vi.mocked(autotuneOffPage).mockImplementation(
+    vi.mocked(retuneOffPage).mockImplementation(
       async (source) => source.samples,
     )
     const takeA = createTake()
@@ -272,9 +291,47 @@ describe('useEffectRender', () => {
     await trimTo(settings, { startMs: 250, endMs: 750 })
     await trimTo(settings, { startMs: 0, endMs: 500 })
 
-    expect(autotuneOffPage).toHaveBeenCalledTimes(1)
+    expect(retuneOffPage).toHaveBeenCalledTimes(1)
     const lastBase = vi.mocked(renderEffect).mock.lastCall![0]
     expect(lastBase.samples[100]).toBeCloseTo(AUTOTUNED[0])
+  })
+
+  test('should transpose Original too, instead of playing the raw take', async () => {
+    const { take, rendered } = setUp('original', false, 3)
+    await settle()
+
+    expect(retuneOffPage).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      { isAutotuneOn: false, transpose: 3 },
+    )
+    expect(rendered.value?.blob).not.toBe(take.value!.blob)
+    expect(rendered.value?.fileNameSuffix).toBe('up3')
+  })
+
+  test('should find the pitch once while the key moves', async () => {
+    const { settings, rendered } = setUp('robot', true, 2)
+    await settle()
+
+    await transposeTo(settings, -4)
+    await transposeTo(settings, 0)
+
+    expect(findPitchTrackOffPage).toHaveBeenCalledTimes(1)
+    expect(
+      vi.mocked(retuneOffPage).mock.calls.map(([, , options]) => options),
+    ).toEqual([
+      { isAutotuneOn: true, transpose: 2 },
+      { isAutotuneOn: true, transpose: -4 },
+      { isAutotuneOn: true, transpose: 0 },
+    ])
+    expect(rendered.value?.fileNameSuffix).toBe('autotune-robot')
+  })
+
+  test('should name the download after the key change and the effect', async () => {
+    const { rendered } = setUp('echo', true, -5)
+    await settle()
+
+    expect(rendered.value?.fileNameSuffix).toBe('autotune-down5-echo')
   })
 
   test('should report a take that cannot be decoded', async () => {

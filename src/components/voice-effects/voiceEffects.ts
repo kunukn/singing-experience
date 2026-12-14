@@ -24,6 +24,13 @@ export const AMOUNT_STEP = 10
  * not a canyon. Singers slide up for more. */
 export const DEFAULT_AMOUNT = AMOUNT_MIN + AMOUNT_STEP
 
+/* How far the whole take moves, in semitones, keeping the singer's own voice.
+ * A fifth either way already reaches every key. Further down, the retune's
+ * grains are laid so far apart they barely overlap and the voice turns buzzy;
+ * further up it starts to sound metallic. */
+export const TRANSPOSE_MIN = -7
+export const TRANSPOSE_MAX = 7
+
 /* The part of the take to keep, in ms from its start. */
 export type TrimWindow = { startMs: number; endMs: number }
 
@@ -36,6 +43,8 @@ export type EffectSettings = {
   effect: VoiceEffect
   amount: number
   isAutotuneOn: boolean
+  /* Semitones up (positive) or down (negative); 0 keeps the key sung */
+  transpose: number
   /* null keeps the whole take */
   trim: TrimWindow | null
 }
@@ -44,9 +53,24 @@ export type EffectSettings = {
 export function isUnchanged({
   effect,
   isAutotuneOn,
+  transpose,
   trim,
 }: EffectSettings): boolean {
-  return effect === 'original' && !isAutotuneOn && trim === null
+  return (
+    effect === 'original' && !isAutotuneOn && transpose === 0 && trim === null
+  )
+}
+
+/* Autotune and transpose are one pass over the take, both moving its pitch */
+export function isRetuned({ isAutotuneOn, transpose }: EffectSettings) {
+  return isAutotuneOn || transpose !== 0
+}
+
+/* For file names: up3, down5 */
+function transposeName(transpose: number): string | null {
+  if (transpose === 0) return null
+
+  return transpose > 0 ? `up${transpose}` : `down${-transpose}`
 }
 
 /* One cache entry per distinct sound. Amount means nothing to Original. */
@@ -58,6 +82,7 @@ export function renderKey(settings: EffectSettings): string {
 
   return [
     settings.isAutotuneOn ? 'autotune' : 'plain',
+    settings.transpose,
     settings.effect,
     amount,
     trim,
@@ -66,10 +91,11 @@ export function renderKey(settings: EffectSettings): string {
     .join('|')
 }
 
-/* For download names: voice-recording-…-autotune-echo.wav */
+/* For download names: voice-recording-…-autotune-up3-echo.wav */
 export function fileNameSuffix(settings: EffectSettings): string | undefined {
   const parts = [
     settings.isAutotuneOn ? 'autotune' : null,
+    transposeName(settings.transpose),
     settings.effect === 'original' ? null : settings.effect,
   ].filter((part) => part !== null)
 

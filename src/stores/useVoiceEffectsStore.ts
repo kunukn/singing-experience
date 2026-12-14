@@ -13,6 +13,8 @@ import {
   AMOUNT_STEP,
   DEFAULT_AMOUNT,
   type EffectSettings,
+  TRANSPOSE_MAX,
+  TRANSPOSE_MIN,
   type TrimWindow,
   VOICE_EFFECTS,
   type VoiceEffect,
@@ -29,6 +31,12 @@ function isAmount(value: number) {
   )
 }
 
+function isTranspose(value: number) {
+  return (
+    Number.isInteger(value) && value >= TRANSPOSE_MIN && value <= TRANSPOSE_MAX
+  )
+}
+
 /*
  * Voice Effects' one take and the effect on it. The take and its trim live
  * in memory, so they survive moving around the app, and a copy is saved in
@@ -36,7 +44,7 @@ function isAmount(value: number) {
  * singer's Save recordings setting is on, as in useVoiceTakeStore. Saving is
  * never awaited: memory stays the source of truth.
  *
- * The effect, its amount, autotune and "See your notes" are the singer's
+ * The effect, its amount, autotune, transpose and "See your notes" are the singer's
  * choices, kept across takes, so they are stored as settings instead: a
  * reload keeps them whatever Save recordings says, and "Reset to defaults"
  * clears them.
@@ -51,6 +59,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   )
   const amount = useLocalStorage('syng.voiceEffectsAmount', DEFAULT_AMOUNT)
   const isAutotuneOn = useLocalStorage('syng.voiceEffectsAutotune', false)
+  const transpose = useLocalStorage('syng.voiceEffectsTranspose', 0)
   /* Belongs to one take: a new take starts whole. */
   const trim = shallowRef<TrimWindow | null>(null)
   /* "See your notes" stays as the singer left it, across takes */
@@ -60,6 +69,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   /* Heal a value persisted by an older or hand-edited build. */
   if (!VOICE_EFFECTS.includes(effect.value)) effect.value = DEFAULT_EFFECT
   if (!isAmount(amount.value)) amount.value = DEFAULT_AMOUNT
+  if (!isTranspose(transpose.value)) transpose.value = 0
 
   /* Bumped on every new or cleared take, so a slow restore can't overwrite a
    * newer decision. */
@@ -70,6 +80,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     effect: effect.value,
     amount: amount.value,
     isAutotuneOn: isAutotuneOn.value,
+    transpose: transpose.value,
     trim: trim.value,
   }))
 
@@ -128,6 +139,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     effect,
     amount,
     isAutotuneOn,
+    transpose,
     trim,
     isNotesMapOpen,
     settings,

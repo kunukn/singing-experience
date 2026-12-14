@@ -1159,6 +1159,11 @@
     "trimStart": "Início da parte para manter",
     "trimEnd": "Fim da parte para manter",
     "autotune": "Afinação automática",
+    "transpose": "Tom",
+    "transposeLower": "Mais grave",
+    "transposeHigher": "Mais agudo",
+    "transposeNone": "Mesmo tom",
+    "transposeSteps": "{count} semitom | {count} semitons",
     "rendering": "Colocando o efeito…",
     "renderFailed": "Não deu para colocar o efeito. Tente outro ou uma gravação diferente.",
     "notesMap": {

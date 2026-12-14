@@ -1159,6 +1159,11 @@
     "trimStart": "保留部分的开头",
     "trimEnd": "保留部分的结尾",
     "autotune": "自动修音",
+    "transpose": "调",
+    "transposeLower": "降低",
+    "transposeHigher": "升高",
+    "transposeNone": "原调",
+    "transposeSteps": "{count}个半音",
     "rendering": "正在加特效…",
     "renderFailed": "特效没加上。换一个特效或换一段录音试试。",
     "notesMap": {

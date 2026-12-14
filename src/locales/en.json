@@ -1159,6 +1159,11 @@
     "trimStart": "Start of the part to keep",
     "trimEnd": "End of the part to keep",
     "autotune": "Autotune",
+    "transpose": "Key",
+    "transposeLower": "Lower",
+    "transposeHigher": "Higher",
+    "transposeNone": "Same key",
+    "transposeSteps": "{count} semitone | {count} semitones",
     "rendering": "Adding the effect…",
     "renderFailed": "Failed to add the effect. Try another one or a different recording.",
     "notesMap": {

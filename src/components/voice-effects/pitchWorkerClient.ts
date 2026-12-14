@@ -1,11 +1,15 @@
-import type { TakeSource } from '@/components/song-analyser/pitchTrack'
+import type {
+  PitchTrack,
+  TakeSource,
+} from '@/components/song-analyser/pitchTrack'
 
-import { runPitchJob, type PitchJob } from './pitchJob'
+import type { RetuneOptions } from './autotune'
+import { runPitchJob, type PitchJob, type PitchJobResult } from './pitchJob'
 import type { PitchJobRequest, PitchJobResponse } from './pitchWorker'
 
 type PendingJob = {
   job: PitchJob
-  resolve: (samples: Float32Array) => void
+  resolve: (result: PitchJobResult) => void
   reject: (error: Error) => void
 }
 
@@ -21,7 +25,7 @@ function handleResponse({ data }: MessageEvent<PitchJobResponse>) {
 
   pendingJobs.delete(data.id)
   if ('error' in data) pending.reject(new Error(data.error))
-  else pending.resolve(data.samples)
+  else pending.resolve(data.result)
 }
 
 /* The script didn't load or crashed: finish what was sent on the page, so the
@@ -36,7 +40,7 @@ function handleWorkerFailure() {
   }
 }
 
-function runOnPage(job: PitchJob): Promise<Float32Array> {
+function runOnPage(job: PitchJob): Promise<PitchJobResult> {
   try {
     return Promise.resolve(runPitchJob(job))
   } catch (error) {
@@ -70,7 +74,7 @@ function startWorker(): Worker | null {
  * responding through a long take. The take is copied in, not handed over: the
  * page keeps its decoded copy for the next effect.
  */
-function runPitchJobOffPage(job: PitchJob): Promise<Float32Array> {
+function runPitchJobOffPage(job: PitchJob): Promise<PitchJobResult> {
   const activeWorker = startWorker()
   if (!activeWorker) return runOnPage(job)
 
@@ -83,16 +87,36 @@ function runPitchJobOffPage(job: PitchJob): Promise<Float32Array> {
   })
 }
 
+/* Each job kind has one kind of result: see runPitchJob */
 export function shiftPitchOffPage(
   source: TakeSource,
   semitones: number,
 ): Promise<Float32Array> {
-  return runPitchJobOffPage({ kind: 'shift', source, semitones })
+  return runPitchJobOffPage({
+    kind: 'shift',
+    source,
+    semitones,
+  }) as Promise<Float32Array>
 }
 
-export function autotuneOffPage(
-  source: TakeSource,
+export function findPitchTrackOffPage(
   trackSource: TakeSource,
+): Promise<PitchTrack> {
+  return runPitchJobOffPage({
+    kind: 'track',
+    trackSource,
+  }) as Promise<PitchTrack>
+}
+
+export function retuneOffPage(
+  source: TakeSource,
+  track: PitchTrack,
+  options: RetuneOptions,
 ): Promise<Float32Array> {
-  return runPitchJobOffPage({ kind: 'autotune', source, trackSource })
+  return runPitchJobOffPage({
+    kind: 'retune',
+    source,
+    track,
+    options,
+  }) as Promise<Float32Array>
 }

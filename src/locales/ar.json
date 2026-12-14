@@ -1159,6 +1159,11 @@
     "trimStart": "بداية الجزء الذي تحتفظ به",
     "trimEnd": "نهاية الجزء الذي تحتفظ به",
     "autotune": "الضبط التلقائي",
+    "transpose": "الطبقة",
+    "transposeLower": "أخفض",
+    "transposeHigher": "أعلى",
+    "transposeNone": "نفس الطبقة",
+    "transposeSteps": "{count} نصف نغمة",
     "rendering": "جارٍ إضافة المؤثر…",
     "renderFailed": "تعذّرت إضافة المؤثر. جرّب مؤثرًا آخر أو تسجيلًا مختلفًا.",
     "notesMap": {

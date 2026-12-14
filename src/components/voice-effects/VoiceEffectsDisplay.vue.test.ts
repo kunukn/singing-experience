@@ -37,6 +37,7 @@ function mountDisplay() {
       effect: 'echo',
       amount: DEFAULT_AMOUNT,
       isAutotuneOn: false,
+      transpose: 0,
       durationMs: null,
       trim: null,
     },
@@ -262,6 +263,50 @@ describe('VoiceEffectsDisplay - amount', () => {
     await amountHandle().trigger('keydown', { code: 'ArrowRight' })
 
     expect(amountLevel()).toBe('6 of 10')
+  })
+})
+
+describe('VoiceEffectsDisplay - transpose', () => {
+  const transposeHandle = () =>
+    wrapper.get('[data-testid="effect-transpose"] [role="slider"]')
+  const transposeSteps = () =>
+    wrapper.get('[data-testid="effect-transpose-steps"]').text()
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /* Signed, so up and down can't be mixed up, and singular for one step */
+  test.each([
+    { transpose: 0, shown: 'Same key' },
+    { transpose: 1, shown: '+1 semitone' },
+    { transpose: 3, shown: '+3 semitones' },
+    { transpose: -2, shown: '-2 semitones' },
+  ])(
+    'should show a transpose of $transpose as $shown',
+    async ({ transpose, shown }) => {
+      await mountWithTake(null)
+      await wrapper.setProps({ transpose })
+
+      expect(transposeSteps()).toBe(shown)
+      expect(transposeHandle().attributes('aria-valuetext')).toBe(shown)
+    },
+  )
+
+  test('should change the key once the slider rests, not at every step', async () => {
+    await mountWithTake(null)
+
+    await transposeHandle().trigger('keydown', { code: 'ArrowLeft' })
+    await transposeHandle().trigger('keydown', { code: 'ArrowLeft' })
+    expect(transposeSteps()).toBe('-2 semitones')
+    expect(wrapper.emitted('update:transpose')).toBeUndefined()
+    await vi.runAllTimersAsync()
+
+    expect(wrapper.emitted('update:transpose')).toEqual([[-2]])
   })
 })
 

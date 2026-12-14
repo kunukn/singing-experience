@@ -1159,6 +1159,11 @@
     "trimStart": "Inicio de la parte que guardas",
     "trimEnd": "Final de la parte que guardas",
     "autotune": "Autoafinación",
+    "transpose": "Tono",
+    "transposeLower": "Más grave",
+    "transposeHigher": "Más agudo",
+    "transposeNone": "Mismo tono",
+    "transposeSteps": "{count} semitono | {count} semitonos",
     "rendering": "Poniendo el efecto…",
     "renderFailed": "No se pudo poner el efecto. Prueba otro o una grabación distinta.",
     "notesMap": {

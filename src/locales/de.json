@@ -1159,6 +1159,11 @@
     "trimStart": "Anfang vom Teil, den du behältst",
     "trimEnd": "Ende vom Teil, den du behältst",
     "autotune": "Autotune",
+    "transpose": "Tonart",
+    "transposeLower": "Tiefer",
+    "transposeHigher": "Höher",
+    "transposeNone": "Gleiche Tonart",
+    "transposeSteps": "{count} Halbton | {count} Halbtöne",
     "rendering": "Effekt wird hinzugefügt…",
     "renderFailed": "Der Effekt konnte nicht hinzugefügt werden. Probier einen anderen oder eine andere Aufnahme.",
     "notesMap": {
