@@ -447,7 +447,7 @@ function formatClock(ms: number): string {
       <!-- One grid for both sliders, so they start and end together: label,
            slider, then the trim's times (under the slider on a phone) -->
       <div
-        class="grid grid-cols-[auto_minmax(0,20rem)_auto] items-center justify-start gap-x-4 gap-y-4 max-xs:gap-y-2"
+        class="grid grid-cols-[auto_minmax(0,20rem)_auto] items-center justify-start gap-x-4 gap-y-6"
       >
         <!-- Kept in place for Original, so the player doesn't jump -->
         <div
