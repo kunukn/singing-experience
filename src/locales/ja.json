@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "歌った音をいちばん近い正しい音にそろえて、ロボットっぽいポップな声にするよ。どのエフェクトとも使えるよ。"
+    },
+    "cartoon": {
+      "description": "アニメのようにキーを変えます。高くするとシマリスのように小さく、低くするとモンスターのように大きく聞こえます。キーと一緒に使ってね。"
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "合唱",
       "telephone": "電話",
       "robot": "ロボット",
-      "chipmunk": "シマリス",
-      "monster": "モンスター",
       "underwater": "水の中"
     },
     "amount": "強さ",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "高く",
     "transposeNone": "元のキー",
     "transposeSteps": "{count}半音",
+    "cartoon": "アニメ声",
+    "keyPresets": {
+      "chipmunk": "シマリス",
+      "monster": "モンスター"
+    },
     "rendering": "エフェクトをかけているよ…",
     "renderFailed": "エフェクトをかけられなかったよ。別のエフェクトか別の録音で試してね。",
     "notesMap": {

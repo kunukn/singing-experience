@@ -6,8 +6,6 @@ export const VOICE_EFFECTS = [
   'choir',
   'telephone',
   'robot',
-  'chipmunk',
-  'monster',
   'underwater',
 ] as const
 
@@ -24,12 +22,21 @@ export const AMOUNT_STEP = 10
  * not a canyon. Singers slide up for more. */
 export const DEFAULT_AMOUNT = AMOUNT_MIN + AMOUNT_STEP
 
-/* How far the whole take moves, in semitones, keeping the singer's own voice.
- * A fifth either way already reaches every key. Further down, the retune's
- * grains are laid so far apart they barely overlap and the voice turns buzzy;
- * further up it starts to sound metallic. */
-export const TRANSPOSE_MIN = -7
-export const TRANSPOSE_MAX = 7
+/* How far the whole take moves, in semitones: an octave either way. A
+ * cartoon voice has its fun at the far ends. Keeping the singer's own voice
+ * sounds best within about a fifth: further down, the retune's grains are
+ * laid so far apart they barely overlap and the voice turns buzzy; further up
+ * it starts to sound metallic. */
+export const TRANSPOSE_MIN = -12
+export const TRANSPOSE_MAX = 12
+
+/* One tap to a cartoon voice: each sets the key and turns Cartoon voice on,
+ * and is forgotten after, so moving the slider on is no conflict. Far enough
+ * from the key sung that the vowels clearly move, unlike a plain key change. */
+export const KEY_PRESETS = [
+  { name: 'chipmunk', transpose: 8 },
+  { name: 'monster', transpose: -8 },
+] as const
 
 /* The part of the take to keep, in ms from its start. */
 export type TrimWindow = { startMs: number; endMs: number }
@@ -45,6 +52,9 @@ export type EffectSettings = {
   isAutotuneOn: boolean
   /* Semitones up (positive) or down (negative); 0 keeps the key sung */
   transpose: number
+  /* How the key moves: the vowels move with it, a chipmunk or a monster, or
+   * (off) the singer keeps their own voice */
+  isCartoonOn: boolean
   /* null keeps the whole take */
   trim: TrimWindow | null
 }
@@ -61,9 +71,21 @@ export function isUnchanged({
   )
 }
 
-/* Autotune and transpose are one pass over the take, both moving its pitch */
-export function isRetuned({ isAutotuneOn, transpose }: EffectSettings) {
-  return isAutotuneOn || transpose !== 0
+/* A cartoon key change, done with the cartoon shifter after the retune */
+export function isCartoonShift({ transpose, isCartoonOn }: EffectSettings) {
+  return isCartoonOn && transpose !== 0
+}
+
+/* The semitones the retune moves the take: all of the key change, unless the
+ * cartoon shifter does it */
+export function retuneTranspose(settings: EffectSettings): number {
+  return settings.isCartoonOn ? 0 : settings.transpose
+}
+
+/* Autotune and a voice-keeping key change are one pass over the take, both
+ * moving its pitch */
+export function isRetuned(settings: EffectSettings) {
+  return settings.isAutotuneOn || retuneTranspose(settings) !== 0
 }
 
 /* For file names: up3, down5 */
@@ -73,7 +95,8 @@ function transposeName(transpose: number): string | null {
   return transpose > 0 ? `up${transpose}` : `down${-transpose}`
 }
 
-/* One cache entry per distinct sound. Amount means nothing to Original. */
+/* One cache entry per distinct sound. Amount means nothing to Original, and
+ * Cartoon voice nothing to the key sung. */
 export function renderKey(settings: EffectSettings): string {
   const amount = settings.effect === 'original' ? 0 : settings.amount
   const trim = settings.trim
@@ -82,6 +105,7 @@ export function renderKey(settings: EffectSettings): string {
 
   return [
     settings.isAutotuneOn ? 'autotune' : 'plain',
+    isCartoonShift(settings) ? 'cartoon' : 'voice',
     settings.transpose,
     settings.effect,
     amount,
@@ -91,10 +115,11 @@ export function renderKey(settings: EffectSettings): string {
     .join('|')
 }
 
-/* For download names: voice-recording-…-autotune-up3-echo.wav */
+/* For download names: voice-recording-…-autotune-cartoon-up8-echo.wav */
 export function fileNameSuffix(settings: EffectSettings): string | undefined {
   const parts = [
     settings.isAutotuneOn ? 'autotune' : null,
+    isCartoonShift(settings) ? 'cartoon' : null,
     transposeName(settings.transpose),
     settings.effect === 'original' ? null : settings.effect,
   ].filter((part) => part !== null)

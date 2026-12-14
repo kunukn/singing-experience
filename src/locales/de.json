@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "Schiebt jeden Ton, den du singst, auf den nächsten richtigen Ton – für diesen Roboter-Pop-Sound. Klappt mit jedem Effekt."
+    },
+    "cartoon": {
+      "description": "Ändert die Tonart wie im Zeichentrickfilm: höher klingt klein wie ein Streifenhörnchen, tiefer groß wie ein Monster. Benutz es mit Tonart."
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "Chor",
       "telephone": "Telefon",
       "robot": "Roboter",
-      "chipmunk": "Streifenhörnchen",
-      "monster": "Monster",
       "underwater": "Unter Wasser"
     },
     "amount": "Wie viel",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "Höher",
     "transposeNone": "Gleiche Tonart",
     "transposeSteps": "{count} Halbton | {count} Halbtöne",
+    "cartoon": "Comicstimme",
+    "keyPresets": {
+      "chipmunk": "Streifenhörnchen",
+      "monster": "Monster"
+    },
     "rendering": "Effekt wird hinzugefügt…",
     "renderFailed": "Der Effekt konnte nicht hinzugefügt werden. Probier einen anderen oder eine andere Aufnahme.",
     "notesMap": {

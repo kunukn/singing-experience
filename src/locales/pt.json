@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "Leva cada nota que você canta para a nota certa mais próxima, com aquele som pop de robô. Funciona com qualquer efeito."
+    },
+    "cartoon": {
+      "description": "Muda o tom como num desenho animado: mais agudo soa pequeno como um esquilo, mais grave soa grande como um monstro. Use com Tom."
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "Coral",
       "telephone": "Telefone",
       "robot": "Robô",
-      "chipmunk": "Esquilo",
-      "monster": "Monstro",
       "underwater": "Debaixo d’água"
     },
     "amount": "Quanto",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "Mais agudo",
     "transposeNone": "Mesmo tom",
     "transposeSteps": "{count} semitom | {count} semitons",
+    "cartoon": "Voz de desenho",
+    "keyPresets": {
+      "chipmunk": "Esquilo",
+      "monster": "Monstro"
+    },
     "rendering": "Colocando o efeito…",
     "renderFailed": "Não deu para colocar o efeito. Tente outro ou uma gravação diferente.",
     "notesMap": {

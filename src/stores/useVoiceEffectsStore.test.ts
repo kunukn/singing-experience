@@ -194,12 +194,13 @@ describe('useVoiceEffectsStore - Save recordings off', () => {
 })
 
 describe('useVoiceEffectsStore - effect settings', () => {
-  test('should keep the effect, amount, autotune, transpose and notes map for the next page load', async () => {
+  test('should keep the effect, amount, autotune, key, cartoon voice and notes map for the next page load', async () => {
     const store = useVoiceEffectsStore()
     store.effect = 'robot'
     store.amount = 70
     store.isAutotuneOn = true
     store.transpose = -3
+    store.isCartoonOn = true
     store.isNotesMapOpen = true
     await nextTick()
     store.$dispose()
@@ -211,6 +212,7 @@ describe('useVoiceEffectsStore - effect settings', () => {
     expect(reloaded.amount).toBe(70)
     expect(reloaded.isAutotuneOn).toBe(true)
     expect(reloaded.transpose).toBe(-3)
+    expect(reloaded.isCartoonOn).toBe(true)
     expect(reloaded.isNotesMapOpen).toBe(true)
   })
 
@@ -228,11 +230,13 @@ describe('useVoiceEffectsStore - effect settings', () => {
 
   test.each([
     { key: 'syng.voiceEffectsEffect', stored: 'kazoo' },
+    /* Chipmunk and Monster became quick buttons for the key */
+    { key: 'syng.voiceEffectsEffect', stored: 'chipmunk' },
     /* Saved before the lowest step became 1 of 10 */
     { key: 'syng.voiceEffectsAmount', stored: '0' },
     { key: 'syng.voiceEffectsAmount', stored: '55' },
     { key: 'syng.voiceEffectsAmount', stored: '500' },
-    { key: 'syng.voiceEffectsTranspose', stored: '12' },
+    { key: 'syng.voiceEffectsTranspose', stored: '13' },
     { key: 'syng.voiceEffectsTranspose', stored: '1.5' },
   ])(
     'should fall back to the default for a stored $key of $stored',

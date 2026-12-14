@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "Inasogeza kila noti unayoimba hadi noti sahihi iliyo karibu, kwa sauti ile ya pop ya roboti. Inafanya kazi na doido lolote."
+    },
+    "cartoon": {
+      "description": "Hubadilisha ufunguo kama katuni: juu inasikika ndogo kama kindi, chini inasikika kubwa kama zimwi. Itumie pamoja na Ufunguo."
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "Kwaya",
       "telephone": "Simu",
       "robot": "Roboti",
-      "chipmunk": "Kindi",
-      "monster": "Zimwi",
       "underwater": "Chini ya maji"
     },
     "amount": "Kiasi gani",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "Juu",
     "transposeNone": "Ufunguo uleule",
     "transposeSteps": "Nusu-toni {count}",
+    "cartoon": "Sauti ya katuni",
+    "keyPresets": {
+      "chipmunk": "Kindi",
+      "monster": "Zimwi"
+    },
     "rendering": "Inaongeza doido…",
     "renderFailed": "Imeshindwa kuongeza doido. Jaribu jingine au rekodi nyingine.",
     "notesMap": {

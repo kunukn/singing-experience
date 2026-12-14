@@ -28,6 +28,7 @@ export type ProgramControlKey =
   | 'liveNotes'
   | 'focusLock'
   | 'autotune'
+  | 'cartoon'
 
 export type ProgramControl = {
   icon: string
@@ -73,4 +74,5 @@ export const programControls = {
   liveNotes: { icon: 'pi pi-wave-pulse', labelKey: 'songAnalyser.liveNotes' },
   focusLock: { icon: 'pi pi-lock', labelKey: 'pitchDetector.focus.lock' },
   autotune: { icon: 'pi pi-sliders-v', labelKey: 'voiceEffects.autotune' },
+  cartoon: { icon: 'pi pi-face-smile', labelKey: 'voiceEffects.cartoon' },
 } as const satisfies Record<ProgramControlKey, ProgramControl>

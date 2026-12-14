@@ -3,8 +3,8 @@ import { describe, expect, test } from 'vitest'
 import { AMOUNT_MAX, AMOUNT_MIN, byAmount } from './voiceEffects'
 
 describe('byAmount', () => {
-  /* Chipmunk's 3 to 12 semitones: the lowest step still shifts by 3, since
-   * there is no "off" step on the slider */
+  /* A range of 3 to 12: the lowest step still gives 3, since there is no
+   * "off" step on the slider */
   test('should give the lightest setting at the lowest step', () => {
     expect(byAmount(AMOUNT_MIN, 3, 12)).toBe(3)
   })

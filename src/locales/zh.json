@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "把你唱的每个音挪到最近的准音上，变成那种机器人流行乐的声音。可以和任何特效一起用。"
+    },
+    "cartoon": {
+      "description": "用卡通的方式变调：升高听起来像小花栗鼠，降低听起来像大怪兽。和调一起用。"
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "合唱",
       "telephone": "电话",
       "robot": "机器人",
-      "chipmunk": "花栗鼠",
-      "monster": "怪兽",
       "underwater": "水下"
     },
     "amount": "强度",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "升高",
     "transposeNone": "原调",
     "transposeSteps": "{count}个半音",
+    "cartoon": "卡通声音",
+    "keyPresets": {
+      "chipmunk": "花栗鼠",
+      "monster": "怪兽"
+    },
     "rendering": "正在加特效…",
     "renderFailed": "特效没加上。换一个特效或换一段录音试试。",
     "notesMap": {

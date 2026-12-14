@@ -38,6 +38,7 @@ function mountDisplay() {
       amount: DEFAULT_AMOUNT,
       isAutotuneOn: false,
       transpose: 0,
+      isCartoonOn: false,
       durationMs: null,
       trim: null,
     },
@@ -308,6 +309,24 @@ describe('VoiceEffectsDisplay - transpose', () => {
 
     expect(wrapper.emitted('update:transpose')).toEqual([[-2]])
   })
+
+  test.each([
+    { preset: 'chipmunk', isHigher: true },
+    { preset: 'monster', isHigher: false },
+  ])(
+    'should move the key at once and turn Cartoon voice on for $preset',
+    async ({ preset, isHigher }) => {
+      await mountWithTake(null)
+
+      await wrapper
+        .get(`[data-testid="effects-key-${preset}"]`)
+        .trigger('click')
+
+      const [transpose] = wrapper.emitted('update:transpose')!.at(-1)!
+      expect((transpose as number) > 0).toBe(isHigher)
+      expect(wrapper.emitted('update:isCartoonOn')).toEqual([[true]])
+    },
+  )
 })
 
 const NOTES_MAP_TOGGLE = '[data-testid="effects-notes-map-toggle"]'

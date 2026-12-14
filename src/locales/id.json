@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "Memindahkan setiap nada yang kamu nyanyikan ke nada benar terdekat, untuk suara pop ala robot. Bisa dipakai dengan efek apa pun."
+    },
+    "cartoon": {
+      "description": "Mengubah nada dasar ala kartun: lebih tinggi terdengar kecil seperti tupai, lebih rendah terdengar besar seperti monster. Pakai bersama Nada dasar."
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "Paduan suara",
       "telephone": "Telepon",
       "robot": "Robot",
-      "chipmunk": "Tupai",
-      "monster": "Monster",
       "underwater": "Di bawah air"
     },
     "amount": "Seberapa banyak",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "Lebih tinggi",
     "transposeNone": "Nada dasar sama",
     "transposeSteps": "{count} semiton",
+    "cartoon": "Suara kartun",
+    "keyPresets": {
+      "chipmunk": "Tupai",
+      "monster": "Monster"
+    },
     "rendering": "Menambahkan efek…",
     "renderFailed": "Efek gagal ditambahkan. Coba efek lain atau rekaman lain.",
     "notesMap": {

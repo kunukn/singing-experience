@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "Flytter hver tone, du synger, hen til den nærmeste rigtige tone, så du får den robotagtige poplyd. Virker med alle effekter."
+    },
+    "cartoon": {
+      "description": "Skifter toneart på tegnefilmsmåden: højere lyder lille som et jordegern, dybere lyder stor som et monster. Brug den med Toneart."
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "Kor",
       "telephone": "Telefon",
       "robot": "Robot",
-      "chipmunk": "Jordegern",
-      "monster": "Monster",
       "underwater": "Under vandet"
     },
     "amount": "Hvor meget",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "Højere",
     "transposeNone": "Samme toneart",
     "transposeSteps": "{count} halvtone | {count} halvtoner",
+    "cartoon": "Tegnefilmsstemme",
+    "keyPresets": {
+      "chipmunk": "Jordegern",
+      "monster": "Monster"
+    },
     "rendering": "Tilføjer effekten…",
     "renderFailed": "Effekten kunne ikke tilføjes. Prøv en anden effekt eller en anden optagelse.",
     "notesMap": {

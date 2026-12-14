@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "Place chaque note que tu chantes sur la bonne note la plus proche, pour ce son pop de robot. Marche avec tous les effets."
+    },
+    "cartoon": {
+      "description": "Change la tonalité comme dans un dessin animé : plus aigu, ça sonne petit comme un tamia ; plus grave, grand comme un monstre. Utilise-le avec Tonalité."
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "Chorale",
       "telephone": "Téléphone",
       "robot": "Robot",
-      "chipmunk": "Tamia",
-      "monster": "Monstre",
       "underwater": "Sous l’eau"
     },
     "amount": "Combien",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "Plus aigu",
     "transposeNone": "Même tonalité",
     "transposeSteps": "{count} demi-ton | {count} demi-tons",
+    "cartoon": "Voix de dessin animé",
+    "keyPresets": {
+      "chipmunk": "Tamia",
+      "monster": "Monstre"
+    },
     "rendering": "Ajout de l’effet…",
     "renderFailed": "Impossible d’ajouter l’effet. Essaie un autre effet ou un autre enregistrement.",
     "notesMap": {

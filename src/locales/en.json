@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "Moves every note you sing to the nearest right note, for that robot pop sound. Works with any effect."
+    },
+    "cartoon": {
+      "description": "Changes the key the cartoon way: higher sounds small like a chipmunk, lower sounds big like a monster. Use it with Key."
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "Choir",
       "telephone": "Telephone",
       "robot": "Robot",
-      "chipmunk": "Chipmunk",
-      "monster": "Monster",
       "underwater": "Underwater"
     },
     "amount": "How much",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "Higher",
     "transposeNone": "Same key",
     "transposeSteps": "{count} semitone | {count} semitones",
+    "cartoon": "Cartoon voice",
+    "keyPresets": {
+      "chipmunk": "Chipmunk",
+      "monster": "Monster"
+    },
     "rendering": "Adding the effect…",
     "renderFailed": "Failed to add the effect. Try another one or a different recording.",
     "notesMap": {

@@ -35,6 +35,7 @@ import {
   AMOUNT_MAX,
   AMOUNT_MIN,
   AMOUNT_STEP,
+  KEY_PRESETS,
   MIN_TRIM_MS,
   TRANSPOSE_MAX,
   TRANSPOSE_MIN,
@@ -89,6 +90,7 @@ const effect = defineModel<VoiceEffect>('effect', { required: true })
 const amount = defineModel<number>('amount', { required: true })
 const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
 const transpose = defineModel<number>('transpose', { required: true })
+const isCartoonOn = defineModel<boolean>('isCartoonOn', { required: true })
 const trim = defineModel<TrimWindow | null>('trim', { required: true })
 const isNotesMapOpen = defineModel<boolean>('isNotesMapOpen', {
   default: false,
@@ -176,6 +178,12 @@ const transposeReadoutSizers = computed(() =>
 const transposeSliderPt = computed(() => ({
   handle: { 'aria-valuetext': transposeReadout.value },
 }))
+
+/* Straight to the model, not through the slider's wait: a tap is one step */
+function applyKeyPreset(preset: (typeof KEY_PRESETS)[number]) {
+  transpose.value = preset.transpose
+  isCartoonOn.value = true
+}
 
 /* The trim handles, [start, end] in ms. Like the amount, the take is cut only
  * once they rest. */
@@ -590,13 +598,19 @@ function formatClock(ms: number): string {
         </div>
       </fieldset>
 
-      <!-- Stacks on any effect, Original included -->
-      <div class="flex">
+      <!-- Stack on any effect, Original included -->
+      <div class="flex flex-wrap gap-2">
         <ToggleIconButton
           v-model="isAutotuneOn"
           control="autotune"
           labelFrom="always"
           data-testid="effects-autotune"
+        />
+        <ToggleIconButton
+          v-model="isCartoonOn"
+          control="cartoon"
+          labelFrom="always"
+          data-testid="effects-cartoon"
         />
       </div>
 
@@ -605,49 +619,6 @@ function formatClock(ms: number): string {
       <div
         class="grid grid-cols-[auto_minmax(0,20rem)_auto] items-center justify-start gap-x-4 gap-y-6"
       >
-        <!-- Stacks on any effect, like Autotune -->
-        <div
-          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
-          data-testid="effect-transpose"
-        >
-          <span id="voice-effect-transpose" class="text-sm">
-            {{ t('voiceEffects.transpose') }}
-          </span>
-          <PrimeSlider
-            v-model="draftTranspose"
-            :min="TRANSPOSE_MIN"
-            :max="TRANSPOSE_MAX"
-            :step="1"
-            ariaLabelledby="voice-effect-transpose"
-            :pt="transposeSliderPt"
-          />
-          <span
-            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
-          >
-            <span
-              v-for="sizer in transposeReadoutSizers"
-              :key="sizer"
-              class="invisible col-start-1 row-start-1"
-              aria-hidden="true"
-            >
-              {{ sizer }}
-            </span>
-            <span
-              class="col-start-1 row-start-1"
-              data-testid="effect-transpose-steps"
-            >
-              {{ transposeReadout }}
-            </span>
-          </span>
-          <span
-            class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
-            aria-hidden="true"
-          >
-            <span>{{ t('voiceEffects.transposeLower') }}</span>
-            <span>{{ t('voiceEffects.transposeHigher') }}</span>
-          </span>
-        </div>
-
         <!-- Kept in place for Original, so the player doesn't jump -->
         <div
           class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
@@ -722,6 +693,63 @@ function formatClock(ms: number): string {
               {{ trimReadout }}
             </span>
           </span>
+        </div>
+
+        <!-- Stacks on any effect, like Autotune. The quick buttons only set
+             it, so nothing here stays picked when the slider moves on. -->
+        <div
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+          data-testid="effect-transpose"
+        >
+          <span id="voice-effect-transpose" class="text-sm">
+            {{ t('voiceEffects.transpose') }}
+          </span>
+          <PrimeSlider
+            v-model="draftTranspose"
+            :min="TRANSPOSE_MIN"
+            :max="TRANSPOSE_MAX"
+            :step="1"
+            ariaLabelledby="voice-effect-transpose"
+            :pt="transposeSliderPt"
+          />
+          <span
+            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+          >
+            <span
+              v-for="sizer in transposeReadoutSizers"
+              :key="sizer"
+              class="invisible col-start-1 row-start-1"
+              aria-hidden="true"
+            >
+              {{ sizer }}
+            </span>
+            <span
+              class="col-start-1 row-start-1"
+              data-testid="effect-transpose-steps"
+            >
+              {{ transposeReadout }}
+            </span>
+          </span>
+          <span
+            class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
+            aria-hidden="true"
+          >
+            <span>{{ t('voiceEffects.transposeLower') }}</span>
+            <span>{{ t('voiceEffects.transposeHigher') }}</span>
+          </span>
+          <!-- Last on a phone too, under the readout -->
+          <div class="col-start-2 flex flex-wrap gap-2 max-xs:order-2">
+            <PrimeButton
+              v-for="preset in KEY_PRESETS"
+              :key="preset.name"
+              :label="t(`voiceEffects.keyPresets.${preset.name}`)"
+              severity="secondary"
+              rounded
+              size="small"
+              :data-testid="`effects-key-${preset.name}`"
+              @click="applyKeyPreset(preset)"
+            />
+          </div>
         </div>
       </div>
 

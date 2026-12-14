@@ -6,7 +6,11 @@ import { createPitchTrack } from '@/components/song-analyser/pitchTrack'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 import { encodeWav } from '@/components/song-analyser/wavEncoder'
 
-import { findPitchTrackOffPage, retuneOffPage } from './pitchWorkerClient'
+import {
+  findPitchTrackOffPage,
+  retuneOffPage,
+  shiftPitchOffPage,
+} from './pitchWorkerClient'
 import { renderEffect } from './renderEffect'
 import { MAX_CACHED_RENDERS, useEffectRender } from './useEffectRender'
 import {
@@ -24,14 +28,17 @@ vi.mock('@/components/song-analyser/decodeTake', () => ({
 vi.mock('./pitchWorkerClient', () => ({
   findPitchTrackOffPage: vi.fn(),
   retuneOffPage: vi.fn(),
+  shiftPitchOffPage: vi.fn(),
 }))
 
 vi.mock('./renderEffect', () => ({
   renderEffect: vi.fn(),
+  limitPeak: (samples: Float32Array) => samples,
 }))
 
 const SAMPLE_RATE = 8000
 const AUTOTUNED = new Float32Array(SAMPLE_RATE).fill(0.1)
+const CARTOON = new Float32Array(SAMPLE_RATE).fill(0.3)
 
 function createTake(): Take {
   return {
@@ -53,6 +60,7 @@ function setUp(
   effect: VoiceEffect = 'echo',
   isAutotuneOn = false,
   transpose = 0,
+  isCartoonOn = false,
 ) {
   const take = shallowRef<Take | null>(createTake())
   const settings = ref<EffectSettings>({
@@ -60,6 +68,7 @@ function setUp(
     amount: DEFAULT_AMOUNT,
     isAutotuneOn,
     transpose,
+    isCartoonOn,
     trim: null,
   })
   scope = effectScope()
@@ -104,6 +113,11 @@ beforeEach(() => {
     .mockReset()
     .mockImplementation(async (trackSource) => createPitchTrack(trackSource))
   vi.mocked(retuneOffPage).mockReset().mockResolvedValue(AUTOTUNED)
+  vi.mocked(shiftPitchOffPage)
+    .mockReset()
+    .mockImplementation(async (source) =>
+      CARTOON.subarray(0, source.samples.length),
+    )
   vi.mocked(renderEffect)
     .mockReset()
     .mockImplementation(async (source) => source.samples)
@@ -332,6 +346,46 @@ describe('useEffectRender', () => {
     await settle()
 
     expect(rendered.value?.fileNameSuffix).toBe('autotune-down5-echo')
+  })
+
+  test('should change the key the cartoon way with no pitch search', async () => {
+    const { rendered } = setUp('echo', false, 8, true)
+    await settle()
+
+    expect(findPitchTrackOffPage).not.toHaveBeenCalled()
+    expect(retuneOffPage).not.toHaveBeenCalled()
+    expect(vi.mocked(shiftPitchOffPage).mock.lastCall![1]).toBe(8)
+    expect(vi.mocked(renderEffect).mock.lastCall![0].samples[0]).toBeCloseTo(
+      CARTOON[0],
+    )
+    expect(rendered.value?.fileNameSuffix).toBe('cartoon-up8-echo')
+  })
+
+  test('should autotune first, then cartoon-shift only the part kept', async () => {
+    const { settings } = setUp('echo', true, -8, true)
+    await settle()
+
+    await trimTo(settings, { startMs: 250, endMs: 750 })
+
+    expect(
+      vi.mocked(retuneOffPage).mock.calls.map(([, , options]) => options),
+    ).toEqual([{ isAutotuneOn: true, transpose: 0 }])
+    const [shifted, semitones] = vi.mocked(shiftPitchOffPage).mock.lastCall!
+    expect(semitones).toBe(-8)
+    expect(shifted.samples.length).toBe(SAMPLE_RATE / 2)
+    expect(shifted.samples[100]).toBeCloseTo(AUTOTUNED[0])
+  })
+
+  test('should treat Cartoon voice in the key sung as no change at all', async () => {
+    const { take, settings, rendered } = setUp('original')
+    await settle()
+
+    settings.value = { ...settings.value, isCartoonOn: true }
+    await nextTick()
+    await settle()
+
+    expect(shiftPitchOffPage).not.toHaveBeenCalled()
+    expect(rendered.value?.blob).toBe(take.value!.blob)
   })
 
   test('should report a take that cannot be decoded', async () => {

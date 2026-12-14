@@ -9,14 +9,20 @@ import {
   type WavBitDepth,
 } from '@/components/song-analyser/wavEncoder'
 
-import { findPitchTrackOffPage, retuneOffPage } from './pitchWorkerClient'
-import { renderEffect } from './renderEffect'
+import {
+  findPitchTrackOffPage,
+  retuneOffPage,
+  shiftPitchOffPage,
+} from './pitchWorkerClient'
+import { limitPeak, renderEffect } from './renderEffect'
 import { trimSamples } from './trim'
 import {
   fileNameSuffix,
+  isCartoonShift,
   isRetuned,
   isUnchanged,
   renderKey,
+  retuneTranspose,
   type EffectSettings,
 } from './voiceEffects'
 
@@ -73,10 +79,11 @@ async function decodeForEffects(take: Take): Promise<DecodedTake> {
  * The take with the chosen effect on it, as a file to play and download.
  *
  * Every render starts from the raw take, so effects never pile up. Autotune
- * and transpose come first, as one retune kept on its own, so trying effects
- * on a retuned take doesn't retune again each time. The pitch the retune
- * follows is found once per take, so moving the transpose slider only
- * retunes. Renders run
+ * and a voice-keeping key change come first, as one retune kept on its own,
+ * so trying effects on a retuned take doesn't retune again each time. The
+ * pitch the retune follows is found once per take, so moving the Key slider
+ * only retunes. A cartoon key change needs no pitch: it shifts the part kept,
+ * just before the effect. Renders run
  * offline, much faster than the take plays, and are kept by their settings, so
  * going back to an effect already heard is instant. A render that finishes
  * after the singer has picked something else is kept for later but not shown.
@@ -153,7 +160,7 @@ export function useEffectRender(
     const work = workFor(currentTake)
     const options = {
       isAutotuneOn: current.isAutotuneOn,
-      transpose: current.transpose,
+      transpose: retuneTranspose(current),
     }
     const key = `${options.isAutotuneOn}|${options.transpose}`
 
@@ -180,7 +187,13 @@ export function useEffectRender(
     const tuned = isRetuned(current)
       ? await retunedFor(currentTake, source, current)
       : source
-    const base = current.trim ? trimSamples(tuned, current.trim) : tuned
+    const kept = current.trim ? trimSamples(tuned, current.trim) : tuned
+    const base = isCartoonShift(current)
+      ? {
+          samples: limitPeak(await shiftPitchOffPage(kept, current.transpose)),
+          sampleRate: kept.sampleRate,
+        }
+      : kept
     const samples = await renderEffect(base, current.effect, current.amount)
 
     return {

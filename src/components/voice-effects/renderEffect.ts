@@ -1,7 +1,6 @@
 import type { TakeSource } from '@/components/song-analyser/pitchTrack'
 
 import { createImpulseResponse } from './impulseResponse'
-import { shiftPitchOffPage } from './pitchWorkerClient'
 import { byAmount, type VoiceEffect } from './voiceEffects'
 
 /* -1 dBFS: a render louder than this is turned down so it can't clip. Quieter
@@ -208,7 +207,7 @@ function underwaterGraph(amount: number): EffectGraph {
 }
 
 function createGraph(
-  effect: Exclude<VoiceEffect, 'original' | 'chipmunk' | 'monster'>,
+  effect: Exclude<VoiceEffect, 'original'>,
   amount: number,
   sampleRate: number,
 ): EffectGraph {
@@ -263,12 +262,6 @@ export async function renderEffect(
   amount: number,
 ): Promise<Float32Array> {
   if (effect === 'original') return source.samples
-
-  if (effect === 'chipmunk' || effect === 'monster') {
-    const semitones = byAmount(amount, 3, 12) * (effect === 'chipmunk' ? 1 : -1)
-
-    return limitPeak(await shiftPitchOffPage(source, semitones))
-  }
 
   const graph = createGraph(effect, amount, source.sampleRate)
 

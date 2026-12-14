@@ -88,6 +88,7 @@ const STORAGE_KEYS = [
   'syng.tunerReferencePitch',
   'syng.voiceEffectsAmount',
   'syng.voiceEffectsAutotune',
+  'syng.voiceEffectsCartoon',
   'syng.voiceEffectsEffect',
   'syng.voiceEffectsNotesMap',
   'syng.voiceEffectsTranspose',

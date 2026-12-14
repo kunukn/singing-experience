@@ -117,7 +117,7 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
   voiceEffects: {
     stepCount: 3,
     terms: ['recordingQuality', 'smallFile'],
-    controls: ['seeMyVoice', 'liveNotes', 'autotune'],
+    controls: ['seeMyVoice', 'liveNotes', 'autotune', 'cartoon'],
   },
   toneDetector: { stepCount: 3, terms: ['note', 'octave', 'chord', 'harmony'] },
   voiceTuner: {

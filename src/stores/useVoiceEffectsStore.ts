@@ -44,7 +44,8 @@ function isTranspose(value: number) {
  * singer's Save recordings setting is on, as in useVoiceTakeStore. Saving is
  * never awaited: memory stays the source of truth.
  *
- * The effect, its amount, autotune, transpose and "See your notes" are the singer's
+ * The effect, its amount, autotune, the key and its Cartoon voice, and "See
+ * your notes" are the singer's
  * choices, kept across takes, so they are stored as settings instead: a
  * reload keeps them whatever Save recordings says, and "Reset to defaults"
  * clears them.
@@ -60,6 +61,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   const amount = useLocalStorage('syng.voiceEffectsAmount', DEFAULT_AMOUNT)
   const isAutotuneOn = useLocalStorage('syng.voiceEffectsAutotune', false)
   const transpose = useLocalStorage('syng.voiceEffectsTranspose', 0)
+  const isCartoonOn = useLocalStorage('syng.voiceEffectsCartoon', false)
   /* Belongs to one take: a new take starts whole. */
   const trim = shallowRef<TrimWindow | null>(null)
   /* "See your notes" stays as the singer left it, across takes */
@@ -81,6 +83,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     amount: amount.value,
     isAutotuneOn: isAutotuneOn.value,
     transpose: transpose.value,
+    isCartoonOn: isCartoonOn.value,
     trim: trim.value,
   }))
 
@@ -140,6 +143,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     amount,
     isAutotuneOn,
     transpose,
+    isCartoonOn,
     trim,
     isNotesMapOpen,
     settings,

@@ -1023,6 +1023,9 @@
     },
     "autotune": {
       "description": "Lleva cada nota que cantas a la nota correcta más cercana, para ese sonido pop de robot. Funciona con cualquier efecto."
+    },
+    "cartoon": {
+      "description": "Cambia el tono como en los dibujos animados: más agudo suena pequeño como una ardilla, más grave suena grande como un monstruo. Úsalo con Tono."
     }
   },
   "songAnalyser": {
@@ -1147,8 +1150,6 @@
       "choir": "Coro",
       "telephone": "Teléfono",
       "robot": "Robot",
-      "chipmunk": "Ardilla",
-      "monster": "Monstruo",
       "underwater": "Bajo el agua"
     },
     "amount": "Cuánto",
@@ -1164,6 +1165,11 @@
     "transposeHigher": "Más agudo",
     "transposeNone": "Mismo tono",
     "transposeSteps": "{count} semitono | {count} semitonos",
+    "cartoon": "Voz de dibujos",
+    "keyPresets": {
+      "chipmunk": "Ardilla",
+      "monster": "Monstruo"
+    },
     "rendering": "Poniendo el efecto…",
     "renderFailed": "No se pudo poner el efecto. Prueba otro o una grabación distinta.",
     "notesMap": {
