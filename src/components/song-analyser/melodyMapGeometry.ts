@@ -1,3 +1,4 @@
+import type { TakeNote } from './takeNotes'
 import { percentile } from './takeStats'
 
 /* About 12 s across a phone, with 200 ms notes still wide enough to tap. */
@@ -13,6 +14,15 @@ const PITCH_LINE_OUTLIER_SHARE = 0.01
 const TIME_TICK_STEPS_MS = [1000, 2000, 5000, 10_000, 15_000, 30_000, 60_000]
 /* Keeps "0:00" labels well apart, with room to read each at a glance. */
 const MIN_TIME_TICK_SPACING_PX = 80
+
+/* What the map needs of a note: where it sits and how far off the grid. */
+export type MapNote = Pick<
+  TakeNote,
+  'midi' | 'startMs' | 'endMs' | 'centsFromGrid'
+>
+
+/* The part of the take that is kept, in ms from its start. */
+export type MapWindow = { startMs: number; endMs: number }
 
 export type TimeAxis = {
   durationMs: number

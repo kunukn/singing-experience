@@ -6,7 +6,6 @@ import { resolveCssColor, withAlpha } from '@/utils/cssColor'
 import { midiToNoteLabel } from '@/utils/noteUtils'
 import { directionalCleanColor } from '@/utils/pitchColors'
 
-import type { TakeAnalysis } from './analyzeTake'
 import {
   contentWidthFor,
   contentXToTime,
@@ -15,10 +14,11 @@ import {
   startScrollLeft,
   timeTickStepMs,
   timeToContentX,
+  type MapNote,
+  type MapWindow,
   type TimeAxis,
 } from './melodyMapGeometry'
-import { frameIndexAt, frameTimeMs } from './pitchTrack'
-import type { TakeNote } from './takeNotes'
+import { frameIndexAt, frameTimeMs, type PitchTrack } from './pitchTrack'
 
 const MAP_HEIGHT_PX = 280
 /* Space for the time labels, kept clear of the lowest notes. */
@@ -36,6 +36,8 @@ const NOTE_CORNER_RADIUS_PX = 4
 const LABEL_FONT = '11px system-ui, sans-serif'
 const LABEL_HEIGHT_PX = 16
 const LABEL_BACKING_OPACITY = 0.85
+/* Dims a trimmed-off part enough to read as cut, not so much its notes vanish. */
+const CUT_PART_OPACITY = 0.7
 /* Gap between the pointer and the note label beside it. */
 const HOVER_LABEL_GAP_PX = 8
 /* Puts the label just above a mouse pointer. */
@@ -49,8 +51,16 @@ const TOUCH_HIT_TOLERANCE_PX = 16
 const TAP_LABEL_MS = 3000
 
 type Props = {
-  analysis: TakeAnalysis
+  durationMs: number
+  /* Gives the time of each pitchLine frame */
+  track: PitchTrack
+  /* Pitch per track frame, as MIDI; NaN when unvoiced */
+  pitchLine: Float32Array
+  notes: MapNote[]
   playheadMs: number
+  ariaLabel: string
+  /* Shades the time outside it, for a take trimmed to this part */
+  keepWindow?: MapWindow | null
 }
 
 const props = defineProps<Props>()
@@ -67,7 +77,7 @@ const scrollerElement = useTemplateRef<HTMLDivElement>('scrollerElement')
 const canvasElement = useTemplateRef<HTMLCanvasElement>('canvasElement')
 
 const viewportWidth = ref(0)
-type NoteHit = { note: TakeNote; x: number; y: number }
+type NoteHit = { note: MapNote; x: number; y: number }
 
 /* Touch has no hover, so a tap shows the label for a moment instead. */
 const hover = shallowRef<(NoteHit & { isTouch: boolean }) | null>(null)
@@ -83,17 +93,17 @@ const { start: startTapLabelTimer, stop: stopTapLabelTimer } = useTimeoutFn(
 )
 
 const contentWidth = computed(() =>
-  contentWidthFor(props.analysis.durationMs, viewportWidth.value),
+  contentWidthFor(props.durationMs, viewportWidth.value),
 )
 const timeAxis = computed<TimeAxis>(() => ({
-  durationMs: props.analysis.durationMs,
+  durationMs: props.durationMs,
   contentWidth: contentWidth.value,
   isRtl: isRtl.value,
 }))
 const pitchRange = computed(() =>
   pitchRangeForTake(
-    props.analysis.notes.map((note) => note.midi),
-    props.analysis.tunedMidi,
+    props.notes.map((note) => note.midi),
+    props.pitchLine,
   ),
 )
 
@@ -249,7 +259,7 @@ function drawNotes(
   const axis = timeAxis.value
   const height = Math.max(MIN_NOTE_HEIGHT_PX, semitoneHeight() - 2)
 
-  for (const note of props.analysis.notes) {
+  for (const note of props.notes) {
     const startX = timeToContentX(note.startMs, axis) - scrollLeft
     const endX = timeToContentX(note.endMs, axis) - scrollLeft
     const left = Math.min(startX, endX)
@@ -278,7 +288,7 @@ function drawPitchLine(
   scrollLeft: number,
   width: number,
 ) {
-  const { track, tunedMidi } = props.analysis
+  const { track, pitchLine } = props
   const axis = timeAxis.value
   const firstTime = contentXToTime(scrollLeft, axis)
   const lastTime = contentXToTime(scrollLeft + width, axis)
@@ -298,7 +308,7 @@ function drawPitchLine(
 
   let isDrawing = false
   for (let frame = from; frame <= to; frame++) {
-    const midi = tunedMidi[frame]
+    const midi = pitchLine[frame]
     if (Number.isNaN(midi)) {
       isDrawing = false
       continue
@@ -315,6 +325,37 @@ function drawPitchLine(
   }
 
   context.stroke()
+}
+
+/* A wash over the time outside the kept part, so it reads as cut away while
+ * its notes stay visible beneath. */
+function drawCutParts(
+  context: CanvasRenderingContext2D,
+  scrollLeft: number,
+  width: number,
+) {
+  const kept = props.keepWindow
+  if (!kept) return
+
+  const axis = timeAxis.value
+  const plotHeight = MAP_HEIGHT_PX - TIME_AXIS_HEIGHT_PX
+  context.fillStyle = withAlpha(
+    resolveCssColor('--p-content-background', '#ffffff'),
+    CUT_PART_OPACITY,
+  )
+
+  for (const [fromMs, toMs] of [
+    [0, kept.startMs],
+    [kept.endMs, axis.durationMs],
+  ]) {
+    if (toMs <= fromMs) continue
+
+    const fromX = timeToContentX(fromMs, axis) - scrollLeft
+    const toX = timeToContentX(toMs, axis) - scrollLeft
+    const left = Math.max(0, Math.min(fromX, toX))
+    const right = Math.min(width, Math.max(fromX, toX))
+    if (right > left) context.fillRect(left, 0, right - left, plotHeight)
+  }
 }
 
 function drawPlayhead(
@@ -368,6 +409,7 @@ function draw() {
   context.clip()
   drawNotes(context, scrollLeft, width)
   drawPitchLine(context, scrollLeft, width)
+  drawCutParts(context, scrollLeft, width)
   context.restore()
 
   drawTimeAxis(context, scrollLeft, width)
@@ -399,9 +441,9 @@ function findNoteAt(
   const bounds = scroller.getBoundingClientRect()
   const y = event.clientY - bounds.top
 
-  let nearest: TakeNote | null = null
+  let nearest: MapNote | null = null
   let nearestDistance = tolerance.pitchPx
-  for (const candidate of props.analysis.notes) {
+  for (const candidate of props.notes) {
     if (
       timeMs < candidate.startMs - slackMs ||
       timeMs > candidate.endMs + slackMs
@@ -513,7 +555,18 @@ watch(
   },
 )
 
-watch([() => props.analysis, isRtl, isDark], requestDraw)
+watch(
+  [
+    () => props.durationMs,
+    () => props.track,
+    () => props.pitchLine,
+    () => props.notes,
+    () => props.keepWindow,
+    isRtl,
+    isDark,
+  ],
+  requestDraw,
+)
 </script>
 
 <template>
@@ -523,7 +576,7 @@ watch([() => props.analysis, isRtl, isDark], requestDraw)
       dir="ltr"
       tabindex="0"
       role="img"
-      :aria-label="t('songAnalyser.melody.ariaLabel')"
+      :aria-label="ariaLabel"
       class="cursor-pointer overflow-x-auto overflow-y-hidden rounded-lg border border-(--p-content-border-color) bg-(--p-content-background)"
       @click="handleClick"
       @pointerdown="handlePointerDown"

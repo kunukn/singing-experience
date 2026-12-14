@@ -125,8 +125,12 @@ async function analyse() {
             {{ t('songAnalyser.melody.title') }}
           </h2>
           <MelodyMap
-            :analysis="analysis"
+            :durationMs="analysis.durationMs"
+            :track="analysis.track"
+            :pitchLine="analysis.tunedMidi"
+            :notes="analysis.notes"
             :playheadMs="playheadMs"
+            :ariaLabel="t('songAnalyser.melody.ariaLabel')"
             @seek="emit('seek', $event)"
           />
           <p class="text-xs text-(--p-text-muted-color)">

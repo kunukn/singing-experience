@@ -4,10 +4,13 @@ import { nextTick } from 'vue'
 import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
-import type { TakeAnalysis } from './analyzeTake'
 import MelodyMap from './MelodyMap.vue'
-import { contentWidthFor, timeToContentX } from './melodyMapGeometry'
-import type { TakeNote } from './takeNotes'
+import {
+  contentWidthFor,
+  timeToContentX,
+  type MapNote,
+} from './melodyMapGeometry'
+import { createPitchTrack } from './pitchTrack'
 
 const TOOLTIP = '[data-testid="melody-map-tooltip"]'
 const SCROLLER = '[role="img"]'
@@ -16,18 +19,12 @@ const C_4 = 60
 
 const DURATION_MS = 10_000
 
-/*
- * Only the fields the map's pointer handling reads. happy-dom has no canvas
- * context, so nothing is drawn and the pitch track is never asked for.
- */
-const ANALYSIS = {
-  durationMs: DURATION_MS,
-  tunedMidi: new Float32Array(),
-  notes: [
-    { midi: G_SHARP_3, startMs: 2000, endMs: 4000, centsFromGrid: 7 },
-    { midi: C_4, startMs: 6000, endMs: 8000, centsFromGrid: -3 },
-  ] as TakeNote[],
-} as TakeAnalysis
+/* happy-dom has no canvas context, so nothing is drawn: the empty pitch track
+ * and line are never read. */
+const NOTES: MapNote[] = [
+  { midi: G_SHARP_3, startMs: 2000, endMs: 4000, centsFromGrid: 7 },
+  { midi: C_4, startMs: 6000, endMs: 8000, centsFromGrid: -3 },
+]
 
 const G_SHARP_3_LABEL = 'G♯3 +7¢'
 
@@ -50,7 +47,14 @@ const JUST_OUTSIDE_PX = 3
 
 function mountMap() {
   return mount(MelodyMap, {
-    props: { analysis: ANALYSIS, playheadMs: 0 },
+    props: {
+      durationMs: DURATION_MS,
+      track: createPitchTrack({ samples: new Float32Array(), sampleRate: 1 }),
+      pitchLine: new Float32Array(),
+      notes: NOTES,
+      playheadMs: 0,
+      ariaLabel: 'Melody',
+    },
     global: {
       plugins: [
         createPinia(),
