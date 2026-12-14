@@ -7,6 +7,7 @@ import type {
   RecorderStatus,
   Take,
 } from '@/components/song-analyser/useVoiceRecorder'
+import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
 import en from '@/locales/en.json'
 
 import { DEFAULT_AMOUNT, MIN_TRIM_MS, TRIM_STEP_MS } from './voiceEffects'
@@ -49,12 +50,30 @@ async function startRecording() {
   await wrapper.setProps({ status: 'recording' })
 }
 
+/* Settings are module-level refs, which clearing localStorage alone does
+ * not reset. */
 beforeEach(() => {
   localStorage.clear()
+  useSettings().isSaveRecordingsEnabled.value = DEFAULT_SAVE_RECORDINGS
 })
 
 afterEach(() => {
   wrapper?.unmount()
+})
+
+describe('VoiceEffectsDisplay - hint', () => {
+  test.each([
+    { isSaving: true, shown: en.songAnalyser.storage.saved },
+    { isSaving: false, shown: en.songAnalyser.storage.memoryOnly },
+  ])(
+    'should say how long the recording is kept when saving is $isSaving',
+    ({ isSaving, shown }) => {
+      useSettings().isSaveRecordingsEnabled.value = isSaving
+      mountDisplay()
+
+      expect(wrapper.text()).toContain(shown)
+    },
+  )
 })
 
 describe('VoiceEffectsDisplay - keyboard', () => {

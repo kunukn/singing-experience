@@ -1,0 +1,244 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
+
+import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import {
+  deleteSavedEffectsTake,
+  loadEffectsTake,
+  saveEffectsTake,
+  saveEffectsTrim,
+  type SavedEffectsTake,
+} from '@/components/voice-effects/effectsTakePersistence'
+import { DEFAULT_AMOUNT } from '@/components/voice-effects/voiceEffects'
+import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
+
+import { useVoiceEffectsStore } from './useVoiceEffectsStore'
+
+vi.mock('@/components/voice-effects/effectsTakePersistence', () => ({
+  saveEffectsTake: vi.fn(),
+  saveEffectsTrim: vi.fn(),
+  loadEffectsTake: vi.fn(),
+  deleteSavedEffectsTake: vi.fn(),
+}))
+
+const createTake = (): Take => ({
+  blob: new Blob(['take']),
+  mimeType: 'audio/webm',
+  recordedAt: new Date(),
+  stopReason: 'user',
+  hasAutoGain: false,
+  source: 'recorded',
+})
+const trim = { startMs: 200, endMs: 1400 }
+
+const { isSaveRecordingsEnabled } = useSettings()
+
+/* The setting is a module-level ref every store watches, so each test's store
+ * is disposed afterwards: a store left over from an earlier test must not
+ * react to the switch and make a later test pass. */
+beforeEach(() => {
+  localStorage.clear()
+  setActivePinia(createPinia())
+  isSaveRecordingsEnabled.value = DEFAULT_SAVE_RECORDINGS
+  vi.mocked(saveEffectsTake).mockReset().mockResolvedValue()
+  vi.mocked(saveEffectsTrim).mockReset().mockResolvedValue()
+  vi.mocked(deleteSavedEffectsTake).mockReset().mockResolvedValue()
+  vi.mocked(loadEffectsTake).mockReset().mockResolvedValue(null)
+})
+
+afterEach(() => {
+  useVoiceEffectsStore().$dispose()
+})
+
+describe('useVoiceEffectsStore - take and trim', () => {
+  test('should save a new take and delete it on clear', () => {
+    const store = useVoiceEffectsStore()
+    const take = createTake()
+
+    store.setTake(take)
+    expect(saveEffectsTake).toHaveBeenCalledWith(take)
+
+    store.clear()
+    expect(store.take).toBeNull()
+    expect(deleteSavedEffectsTake).toHaveBeenCalledOnce()
+  })
+
+  test('should save the trim when the handles move', async () => {
+    const store = useVoiceEffectsStore()
+    const take = createTake()
+    store.setTake(take)
+    await nextTick()
+
+    store.trim = trim
+    await nextTick()
+
+    expect(saveEffectsTrim).toHaveBeenLastCalledWith(take, trim)
+  })
+
+  test('should start a new take whole and forget the old trim', async () => {
+    const store = useVoiceEffectsStore()
+    store.setTake(createTake())
+    store.trim = trim
+    await nextTick()
+    const newTake = createTake()
+
+    store.setTake(newTake)
+    await nextTick()
+
+    expect(store.trim).toBeNull()
+    expect(saveEffectsTrim).toHaveBeenLastCalledWith(newTake, null)
+  })
+
+  test('should keep the take in memory when saving never finishes', () => {
+    vi.mocked(saveEffectsTake).mockReturnValue(new Promise(() => {}))
+    const store = useVoiceEffectsStore()
+    const take = createTake()
+
+    store.setTake(take)
+
+    expect(store.take).toBe(take)
+  })
+
+  test('should restore a saved take with its trim', async () => {
+    const saved = { take: createTake(), trim }
+    vi.mocked(loadEffectsTake).mockResolvedValue(saved)
+    const store = useVoiceEffectsStore()
+
+    await store.restore()
+
+    expect(store.take).toBe(saved.take)
+    expect(store.trim).toEqual(trim)
+  })
+
+  test('should only restore once per page load', async () => {
+    const store = useVoiceEffectsStore()
+
+    await store.restore()
+    await store.restore()
+
+    expect(loadEffectsTake).toHaveBeenCalledOnce()
+  })
+
+  test.each([
+    {
+      name: 'a new take',
+      act: (store: ReturnType<typeof useVoiceEffectsStore>) =>
+        store.setTake(createTake()),
+    },
+    {
+      name: 'a clear',
+      act: (store: ReturnType<typeof useVoiceEffectsStore>) => store.clear(),
+    },
+  ])('should not let a slow restore overwrite $name', async ({ act }) => {
+    let finishLoading: (saved: SavedEffectsTake) => void = () => {}
+    vi.mocked(loadEffectsTake).mockReturnValue(
+      new Promise((resolve) => {
+        finishLoading = resolve
+      }),
+    )
+    const store = useVoiceEffectsStore()
+    const stale = createTake()
+
+    const restoring = store.restore()
+    act(store)
+    finishLoading({ take: stale, trim })
+    await restoring
+
+    expect(store.take).not.toBe(stale)
+    expect(store.trim).toBeNull()
+  })
+})
+
+describe('useVoiceEffectsStore - Save recordings off', () => {
+  beforeEach(() => {
+    isSaveRecordingsEnabled.value = false
+  })
+
+  test('should keep a new take and its trim in memory only', async () => {
+    const store = useVoiceEffectsStore()
+    const take = createTake()
+
+    store.setTake(take)
+    store.trim = trim
+    await nextTick()
+
+    expect(store.take).toBe(take)
+    expect(saveEffectsTake).not.toHaveBeenCalled()
+    expect(saveEffectsTrim).not.toHaveBeenCalled()
+  })
+
+  test('should not bring back a saved take', async () => {
+    vi.mocked(loadEffectsTake).mockResolvedValue({ take: createTake(), trim })
+    const store = useVoiceEffectsStore()
+
+    await store.restore()
+
+    expect(store.take).toBeNull()
+    expect(loadEffectsTake).not.toHaveBeenCalled()
+  })
+
+  test('should save the take on screen and its trim when switched back on', async () => {
+    const store = useVoiceEffectsStore()
+    const take = createTake()
+    store.setTake(take)
+    store.trim = trim
+    await nextTick()
+
+    isSaveRecordingsEnabled.value = true
+    await nextTick()
+
+    expect(saveEffectsTake).toHaveBeenCalledExactlyOnceWith(take)
+    expect(saveEffectsTrim).toHaveBeenCalledExactlyOnceWith(take, trim)
+  })
+})
+
+describe('useVoiceEffectsStore - effect settings', () => {
+  test('should keep the effect, amount and autotune for the next page load', async () => {
+    const store = useVoiceEffectsStore()
+    store.effect = 'robot'
+    store.amount = 70
+    store.isAutotuneOn = true
+    await nextTick()
+    store.$dispose()
+
+    setActivePinia(createPinia())
+    const reloaded = useVoiceEffectsStore()
+
+    expect(reloaded.effect).toBe('robot')
+    expect(reloaded.amount).toBe(70)
+    expect(reloaded.isAutotuneOn).toBe(true)
+  })
+
+  test('should keep the effect settings whatever Save recordings says', async () => {
+    isSaveRecordingsEnabled.value = false
+    const store = useVoiceEffectsStore()
+    store.effect = 'robot'
+    await nextTick()
+    store.$dispose()
+
+    setActivePinia(createPinia())
+
+    expect(useVoiceEffectsStore().effect).toBe('robot')
+  })
+
+  test.each([
+    { key: 'syng.voiceEffectsEffect', stored: 'kazoo' },
+    { key: 'syng.voiceEffectsAmount', stored: '55' },
+    { key: 'syng.voiceEffectsAmount', stored: '500' },
+  ])(
+    'should fall back to the default for a stored $key of $stored',
+    ({ key, stored }) => {
+      const fresh = useVoiceEffectsStore()
+      const defaults = { effect: fresh.effect, amount: fresh.amount }
+      fresh.$dispose()
+      localStorage.setItem(key, stored)
+
+      setActivePinia(createPinia())
+      const store = useVoiceEffectsStore()
+
+      expect(store.effect).toBe(defaults.effect)
+      expect(store.amount).toBe(DEFAULT_AMOUNT)
+    },
+  )
+})

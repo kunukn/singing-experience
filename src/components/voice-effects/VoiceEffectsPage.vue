@@ -21,6 +21,7 @@ const { rendered, isRendering, hasFailed, durationMs } = useEffectRender(
 
 const { isPreviewEnabled } = useSettings()
 
+const isTakeRestored = ref(false)
 const isOpeningFile = ref(false)
 const uploadErrorKey = ref<UploadErrorKey | null>(null)
 const isPreparingToRecord = ref(false)
@@ -28,12 +29,17 @@ const isPreparingToRecord = ref(false)
  * take, see handleRecord. */
 const isPreviewMicKeptThroughTake = ref(false)
 
+void store.restore().finally(() => {
+  isTakeRestored.value = true
+})
+
 /* "See my voice" before recording, as in the Song Analyser. A shown take keeps
  * the mic closed: on iOS an open mic plays it at quiet call level, and the mic
- * would hear the playback. */
+ * would hear the playback. Waiting for the restore stops the mic opening for a
+ * moment before a saved take arrives. */
 const { previewFrequency, previewMidi } = useIdlePreview({
   isGameActive: computed(() => {
-    if (take.value !== null) return true
+    if (!isTakeRestored.value || take.value !== null) return true
 
     const isRecording =
       isPreparingToRecord.value || recorder.status.value !== 'idle'

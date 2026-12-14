@@ -58,7 +58,7 @@ async function requestPersistence() {
   await navigator.storage?.persist?.()
 }
 
-function isSavedTake(value: unknown): value is SavedTake {
+export function isSavedTake(value: unknown): value is SavedTake {
   if (typeof value !== 'object' || value === null) return false
 
   const saved = value as Partial<SavedTake>
@@ -75,18 +75,32 @@ function isSavedTake(value: unknown): value is SavedTake {
   )
 }
 
+/* Shared with Voice Effects, which keeps its own take the same way */
+export async function toSavedTake(take: Take): Promise<SavedTake> {
+  return {
+    bytes: await take.blob.arrayBuffer(),
+    mimeType: take.mimeType,
+    recordedAtMs: take.recordedAt.getTime(),
+    hasAutoGain: take.hasAutoGain,
+    source: take.source,
+  }
+}
+
+export function fromSavedTake(saved: SavedTake): Take {
+  return {
+    blob: new Blob([saved.bytes], { type: saved.mimeType }),
+    mimeType: saved.mimeType,
+    recordedAt: new Date(saved.recordedAtMs),
+    stopReason: 'user',
+    hasAutoGain: saved.hasAutoGain,
+    source: saved.source ?? 'recorded',
+  }
+}
+
 export function saveTake(take: Take): Promise<void> {
   return enqueue(async () => {
     try {
-      const saved: SavedTake = {
-        bytes: await take.blob.arrayBuffer(),
-        mimeType: take.mimeType,
-        recordedAtMs: take.recordedAt.getTime(),
-        hasAutoGain: take.hasAutoGain,
-        source: take.source,
-      }
-
-      await set(CURRENT_TAKE_KEY, saved, takeStore)
+      await set(CURRENT_TAKE_KEY, await toSavedTake(take), takeStore)
       await requestPersistence()
     } catch {
       /* No IndexedDB, private browsing or a full disk: memory still has it. */
@@ -106,14 +120,7 @@ export function loadTake(): Promise<Take | null> {
         return null
       }
 
-      return {
-        blob: new Blob([saved.bytes], { type: saved.mimeType }),
-        mimeType: saved.mimeType,
-        recordedAt: new Date(saved.recordedAtMs),
-        stopReason: 'user',
-        hasAutoGain: saved.hasAutoGain,
-        source: saved.source ?? 'recorded',
-      }
+      return fromSavedTake(saved)
     } catch {
       return null
     }

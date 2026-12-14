@@ -75,7 +75,7 @@ const trim = defineModel<TrimWindow | null>('trim', { required: true })
 
 const { t, locale } = useI18n()
 
-const { isPreviewEnabled } = useSettings()
+const { isPreviewEnabled, isSaveRecordingsEnabled } = useSettings()
 const showLiveNotes = useShowLiveNotes()
 const bitDepth = useRecordingBitDepth()
 const qualityOptions = computed(() =>
@@ -246,7 +246,11 @@ const hint = computed(() =>
   [
     t('voiceEffects.hint', { seconds: maxSeconds }),
     t('songAnalyser.upload.hint', { minutes: maxUploadMinutes }),
-    t('songAnalyser.storage.memoryOnly'),
+    t(
+      isSaveRecordingsEnabled.value
+        ? 'songAnalyser.storage.saved'
+        : 'songAnalyser.storage.memoryOnly',
+    ),
   ].join('\n'),
 )
 

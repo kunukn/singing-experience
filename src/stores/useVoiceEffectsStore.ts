@@ -1,23 +1,68 @@
+import { useLocalStorage } from '@vueuse/core'
+
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 import {
+  deleteSavedEffectsTake,
+  loadEffectsTake,
+  saveEffectsTake,
+  saveEffectsTrim,
+} from '@/components/voice-effects/effectsTakePersistence'
+import {
+  AMOUNT_MAX,
+  AMOUNT_MIN,
+  AMOUNT_STEP,
   DEFAULT_AMOUNT,
   type EffectSettings,
   type TrimWindow,
+  VOICE_EFFECTS,
   type VoiceEffect,
 } from '@/components/voice-effects/voiceEffects'
 
+const DEFAULT_EFFECT: VoiceEffect = 'echo'
+
+function isAmount(value: number) {
+  return (
+    Number.isFinite(value) &&
+    value >= AMOUNT_MIN &&
+    value <= AMOUNT_MAX &&
+    value % AMOUNT_STEP === 0
+  )
+}
+
 /*
- * Voice Effects' one take and the effect on it. In memory only, so it
- * survives moving around the app but not a reload. Shallow because a Blob has
- * nothing to gain from a deep proxy.
+ * Voice Effects' one take and the effect on it. The take and its trim live
+ * in memory, so they survive moving around the app, and a copy is saved in
+ * the background to survive reloads where the browser allows it and the
+ * singer's Save recordings setting is on, as in useVoiceTakeStore. Saving is
+ * never awaited: memory stays the source of truth.
+ *
+ * The effect, its amount and autotune are the singer's
+ * choices, kept across takes, so they are stored as settings instead: a
+ * reload keeps them whatever Save recordings says, and "Reset to defaults"
+ * clears them.
+ *
+ * Shallow because a Blob has nothing to gain from a deep proxy.
  */
 export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   const take = shallowRef<Take | null>(null)
-  const effect = ref<VoiceEffect>('echo')
-  const amount = ref(DEFAULT_AMOUNT)
-  const isAutotuneOn = ref(false)
+  const effect = useLocalStorage<VoiceEffect>(
+    'syng.voiceEffectsEffect',
+    DEFAULT_EFFECT,
+  )
+  const amount = useLocalStorage('syng.voiceEffectsAmount', DEFAULT_AMOUNT)
+  const isAutotuneOn = useLocalStorage('syng.voiceEffectsAutotune', false)
   /* Belongs to one take: a new take starts whole. */
   const trim = shallowRef<TrimWindow | null>(null)
+  const { isSaveRecordingsEnabled } = useSettings()
+
+  /* Heal a value persisted by an older or hand-edited build. */
+  if (!VOICE_EFFECTS.includes(effect.value)) effect.value = DEFAULT_EFFECT
+  if (!isAmount(amount.value)) amount.value = DEFAULT_AMOUNT
+
+  /* Bumped on every new or cleared take, so a slow restore can't overwrite a
+   * newer decision. */
+  let changeCount = 0
+  let hasRestored = false
 
   const settings = computed<EffectSettings>(() => ({
     effect: effect.value,
@@ -27,14 +72,54 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   }))
 
   function setTake(newTake: Take) {
+    changeCount++
     take.value = newTake
     trim.value = null
+    if (isSaveRecordingsEnabled.value) void saveEffectsTake(newTake)
   }
 
   function clear() {
+    changeCount++
     take.value = null
     trim.value = null
+    void deleteSavedEffectsTake()
   }
+
+  /* Once per page load: later visits already have the take in memory. */
+  async function restore() {
+    if (hasRestored) return
+
+    hasRestored = true
+
+    /* Off: any saved copy is deleted by useSavedRecordingsCleanup */
+    if (!isSaveRecordingsEnabled.value) return
+
+    const changeCountAtStart = changeCount
+    const saved = await loadEffectsTake()
+
+    if (saved && changeCount === changeCountAtStart) {
+      take.value = saved.take
+      trim.value = saved.trim
+    }
+  }
+
+  /* The handles write trim straight through v-model, so it is saved from
+   * here. A new take's reset to whole deletes the old take's trim. */
+  watch(trim, (window) => {
+    if (isSaveRecordingsEnabled.value && take.value) {
+      void saveEffectsTrim(take.value, window)
+    }
+  })
+
+  /* Switching on saves the take already on screen, trim and all. Switching
+   * off leaves it in memory; useSavedRecordingsCleanup deletes the saved
+   * copy. */
+  watch(isSaveRecordingsEnabled, (isEnabled) => {
+    if (!isEnabled || !take.value) return
+
+    void saveEffectsTake(take.value)
+    void saveEffectsTrim(take.value, trim.value)
+  })
 
   return {
     take,
@@ -45,5 +130,6 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     settings,
     setTake,
     clear,
+    restore,
   }
 })
