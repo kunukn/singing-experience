@@ -2,6 +2,7 @@
 export type ProgramIconHue =
   | 'emerald'
   | 'green'
+  | 'lime'
   | 'teal'
   | 'blue'
   | 'sky'

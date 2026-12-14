@@ -1,7 +1,9 @@
 <template>
-  <ProgramIconTile hue="rose">
+  <ProgramIconTile hue="lime">
     <!-- A mic with sparkles: your voice, made fun. Sparkles, not bars or a
-         line, so it doesn't read as the Song Analyser or a pitch chart -->
+         line, so it doesn't read as the Song Analyser or a pitch chart.
+         Lime, not red or rose: the Song Analyser's mic is red, and lime has
+         the widest gap to every other program's hue -->
     <rect x="7" y="9" width="8" height="13" rx="4" fill="var(--icon-strong)" />
     <path
       d="M9.5 13.5h3M9.5 16.5h3"
