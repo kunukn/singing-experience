@@ -201,16 +201,6 @@ function formatClock(ms: number): string {
           </span>
         </template>
       </PrimeSelectButton>
-      <PrimeButton
-        v-if="take && !isRecording && !isBusy"
-        :label="t('generic.clear')"
-        icon="pi pi-trash"
-        size="small"
-        severity="secondary"
-        rounded
-        data-testid="recorder-clear"
-        @click="emit('clear')"
-      />
       <span
         v-if="isRecording"
         role="timer"
@@ -253,6 +243,16 @@ function formatClock(ms: number): string {
         :disabled="isBusy || isOpeningFile"
         data-testid="recorder-upload"
         @click="fileDialog.open()"
+      />
+      <PrimeButton
+        v-if="take && !isRecording && !isBusy"
+        :label="t('generic.clear')"
+        icon="pi pi-trash"
+        size="small"
+        severity="secondary"
+        rounded
+        data-testid="recorder-clear"
+        @click="emit('clear')"
       />
     </div>
 
