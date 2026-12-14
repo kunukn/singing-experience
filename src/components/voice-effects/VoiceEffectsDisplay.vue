@@ -143,6 +143,33 @@ const stopMessageKey = computed(() => {
   return null
 })
 
+/* PrimeButton instances: their root element is the <button> */
+type ButtonInstance = { $el: HTMLElement } | null
+const recordButton = useTemplateRef<ButtonInstance>('recordButton')
+const stopButton = useTemplateRef<ButtonInstance>('stopButton')
+/* Record had focus when pressed, so the next key press should be able to
+ * stop. Mouse presses in Safari don't focus a button, so focus stays put. */
+let shouldFocusStop = false
+
+function handleRecord() {
+  shouldFocusStop = document.activeElement === recordButton.value?.$el
+  emit('record')
+}
+
+/* Record disappears as recording starts and focus would fall back to the
+ * page. 'post', so Stop is on screen to take it. A start that fails (mic
+ * refused) goes back to idle and forgets the request. */
+watch(
+  () => props.status,
+  (status) => {
+    if (status === 'recording' && shouldFocusStop) {
+      stopButton.value?.$el.focus()
+    }
+    if (status !== 'starting') shouldFocusStop = false
+  },
+  { flush: 'post' },
+)
+
 function formatClock(ms: number): string {
   const totalSeconds = Math.ceil(ms / 1000)
   const minutes = Math.floor(totalSeconds / 60)
@@ -168,6 +195,7 @@ function formatClock(ms: number): string {
     <div v-if="!isSimulated" class="flex flex-wrap items-center gap-3">
       <PrimeButton
         v-if="isRecording"
+        ref="stopButton"
         :label="t('generic.stop')"
         size="small"
         severity="danger"
@@ -177,6 +205,7 @@ function formatClock(ms: number): string {
       />
       <PrimeButton
         v-else
+        ref="recordButton"
         :label="t(take ? 'songAnalyser.recordAgain' : 'songAnalyser.record')"
         icon="pi pi-circle-fill"
         size="small"
@@ -185,7 +214,7 @@ function formatClock(ms: number): string {
         :loading="isBusy"
         :disabled="isBusy || isOpeningFile"
         data-testid="effects-record"
-        @click="emit('record')"
+        @click="handleRecord"
       />
       <!-- Next to Record: the quality applies only to the next recording -->
       <PrimeSelectButton
