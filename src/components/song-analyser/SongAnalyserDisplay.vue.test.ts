@@ -289,3 +289,27 @@ describe('SongAnalyserDisplay - opening a file', () => {
     )
   })
 })
+
+describe('SongAnalyserDisplay - keyboard', () => {
+  test('should move focus to Stop when Record was pressed from the keyboard', async () => {
+    /* Attached, so focus is real */
+    const wrapper = mount(SongAnalyserDisplay, {
+      props: { status: 'idle', take: null, elapsedMs: 0, errorKey: null },
+      attachTo: document.body,
+      global: { plugins: [i18n], stubs: { TakePlayer: true } },
+    })
+    const record = wrapper.get<HTMLButtonElement>(
+      '[data-testid="recorder-record"]',
+    )
+
+    record.element.focus()
+    await record.trigger('click')
+    await wrapper.setProps({ status: 'starting' })
+    await wrapper.setProps({ status: 'recording' })
+
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-testid="recorder-stop"]').element,
+    )
+    wrapper.unmount()
+  })
+})

@@ -12,6 +12,7 @@ import { megabytesPerMinute, useRecordingBitDepth } from './recordingQuality'
 import TakeAnalysisPanel from './TakeAnalysisPanel.vue'
 import TakePlayer from './TakePlayer.vue'
 import { MIN_RATED_VOICED_MS } from './takeRating'
+import { useStopButtonFocus } from './useStopButtonFocus'
 import {
   MAX_UPLOAD_BYTES,
   MAX_UPLOAD_MS,
@@ -135,6 +136,19 @@ const stopMessageKey = computed(() => {
   return null
 })
 
+const recordButton = useTemplateRef<{ $el: HTMLElement }>('recordButton')
+const stopButton = useTemplateRef<{ $el: HTMLElement }>('stopButton')
+const { noteRecordPress } = useStopButtonFocus(
+  () => props.status,
+  recordButton,
+  stopButton,
+)
+
+function handleRecord() {
+  noteRecordPress()
+  emit('record')
+}
+
 function formatClock(ms: number): string {
   const totalSeconds = Math.ceil(ms / 1000)
   const minutes = Math.floor(totalSeconds / 60)
@@ -160,6 +174,7 @@ function formatClock(ms: number): string {
     <div v-if="!isSimulated" class="flex flex-wrap items-center gap-3">
       <PrimeButton
         v-if="isRecording"
+        ref="stopButton"
         :label="t('generic.stop')"
         size="small"
         severity="danger"
@@ -169,6 +184,7 @@ function formatClock(ms: number): string {
       />
       <PrimeButton
         v-else
+        ref="recordButton"
         :label="t(take ? 'songAnalyser.recordAgain' : 'songAnalyser.record')"
         icon="pi pi-circle-fill"
         size="small"
@@ -177,7 +193,7 @@ function formatClock(ms: number): string {
         :loading="isBusy"
         :disabled="isBusy || isOpeningFile"
         data-testid="recorder-record"
-        @click="emit('record')"
+        @click="handleRecord"
       />
       <!-- Next to Record: the quality applies only to the next recording -->
       <PrimeSelectButton
