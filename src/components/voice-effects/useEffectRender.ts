@@ -8,6 +8,7 @@ import {
 
 import { autotuneOffPage } from './pitchWorkerClient'
 import { renderEffect } from './renderEffect'
+import { trimSamples } from './trim'
 import {
   fileNameSuffix,
   isUnchanged,
@@ -78,6 +79,8 @@ export function useEffectRender(
   const rendered = shallowRef<RenderedTake | null>(null)
   const isRendering = ref(false)
   const hasFailed = ref(false)
+  /* The take's length, for the trim handles; null until it is decoded. */
+  const durationMs = ref<number | null>(null)
 
   /* Map keeps insertion order: the first key is the one used longest ago. */
   const cache = new Map<string, RenderedTake>()
@@ -94,6 +97,26 @@ export function useEffectRender(
     }
 
     return work
+  }
+
+  function decodedFor(currentTake: Take) {
+    const work = workFor(currentTake)
+    work.decoded ??= decodeForEffects(currentTake)
+
+    return work.decoded
+  }
+
+  /* Decoded as soon as the take arrives, Original included, so the trim
+   * handles know the length. The render reuses this decode. */
+  async function measureDuration(currentTake: Take) {
+    try {
+      const { source } = await decodedFor(currentTake)
+      if (take.value !== currentTake) return
+
+      durationMs.value = (source.samples.length / source.sampleRate) * 1000
+    } catch {
+      /* update() reports a take that can't be decoded */
+    }
   }
 
   function remember(key: string, result: RenderedTake) {
@@ -119,12 +142,14 @@ export function useEffectRender(
     currentTake: Take,
     current: EffectSettings,
   ): Promise<RenderedTake> {
-    const work = workFor(currentTake)
-    work.decoded ??= decodeForEffects(currentTake)
-    const { source, bitDepth } = await work.decoded
-    const base = current.isAutotuneOn
+    const { source, bitDepth } = await decodedFor(currentTake)
+    /* Autotune finds the pitch on the whole take, then the trim cuts it, so
+     * moving the handles never autotunes again. The effect comes last, so an
+     * echo rings on past the end of the part kept. */
+    const tuned = current.isAutotuneOn
       ? await autotuneOnce(currentTake, source)
       : source
+    const base = current.trim ? trimSamples(tuned, current.trim) : tuned
     const samples = await renderEffect(base, current.effect, current.amount)
 
     return {
@@ -183,14 +208,21 @@ export function useEffectRender(
   }
 
   /* Registered first, so it runs before the render for the new take */
-  watch(take, () => {
-    cache.clear()
-  })
+  watch(
+    take,
+    (currentTake) => {
+      cache.clear()
+      durationMs.value = null
+      if (currentTake) void measureDuration(currentTake)
+    },
+    { immediate: true },
+  )
   watch([take, settings], update, { immediate: true })
 
   return {
     rendered: shallowReadonly(rendered),
     isRendering: readonly(isRendering),
     hasFailed: readonly(hasFailed),
+    durationMs: readonly(durationMs),
   }
 }

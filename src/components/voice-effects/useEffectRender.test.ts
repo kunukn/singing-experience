@@ -12,6 +12,7 @@ import {
   DEFAULT_AMOUNT,
   VOICE_EFFECTS,
   type EffectSettings,
+  type TrimWindow,
   type VoiceEffect,
 } from './voiceEffects'
 
@@ -52,6 +53,7 @@ function setUp(effect: VoiceEffect = 'echo', isAutotuneOn = false) {
     effect,
     amount: DEFAULT_AMOUNT,
     isAutotuneOn,
+    trim: null,
   })
   scope = effectScope()
   const render = scope.run(() => useEffectRender(take, settings))!
@@ -61,6 +63,15 @@ function setUp(effect: VoiceEffect = 'echo', isAutotuneOn = false) {
 
 async function pick(settings: { value: EffectSettings }, effect: VoiceEffect) {
   settings.value = { ...settings.value, effect }
+  await nextTick()
+  await settle()
+}
+
+async function trimTo(
+  settings: { value: EffectSettings },
+  trim: TrimWindow | null,
+) {
+  settings.value = { ...settings.value, trim }
   await nextTick()
   await settle()
 }
@@ -209,6 +220,61 @@ describe('useEffectRender', () => {
 
     expect(renderEffect).toHaveBeenCalledTimes(2)
     expect(decodeTake).toHaveBeenCalledTimes(2)
+  })
+
+  test('should know the take length on Original, before any render', async () => {
+    const { durationMs } = setUp('original')
+    await settle()
+
+    expect(durationMs.value).toBe(1000)
+    expect(renderEffect).not.toHaveBeenCalled()
+  })
+
+  test('should measure each new take again', async () => {
+    const { take, durationMs } = setUp('original')
+    await settle()
+    vi.mocked(decodeTake).mockImplementation(async () => ({
+      samples: new Float32Array(SAMPLE_RATE * 3),
+      sampleRate: SAMPLE_RATE,
+    }))
+
+    take.value = createTake()
+    await nextTick()
+    await settle()
+
+    expect(durationMs.value).toBe(3000)
+  })
+
+  test('should put the effect on the trimmed part only', async () => {
+    const { settings } = setUp('echo')
+    await settle()
+
+    await trimTo(settings, { startMs: 250, endMs: 750 })
+
+    const lastBase = vi.mocked(renderEffect).mock.lastCall![0]
+    expect(lastBase.samples.length).toBe(SAMPLE_RATE / 2)
+  })
+
+  test('should cut Original too when trimmed, instead of playing the raw take', async () => {
+    const { take, settings, rendered } = setUp('original')
+    await settle()
+
+    await trimTo(settings, { startMs: 250, endMs: 750 })
+
+    expect(rendered.value?.blob).not.toBe(take.value!.blob)
+    expect(rendered.value?.mimeType).toBe('audio/wav')
+  })
+
+  test('should trim the autotuned take without autotuning again', async () => {
+    const { settings } = setUp('echo', true)
+    await settle()
+
+    await trimTo(settings, { startMs: 250, endMs: 750 })
+    await trimTo(settings, { startMs: 0, endMs: 500 })
+
+    expect(autotuneOffPage).toHaveBeenCalledTimes(1)
+    const lastBase = vi.mocked(renderEffect).mock.lastCall![0]
+    expect(lastBase.samples[100]).toBeCloseTo(AUTOTUNED[0])
   })
 
   test('should report a take that cannot be decoded', async () => {

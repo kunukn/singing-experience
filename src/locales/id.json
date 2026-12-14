@@ -1152,6 +1152,9 @@
       "underwater": "Di bawah air"
     },
     "amount": "Seberapa banyak",
+    "trim": "Bagian yang disimpan",
+    "trimStart": "Awal bagian yang disimpan",
+    "trimEnd": "Akhir bagian yang disimpan",
     "autotune": "Autotune",
     "rendering": "Menambahkan efek…",
     "renderFailed": "Efek gagal ditambahkan. Coba efek lain atau rekaman lain."

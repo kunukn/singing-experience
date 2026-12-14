@@ -1152,6 +1152,9 @@
       "underwater": "Under vandet"
     },
     "amount": "Hvor meget",
+    "trim": "Del du beholder",
+    "trimStart": "Start på delen du beholder",
+    "trimEnd": "Slut på delen du beholder",
     "autotune": "Autotune",
     "rendering": "Tilføjer effekten…",
     "renderFailed": "Effekten kunne ikke tilføjes. Prøv en anden effekt eller en anden optagelse."

@@ -1152,6 +1152,9 @@
       "underwater": "Chini ya maji"
     },
     "amount": "Kiasi gani",
+    "trim": "Sehemu ya kubaki",
+    "trimStart": "Mwanzo wa sehemu ya kubaki",
+    "trimEnd": "Mwisho wa sehemu ya kubaki",
     "autotune": "Autotune",
     "rendering": "Inaongeza doido…",
     "renderFailed": "Imeshindwa kuongeza doido. Jaribu jingine au rekodi nyingine."

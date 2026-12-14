@@ -1152,6 +1152,9 @@
       "underwater": "Unter Wasser"
     },
     "amount": "Wie viel",
+    "trim": "Teil zum Behalten",
+    "trimStart": "Anfang vom Teil, den du behältst",
+    "trimEnd": "Ende vom Teil, den du behältst",
     "autotune": "Autotune",
     "rendering": "Effekt wird hinzugefügt…",
     "renderFailed": "Der Effekt konnte nicht hinzugefügt werden. Probier einen anderen oder eine andere Aufnahme."

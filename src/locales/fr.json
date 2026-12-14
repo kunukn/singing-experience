@@ -1152,6 +1152,9 @@
       "underwater": "Sous l’eau"
     },
     "amount": "Combien",
+    "trim": "Partie à garder",
+    "trimStart": "Début de la partie à garder",
+    "trimEnd": "Fin de la partie à garder",
     "autotune": "Autotune",
     "rendering": "Ajout de l’effet…",
     "renderFailed": "Impossible d’ajouter l’effet. Essaie un autre effet ou un autre enregistrement."

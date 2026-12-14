@@ -1152,6 +1152,9 @@
       "underwater": "水の中"
     },
     "amount": "強さ",
+    "trim": "残す部分",
+    "trimStart": "残す部分のはじめ",
+    "trimEnd": "残す部分のおわり",
     "autotune": "オートチューン",
     "rendering": "エフェクトをかけているよ…",
     "renderFailed": "エフェクトをかけられなかったよ。別のエフェクトか別の録音で試してね。"

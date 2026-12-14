@@ -12,6 +12,7 @@ import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 import {
   DEFAULT_AMOUNT,
   type EffectSettings,
+  type TrimWindow,
   type VoiceEffect,
 } from './voiceEffects'
 
@@ -21,12 +22,21 @@ const take = shallowRef<Take | null>(null)
 const effect = ref<VoiceEffect>('echo')
 const amount = ref(DEFAULT_AMOUNT)
 const isAutotuneOn = ref(false)
+const trim = shallowRef<TrimWindow | null>(null)
 const settings = computed<EffectSettings>(() => ({
   effect: effect.value,
   amount: amount.value,
   isAutotuneOn: isAutotuneOn.value,
+  trim: trim.value,
 }))
-const { rendered, isRendering, hasFailed } = useEffectRender(take, settings)
+const { rendered, isRendering, hasFailed, durationMs } = useEffectRender(
+  take,
+  settings,
+)
+/* A new take starts whole */
+watch(take, () => {
+  trim.value = null
+})
 
 function createTake(blob: Blob): Take {
   return {
@@ -80,6 +90,7 @@ watch(presetName, loadPreset, { immediate: true })
       v-model:effect="effect"
       v-model:amount="amount"
       v-model:isAutotuneOn="isAutotuneOn"
+      v-model:trim="trim"
       status="idle"
       :elapsedMs="0"
       :take="take"
@@ -88,6 +99,7 @@ watch(presetName, loadPreset, { immediate: true })
       :rendered="rendered"
       :isRendering="isRendering"
       :hasRenderFailed="hasFailed"
+      :durationMs="durationMs"
     />
   </div>
 </template>

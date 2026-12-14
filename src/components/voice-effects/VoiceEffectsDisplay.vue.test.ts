@@ -1,11 +1,15 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
+import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
 
-import type { RecorderStatus } from '@/components/song-analyser/useVoiceRecorder'
+import type {
+  RecorderStatus,
+  Take,
+} from '@/components/song-analyser/useVoiceRecorder'
 import en from '@/locales/en.json'
 
-import { DEFAULT_AMOUNT } from './voiceEffects'
+import { DEFAULT_AMOUNT, MIN_TRIM_MS, TRIM_STEP_MS } from './voiceEffects'
 import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -28,10 +32,12 @@ function mountDisplay() {
       effect: 'echo',
       amount: DEFAULT_AMOUNT,
       isAutotuneOn: false,
+      durationMs: null,
+      trim: null,
     },
     /* Attached, so focus is real */
     attachTo: document.body,
-    global: { plugins: [i18n] },
+    global: { plugins: [i18n, PrimeVue] },
   })
 
   return wrapper
@@ -103,5 +109,82 @@ describe('VoiceEffectsDisplay - keyboard', () => {
     await wrapper.setProps({ status: 'idle' })
 
     expect(document.activeElement).not.toBe(wrapper.get(RECORD).element)
+  })
+})
+
+const TEN_SECONDS_MS = 10_000
+
+function mountWithTake(trim: { startMs: number; endMs: number } | null) {
+  const take: Take = {
+    blob: new Blob([], { type: 'audio/wav' }),
+    mimeType: 'audio/wav',
+    recordedAt: new Date(),
+    stopReason: 'user',
+    hasAutoGain: false,
+    source: 'recorded',
+  }
+  mountDisplay()
+
+  return wrapper.setProps({ take, durationMs: TEN_SECONDS_MS, trim })
+}
+
+function trimHandles() {
+  const [start, end] = wrapper.findAll(
+    '[data-testid="effect-trim"] [role="slider"]',
+  )
+
+  return { start, end }
+}
+
+function trimTime() {
+  return wrapper.get('[data-testid="effect-trim-time"]').text()
+}
+
+describe('VoiceEffectsDisplay - trim', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test('should show the whole take before any trim', async () => {
+    await mountWithTake(null)
+
+    expect(trimTime()).toBe('0:00.0 – 0:10.0')
+  })
+
+  test('should cut the take once the handle rests', async () => {
+    await mountWithTake(null)
+
+    await trimHandles().start.trigger('keydown', { code: 'ArrowRight' })
+    expect(wrapper.emitted('update:trim')).toBeUndefined()
+    await vi.runAllTimersAsync()
+
+    expect(wrapper.emitted('update:trim')?.at(-1)).toEqual([
+      { startMs: TRIM_STEP_MS, endMs: TEN_SECONDS_MS },
+    ])
+  })
+
+  test('should keep the whole take when both handles are back at the ends', async () => {
+    await mountWithTake({ startMs: TRIM_STEP_MS, endMs: TEN_SECONDS_MS })
+
+    await trimHandles().start.trigger('keydown', { code: 'ArrowLeft' })
+    await vi.runAllTimersAsync()
+
+    expect(wrapper.emitted('update:trim')?.at(-1)).toEqual([null])
+  })
+
+  test('should keep the handles apart by the shortest part', async () => {
+    const shortest = { startMs: 2000, endMs: 2000 + MIN_TRIM_MS }
+    await mountWithTake(shortest)
+
+    await trimHandles().end.trigger('keydown', { code: 'ArrowLeft' })
+    await trimHandles().start.trigger('keydown', { code: 'ArrowRight' })
+    await vi.runAllTimersAsync()
+
+    expect(wrapper.emitted('update:trim')).toBeUndefined()
+    expect(trimTime()).toBe('0:02.0 – 0:02.5')
   })
 })

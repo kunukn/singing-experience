@@ -22,22 +22,44 @@ export const AMOUNT_STEP = 10
  * a karaoke room, not a canyon. Singers slide up for more. */
 export const DEFAULT_AMOUNT = AMOUNT_MIN + AMOUNT_STEP
 
+/* The part of the take to keep, in ms from its start. */
+export type TrimWindow = { startMs: number; endMs: number }
+
+/* The trim handles move a tenth of a second at a time */
+export const TRIM_STEP_MS = 100
+/* The shortest part a singer can keep, so the handles never meet */
+export const MIN_TRIM_MS = 500
+
 export type EffectSettings = {
   effect: VoiceEffect
   amount: number
   isAutotuneOn: boolean
+  /* null keeps the whole take */
+  trim: TrimWindow | null
 }
 
 /* The raw take as it was sung: nothing to render. */
-export function isUnchanged({ effect, isAutotuneOn }: EffectSettings): boolean {
-  return effect === 'original' && !isAutotuneOn
+export function isUnchanged({
+  effect,
+  isAutotuneOn,
+  trim,
+}: EffectSettings): boolean {
+  return effect === 'original' && !isAutotuneOn && trim === null
 }
 
 /* One cache entry per distinct sound. Amount means nothing to Original. */
 export function renderKey(settings: EffectSettings): string {
   const amount = settings.effect === 'original' ? 0 : settings.amount
+  const trim = settings.trim
+    ? `${settings.trim.startMs}-${settings.trim.endMs}`
+    : 'whole'
 
-  return [settings.isAutotuneOn ? 'autotune' : 'plain', settings.effect, amount]
+  return [
+    settings.isAutotuneOn ? 'autotune' : 'plain',
+    settings.effect,
+    amount,
+    trim,
+  ]
     .map(String)
     .join('|')
 }

@@ -1152,6 +1152,9 @@
       "underwater": "Debaixo d’água"
     },
     "amount": "Quanto",
+    "trim": "Parte para manter",
+    "trimStart": "Início da parte para manter",
+    "trimEnd": "Fim da parte para manter",
     "autotune": "Afinação automática",
     "rendering": "Colocando o efeito…",
     "renderFailed": "Não deu para colocar o efeito. Tente outro ou uma gravação diferente."

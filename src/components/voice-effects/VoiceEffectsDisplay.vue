@@ -28,13 +28,16 @@ import {
   AMOUNT_MAX,
   AMOUNT_MIN,
   AMOUNT_STEP,
+  MIN_TRIM_MS,
+  TRIM_STEP_MS,
   VOICE_EFFECTS,
+  type TrimWindow,
   type VoiceEffect,
 } from './voiceEffects'
 
-/* Waits for the slider to rest, so a drag renders once, not at every step.
+/* Waits for a slider to rest, so a drag renders once, not at every step.
  * Also covers arrow keys, which fire no drag-end event. */
-const AMOUNT_SETTLE_MS = 300
+const SLIDER_SETTLE_MS = 300
 
 type Props = {
   status: RecorderStatus
@@ -50,6 +53,8 @@ type Props = {
   rendered: RenderedTake | null
   isRendering: boolean
   hasRenderFailed: boolean
+  /* The take's length, known once it is decoded */
+  durationMs: number | null
   /* The note heard by "See my voice" before recording. */
   previewNote?: NoteInfo | null
 }
@@ -66,8 +71,9 @@ const emit = defineEmits<{
 const effect = defineModel<VoiceEffect>('effect', { required: true })
 const amount = defineModel<number>('amount', { required: true })
 const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
+const trim = defineModel<TrimWindow | null>('trim', { required: true })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const { isPreviewEnabled } = useSettings()
 const showLiveNotes = useShowLiveNotes()
@@ -97,8 +103,112 @@ watchDebounced(
   (value) => {
     amount.value = value
   },
-  { debounce: AMOUNT_SETTLE_MS },
+  { debounce: SLIDER_SETTLE_MS },
 )
+
+/* The trim handles, [start, end] in ms. Like the amount, the take is cut only
+ * once they rest. */
+const draftTrim = ref<number[]>([0, 0])
+const canTrim = computed(
+  () => props.durationMs !== null && props.durationMs > MIN_TRIM_MS,
+)
+watch(
+  [trim, () => props.durationMs],
+  ([window, duration]) => {
+    draftTrim.value = window
+      ? [window.startMs, window.endMs]
+      : [0, duration ?? 0]
+  },
+  { immediate: true },
+)
+
+/* PrimeVue lets the handles pass each other: the one being moved stops
+ * MIN_TRIM_MS short of the other. */
+function handleTrimSlide(value: number | number[]) {
+  if (!Array.isArray(value) || !canTrim.value) return
+
+  const [start, end] = value
+  const duration = props.durationMs!
+  if (end - start >= MIN_TRIM_MS) {
+    draftTrim.value = [start, end]
+  } else if (start !== draftTrim.value[0]) {
+    const pushedStart = Math.max(0, end - MIN_TRIM_MS)
+    draftTrim.value = [pushedStart, pushedStart + MIN_TRIM_MS]
+  } else {
+    const pushedEnd = Math.min(duration, start + MIN_TRIM_MS)
+    draftTrim.value = [pushedEnd - MIN_TRIM_MS, pushedEnd]
+  }
+}
+
+/* Within half a step of an end counts as that end: the take's length is
+ * rarely a whole number of steps. */
+function isAtEdge(valueMs: number, edgeMs: number) {
+  return Math.abs(valueMs - edgeMs) < TRIM_STEP_MS / 2
+}
+
+watchDebounced(
+  draftTrim,
+  ([start, end]) => {
+    const duration = props.durationMs
+    if (duration === null) return
+
+    const next =
+      isAtEdge(start, 0) && isAtEdge(end, duration)
+        ? null
+        : { startMs: Math.round(start), endMs: Math.round(end) }
+    /* The same window again would only echo back and render nothing new */
+    if (
+      next?.startMs === trim.value?.startMs &&
+      next?.endMs === trim.value?.endMs
+    ) {
+      return
+    }
+
+    trim.value = next
+  },
+  { debounce: SLIDER_SETTLE_MS },
+)
+
+const minutesFormat = computed(() => new Intl.NumberFormat(locale.value))
+const secondsFormat = computed(
+  () =>
+    new Intl.NumberFormat(locale.value, {
+      minimumIntegerDigits: 2,
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }),
+)
+
+/* 0:02.5, to the tenth of a second the handles move by */
+function formatTrimTime(ms: number): string {
+  const tenths = Math.round(ms / TRIM_STEP_MS)
+  const minutes = Math.floor(tenths / 600)
+  const seconds = (tenths % 600) / 10
+
+  return `${minutesFormat.value.format(minutes)}:${secondsFormat.value.format(seconds)}`
+}
+
+const trimReadout = computed(
+  () =>
+    `${formatTrimTime(draftTrim.value[0])} – ${formatTrimTime(draftTrim.value[1])}`,
+)
+/* The widest the readout gets for this take, so it never changes width */
+const trimReadoutSizer = computed(() => {
+  const longest = formatTrimTime(props.durationMs ?? 0)
+
+  return `${longest} – ${longest}`
+})
+/* Each handle names itself and reads its time, not a count of ms */
+const trimSliderPt = computed(() => ({
+  startHandler: {
+    'aria-label': t('voiceEffects.trimStart'),
+    'aria-valuetext': formatTrimTime(draftTrim.value[0]),
+  },
+  endHandler: {
+    'aria-label': t('voiceEffects.trimEnd'),
+    'aria-valuetext': formatTrimTime(draftTrim.value[1]),
+  },
+}))
 
 const maxSeconds = MAX_RECORDING_MS / 1000
 const maxUploadMinutes = MAX_UPLOAD_MS / 60_000
@@ -351,6 +461,35 @@ function formatClock(ms: number): string {
           ariaLabelledby="voice-effect-amount"
           class="max-w-80 flex-1"
         />
+      </div>
+
+      <!-- Kept in place until the take's length is known, so the player
+           doesn't jump -->
+      <div
+        class="flex flex-wrap items-center gap-x-4 gap-y-2"
+        :class="{ invisible: durationMs === null }"
+        data-testid="effect-trim"
+      >
+        <span class="text-sm">{{ t('voiceEffects.trim') }}</span>
+        <PrimeSlider
+          :modelValue="draftTrim"
+          range
+          :min="0"
+          :max="durationMs ?? 0"
+          :step="TRIM_STEP_MS"
+          :disabled="!canTrim"
+          :pt="trimSliderPt"
+          class="max-w-80 min-w-32 flex-1"
+          @update:modelValue="handleTrimSlide"
+        />
+        <span class="grid text-sm text-(--p-text-muted-color) tabular-nums">
+          <span class="invisible col-start-1 row-start-1" aria-hidden="true">
+            {{ trimReadoutSizer }}
+          </span>
+          <span class="col-start-1 row-start-1" data-testid="effect-trim-time">
+            {{ trimReadout }}
+          </span>
+        </span>
       </div>
 
       <p
