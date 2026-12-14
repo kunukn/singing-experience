@@ -18,7 +18,9 @@ export type VoiceEffect = (typeof VOICE_EFFECTS)[number]
 export const AMOUNT_MIN = 0
 export const AMOUNT_MAX = 100
 export const AMOUNT_STEP = 10
-export const DEFAULT_AMOUNT = 50
+/* Starts at the lightest touch above nothing: a first echo should sound like
+ * a karaoke room, not a canyon. Singers slide up for more. */
+export const DEFAULT_AMOUNT = AMOUNT_MIN + AMOUNT_STEP
 
 export type EffectSettings = {
   effect: VoiceEffect
