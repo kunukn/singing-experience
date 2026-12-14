@@ -176,6 +176,26 @@ describe('VoiceEffectsDisplay - trim', () => {
     expect(wrapper.emitted('update:trim')?.at(-1)).toEqual([null])
   })
 
+  test('should move the handle nearer a tap on the bar', async () => {
+    await mountWithTake(null)
+    /* happy-dom lays nothing out: a 1000 px bar at the left edge, so each px
+     * is 10 ms of the ten-second take */
+    const bar = wrapper.get(
+      '[data-testid="effect-trim"] [data-pc-name="slider"]',
+    )
+    bar.element.getBoundingClientRect = () => new DOMRect(0, 0, 1000, 20)
+    Object.defineProperty(bar.element, 'offsetWidth', { value: 1000 })
+
+    /* Before any handle is used, PrimeVue sends a tap to the end handle: a
+     * tap near the start would squeeze the part to its shortest */
+    await bar.trigger('click', { clientX: 200, pageX: 200 })
+    await vi.runAllTimersAsync()
+
+    expect(wrapper.emitted('update:trim')?.at(-1)).toEqual([
+      { startMs: 2000, endMs: TEN_SECONDS_MS },
+    ])
+  })
+
   test('should keep the handles apart by the shortest part', async () => {
     const shortest = { startMs: 2000, endMs: 2000 + MIN_TRIM_MS }
     await mountWithTake(shortest)

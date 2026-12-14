@@ -122,16 +122,41 @@ watch(
   { immediate: true },
 )
 
+/* Set while PrimeVue handles a tap on the bar, not on a handle: noted on the
+ * way down (capture), cleared once the click has passed the slider. */
+let isBarTap = false
+
+function noteTrimTap(event: MouseEvent) {
+  isBarTap = !(event.target as Element).closest('[role="slider"]')
+}
+
+function endTrimTap() {
+  isBarTap = false
+}
+
 /* PrimeVue lets the handles pass each other: the one being moved stops
  * MIN_TRIM_MS short of the other. */
 function handleTrimSlide(value: number | number[]) {
   if (!Array.isArray(value) || !canTrim.value) return
 
-  const [start, end] = value
+  const [previousStart, previousEnd] = draftTrim.value
+  let [start, end] = value
+  let isStartMoving = start !== previousStart
+  /* PrimeVue sends a tap on the bar to the handle used last, or the end
+   * handle before any: the nearer handle moves to the tap instead. */
+  if (isBarTap) {
+    const tapped = isStartMoving ? start : end
+    isStartMoving =
+      Math.abs(tapped - previousStart) <= Math.abs(tapped - previousEnd)
+    ;[start, end] = isStartMoving
+      ? [tapped, previousEnd]
+      : [previousStart, tapped]
+  }
+
   const duration = props.durationMs!
   if (end - start >= MIN_TRIM_MS) {
     draftTrim.value = [start, end]
-  } else if (start !== draftTrim.value[0]) {
+  } else if (isStartMoving) {
     const pushedStart = Math.max(0, end - MIN_TRIM_MS)
     draftTrim.value = [pushedStart, pushedStart + MIN_TRIM_MS]
   } else {
@@ -475,16 +500,18 @@ function formatClock(ms: number): string {
           data-testid="effect-trim"
         >
           <span class="text-sm">{{ t('voiceEffects.trim') }}</span>
-          <PrimeSlider
-            :modelValue="draftTrim"
-            range
-            :min="0"
-            :max="durationMs ?? 0"
-            :step="TRIM_STEP_MS"
-            :disabled="!canTrim"
-            :pt="trimSliderPt"
-            @update:modelValue="handleTrimSlide"
-          />
+          <div @click.capture="noteTrimTap" @click="endTrimTap">
+            <PrimeSlider
+              :modelValue="draftTrim"
+              range
+              :min="0"
+              :max="durationMs ?? 0"
+              :step="TRIM_STEP_MS"
+              :disabled="!canTrim"
+              :pt="trimSliderPt"
+              @update:modelValue="handleTrimSlide"
+            />
+          </div>
           <span
             class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:col-start-2"
           >
