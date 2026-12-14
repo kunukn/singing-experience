@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useFileDialog, useLocalStorage } from '@vueuse/core'
+import { useFileDialog } from '@vueuse/core'
 
 import type { NoteInfo } from '@/utils/noteUtils'
 
@@ -7,6 +7,7 @@ import type { TakeAnalysis } from './analyzeTake'
 import ClearSingingProgress from './ClearSingingProgress.vue'
 import LiveNoteReadout from './LiveNoteReadout.vue'
 import LiveWaveform from './LiveWaveform.vue'
+import { useShowLiveNotes } from './liveNotesSetting'
 import { megabytesPerMinute, useRecordingBitDepth } from './recordingQuality'
 import TakeAnalysisPanel from './TakeAnalysisPanel.vue'
 import TakePlayer from './TakePlayer.vue'
@@ -55,8 +56,7 @@ const { isPreviewEnabled, isSaveRecordingsEnabled } = useSettings()
 const playerElement =
   useTemplateRef<InstanceType<typeof TakePlayer>>('playerElement')
 const playheadMs = ref(0)
-// Keeps its Voice Recorder name so saved settings survive the rename
-const showLiveNotes = useLocalStorage('syng.voiceRecorderLiveNotes', true)
+const showLiveNotes = useShowLiveNotes()
 const bitDepth = useRecordingBitDepth()
 const qualityOptions = computed(() =>
   (

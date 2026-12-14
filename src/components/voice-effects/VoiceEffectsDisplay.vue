@@ -2,6 +2,7 @@
 import { useFileDialog, watchDebounced } from '@vueuse/core'
 
 import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
+import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
 import {
   megabytesPerMinute,
@@ -68,6 +69,7 @@ const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
 const { t } = useI18n()
 
 const { isPreviewEnabled } = useSettings()
+const showLiveNotes = useShowLiveNotes()
 const bitDepth = useRecordingBitDepth()
 const qualityOptions = computed(() =>
   (
@@ -217,6 +219,13 @@ function formatClock(ms: number): string {
         {{ t('songAnalyser.timeLeft', { time: timeLeft }) }}
       </span>
       <ToggleIconButton
+        v-if="isRecording"
+        v-model="showLiveNotes"
+        control="liveNotes"
+        labelFrom="xs"
+        data-testid="effects-live-notes"
+      />
+      <ToggleIconButton
         v-if="canPreview"
         v-model="isPreviewEnabled"
         control="seeMyVoice"
@@ -255,7 +264,7 @@ function formatClock(ms: number): string {
     <LiveWaveform
       v-if="isRecording && liveStream"
       :stream="liveStream"
-      :showNotes="false"
+      :showNotes="showLiveNotes"
     />
 
     <p
