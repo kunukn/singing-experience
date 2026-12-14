@@ -291,7 +291,7 @@ describe('SongAnalyserDisplay - opening a file', () => {
 })
 
 describe('SongAnalyserDisplay - keyboard', () => {
-  test('should move focus to Stop when Record was pressed from the keyboard', async () => {
+  test('should move focus from Record to Stop and back from the keyboard', async () => {
     /* Attached, so focus is real */
     const wrapper = mount(SongAnalyserDisplay, {
       props: { status: 'idle', take: null, elapsedMs: 0, errorKey: null },
@@ -309,6 +309,12 @@ describe('SongAnalyserDisplay - keyboard', () => {
 
     expect(document.activeElement).toBe(
       wrapper.get('[data-testid="recorder-stop"]').element,
+    )
+
+    await wrapper.setProps({ status: 'idle' })
+
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-testid="recorder-record"]').element,
     )
     wrapper.unmount()
   })

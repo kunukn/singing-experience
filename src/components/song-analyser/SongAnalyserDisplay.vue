@@ -12,7 +12,7 @@ import { megabytesPerMinute, useRecordingBitDepth } from './recordingQuality'
 import TakeAnalysisPanel from './TakeAnalysisPanel.vue'
 import TakePlayer from './TakePlayer.vue'
 import { MIN_RATED_VOICED_MS } from './takeRating'
-import { useStopButtonFocus } from './useStopButtonFocus'
+import { useRecordStopFocus } from './useRecordStopFocus'
 import {
   MAX_UPLOAD_BYTES,
   MAX_UPLOAD_MS,
@@ -138,7 +138,7 @@ const stopMessageKey = computed(() => {
 
 const recordButton = useTemplateRef<{ $el: HTMLElement }>('recordButton')
 const stopButton = useTemplateRef<{ $el: HTMLElement }>('stopButton')
-const { noteRecordPress } = useStopButtonFocus(
+const { noteRecordPress } = useRecordStopFocus(
   () => props.status,
   recordButton,
   stopButton,

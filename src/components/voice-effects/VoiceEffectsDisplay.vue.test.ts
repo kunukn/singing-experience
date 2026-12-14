@@ -84,4 +84,24 @@ describe('VoiceEffectsDisplay - keyboard', () => {
 
     expect(document.activeElement).not.toBe(wrapper.get(STOP).element)
   })
+
+  test('should move focus back to Record when recording ends with Stop focused', async () => {
+    mountDisplay()
+    await wrapper.setProps({ status: 'recording' })
+    wrapper.get<HTMLButtonElement>(STOP).element.focus()
+
+    /* Pressed, or the time limit: either way the status goes back to idle */
+    await wrapper.setProps({ status: 'idle' })
+
+    expect(document.activeElement).toBe(wrapper.get(RECORD).element)
+  })
+
+  test('should leave focus alone when recording ends without Stop focused', async () => {
+    mountDisplay()
+    await wrapper.setProps({ status: 'recording' })
+
+    await wrapper.setProps({ status: 'idle' })
+
+    expect(document.activeElement).not.toBe(wrapper.get(RECORD).element)
+  })
 })

@@ -9,7 +9,7 @@ import {
   useRecordingBitDepth,
 } from '@/components/song-analyser/recordingQuality'
 import TakePlayer from '@/components/song-analyser/TakePlayer.vue'
-import { useStopButtonFocus } from '@/components/song-analyser/useStopButtonFocus'
+import { useRecordStopFocus } from '@/components/song-analyser/useRecordStopFocus'
 import {
   MAX_UPLOAD_BYTES,
   MAX_UPLOAD_MS,
@@ -146,7 +146,7 @@ const stopMessageKey = computed(() => {
 
 const recordButton = useTemplateRef<{ $el: HTMLElement }>('recordButton')
 const stopButton = useTemplateRef<{ $el: HTMLElement }>('stopButton')
-const { noteRecordPress } = useStopButtonFocus(
+const { noteRecordPress } = useRecordStopFocus(
   () => props.status,
   recordButton,
   stopButton,
