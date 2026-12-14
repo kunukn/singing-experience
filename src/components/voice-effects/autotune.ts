@@ -101,6 +101,18 @@ export function applyRetune(
   const output = new Float32Array(samples.length)
   const weight = new Float32Array(samples.length)
   let nearestCut = 0
+  /* A held note asks for the same grain length again and again: build each
+   * window once, not once per grain. */
+  const windows = new Map<number, Float32Array>()
+  const windowOfLength = (length: number) => {
+    let window = windows.get(length)
+    if (!window) {
+      window = createHannWindow(length)
+      windows.set(length, window)
+    }
+
+    return window
+  }
 
   /* Where grains are laid down: a period apart, divided by the ratio */
   for (
@@ -118,7 +130,7 @@ export function applyRetune(
 
     const cut = cutMarks[nearestCut]
     const halfLength = Math.max(1, Math.round(periodAt(cut)))
-    const window = createHannWindow(2 * halfLength)
+    const window = windowOfLength(2 * halfLength)
     const place = Math.round(mark)
 
     for (let i = 0; i < window.length; i++) {

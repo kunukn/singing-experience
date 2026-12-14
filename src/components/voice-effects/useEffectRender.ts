@@ -34,6 +34,32 @@ export type RenderedTake = {
 
 type DecodedTake = { source: TakeSource; bitDepth: WavBitDepth }
 
+/* Slow work done once per take, kept with the take it belongs to */
+type TakeWork = {
+  decoded?: Promise<DecodedTake>
+  autotuned?: Promise<TakeSource>
+}
+
+/*
+ * Resolves once the page has painted, so "Adding the effect…" shows before
+ * pitch shifting or autotune holds the main thread. A frame callback runs just
+ * before a paint, so the timeout inside it lands just after. Hidden tabs run
+ * no frames: the outer timeout goes ahead without one.
+ */
+const HIDDEN_TAB_WAIT_MS = 50
+
+function afterPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    const fallback = setTimeout(resolve, HIDDEN_TAB_WAIT_MS)
+    requestAnimationFrame(() =>
+      setTimeout(() => {
+        clearTimeout(fallback)
+        resolve()
+      }, 0),
+    )
+  })
+}
+
 /* A Studio recording stays Studio with an effect on; everything else, uploads
  * included, comes out as Standard. */
 async function readBitDepth(take: Take): Promise<WavBitDepth> {
@@ -75,9 +101,20 @@ export function useEffectRender(
 
   /* Map keeps insertion order: the first key is the one used longest ago. */
   const cache = new Map<string, RenderedTake>()
-  let decoded: Promise<DecodedTake> | null = null
-  let autotuned: Promise<TakeSource> | null = null
+  /* Keyed by the take, not one shared slot: a render still running for an
+   * earlier take must never fill in the new take's decode or autotune. */
+  const workByTake = new WeakMap<Take, TakeWork>()
   let requestCount = 0
+
+  function workFor(currentTake: Take): TakeWork {
+    let work = workByTake.get(currentTake)
+    if (!work) {
+      work = {}
+      workByTake.set(currentTake, work)
+    }
+
+    return work
+  }
 
   function remember(key: string, result: RenderedTake) {
     cache.delete(key)
@@ -90,19 +127,22 @@ export function useEffectRender(
   /* The pitch is found at the analysis rate, like the Song Analyser does,
    * and the full-quality take is retuned. */
   function autotuneOnce(currentTake: Take, source: TakeSource) {
-    autotuned ??= decodeTake(currentTake.blob)
+    const work = workFor(currentTake)
+    work.autotuned ??= decodeTake(currentTake.blob)
       .then((trackSource) => autotune(source, trackSource))
       .then((samples) => ({ samples, sampleRate: source.sampleRate }))
 
-    return autotuned
+    return work.autotuned
   }
 
   async function renderFor(
     currentTake: Take,
     current: EffectSettings,
   ): Promise<RenderedTake> {
-    decoded ??= decodeForEffects(currentTake)
-    const { source, bitDepth } = await decoded
+    const work = workFor(currentTake)
+    work.decoded ??= decodeForEffects(currentTake)
+    const { source, bitDepth } = await work.decoded
+    await afterPaint()
     const base = current.isAutotuneOn
       ? await autotuneOnce(currentTake, source)
       : source
@@ -166,8 +206,6 @@ export function useEffectRender(
   /* Registered first, so it runs before the render for the new take */
   watch(take, () => {
     cache.clear()
-    decoded = null
-    autotuned = null
   })
   watch([take, settings], update, { immediate: true })
 

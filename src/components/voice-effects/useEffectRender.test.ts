@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { effectScope, nextTick, ref, shallowRef, type EffectScope } from 'vue'
-import { flushPromises } from '@vue/test-utils'
 
 import { decodeTake } from '@/components/song-analyser/decodeTake'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
@@ -44,6 +43,9 @@ function createTake(): Take {
 
 let scope: EffectScope
 
+/* Runs the wait for a paint before each render, and everything after it */
+const settle = () => vi.runAllTimersAsync()
+
 function setUp(effect: VoiceEffect = 'echo', isAutotuneOn = false) {
   const take = shallowRef<Take | null>(createTake())
   const settings = ref<EffectSettings>({
@@ -60,10 +62,11 @@ function setUp(effect: VoiceEffect = 'echo', isAutotuneOn = false) {
 async function pick(settings: { value: EffectSettings }, effect: VoiceEffect) {
   settings.value = { ...settings.value, effect }
   await nextTick()
-  await flushPromises()
+  await settle()
 }
 
 beforeEach(() => {
+  vi.useFakeTimers()
   vi.mocked(decodeTake)
     .mockReset()
     .mockImplementation(async () => ({
@@ -78,12 +81,13 @@ beforeEach(() => {
 
 afterEach(() => {
   scope?.stop()
+  vi.useRealTimers()
 })
 
 describe('useEffectRender', () => {
   test('should play the raw take for Original without rendering', async () => {
     const { take, rendered } = setUp('original')
-    await flushPromises()
+    await settle()
 
     expect(rendered.value?.blob).toBe(take.value!.blob)
     expect(renderEffect).not.toHaveBeenCalled()
@@ -91,7 +95,7 @@ describe('useEffectRender', () => {
 
   test('should name the download after the effect it holds', async () => {
     const { rendered } = setUp('robot')
-    await flushPromises()
+    await settle()
 
     expect(rendered.value?.fileNameSuffix).toBe('robot')
     expect(rendered.value?.mimeType).toBe('audio/wav')
@@ -99,7 +103,7 @@ describe('useEffectRender', () => {
 
   test('should reuse a render when going back to an effect', async () => {
     const { settings, rendered } = setUp('echo')
-    await flushPromises()
+    await settle()
     const echo = rendered.value
 
     await pick(settings, 'hall')
@@ -112,7 +116,7 @@ describe('useEffectRender', () => {
   test('should forget the effect heard longest ago', async () => {
     const effects = VOICE_EFFECTS.filter((effect) => effect !== 'original')
     const { settings } = setUp(effects[0])
-    await flushPromises()
+    await settle()
 
     for (const effect of effects.slice(1, MAX_CACHED_RENDERS + 1)) {
       await pick(settings, effect)
@@ -132,12 +136,12 @@ describe('useEffectRender', () => {
         : Promise.resolve(source.samples),
     )
     const { settings, rendered, isRendering } = setUp('echo')
-    await flushPromises()
+    await settle()
     expect(isRendering.value).toBe(true)
 
     await pick(settings, 'hall')
     finishEcho()
-    await flushPromises()
+    await settle()
 
     expect(rendered.value?.fileNameSuffix).toBe('hall')
     expect(isRendering.value).toBe(false)
@@ -145,7 +149,7 @@ describe('useEffectRender', () => {
 
   test('should autotune once and put each effect on the autotuned take', async () => {
     const { settings, rendered } = setUp('echo', true)
-    await flushPromises()
+    await settle()
 
     await pick(settings, 'robot')
 
@@ -156,13 +160,50 @@ describe('useEffectRender', () => {
     expect(rendered.value?.fileNameSuffix).toBe('autotune-robot')
   })
 
+  test("should never put the previous take's autotune on a new take", async () => {
+    /* Each take decodes to its own level, and the full-quality decodes finish
+     * when the test says: A's only after B has replaced it */
+    const levels = new Map<Blob, number>()
+    const finishDecode = new Map<Blob, () => void>()
+    vi.mocked(decodeTake).mockImplementation((blob, sampleRate) => {
+      const source = {
+        samples: new Float32Array(SAMPLE_RATE).fill(levels.get(blob)!),
+        sampleRate: SAMPLE_RATE,
+      }
+      if (sampleRate === undefined) return Promise.resolve(source)
+
+      return new Promise((resolve) => {
+        finishDecode.set(blob, () => resolve(source))
+      })
+    })
+    vi.mocked(autotune).mockImplementation(async (source) => source.samples)
+    const takeA = createTake()
+    const takeB = createTake()
+    levels.set(takeA.blob, 0.1).set(takeB.blob, 0.2)
+
+    const { take } = setUp('echo', true)
+    take.value = takeA
+    await nextTick()
+    await settle()
+    take.value = takeB
+    await nextTick()
+    await settle()
+    finishDecode.get(takeA.blob)!()
+    await settle()
+    finishDecode.get(takeB.blob)!()
+    await settle()
+
+    const lastBase = vi.mocked(renderEffect).mock.lastCall![0]
+    expect(lastBase.samples[0]).toBeCloseTo(0.2)
+  })
+
   test('should render again for a new take', async () => {
     const { take } = setUp('echo')
-    await flushPromises()
+    await settle()
 
     take.value = createTake()
     await nextTick()
-    await flushPromises()
+    await settle()
 
     expect(renderEffect).toHaveBeenCalledTimes(2)
     expect(decodeTake).toHaveBeenCalledTimes(2)
@@ -171,7 +212,7 @@ describe('useEffectRender', () => {
   test('should report a take that cannot be decoded', async () => {
     vi.mocked(decodeTake).mockRejectedValue(new Error('not audio'))
     const { hasFailed, isRendering } = setUp('echo')
-    await flushPromises()
+    await settle()
 
     expect(hasFailed.value).toBe(true)
     expect(isRendering.value).toBe(false)
