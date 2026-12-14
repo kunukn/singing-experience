@@ -1152,6 +1152,9 @@
       "underwater": "水の中"
     },
     "amount": "強さ",
+    "amountLight": "弱い",
+    "amountStrong": "強い",
+    "amountLevel": "{level} / {max}",
     "trim": "残す部分",
     "trimStart": "残す部分のはじめ",
     "trimEnd": "残す部分のおわり",

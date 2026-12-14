@@ -1152,6 +1152,9 @@
       "underwater": "Underwater"
     },
     "amount": "How much",
+    "amountLight": "Light",
+    "amountStrong": "Strong",
+    "amountLevel": "{level} of {max}",
     "trim": "Part to keep",
     "trimStart": "Start of the part to keep",
     "trimEnd": "End of the part to keep",

@@ -1152,6 +1152,9 @@
       "underwater": "Under vandet"
     },
     "amount": "Hvor meget",
+    "amountLight": "Let",
+    "amountStrong": "Kraftig",
+    "amountLevel": "{level} af {max}",
     "trim": "Del du beholder",
     "trimStart": "Start på delen du beholder",
     "trimEnd": "Slut på delen du beholder",

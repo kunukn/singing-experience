@@ -1152,6 +1152,9 @@
       "underwater": "पानी के अंदर"
     },
     "amount": "कितना",
+    "amountLight": "हल्का",
+    "amountStrong": "तेज़",
+    "amountLevel": "{max} में से {level}",
     "trim": "रखने वाला हिस्सा",
     "trimStart": "रखने वाले हिस्से की शुरुआत",
     "trimEnd": "रखने वाले हिस्से का अंत",

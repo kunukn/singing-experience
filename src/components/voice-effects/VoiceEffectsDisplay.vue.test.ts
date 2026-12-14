@@ -227,3 +227,36 @@ describe('VoiceEffectsDisplay - trim', () => {
     expect(trimTime()).toBe('0:02.0 – 0:02.5')
   })
 })
+
+describe('VoiceEffectsDisplay - amount', () => {
+  const amountHandle = () =>
+    wrapper.get('[data-testid="effect-amount"] [role="slider"]')
+  const amountLevel = () =>
+    wrapper.get('[data-testid="effect-amount-level"]').text()
+
+  /* Steps of 10 up to 100, shown as a level out of 10. The lowest is 1, not
+   * 0: the effect still sounds there. */
+  test.each([
+    { amount: 10, shown: '1 of 10' },
+    { amount: 50, shown: '5 of 10' },
+    { amount: 100, shown: '10 of 10' },
+  ])(
+    'should show an amount of $amount as $shown',
+    async ({ amount, shown }) => {
+      await mountWithTake(null)
+      await wrapper.setProps({ amount })
+
+      expect(amountLevel()).toBe(shown)
+      expect(amountHandle().attributes('aria-valuetext')).toBe(shown)
+    },
+  )
+
+  test('should show the new level as soon as the slider moves', async () => {
+    await mountWithTake(null)
+    await wrapper.setProps({ amount: 50 })
+
+    await amountHandle().trigger('keydown', { code: 'ArrowRight' })
+
+    expect(amountLevel()).toBe('6 of 10')
+  })
+})

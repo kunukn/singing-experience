@@ -1152,6 +1152,9 @@
       "underwater": "Под водой"
     },
     "amount": "Сколько",
+    "amountLight": "Слабо",
+    "amountStrong": "Сильно",
+    "amountLevel": "{level} из {max}",
     "trim": "Оставить отрывок",
     "trimStart": "Начало отрывка",
     "trimEnd": "Конец отрывка",

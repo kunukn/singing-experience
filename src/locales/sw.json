@@ -1152,6 +1152,9 @@
       "underwater": "Chini ya maji"
     },
     "amount": "Kiasi gani",
+    "amountLight": "Hafifu",
+    "amountStrong": "Kali",
+    "amountLevel": "{level} kati ya {max}",
     "trim": "Sehemu ya kubaki",
     "trimStart": "Mwanzo wa sehemu ya kubaki",
     "trimEnd": "Mwisho wa sehemu ya kubaki",

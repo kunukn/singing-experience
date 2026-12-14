@@ -1152,6 +1152,9 @@
       "underwater": "تحت الماء"
     },
     "amount": "كم",
+    "amountLight": "خفيف",
+    "amountStrong": "قوي",
+    "amountLevel": "{level} من {max}",
     "trim": "الجزء الذي تحتفظ به",
     "trimStart": "بداية الجزء الذي تحتفظ به",
     "trimEnd": "نهاية الجزء الذي تحتفظ به",

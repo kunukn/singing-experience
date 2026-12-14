@@ -1152,6 +1152,9 @@
       "underwater": "Debaixo d’água"
     },
     "amount": "Quanto",
+    "amountLight": "Leve",
+    "amountStrong": "Forte",
+    "amountLevel": "{level} de {max}",
     "trim": "Parte para manter",
     "trimStart": "Início da parte para manter",
     "trimEnd": "Fim da parte para manter",

@@ -1152,6 +1152,9 @@
       "underwater": "Bajo el agua"
     },
     "amount": "Cuánto",
+    "amountLight": "Suave",
+    "amountStrong": "Fuerte",
+    "amountLevel": "{level} de {max}",
     "trim": "Parte que guardas",
     "trimStart": "Inicio de la parte que guardas",
     "trimEnd": "Final de la parte que guardas",

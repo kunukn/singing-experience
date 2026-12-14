@@ -1152,6 +1152,9 @@
       "underwater": "Sous l’eau"
     },
     "amount": "Combien",
+    "amountLight": "Léger",
+    "amountStrong": "Fort",
+    "amountLevel": "{level} sur {max}",
     "trim": "Partie à garder",
     "trimStart": "Début de la partie à garder",
     "trimEnd": "Fin de la partie à garder",

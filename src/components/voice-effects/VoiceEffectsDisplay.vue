@@ -106,6 +106,25 @@ watchDebounced(
   { debounce: SLIDER_SETTLE_MS },
 )
 
+/* The amount as a level, 1 to 10, not a percentage: the lowest step is the
+ * effect's lightest setting, which still sounds. */
+const MAX_LEVEL = AMOUNT_MAX / AMOUNT_STEP
+const levelFormat = computed(() => new Intl.NumberFormat(locale.value))
+
+function formatLevel(amountValue: number) {
+  return t('voiceEffects.amountLevel', {
+    level: levelFormat.value.format(amountValue / AMOUNT_STEP),
+    max: levelFormat.value.format(MAX_LEVEL),
+  })
+}
+
+const amountReadout = computed(() => formatLevel(draftAmount.value))
+/* The widest the readout gets, so it never changes width */
+const amountReadoutSizer = computed(() => formatLevel(AMOUNT_MAX))
+const amountSliderPt = computed(() => ({
+  handle: { 'aria-valuetext': amountReadout.value },
+}))
+
 /* The trim handles, [start, end] in ms. Like the amount, the take is cut only
  * once they rest. */
 const draftTrim = ref<number[]>([0, 0])
@@ -480,7 +499,7 @@ function formatClock(ms: number): string {
       >
         <!-- Kept in place for Original, so the player doesn't jump -->
         <div
-          class="col-span-3 grid grid-cols-subgrid items-center"
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
           :class="{ invisible: effect === 'original' }"
           data-testid="effect-amount"
         >
@@ -493,7 +512,30 @@ function formatClock(ms: number): string {
             :max="AMOUNT_MAX"
             :step="AMOUNT_STEP"
             ariaLabelledby="voice-effect-amount"
+            :pt="amountSliderPt"
           />
+          <!-- Last on a phone, under the ends, as the trim's times are -->
+          <span
+            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+          >
+            <span class="invisible col-start-1 row-start-1" aria-hidden="true">
+              {{ amountReadoutSizer }}
+            </span>
+            <span
+              class="col-start-1 row-start-1"
+              data-testid="effect-amount-level"
+            >
+              {{ amountReadout }}
+            </span>
+          </span>
+          <!-- The level already reads out; these only name the ends -->
+          <span
+            class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
+            aria-hidden="true"
+          >
+            <span>{{ t('voiceEffects.amountLight') }}</span>
+            <span>{{ t('voiceEffects.amountStrong') }}</span>
+          </span>
         </div>
 
         <!-- Kept in place until the take's length is known, so the player

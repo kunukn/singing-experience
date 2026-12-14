@@ -1152,6 +1152,9 @@
       "underwater": "水下"
     },
     "amount": "强度",
+    "amountLight": "轻",
+    "amountStrong": "强",
+    "amountLevel": "{level}/{max}",
     "trim": "保留的部分",
     "trimStart": "保留部分的开头",
     "trimEnd": "保留部分的结尾",

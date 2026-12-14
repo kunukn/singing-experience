@@ -1152,6 +1152,9 @@
       "underwater": "পানির নিচে"
     },
     "amount": "কতটা",
+    "amountLight": "হালকা",
+    "amountStrong": "জোরালো",
+    "amountLevel": "{max}-এর মধ্যে {level}",
     "trim": "যে অংশ রাখবে",
     "trimStart": "রাখার অংশের শুরু",
     "trimEnd": "রাখার অংশের শেষ",

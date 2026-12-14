@@ -1152,6 +1152,9 @@
       "underwater": "Unter Wasser"
     },
     "amount": "Wie viel",
+    "amountLight": "Leicht",
+    "amountStrong": "Stark",
+    "amountLevel": "{level} von {max}",
     "trim": "Teil zum Behalten",
     "trimStart": "Anfang vom Teil, den du behältst",
     "trimEnd": "Ende vom Teil, den du behältst",

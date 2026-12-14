@@ -1152,6 +1152,9 @@
       "underwater": "Di bawah air"
     },
     "amount": "Seberapa banyak",
+    "amountLight": "Ringan",
+    "amountStrong": "Kuat",
+    "amountLevel": "{level} dari {max}",
     "trim": "Bagian yang disimpan",
     "trimStart": "Awal bagian yang disimpan",
     "trimEnd": "Akhir bagian yang disimpan",

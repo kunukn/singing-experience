@@ -224,6 +224,8 @@ describe('useVoiceEffectsStore - effect settings', () => {
 
   test.each([
     { key: 'syng.voiceEffectsEffect', stored: 'kazoo' },
+    /* Saved before the lowest step became 1 of 10 */
+    { key: 'syng.voiceEffectsAmount', stored: '0' },
     { key: 'syng.voiceEffectsAmount', stored: '55' },
     { key: 'syng.voiceEffectsAmount', stored: '500' },
   ])(

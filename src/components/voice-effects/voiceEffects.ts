@@ -13,13 +13,15 @@ export const VOICE_EFFECTS = [
 
 export type VoiceEffect = (typeof VOICE_EFFECTS)[number]
 
-/* How strong the effect is, 0–100. Steps of 10 so a render is reused when the
- * slider comes back to a value it had. */
-export const AMOUNT_MIN = 0
+/* How strong the effect is, 10–100, shown as a level from 1 to 10. There is
+ * no 0: the lowest step is the effect's lightest setting, which still sounds,
+ * and Original is the way to turn the effect off. Steps of 10 so a render is
+ * reused when the slider comes back to a value it had. */
+export const AMOUNT_MIN = 10
 export const AMOUNT_MAX = 100
 export const AMOUNT_STEP = 10
-/* Starts at the lightest touch above nothing: a first echo should sound like
- * a karaoke room, not a canyon. Singers slide up for more. */
+/* One step above the lightest: a first echo should sound like a karaoke room,
+ * not a canyon. Singers slide up for more. */
 export const DEFAULT_AMOUNT = AMOUNT_MIN + AMOUNT_STEP
 
 /* The part of the take to keep, in ms from its start. */
@@ -74,9 +76,12 @@ export function fileNameSuffix(settings: EffectSettings): string | undefined {
   return parts.length > 0 ? parts.join('-') : undefined
 }
 
-/* Linear from `from` at amount 0 to `to` at amount 100. */
+/* Linear from `from` at the lowest amount to `to` at the highest. */
 export function byAmount(amount: number, from: number, to: number): number {
-  const fraction = Math.min(1, Math.max(0, amount / AMOUNT_MAX))
+  const fraction = Math.min(
+    1,
+    Math.max(0, (amount - AMOUNT_MIN) / (AMOUNT_MAX - AMOUNT_MIN)),
+  )
 
   return from + (to - from) * fraction
 }
