@@ -444,52 +444,61 @@ function formatClock(ms: number): string {
         />
       </div>
 
-      <!-- Kept in place for Original, so the player doesn't jump -->
+      <!-- One grid for both sliders, so they start and end together: label,
+           slider, then the trim's times (under the slider on a phone) -->
       <div
-        class="flex items-center gap-4"
-        :class="{ invisible: effect === 'original' }"
-        data-testid="effect-amount"
+        class="grid grid-cols-[auto_minmax(0,20rem)_auto] items-center justify-start gap-x-4 gap-y-4 max-xs:gap-y-2"
       >
-        <span id="voice-effect-amount" class="text-sm">
-          {{ t('voiceEffects.amount') }}
-        </span>
-        <PrimeSlider
-          v-model="draftAmount"
-          :min="AMOUNT_MIN"
-          :max="AMOUNT_MAX"
-          :step="AMOUNT_STEP"
-          ariaLabelledby="voice-effect-amount"
-          class="max-w-80 flex-1"
-        />
-      </div>
+        <!-- Kept in place for Original, so the player doesn't jump -->
+        <div
+          class="col-span-3 grid grid-cols-subgrid items-center"
+          :class="{ invisible: effect === 'original' }"
+          data-testid="effect-amount"
+        >
+          <span id="voice-effect-amount" class="text-sm">
+            {{ t('voiceEffects.amount') }}
+          </span>
+          <PrimeSlider
+            v-model="draftAmount"
+            :min="AMOUNT_MIN"
+            :max="AMOUNT_MAX"
+            :step="AMOUNT_STEP"
+            ariaLabelledby="voice-effect-amount"
+          />
+        </div>
 
-      <!-- Kept in place until the take's length is known, so the player
+        <!-- Kept in place until the take's length is known, so the player
            doesn't jump -->
-      <div
-        class="flex flex-wrap items-center gap-x-4 gap-y-2"
-        :class="{ invisible: durationMs === null }"
-        data-testid="effect-trim"
-      >
-        <span class="text-sm">{{ t('voiceEffects.trim') }}</span>
-        <PrimeSlider
-          :modelValue="draftTrim"
-          range
-          :min="0"
-          :max="durationMs ?? 0"
-          :step="TRIM_STEP_MS"
-          :disabled="!canTrim"
-          :pt="trimSliderPt"
-          class="max-w-80 min-w-32 flex-1"
-          @update:modelValue="handleTrimSlide"
-        />
-        <span class="grid text-sm text-(--p-text-muted-color) tabular-nums">
-          <span class="invisible col-start-1 row-start-1" aria-hidden="true">
-            {{ trimReadoutSizer }}
+        <div
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+          :class="{ invisible: durationMs === null }"
+          data-testid="effect-trim"
+        >
+          <span class="text-sm">{{ t('voiceEffects.trim') }}</span>
+          <PrimeSlider
+            :modelValue="draftTrim"
+            range
+            :min="0"
+            :max="durationMs ?? 0"
+            :step="TRIM_STEP_MS"
+            :disabled="!canTrim"
+            :pt="trimSliderPt"
+            @update:modelValue="handleTrimSlide"
+          />
+          <span
+            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:col-start-2"
+          >
+            <span class="invisible col-start-1 row-start-1" aria-hidden="true">
+              {{ trimReadoutSizer }}
+            </span>
+            <span
+              class="col-start-1 row-start-1"
+              data-testid="effect-trim-time"
+            >
+              {{ trimReadout }}
+            </span>
           </span>
-          <span class="col-start-1 row-start-1" data-testid="effect-trim-time">
-            {{ trimReadout }}
-          </span>
-        </span>
+        </div>
       </div>
 
       <p
