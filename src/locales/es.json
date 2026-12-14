@@ -197,6 +197,10 @@
       "songAnalyser": {
         "name": "Analizador de canciones",
         "description": "Canta una canción y analízala: tus notas, qué tan estable cantaste y consejos para mejorar."
+      },
+      "voiceEffects": {
+        "name": "Efectos de voz",
+        "description": "Graba una canción y ponle efectos divertidos como eco, robot o ardilla. Descárgala para guardarla."
       }
     },
     "privacy": "Tu privacidad está segura — esta aplicación funciona 100% en tu navegador. Tu voz nunca se envía a ningún sitio. Tus grabaciones se quedan en tu dispositivo."
@@ -855,6 +859,11 @@
       "step1": "Pulsa Grabar y canta. La línea que se mueve muestra que el micrófono te oye.",
       "step2": "Pulsa Detener y luego reproduce tu grabación o descárgala.",
       "step3": "Toca \"Mira lo que cantaste\" para analizar tu grabación. Verás tus notas, cómo suena y qué tan estable cantaste, con consejos para mejorar."
+    },
+    "voiceEffects": {
+      "step1": "Pulsa Grabar y canta, o abre una grabación.",
+      "step2": "Pulsa Detener y elige un efecto. Mueve el control para tener más o menos.",
+      "step3": "Reprodúcela para oír cómo suena y descarga las que te gusten."
     }
   },
   "glossary": {
@@ -1124,6 +1133,24 @@
     },
     "waveformLabel": "Sonido en directo de tu micrófono",
     "noSoundYet": "Aún no te oímos. Revisa tu micrófono y canta un poco."
+  },
+  "voiceEffects": {
+    "hint": "Graba una canción de hasta {seconds} segundos y luego elige un efecto divertido para oírla.",
+    "pickEffect": "Elige un efecto",
+    "effects": {
+      "original": "Sin efecto",
+      "echo": "Eco",
+      "hall": "Gran sala",
+      "choir": "Coro",
+      "telephone": "Teléfono",
+      "robot": "Robot",
+      "chipmunk": "Ardilla",
+      "monster": "Monstruo",
+      "underwater": "Bajo el agua"
+    },
+    "amount": "Cuánto",
+    "rendering": "Poniendo el efecto…",
+    "renderFailed": "No se pudo poner el efecto. Prueba otro o una grabación distinta."
   },
   "records": {
     "title": "Mejores puntuaciones",

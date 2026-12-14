@@ -197,6 +197,10 @@
       "songAnalyser": {
         "name": "Sanganalyse",
         "description": "Syng en sang, og få den analyseret: dine toner, hvor stabilt du sang, og tips til at blive bedre."
+      },
+      "voiceEffects": {
+        "name": "Stemmeeffekter",
+        "description": "Optag en sang, og giv den sjove effekter som ekko, robot eller jordegern. Hent den, så du kan beholde den."
       }
     },
     "privacy": "Dit privatliv er sikkert — denne app kører 100% i din browser. Din stemme sendes aldrig nogen steder hen. Optagelser, du laver, bliver på din enhed."
@@ -855,6 +859,11 @@
       "step1": "Tryk på Optag, og syng. Den bevægelige streg viser, at mikrofonen kan høre dig.",
       "step2": "Tryk på Stop, og afspil så din optagelse, eller hent den.",
       "step3": "Tryk på \"Se, hvad du sang\" for at analysere din optagelse. Du ser dine toner, hvordan det lyder, og hvor stabilt du sang, med tips til at blive bedre."
+    },
+    "voiceEffects": {
+      "step1": "Tryk på Optag og syng, eller åbn en optagelse.",
+      "step2": "Tryk på Stop, og vælg en effekt. Flyt skyderen for mere eller mindre af den.",
+      "step3": "Afspil den for at høre, hvordan den lyder, og hent dem, du kan lide."
     }
   },
   "glossary": {
@@ -1124,6 +1133,24 @@
     },
     "waveformLabel": "Lyd fra din mikrofon lige nu",
     "noSoundYet": "Vi kan ikke høre dig endnu. Tjek din mikrofon, og syng lidt."
+  },
+  "voiceEffects": {
+    "hint": "Optag en sang på op til {seconds} sekunder, og vælg så en sjov effekt for at høre den.",
+    "pickEffect": "Vælg en effekt",
+    "effects": {
+      "original": "Original",
+      "echo": "Ekko",
+      "hall": "Stor sal",
+      "choir": "Kor",
+      "telephone": "Telefon",
+      "robot": "Robot",
+      "chipmunk": "Jordegern",
+      "monster": "Monster",
+      "underwater": "Under vandet"
+    },
+    "amount": "Hvor meget",
+    "rendering": "Tilføjer effekten…",
+    "renderFailed": "Effekten kunne ikke tilføjes. Prøv en anden effekt eller en anden optagelse."
   },
   "records": {
     "title": "Bedste resultater",

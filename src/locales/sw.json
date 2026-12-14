@@ -197,6 +197,10 @@
       "songAnalyser": {
         "name": "Kichambuzi cha Wimbo",
         "description": "Imba wimbo na uuchambue: noti zako, jinsi ulivyoimba kwa uthabiti na vidokezo vya kuboresha."
+      },
+      "voiceEffects": {
+        "name": "Madoido ya Sauti",
+        "description": "Rekodi wimbo, kisha ongeza madoido ya kufurahisha kama mwangwi, roboti au kindi. Upakue ili uutunze."
       }
     },
     "privacy": "Faragha yako ni salama — programu hii inafanya kazi 100% kwenye kivinjari chako. Sauti yako haitumwi popote. Rekodi unazofanya zinabaki kwenye kifaa chako."
@@ -855,6 +859,11 @@
       "step1": "Bonyeza Rekodi na uimbe. Mstari unaosogea unaonyesha kwamba maikrofoni inakusikia.",
       "step2": "Bonyeza Simamisha, kisha cheza rekodi yako au uipakue.",
       "step3": "Gusa \"Tazama ulichoimba\" kuchambua rekodi yako. Utaona noti zako, inavyosikika na jinsi ulivyoimba kwa uthabiti, pamoja na vidokezo vya kuboresha."
+    },
+    "voiceEffects": {
+      "step1": "Bonyeza Rekodi na uimbe, au fungua rekodi.",
+      "step2": "Bonyeza Simamisha, kisha chagua doido. Sogeza kitelezi ili kuongeza au kupunguza.",
+      "step3": "Icheze usikie inavyosikika, na upakue zile unazopenda."
     }
   },
   "glossary": {
@@ -1124,6 +1133,24 @@
     },
     "waveformLabel": "Sauti ya moja kwa moja kutoka kwenye maikrofoni yako",
     "noSoundYet": "Bado hatukusikii. Angalia maikrofoni yako na uimbe kidogo."
+  },
+  "voiceEffects": {
+    "hint": "Rekodi wimbo wa hadi sekunde {seconds}, kisha chagua doido la kufurahisha ili uusikilize.",
+    "pickEffect": "Chagua doido",
+    "effects": {
+      "original": "Sauti asili",
+      "echo": "Mwangwi",
+      "hall": "Ukumbi mkubwa",
+      "choir": "Kwaya",
+      "telephone": "Simu",
+      "robot": "Roboti",
+      "chipmunk": "Kindi",
+      "monster": "Zimwi",
+      "underwater": "Chini ya maji"
+    },
+    "amount": "Kiasi gani",
+    "rendering": "Inaongeza doido…",
+    "renderFailed": "Imeshindwa kuongeza doido. Jaribu jingine au rekodi nyingine."
   },
   "records": {
     "title": "Alama bora",

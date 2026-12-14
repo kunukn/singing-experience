@@ -42,6 +42,9 @@ const LANGUAGE_NEUTRAL_PREFIXES = ['singTheKeys.songs.']
 /* Words a language spells exactly like English — cognates and music terms */
 const COGNATES_BY_LOCALE: Record<string, string[]> = {
   da: [
+    'voiceEffects.effects.original',
+    'voiceEffects.effects.robot',
+    'voiceEffects.effects.monster',
     'songAnalyser.quality.standard',
     'generic.start',
     'generic.stop',
@@ -64,6 +67,9 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   de: [
+    'voiceEffects.effects.original',
+    'voiceEffects.effects.echo',
+    'voiceEffects.effects.monster',
     'songAnalyser.quality.standard',
     'songAnalyser.quality.studio',
     'generic.start',
@@ -88,6 +94,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   es: [
+    'voiceEffects.effects.robot',
     'tools.sections.experimental',
     'games.sections.experimental',
     'generic.difficulty_normal',
@@ -105,6 +112,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   fr: [
+    'voiceEffects.effects.robot',
     'tools.sections.instruments',
     'toneDetector.tabs.instruments',
     'songAnalyser.quality.standard',
@@ -138,6 +146,8 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRangeFinder.widthOctaves',
   ],
   id: [
+    'voiceEffects.effects.robot',
+    'voiceEffects.effects.monster',
     'doReMi.targetHz',
     'songAnalyser.quality.studio',
     'generic.difficulty_normal',

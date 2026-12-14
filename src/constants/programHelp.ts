@@ -114,6 +114,10 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
     ],
     controls: ['seeMyVoice', 'liveNotes'],
   },
+  voiceEffects: {
+    stepCount: 3,
+    terms: ['recordingQuality', 'smallFile'],
+  },
   toneDetector: { stepCount: 3, terms: ['note', 'octave', 'chord', 'harmony'] },
   voiceTuner: {
     /* Steps 4 and 5 are its limits: Two singers needs one voice either side

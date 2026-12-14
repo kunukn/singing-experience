@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import {
+  createSyntheticTake,
+  SYNTHETIC_PRESET_NAMES,
+  type SyntheticPresetName,
+} from '@/components/song-analyser/syntheticTake'
+import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import { encodeWav } from '@/components/song-analyser/wavEncoder'
+
+import { useEffectRender } from './useEffectRender'
+import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
+import {
+  DEFAULT_AMOUNT,
+  type EffectSettings,
+  type VoiceEffect,
+} from './voiceEffects'
+
+const presetOptions = [...SYNTHETIC_PRESET_NAMES]
+const presetName = ref<SyntheticPresetName>('steadyScale')
+const take = shallowRef<Take | null>(null)
+const effect = ref<VoiceEffect>('echo')
+const amount = ref(DEFAULT_AMOUNT)
+const settings = computed<EffectSettings>(() => ({
+  effect: effect.value,
+  amount: amount.value,
+  isAutotuneOn: false,
+}))
+const { rendered, isRendering, hasFailed } = useEffectRender(take, settings)
+
+function createTake(blob: Blob): Take {
+  return {
+    blob,
+    mimeType: blob.type,
+    recordedAt: new Date(),
+    stopReason: 'user',
+    hasAutoGain: false,
+    source: 'recorded',
+  }
+}
+
+function loadPreset(name: SyntheticPresetName) {
+  const { samples, sampleRate } = createSyntheticTake(name)
+
+  take.value = createTake(encodeWav(samples, sampleRate))
+}
+
+/* Real singing, with no microphone */
+function handleFileSelect(event: { files: File[] }) {
+  const [file] = event.files
+  if (file) take.value = createTake(file)
+}
+
+watch(presetName, loadPreset, { immediate: true })
+</script>
+
+<template>
+  <div
+    class="mx-auto flex w-full max-w-3xl flex-col gap-2 p-4"
+    data-testid="voice-effects-test-page"
+  >
+    <h1 class="text-2xl font-semibold">Voice Effects (Test)</h1>
+    <div class="flex flex-wrap items-center gap-3">
+      <PrimeSelect
+        v-model="presetName"
+        :options="presetOptions"
+        size="small"
+        data-testid="voice-effects-preset"
+      />
+      <PrimeFileUpload
+        mode="basic"
+        accept="audio/*"
+        customUpload
+        chooseLabel="Load a file"
+        data-testid="voice-effects-file"
+        @select="handleFileSelect"
+      />
+    </div>
+    <VoiceEffectsDisplay
+      v-model:effect="effect"
+      v-model:amount="amount"
+      status="idle"
+      :elapsedMs="0"
+      :take="take"
+      :errorKey="null"
+      isSimulated
+      :rendered="rendered"
+      :isRendering="isRendering"
+      :hasRenderFailed="hasFailed"
+    />
+  </div>
+</template>

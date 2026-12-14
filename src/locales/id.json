@@ -197,6 +197,10 @@
       "songAnalyser": {
         "name": "Penganalisis Lagu",
         "description": "Nyanyikan lagu dan biarkan dianalisis: nadamu, seberapa stabil kamu bernyanyi, dan tips supaya makin bagus."
+      },
+      "voiceEffects": {
+        "name": "Efek Suara",
+        "description": "Rekam lagu, lalu tambahkan efek seru seperti gema, robot, atau tupai. Unduh untuk menyimpannya."
       }
     },
     "privacy": "Privasimu aman — aplikasi ini berjalan 100% di browser-mu. Suaramu tidak pernah dikirim ke mana pun. Rekaman yang kamu buat tetap di perangkatmu."
@@ -855,6 +859,11 @@
       "step1": "Tekan Rekam dan bernyanyilah. Garis yang bergerak menunjukkan mikrofon bisa mendengarmu.",
       "step2": "Tekan Berhenti, lalu putar rekamanmu atau unduh.",
       "step3": "Ketuk \"Lihat apa yang kamu nyanyikan\" untuk menganalisis rekamanmu. Kamu akan melihat nadamu, seperti apa kedengarannya, dan seberapa stabil kamu bernyanyi, beserta tips supaya makin bagus."
+    },
+    "voiceEffects": {
+      "step1": "Tekan Rekam lalu bernyanyi, atau buka rekaman.",
+      "step2": "Tekan Berhenti, lalu pilih efek. Geser penggeser untuk menambah atau mengurangi efeknya.",
+      "step3": "Putar untuk mendengar hasilnya, lalu unduh yang kamu suka."
     }
   },
   "glossary": {
@@ -1124,6 +1133,24 @@
     },
     "waveformLabel": "Suara langsung dari mikrofonmu",
     "noSoundYet": "Kami belum mendengarmu. Periksa mikrofonmu dan bernyanyilah sedikit."
+  },
+  "voiceEffects": {
+    "hint": "Rekam lagu sampai {seconds} detik, lalu pilih efek seru untuk mendengarnya.",
+    "pickEffect": "Pilih efek",
+    "effects": {
+      "original": "Asli",
+      "echo": "Gema",
+      "hall": "Aula besar",
+      "choir": "Paduan suara",
+      "telephone": "Telepon",
+      "robot": "Robot",
+      "chipmunk": "Tupai",
+      "monster": "Monster",
+      "underwater": "Di bawah air"
+    },
+    "amount": "Seberapa banyak",
+    "rendering": "Menambahkan efek…",
+    "renderFailed": "Efek gagal ditambahkan. Coba efek lain atau rekaman lain."
   },
   "records": {
     "title": "Skor terbaik",

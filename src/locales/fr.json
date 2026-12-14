@@ -197,6 +197,10 @@
       "songAnalyser": {
         "name": "Analyseur de chant",
         "description": "Chante une chanson et fais-la analyser : tes notes, si elles étaient stables et des conseils pour progresser."
+      },
+      "voiceEffects": {
+        "name": "Effets de voix",
+        "description": "Enregistre une chanson et ajoute des effets rigolos comme l’écho, le robot ou le tamia. Télécharge-la pour la garder."
       }
     },
     "privacy": "Ta vie privée est protégée — cette appli fonctionne à 100 % dans ton navigateur. Ta voix n'est jamais envoyée nulle part. Tes enregistrements restent sur ton appareil."
@@ -855,6 +859,11 @@
       "step1": "Appuie sur Enregistrer et chante. La ligne qui bouge montre que le micro t'entend.",
       "step2": "Appuie sur Arrêter, puis écoute ton enregistrement ou télécharge-le.",
       "step3": "Touche \"Regarde ce que tu as chanté\" pour analyser ton enregistrement. Tu verras tes notes, comment ça sonne et si elles étaient stables, avec des conseils pour progresser."
+    },
+    "voiceEffects": {
+      "step1": "Appuie sur Enregistrer et chante, ou ouvre un enregistrement.",
+      "step2": "Appuie sur Arrêter, puis choisis un effet. Bouge le curseur pour en mettre plus ou moins.",
+      "step3": "Écoute-le pour entendre le résultat, et télécharge ceux que tu aimes."
     }
   },
   "glossary": {
@@ -1124,6 +1133,24 @@
     },
     "waveformLabel": "Le son de ton micro en direct",
     "noSoundYet": "On ne t'entend pas encore. Vérifie ton micro et chante un peu."
+  },
+  "voiceEffects": {
+    "hint": "Enregistre une chanson de {seconds} secondes maximum, puis choisis un effet rigolo pour l’écouter.",
+    "pickEffect": "Choisis un effet",
+    "effects": {
+      "original": "Sans effet",
+      "echo": "Écho",
+      "hall": "Grande salle",
+      "choir": "Chorale",
+      "telephone": "Téléphone",
+      "robot": "Robot",
+      "chipmunk": "Tamia",
+      "monster": "Monstre",
+      "underwater": "Sous l’eau"
+    },
+    "amount": "Combien",
+    "rendering": "Ajout de l’effet…",
+    "renderFailed": "Impossible d’ajouter l’effet. Essaie un autre effet ou un autre enregistrement."
   },
   "records": {
     "title": "Meilleurs scores",

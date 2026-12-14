@@ -1,0 +1,159 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { effectScope, nextTick, ref, shallowRef, type EffectScope } from 'vue'
+import { flushPromises } from '@vue/test-utils'
+
+import { decodeTake } from '@/components/song-analyser/decodeTake'
+import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import { encodeWav } from '@/components/song-analyser/wavEncoder'
+
+import { renderEffect } from './renderEffect'
+import { MAX_CACHED_RENDERS, useEffectRender } from './useEffectRender'
+import {
+  DEFAULT_AMOUNT,
+  VOICE_EFFECTS,
+  type EffectSettings,
+  type VoiceEffect,
+} from './voiceEffects'
+
+vi.mock('@/components/song-analyser/decodeTake', () => ({
+  decodeTake: vi.fn(),
+}))
+
+vi.mock('./renderEffect', () => ({
+  renderEffect: vi.fn(),
+}))
+
+const SAMPLE_RATE = 8000
+
+function createTake(): Take {
+  return {
+    blob: encodeWav(new Float32Array(SAMPLE_RATE), SAMPLE_RATE),
+    mimeType: 'audio/wav',
+    recordedAt: new Date(),
+    stopReason: 'user',
+    hasAutoGain: false,
+    source: 'recorded',
+  }
+}
+
+let scope: EffectScope
+
+function setUp(effect: VoiceEffect = 'echo') {
+  const take = shallowRef<Take | null>(createTake())
+  const settings = ref<EffectSettings>({
+    effect,
+    amount: DEFAULT_AMOUNT,
+    isAutotuneOn: false,
+  })
+  scope = effectScope()
+  const render = scope.run(() => useEffectRender(take, settings))!
+
+  return { take, settings, ...render }
+}
+
+async function pick(settings: { value: EffectSettings }, effect: VoiceEffect) {
+  settings.value = { ...settings.value, effect }
+  await nextTick()
+  await flushPromises()
+}
+
+beforeEach(() => {
+  vi.mocked(decodeTake)
+    .mockReset()
+    .mockImplementation(async () => ({
+      samples: new Float32Array(SAMPLE_RATE),
+      sampleRate: SAMPLE_RATE,
+    }))
+  vi.mocked(renderEffect)
+    .mockReset()
+    .mockImplementation(async (source) => source.samples)
+})
+
+afterEach(() => {
+  scope?.stop()
+})
+
+describe('useEffectRender', () => {
+  test('should play the raw take for Original without rendering', async () => {
+    const { take, rendered } = setUp('original')
+    await flushPromises()
+
+    expect(rendered.value?.blob).toBe(take.value!.blob)
+    expect(renderEffect).not.toHaveBeenCalled()
+  })
+
+  test('should name the download after the effect it holds', async () => {
+    const { rendered } = setUp('robot')
+    await flushPromises()
+
+    expect(rendered.value?.fileNameSuffix).toBe('robot')
+    expect(rendered.value?.mimeType).toBe('audio/wav')
+  })
+
+  test('should reuse a render when going back to an effect', async () => {
+    const { settings, rendered } = setUp('echo')
+    await flushPromises()
+    const echo = rendered.value
+
+    await pick(settings, 'hall')
+    await pick(settings, 'echo')
+
+    expect(renderEffect).toHaveBeenCalledTimes(2)
+    expect(rendered.value).toBe(echo)
+  })
+
+  test('should forget the effect heard longest ago', async () => {
+    const effects = VOICE_EFFECTS.filter((effect) => effect !== 'original')
+    const { settings } = setUp(effects[0])
+    await flushPromises()
+
+    for (const effect of effects.slice(1, MAX_CACHED_RENDERS + 1)) {
+      await pick(settings, effect)
+    }
+    await pick(settings, effects[0])
+
+    expect(renderEffect).toHaveBeenCalledTimes(MAX_CACHED_RENDERS + 2)
+  })
+
+  test('should show only the latest pick when an older render finishes last', async () => {
+    let finishEcho: () => void = () => {}
+    vi.mocked(renderEffect).mockImplementation((source, effect) =>
+      effect === 'echo'
+        ? new Promise((resolve) => {
+            finishEcho = () => resolve(source.samples)
+          })
+        : Promise.resolve(source.samples),
+    )
+    const { settings, rendered, isRendering } = setUp('echo')
+    await flushPromises()
+    expect(isRendering.value).toBe(true)
+
+    await pick(settings, 'hall')
+    finishEcho()
+    await flushPromises()
+
+    expect(rendered.value?.fileNameSuffix).toBe('hall')
+    expect(isRendering.value).toBe(false)
+  })
+
+  test('should render again for a new take', async () => {
+    const { take } = setUp('echo')
+    await flushPromises()
+
+    take.value = createTake()
+    await nextTick()
+    await flushPromises()
+
+    expect(renderEffect).toHaveBeenCalledTimes(2)
+    expect(decodeTake).toHaveBeenCalledTimes(2)
+  })
+
+  test('should report a take that cannot be decoded', async () => {
+    vi.mocked(decodeTake).mockRejectedValue(new Error('not audio'))
+    const { hasFailed, isRendering } = setUp('echo')
+    await flushPromises()
+
+    expect(hasFailed.value).toBe(true)
+    expect(isRendering.value).toBe(false)
+  })
+})

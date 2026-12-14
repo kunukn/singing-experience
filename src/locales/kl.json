@@ -175,6 +175,10 @@
       "songAnalyser": {
         "name": "Song Analyser",
         "description": "Sing a song and get it analysed: your notes, how steady you sang and tips to improve."
+      },
+      "voiceEffects": {
+        "name": "Voice Effects",
+        "description": "Record a song, then add fun effects like echo, robot or chipmunk. Download it to keep."
       }
     },
     "privacy": "Your privacy is safe — this app runs 100% in your browser. Your voice is never sent anywhere. Recordings you make stay on your device."
@@ -707,6 +711,11 @@
       "step1": "Press Record and sing. The moving line shows the mic can hear you.",
       "step2": "Press Stop, then play your recording or download it.",
       "step3": "Tap \"See what you sang\" to analyse your recording. You'll see your notes, how it sounds and how steady you sang, with tips to improve."
+    },
+    "voiceEffects": {
+      "step1": "Press Record and sing, or open a recording.",
+      "step2": "Press Stop, then pick an effect. Move the slider for more or less of it.",
+      "step3": "Play it to hear how it sounds, and download the ones you like."
     }
   },
   "glossary": {
@@ -872,5 +881,23 @@
   },
   "songAnalyser": {
     "liveNotes": "Show notes"
+  },
+  "voiceEffects": {
+    "hint": "Record a song, up to {seconds} seconds, then pick a fun effect to hear it.",
+    "pickEffect": "Pick an effect",
+    "effects": {
+      "original": "Original",
+      "echo": "Echo",
+      "hall": "Big hall",
+      "choir": "Choir",
+      "telephone": "Telephone",
+      "robot": "Robot",
+      "chipmunk": "Chipmunk",
+      "monster": "Monster",
+      "underwater": "Underwater"
+    },
+    "amount": "How much",
+    "rendering": "Adding the effect…",
+    "renderFailed": "Failed to add the effect. Try another one or a different recording."
   }
 }

@@ -171,6 +171,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/_debug/voice-effects': RouteRecordInfo<
+      '/_debug/voice-effects',
+      '/_debug/voice-effects',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/_debug/voice-range-finder': RouteRecordInfo<
       '/_debug/voice-range-finder',
       '/_debug/voice-range-finder',
@@ -335,6 +342,13 @@ declare module 'vue-router/auto-routes' {
     '/ukulele': RouteRecordInfo<
       '/ukulele',
       '/ukulele',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/voice-effects': RouteRecordInfo<
+      '/voice-effects',
+      '/voice-effects',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -533,6 +547,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/_debug/voice-effects.vue': {
+      routes:
+        | '/_debug/voice-effects'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/_debug/voice-range-finder.vue': {
       routes:
         | '/_debug/voice-range-finder'
@@ -720,6 +742,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/ukulele.vue': {
       routes:
         | '/ukulele'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/voice-effects.vue': {
+      routes:
+        | '/voice-effects'
       views:
         | never
       pathParamNames:

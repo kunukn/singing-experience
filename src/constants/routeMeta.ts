@@ -27,7 +27,7 @@ export const ROUTE_META: Record<string, DocumentMeta> = {
   '/tools': {
     title: 'Music Tools',
     description:
-      'Pitch detector, vocal warm-up, notes on the staff, voice tuner, guitar and ukulele tuner, playable piano and guitar, scale detector, melody writer, song analyser and polyphonic tone detector. Free, runs in your browser.',
+      'Pitch detector, vocal warm-up, notes on the staff, voice tuner, guitar and ukulele tuner, playable piano and guitar, scale detector, melody writer, song analyser, voice effects and polyphonic tone detector. Free, runs in your browser.',
   },
   '/games': {
     title: 'Singing Games',
@@ -88,6 +88,11 @@ export const ROUTE_META: Record<string, DocumentMeta> = {
     title: 'Song Analyser — Sing a Song and Get Feedback',
     description:
       'Sing a song or open a recording and get it analysed: the notes you sang over time, the likely key, how steady your notes were and tips to improve. Your recording stays on your device.',
+  },
+  '/voice-effects': {
+    title: 'Voice Effects — Echo, Robot and Chipmunk for Your Singing',
+    description:
+      'Record a song or open one, then add fun effects: karaoke echo, a big hall, a choir, robot, chipmunk, monster and more. Download the result. Your recording stays on your device.',
   },
   '/tone-detector': {
     title: 'Polyphonic Tone Detector',
