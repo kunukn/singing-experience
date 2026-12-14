@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
+import { frequencyToNote } from '@/utils/noteUtils'
 import {
   createUploadedTake,
   type UploadErrorKey,
@@ -13,15 +15,55 @@ const { take, effect, amount, isAutotuneOn, settings } = storeToRefs(store)
 const recorder = useVoiceRecorder({ onTake: store.setTake })
 const { rendered, isRendering, hasFailed } = useEffectRender(take, settings)
 
+const { isPreviewEnabled } = useSettings()
+
 const isOpeningFile = ref(false)
 const uploadErrorKey = ref<UploadErrorKey | null>(null)
+const isPreparingToRecord = ref(false)
+/* Set as recording starts: whether the preview's mic stays as it is through the
+ * take, see handleRecord. */
+const isPreviewMicKeptThroughTake = ref(false)
 
-/* Recording again replaces the take without asking, as in the Song Analyser:
- * most takes are quick tries. */
+/* "See my voice" before recording, as in the Song Analyser. A shown take keeps
+ * the mic closed: on iOS an open mic plays it at quiet call level, and the mic
+ * would hear the playback. */
+const { previewFrequency, previewMidi } = useIdlePreview({
+  isGameActive: computed(() => {
+    if (take.value !== null) return true
+
+    const isRecording =
+      isPreparingToRecord.value || recorder.status.value !== 'idle'
+
+    return isRecording && !isPreviewMicKeptThroughTake.value
+  }),
+  isEnabled: isPreviewEnabled,
+})
+
+const previewNote = computed(() =>
+  previewFrequency.value === null
+    ? null
+    : frequencyToNote(previewFrequency.value, previewMidi.value ?? undefined),
+)
+
+/*
+ * Recording again replaces the take without asking, as in the Song Analyser:
+ * most takes are quick tries.
+ *
+ * The preview's mic is handed over the same way as there (see
+ * SongAnalyserPage.handleRecord): on iOS it closes before the recorder's
+ * opens; elsewhere it stays as it is through the take, because opening or
+ * closing an echo-cancelled mic stalls the raw one recording
+ * (docs/research/echo-cancelled-mic-stalls-audio-2026-12-08.md).
+ */
 async function handleRecord() {
   uploadErrorKey.value = null
+  isPreviewMicKeptThroughTake.value =
+    !isPlaybackQuietWhileMicOpen() && take.value === null
   store.clear()
+  isPreparingToRecord.value = true
+  await nextTick()
   await recorder.start()
+  isPreparingToRecord.value = false
 }
 
 /* A file that can't be used leaves the current take alone. A recording
@@ -56,6 +98,7 @@ async function handleUpload(file: File) {
     :rendered="rendered"
     :isRendering="isRendering"
     :hasRenderFailed="hasFailed"
+    :previewNote="previewNote"
     @record="handleRecord"
     @stop="recorder.stop()"
     @upload="handleUpload"

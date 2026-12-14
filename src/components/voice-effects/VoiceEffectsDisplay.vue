@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useFileDialog, watchDebounced } from '@vueuse/core'
 
+import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
 import {
   megabytesPerMinute,
@@ -18,6 +19,7 @@ import {
   type RecorderStatus,
   type Take,
 } from '@/components/song-analyser/useVoiceRecorder'
+import type { NoteInfo } from '@/utils/noteUtils'
 
 import type { RenderedTake } from './useEffectRender'
 import {
@@ -46,6 +48,8 @@ type Props = {
   rendered: RenderedTake | null
   isRendering: boolean
   hasRenderFailed: boolean
+  /* The note heard by "See my voice" before recording. */
+  previewNote?: NoteInfo | null
 }
 
 const props = defineProps<Props>()
@@ -63,6 +67,7 @@ const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
 
 const { t } = useI18n()
 
+const { isPreviewEnabled } = useSettings()
 const bitDepth = useRecordingBitDepth()
 const qualityOptions = computed(() =>
   (
@@ -121,6 +126,9 @@ fileDialog.onChange((files) => {
 const isBusy = computed(() => props.status === 'starting')
 const isRecording = computed(() => props.status === 'recording')
 const showTake = computed(() => props.status === 'idle' && props.take !== null)
+const canPreview = computed(
+  () => !props.isSimulated && props.status === 'idle' && props.take === null,
+)
 const timeLeft = computed(() =>
   formatClock(Math.max(0, MAX_RECORDING_MS - props.elapsedMs)),
 )
@@ -208,6 +216,13 @@ function formatClock(ms: number): string {
         />
         {{ t('songAnalyser.timeLeft', { time: timeLeft }) }}
       </span>
+      <ToggleIconButton
+        v-if="canPreview"
+        v-model="isPreviewEnabled"
+        control="seeMyVoice"
+        labelFrom="always"
+        data-testid="effects-preview"
+      />
       <PrimeButton
         v-if="!isRecording"
         :label="t('songAnalyser.upload.choose')"
@@ -231,6 +246,11 @@ function formatClock(ms: number): string {
         @click="emit('clear')"
       />
     </div>
+
+    <LiveNoteReadout
+      v-if="canPreview && isPreviewEnabled"
+      :noteInfo="previewNote ?? null"
+    />
 
     <LiveWaveform
       v-if="isRecording && liveStream"
