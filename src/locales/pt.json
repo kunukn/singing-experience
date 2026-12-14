@@ -1165,6 +1165,7 @@
     "transposeHigher": "Mais agudo",
     "transposeNone": "Mesmo tom",
     "transposeSteps": "{count} semitom | {count} semitons",
+    "transposeOwnVoiceHint": "Soa mais como você até {count} semitons. Além disso, experimente a Voz de desenho.",
     "cartoon": "Voz de desenho",
     "keyPresets": {
       "chipmunk": "Esquilo",

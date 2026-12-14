@@ -1165,6 +1165,7 @@
     "transposeHigher": "Höher",
     "transposeNone": "Gleiche Tonart",
     "transposeSteps": "{count} Halbton | {count} Halbtöne",
+    "transposeOwnVoiceHint": "Klingt innerhalb von {count} Halbtönen am meisten nach dir. Darüber hinaus probier die Comicstimme.",
     "cartoon": "Comicstimme",
     "keyPresets": {
       "chipmunk": "Streifenhörnchen",

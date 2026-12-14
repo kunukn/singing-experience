@@ -1165,6 +1165,7 @@
     "transposeHigher": "Juu",
     "transposeNone": "Ufunguo uleule",
     "transposeSteps": "Nusu-toni {count}",
+    "transposeOwnVoiceHint": "Inasikika zaidi kama wewe ndani ya nusu-toni {count}. Zaidi ya hapo, jaribu Sauti ya katuni.",
     "cartoon": "Sauti ya katuni",
     "keyPresets": {
       "chipmunk": "Kindi",

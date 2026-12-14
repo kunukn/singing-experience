@@ -1165,6 +1165,7 @@
     "transposeHigher": "ऊपर",
     "transposeNone": "वही स्केल",
     "transposeSteps": "{count} सेमीटोन",
+    "transposeOwnVoiceHint": "{count} सेमीटोन तक यह सबसे ज़्यादा तुम्हारी आवाज़ जैसा लगता है। उससे आगे, कार्टून आवाज़ आज़माओ।",
     "cartoon": "कार्टून आवाज़",
     "keyPresets": {
       "chipmunk": "गिलहरी",

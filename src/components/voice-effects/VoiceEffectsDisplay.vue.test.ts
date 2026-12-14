@@ -14,7 +14,12 @@ import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
 import en from '@/locales/en.json'
 
 import type { AutotuneMap } from './useAutotuneMap'
-import { DEFAULT_AMOUNT, MIN_TRIM_MS, TRIM_STEP_MS } from './voiceEffects'
+import {
+  DEFAULT_AMOUNT,
+  MIN_TRIM_MS,
+  OWN_VOICE_TRANSPOSE_LIMIT,
+  TRIM_STEP_MS,
+} from './voiceEffects'
 import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
@@ -309,6 +314,43 @@ describe('VoiceEffectsDisplay - transpose', () => {
 
     expect(wrapper.emitted('update:transpose')).toEqual([[-2]])
   })
+
+  /* Past the limit the singer's own voice starts to sound rough; the cartoon
+   * shifter is made for it */
+  test.each([
+    {
+      transpose: OWN_VOICE_TRANSPOSE_LIMIT,
+      isCartoonOn: false,
+      isShown: false,
+    },
+    {
+      transpose: OWN_VOICE_TRANSPOSE_LIMIT + 1,
+      isCartoonOn: false,
+      isShown: true,
+    },
+    {
+      transpose: -OWN_VOICE_TRANSPOSE_LIMIT - 1,
+      isCartoonOn: false,
+      isShown: true,
+    },
+    {
+      transpose: OWN_VOICE_TRANSPOSE_LIMIT + 1,
+      isCartoonOn: true,
+      isShown: false,
+    },
+  ])(
+    'should point to Cartoon voice at $transpose semitones with cartoon $isCartoonOn: $isShown',
+    async ({ transpose, isCartoonOn, isShown }) => {
+      await mountWithTake(null)
+      await wrapper.setProps({ transpose, isCartoonOn })
+
+      expect(
+        wrapper
+          .get('[data-testid="effect-transpose-hint"]')
+          .attributes('data-shown'),
+      ).toBe(String(isShown))
+    },
+  )
 
   test.each([
     { preset: 'chipmunk', isHigher: true },

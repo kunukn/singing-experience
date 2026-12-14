@@ -913,6 +913,7 @@
     "transposeHigher": "Higher",
     "transposeNone": "Same key",
     "transposeSteps": "{count} semitone | {count} semitones",
+    "transposeOwnVoiceHint": "Sounds most like you within {count} semitones. Further than that, try Cartoon voice.",
     "cartoon": "Cartoon voice",
     "keyPresets": {
       "chipmunk": "Chipmunk",

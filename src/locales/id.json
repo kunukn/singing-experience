@@ -1165,6 +1165,7 @@
     "transposeHigher": "Lebih tinggi",
     "transposeNone": "Nada dasar sama",
     "transposeSteps": "{count} semiton",
+    "transposeOwnVoiceHint": "Paling mirip suaramu dalam {count} semiton. Lebih jauh dari itu, coba Suara kartun.",
     "cartoon": "Suara kartun",
     "keyPresets": {
       "chipmunk": "Tupai",

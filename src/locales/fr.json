@@ -1165,6 +1165,7 @@
     "transposeHigher": "Plus aigu",
     "transposeNone": "Même tonalité",
     "transposeSteps": "{count} demi-ton | {count} demi-tons",
+    "transposeOwnVoiceHint": "Ça te ressemble le plus jusqu'à {count} demi-tons. Au-delà, essaie la Voix de dessin animé.",
     "cartoon": "Voix de dessin animé",
     "keyPresets": {
       "chipmunk": "Tamia",

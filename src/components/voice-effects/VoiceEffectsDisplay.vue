@@ -37,6 +37,7 @@ import {
   AMOUNT_STEP,
   KEY_PRESETS,
   MIN_TRIM_MS,
+  OWN_VOICE_TRANSPOSE_LIMIT,
   TRANSPOSE_MAX,
   TRANSPOSE_MIN,
   TRIM_STEP_MS,
@@ -178,6 +179,18 @@ const transposeReadoutSizers = computed(() =>
 const transposeSliderPt = computed(() => ({
   handle: { 'aria-valuetext': transposeReadout.value },
 }))
+
+/* Follows the slider at once, like the readout: a hint, nothing is held back */
+const isOwnVoiceStretched = computed(
+  () =>
+    !isCartoonOn.value &&
+    Math.abs(draftTranspose.value) > OWN_VOICE_TRANSPOSE_LIMIT,
+)
+const ownVoiceHint = computed(() =>
+  t('voiceEffects.transposeOwnVoiceHint', {
+    count: levelFormat.value.format(OWN_VOICE_TRANSPOSE_LIMIT),
+  }),
+)
 
 /* Straight to the model, not through the slider's wait: a tap is one step */
 function applyKeyPreset(preset: (typeof KEY_PRESETS)[number]) {
@@ -660,41 +673,6 @@ function formatClock(ms: number): string {
           </span>
         </div>
 
-        <!-- Kept in place until the take's length is known, so the player
-           doesn't jump -->
-        <div
-          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
-          :class="{ invisible: durationMs === null }"
-          data-testid="effect-trim"
-        >
-          <span class="text-sm">{{ t('voiceEffects.trim') }}</span>
-          <div @click.capture="noteTrimTap" @click="endTrimTap">
-            <PrimeSlider
-              :modelValue="draftTrim"
-              range
-              :min="0"
-              :max="durationMs ?? 0"
-              :step="TRIM_STEP_MS"
-              :disabled="!canTrim"
-              :pt="trimSliderPt"
-              @update:modelValue="handleTrimSlide"
-            />
-          </div>
-          <span
-            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:col-start-2"
-          >
-            <span class="invisible col-start-1 row-start-1" aria-hidden="true">
-              {{ trimReadoutSizer }}
-            </span>
-            <span
-              class="col-start-1 row-start-1"
-              data-testid="effect-trim-time"
-            >
-              {{ trimReadout }}
-            </span>
-          </span>
-        </div>
-
         <!-- Stacks on any effect, like Autotune. The quick buttons only set
              it, so nothing here stays picked when the slider moves on. -->
         <div
@@ -737,8 +715,17 @@ function formatClock(ms: number): string {
             <span>{{ t('voiceEffects.transposeLower') }}</span>
             <span>{{ t('voiceEffects.transposeHigher') }}</span>
           </span>
+          <!-- Kept in place when hidden, so the player doesn't jump -->
+          <p
+            class="col-start-2 text-xs text-(--p-text-muted-color) max-xs:order-2"
+            :class="{ invisible: !isOwnVoiceStretched }"
+            data-testid="effect-transpose-hint"
+            :data-shown="isOwnVoiceStretched"
+          >
+            {{ ownVoiceHint }}
+          </p>
           <!-- Last on a phone too, under the readout -->
-          <div class="col-start-2 flex flex-wrap gap-2 max-xs:order-2">
+          <div class="col-start-2 flex flex-wrap gap-2 max-xs:order-3">
             <PrimeButton
               v-for="preset in KEY_PRESETS"
               :key="preset.name"
@@ -750,6 +737,41 @@ function formatClock(ms: number): string {
               @click="applyKeyPreset(preset)"
             />
           </div>
+        </div>
+
+        <!-- Kept in place until the take's length is known, so the player
+           doesn't jump -->
+        <div
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+          :class="{ invisible: durationMs === null }"
+          data-testid="effect-trim"
+        >
+          <span class="text-sm">{{ t('voiceEffects.trim') }}</span>
+          <div @click.capture="noteTrimTap" @click="endTrimTap">
+            <PrimeSlider
+              :modelValue="draftTrim"
+              range
+              :min="0"
+              :max="durationMs ?? 0"
+              :step="TRIM_STEP_MS"
+              :disabled="!canTrim"
+              :pt="trimSliderPt"
+              @update:modelValue="handleTrimSlide"
+            />
+          </div>
+          <span
+            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:col-start-2"
+          >
+            <span class="invisible col-start-1 row-start-1" aria-hidden="true">
+              {{ trimReadoutSizer }}
+            </span>
+            <span
+              class="col-start-1 row-start-1"
+              data-testid="effect-trim-time"
+            >
+              {{ trimReadout }}
+            </span>
+          </span>
         </div>
       </div>
 

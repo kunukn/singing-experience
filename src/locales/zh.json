@@ -1165,6 +1165,7 @@
     "transposeHigher": "升高",
     "transposeNone": "原调",
     "transposeSteps": "{count}个半音",
+    "transposeOwnVoiceHint": "在{count}个半音以内最像你的声音。超过这个范围，试试“卡通声音”。",
     "cartoon": "卡通声音",
     "keyPresets": {
       "chipmunk": "花栗鼠",
