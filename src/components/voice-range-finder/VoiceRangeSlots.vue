@@ -57,17 +57,16 @@ const storedExpanded = useLocalStorage<'auto' | 'open' | 'closed'>(
   'syng.voiceRangeSlotsExpanded',
   'auto',
 )
-const isExpanded = computed(() =>
-  storedExpanded.value === 'auto'
-    ? !isPhone.value
-    : storedExpanded.value === 'open',
-)
+const isExpanded = computed({
+  get: () =>
+    storedExpanded.value === 'auto'
+      ? !isPhone.value
+      : storedExpanded.value === 'open',
+  set: (isOpen: boolean) => {
+    storedExpanded.value = isOpen ? 'open' : 'closed'
+  },
+})
 
-function toggleExpanded() {
-  storedExpanded.value = isExpanded.value ? 'closed' : 'open'
-}
-
-const slotListId = useId()
 const editorFormId = useId()
 
 /* null while the dialog is closed */
@@ -151,22 +150,14 @@ function clearEditingSlot() {
 </script>
 
 <template>
-  <section class="flex flex-col gap-2" data-testid="range-slots">
-    <div class="flex flex-wrap items-center gap-x-2">
-      <h3>
-        <PrimeButton
-          severity="secondary"
-          text
-          size="small"
-          :icon="isExpanded ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
-          :label="t('voiceRangeFinder.slots.title')"
-          :aria-expanded="isExpanded"
-          :aria-controls="slotListId"
-          data-testid="range-slots-toggle"
-          @click="toggleExpanded"
-        />
-      </h3>
-      <!-- Collapsed, the slot that matches My range still says which one is in use -->
+  <CollapsibleSection
+    v-model:open="isExpanded"
+    :title="t('voiceRangeFinder.slots.title')"
+    toggleTestId="range-slots-toggle"
+    data-testid="range-slots"
+  >
+    <!-- Collapsed, the slot that matches My range still says which one is in use -->
+    <template #summary>
       <span
         v-if="!isExpanded && matchingSlotIndex !== -1"
         class="text-sm font-semibold tabular-nums"
@@ -175,13 +166,8 @@ function clearEditingSlot() {
         {{ slotLabel(matchingSlotIndex) }}
         <span dir="ltr">{{ formatRange(props.midiMin, props.midiMax) }}</span>
       </span>
-    </div>
-    <div
-      v-show="isExpanded"
-      :id="slotListId"
-      class="flex flex-wrap gap-3"
-      data-testid="range-slots-list"
-    >
+    </template>
+    <div class="flex flex-wrap gap-3" data-testid="range-slots-list">
       <!--
         Slot button and its ✎ sit tight together so they read as one control.
         Both opt out of the control height and theme text size: slots are an
@@ -350,5 +336,5 @@ function clearEditingSlot() {
         </div>
       </template>
     </PrimeDialog>
-  </section>
+  </CollapsibleSection>
 </template>

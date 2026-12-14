@@ -35,6 +35,7 @@ declare module 'vue' {
     ClearSingingProgress: typeof import('./components/song-analyser/ClearSingingProgress.vue')['default']
     ClefIcon: typeof import('./components/icons/ClefIcon.vue')['default']
     ClefOption: typeof import('./components/generic/ClefOption.vue')['default']
+    CollapsibleSection: typeof import('./components/generic/CollapsibleSection.vue')['default']
     DetectedToneCard: typeof import('./components/tone-detector/DetectedToneCard.vue')['default']
     DoReMiCompletePanel: typeof import('./components/do-re-mi/DoReMiCompletePanel.vue')['default']
     DoReMiDisplay: typeof import('./components/do-re-mi/DoReMiDisplay.vue')['default']
