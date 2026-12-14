@@ -1,10 +1,10 @@
 import {
-  fillPitchTrack,
   MAX_PITCH_HZ,
   MIN_CLARITY,
   MIN_PITCH_HZ,
 } from '@/components/song-analyser/analyzeTake'
 import {
+  createFrameTracker,
   createPitchTrack,
   frameIndexAt,
   type PitchTrack,
@@ -156,14 +156,15 @@ export function applyRetune(
 /*
  * Snaps every sung note to the nearest semitone. `trackSource` is the same
  * take at the analysis rate, where the pitch is found; `source` is the take at
- * full quality, which is what gets retuned.
+ * full quality, which is what gets retuned. Runs in one go: it's meant for the
+ * pitch worker, where nothing waits on it.
  */
-export async function autotune(
+export function autotune(
   source: TakeSource,
   trackSource: TakeSource,
-): Promise<Float32Array> {
+): Float32Array {
   const track = createPitchTrack(trackSource)
-  await fillPitchTrack(trackSource, track, {})
+  createFrameTracker(trackSource, track)(0, track.frameCount)
 
   return applyRetune(source, track, planRetune(track))
 }

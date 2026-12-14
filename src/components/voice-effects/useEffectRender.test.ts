@@ -5,7 +5,7 @@ import { decodeTake } from '@/components/song-analyser/decodeTake'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 import { encodeWav } from '@/components/song-analyser/wavEncoder'
 
-import { autotune } from './autotune'
+import { autotuneOffPage } from './pitchWorkerClient'
 import { renderEffect } from './renderEffect'
 import { MAX_CACHED_RENDERS, useEffectRender } from './useEffectRender'
 import {
@@ -19,8 +19,8 @@ vi.mock('@/components/song-analyser/decodeTake', () => ({
   decodeTake: vi.fn(),
 }))
 
-vi.mock('./autotune', () => ({
-  autotune: vi.fn(),
+vi.mock('./pitchWorkerClient', () => ({
+  autotuneOffPage: vi.fn(),
 }))
 
 vi.mock('./renderEffect', () => ({
@@ -73,7 +73,7 @@ beforeEach(() => {
       samples: new Float32Array(SAMPLE_RATE),
       sampleRate: SAMPLE_RATE,
     }))
-  vi.mocked(autotune).mockReset().mockResolvedValue(AUTOTUNED)
+  vi.mocked(autotuneOffPage).mockReset().mockResolvedValue(AUTOTUNED)
   vi.mocked(renderEffect)
     .mockReset()
     .mockImplementation(async (source) => source.samples)
@@ -153,7 +153,7 @@ describe('useEffectRender', () => {
 
     await pick(settings, 'robot')
 
-    expect(autotune).toHaveBeenCalledTimes(1)
+    expect(autotuneOffPage).toHaveBeenCalledTimes(1)
     expect(
       vi.mocked(renderEffect).mock.calls.map(([base]) => base.samples),
     ).toEqual([AUTOTUNED, AUTOTUNED])
@@ -176,7 +176,9 @@ describe('useEffectRender', () => {
         finishDecode.set(blob, () => resolve(source))
       })
     })
-    vi.mocked(autotune).mockImplementation(async (source) => source.samples)
+    vi.mocked(autotuneOffPage).mockImplementation(
+      async (source) => source.samples,
+    )
     const takeA = createTake()
     const takeB = createTake()
     levels.set(takeA.blob, 0.1).set(takeB.blob, 0.2)

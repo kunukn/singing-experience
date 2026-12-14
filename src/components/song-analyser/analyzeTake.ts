@@ -94,7 +94,7 @@ function yieldToPage(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0))
 }
 
-export async function fillPitchTrack(
+async function fillPitchTrack(
   source: TakeSource,
   track: PitchTrack,
   { onProgress, signal }: AnalyzeOptions,

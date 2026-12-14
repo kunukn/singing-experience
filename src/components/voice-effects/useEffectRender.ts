@@ -6,7 +6,7 @@ import {
   type WavBitDepth,
 } from '@/components/song-analyser/wavEncoder'
 
-import { autotune } from './autotune'
+import { autotuneOffPage } from './pitchWorkerClient'
 import { renderEffect } from './renderEffect'
 import {
   fileNameSuffix,
@@ -38,26 +38,6 @@ type DecodedTake = { source: TakeSource; bitDepth: WavBitDepth }
 type TakeWork = {
   decoded?: Promise<DecodedTake>
   autotuned?: Promise<TakeSource>
-}
-
-/*
- * Resolves once the page has painted, so "Adding the effect…" shows before
- * pitch shifting or autotune holds the main thread. A frame callback runs just
- * before a paint, so the timeout inside it lands just after. Hidden tabs run
- * no frames: the outer timeout goes ahead without one.
- */
-const HIDDEN_TAB_WAIT_MS = 50
-
-function afterPaint(): Promise<void> {
-  return new Promise((resolve) => {
-    const fallback = setTimeout(resolve, HIDDEN_TAB_WAIT_MS)
-    requestAnimationFrame(() =>
-      setTimeout(() => {
-        clearTimeout(fallback)
-        resolve()
-      }, 0),
-    )
-  })
 }
 
 /* A Studio recording stays Studio with an effect on; everything else, uploads
@@ -125,11 +105,11 @@ export function useEffectRender(
   }
 
   /* The pitch is found at the analysis rate, like the Song Analyser does,
-   * and the full-quality take is retuned. */
+   * and the full-quality take is retuned, in the pitch worker. */
   function autotuneOnce(currentTake: Take, source: TakeSource) {
     const work = workFor(currentTake)
     work.autotuned ??= decodeTake(currentTake.blob)
-      .then((trackSource) => autotune(source, trackSource))
+      .then((trackSource) => autotuneOffPage(source, trackSource))
       .then((samples) => ({ samples, sampleRate: source.sampleRate }))
 
     return work.autotuned
@@ -142,7 +122,6 @@ export function useEffectRender(
     const work = workFor(currentTake)
     work.decoded ??= decodeForEffects(currentTake)
     const { source, bitDepth } = await work.decoded
-    await afterPaint()
     const base = current.isAutotuneOn
       ? await autotuneOnce(currentTake, source)
       : source

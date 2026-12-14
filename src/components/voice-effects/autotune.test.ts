@@ -43,7 +43,7 @@ function measureHz(samples: Float32Array, sampleRate: number) {
   return loudestHz
 }
 
-async function retune(hz: number, seconds = 1) {
+function retune(hz: number, seconds = 1) {
   return autotune(
     createTone(hz, seconds, SOURCE_RATE),
     createTone(hz, seconds, TRACK_RATE),
@@ -57,8 +57,8 @@ describe('autotune', () => {
     { sungHz: 503, expectedHz: 493.9 }, // B4 sharp
   ])(
     'snaps $sungHz Hz to the nearest note, $expectedHz Hz',
-    async ({ sungHz, expectedHz }) => {
-      const tuned = await retune(sungHz)
+    ({ sungHz, expectedHz }) => {
+      const tuned = retune(sungHz)
 
       expect(Math.abs(measureHz(tuned, SOURCE_RATE) - expectedHz)).toBeLessThan(
         2,
@@ -68,9 +68,9 @@ describe('autotune', () => {
 
   /* Not sample for sample: the tracker reads 440 Hz as 439.8 or so, and
    * PSOLA then repeats a grain now and then. To the ear it's the same note. */
-  test('leaves a note sung in tune almost as it was', async () => {
+  test('leaves a note sung in tune almost as it was', () => {
     const sung = createTone(440, 1, SOURCE_RATE).samples
-    const tuned = await retune(440)
+    const tuned = retune(440)
     let product = 0
     let sungEnergy = 0
     let tunedEnergy = 0
@@ -83,7 +83,7 @@ describe('autotune', () => {
     expect(product / Math.sqrt(sungEnergy * tunedEnergy)).toBeGreaterThan(0.98)
   })
 
-  test('keeps the timing: same length, silence stays silent', async () => {
+  test('keeps the timing: same length, silence stays silent', () => {
     const silence = new Float32Array(SOURCE_RATE / 2)
     const note = createTone(452, 1, SOURCE_RATE).samples
     const source = new Float32Array(silence.length + note.length)
@@ -92,7 +92,7 @@ describe('autotune', () => {
     const track = new Float32Array(TRACK_RATE / 2 + trackNote.length)
     track.set(trackNote, TRACK_RATE / 2)
 
-    const tuned = await autotune(
+    const tuned = autotune(
       { samples: source, sampleRate: SOURCE_RATE },
       { samples: track, sampleRate: TRACK_RATE },
     )

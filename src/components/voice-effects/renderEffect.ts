@@ -1,7 +1,7 @@
 import type { TakeSource } from '@/components/song-analyser/pitchTrack'
 
 import { createImpulseResponse } from './impulseResponse'
-import { shiftPitch } from './pitchShift'
+import { shiftPitchOffPage } from './pitchWorkerClient'
 import { byAmount, type VoiceEffect } from './voiceEffects'
 
 /* -1 dBFS: a render louder than this is turned down so it can't clip. Quieter
@@ -267,7 +267,7 @@ export async function renderEffect(
   if (effect === 'chipmunk' || effect === 'monster') {
     const semitones = byAmount(amount, 3, 12) * (effect === 'chipmunk' ? 1 : -1)
 
-    return limitPeak(shiftPitch(source.samples, source.sampleRate, semitones))
+    return limitPeak(await shiftPitchOffPage(source, semitones))
   }
 
   const graph = createGraph(effect, amount, source.sampleRate)
