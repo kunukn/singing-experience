@@ -759,7 +759,7 @@ function formatClock(ms: number): string {
               <span>{{ t('voiceEffects.transposeHigher') }}</span>
             </span>
             <!-- Under the readout on a phone too -->
-            <div class="col-start-2 flex flex-wrap gap-2 max-xs:order-2">
+            <div class="col-start-2 mt-4 flex flex-wrap gap-2 max-xs:order-2">
               <PrimeButton
                 v-for="preset in KEY_PRESETS"
                 :key="preset.name"
