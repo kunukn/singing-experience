@@ -22,25 +22,29 @@ import {
 } from './singTheKeysSongs'
 
 describe('singTheKeysSongs', () => {
-  test.each(SONG_IDS)('%s has notes with positive beats', (id) => {
-    const song = SONGS[id]
+  test('every song has notes with positive beats', () => {
+    for (const id of SONG_IDS) {
+      const song = SONGS[id]
 
-    expect(song.id).toBe(id)
-    expect(song.bpm).toBeGreaterThan(0)
-    expect(song.notes.length).toBeGreaterThan(0)
-    for (const note of song.notes) {
-      expect(note.beats).toBeGreaterThan(0)
-      expect(note.restAfterBeats ?? 0).toBeGreaterThanOrEqual(0)
+      expect(song.id).toBe(id)
+      expect(song.bpm, id).toBeGreaterThan(0)
+      expect(song.notes.length, id).toBeGreaterThan(0)
+      for (const note of song.notes) {
+        expect(note.beats, id).toBeGreaterThan(0)
+        expect(note.restAfterBeats ?? 0, id).toBeGreaterThanOrEqual(0)
+      }
     }
   })
 
-  test.each(SONG_IDS)('%s has a pickup shorter than a bar', (id) => {
-    const { pulseBeats, pulsesPerBar, pickupBeats } = SONGS[id].meter
+  test('every song has a pickup shorter than a bar', () => {
+    for (const id of SONG_IDS) {
+      const { pulseBeats, pulsesPerBar, pickupBeats } = SONGS[id].meter
 
-    expect(pulseBeats).toBeGreaterThan(0)
-    expect(Number.isInteger(pulsesPerBar)).toBe(true)
-    expect(pickupBeats).toBeGreaterThanOrEqual(0)
-    expect(pickupBeats).toBeLessThan(pulseBeats * pulsesPerBar)
+      expect(pulseBeats, id).toBeGreaterThan(0)
+      expect(Number.isInteger(pulsesPerBar), id).toBe(true)
+      expect(pickupBeats, id).toBeGreaterThanOrEqual(0)
+      expect(pickupBeats, id).toBeLessThan(pulseBeats * pulsesPerBar)
+    }
   })
 
   describe('timing rules', () => {
@@ -59,76 +63,89 @@ describe('singTheKeysSongs', () => {
     /* The hit line flashes on every pulse. 600 ms at 1× is 480 ms at the
      * fastest speed (1.25×) — safely under the 3 Hz photosensitivity limit
      * that BEAT_FLASH_MS in singTheKeysTimeline.ts relies on. */
-    test.each(SONG_IDS)('%s pulses no faster than every 600 ms', (id) => {
-      const pulseMs = SONGS[id].meter.pulseBeats * beatMs(id)
+    test('every song pulses no faster than every 600 ms', () => {
+      for (const id of SONG_IDS) {
+        const pulseMs = SONGS[id].meter.pulseBeats * beatMs(id)
 
-      expect(pulseMs).toBeGreaterThanOrEqual(600)
+        expect(pulseMs, id).toBeGreaterThanOrEqual(600)
+      }
     })
 
     /* Shorter than a fifth of a second is over before a voice settles on it. */
-    test.each(SONG_IDS)('%s has no note shorter than 200 ms', (id) => {
-      const shortestBeats = Math.min(
-        ...SONGS[id].notes.map((note) => note.beats),
-      )
+    test('no song has a note shorter than 200 ms', () => {
+      for (const id of SONG_IDS) {
+        const shortestBeats = Math.min(
+          ...SONGS[id].notes.map((note) => note.beats),
+        )
 
-      expect(shortestBeats * beatMs(id)).toBeGreaterThanOrEqual(200)
+        expect(shortestBeats * beatMs(id), id).toBeGreaterThanOrEqual(200)
+      }
     })
 
-    test.each(SONG_IDS)('%s lasts between 10 and 32 seconds', (id) => {
-      const seconds = (totalBeats(id) * beatMs(id)) / 1000
+    test('every song lasts between 10 and 32 seconds', () => {
+      for (const id of SONG_IDS) {
+        const seconds = (totalBeats(id) * beatMs(id)) / 1000
 
-      expect(seconds).toBeGreaterThanOrEqual(10)
-      expect(seconds).toBeLessThanOrEqual(32)
+        expect(seconds, id).toBeGreaterThanOrEqual(10)
+        expect(seconds, id).toBeLessThanOrEqual(32)
+      }
     })
 
     /* A song stops on a bar line, or its last bar is short by exactly the
      * pickup. Anything else means a beat was dropped or added in the data. */
-    test.each(SONG_IDS)('%s fills whole bars', (id) => {
-      const { pulseBeats, pulsesPerBar, pickupBeats } = SONGS[id].meter
-      const barBeats = pulseBeats * pulsesPerBar
-      const beats = totalBeats(id)
+    test('every song fills whole bars', () => {
+      for (const id of SONG_IDS) {
+        const { pulseBeats, pulsesPerBar, pickupBeats } = SONGS[id].meter
+        const barBeats = pulseBeats * pulsesPerBar
+        const beats = totalBeats(id)
 
-      expect(
-        isWholeNumber(beats / barBeats) ||
-          isWholeNumber((beats - pickupBeats) / barBeats),
-      ).toBe(true)
+        expect(
+          isWholeNumber(beats / barBeats) ||
+            isWholeNumber((beats - pickupBeats) / barBeats),
+          id,
+        ).toBe(true)
+      }
     })
   })
 
   /* Lowest and highest note as semitones from the tonic: the span decides how
    * much of a voice the song needs, and with it the range labels. */
-  test.each([
-    { id: 'maryLamb', lowest: 0, highest: 7 },
-    { id: 'frereJacques', lowest: -5, highest: 9 },
-    { id: 'londonBridge', lowest: 0, highest: 9 },
-    { id: 'jingleBells', lowest: 0, highest: 7 },
-    { id: 'greensleeves', lowest: -5, highest: 9 },
-    { id: 'mountainKing', lowest: 0, highest: 12 },
-    { id: 'habanera', lowest: 0, highest: 12 },
-    { id: 'entertainer', lowest: 2, highest: 16 },
-    { id: 'oldMacDonald', lowest: -5, highest: 4 },
-    { id: 'brahmsLullaby', lowest: 0, highest: 12 },
-    { id: 'auldLangSyne', lowest: -5, highest: 9 },
-    { id: 'silentNight', lowest: 0, highest: 14 },
-    { id: 'canCan', lowest: 0, highest: 12 },
-    { id: 'williamTell', lowest: -5, highest: 7 },
-    { id: 'swanLake', lowest: -4, highest: 7 },
-    { id: 'pachelbelCanon', lowest: -12, highest: 4 },
-    { id: 'pachelbelCanonVariation', lowest: -8, highest: 7 },
-    { id: 'sakura', lowest: -5, highest: 8 },
-    { id: 'moLiHua', lowest: 0, highest: 12 },
-    { id: 'laCucaracha', lowest: -5, highest: 9 },
-    { id: 'korobeiniki', lowest: 0, highest: 12 },
-    { id: 'lammaBada', lowest: -5, highest: 7 },
-    { id: 'burungKakatua', lowest: 0, highest: 12 },
-    { id: 'shosholoza', lowest: 0, highest: 5 },
-    { id: 'arirang', lowest: -5, highest: 4 },
-    { id: 'eineKleineNachtmusik', lowest: -5, highest: 7 },
-  ] as const)('$id spans $lowest to $highest', ({ id, lowest, highest }) => {
-    const offsets = SONGS[id].notes.map((note) => note.midiOffset)
+  test('each song spans the semitones its range labels assume', () => {
+    const spans = [
+      { id: 'maryLamb', lowest: 0, highest: 7 },
+      { id: 'frereJacques', lowest: -5, highest: 9 },
+      { id: 'londonBridge', lowest: 0, highest: 9 },
+      { id: 'jingleBells', lowest: 0, highest: 7 },
+      { id: 'greensleeves', lowest: -5, highest: 9 },
+      { id: 'mountainKing', lowest: 0, highest: 12 },
+      { id: 'habanera', lowest: 0, highest: 12 },
+      { id: 'entertainer', lowest: 2, highest: 16 },
+      { id: 'oldMacDonald', lowest: -5, highest: 4 },
+      { id: 'brahmsLullaby', lowest: 0, highest: 12 },
+      { id: 'auldLangSyne', lowest: -5, highest: 9 },
+      { id: 'silentNight', lowest: 0, highest: 14 },
+      { id: 'canCan', lowest: 0, highest: 12 },
+      { id: 'williamTell', lowest: -5, highest: 7 },
+      { id: 'swanLake', lowest: -4, highest: 7 },
+      { id: 'pachelbelCanon', lowest: -12, highest: 4 },
+      { id: 'pachelbelCanonVariation', lowest: -8, highest: 7 },
+      { id: 'sakura', lowest: -5, highest: 8 },
+      { id: 'moLiHua', lowest: 0, highest: 12 },
+      { id: 'laCucaracha', lowest: -5, highest: 9 },
+      { id: 'korobeiniki', lowest: 0, highest: 12 },
+      { id: 'lammaBada', lowest: -5, highest: 7 },
+      { id: 'burungKakatua', lowest: 0, highest: 12 },
+      { id: 'shosholoza', lowest: 0, highest: 5 },
+      { id: 'arirang', lowest: -5, highest: 4 },
+      { id: 'eineKleineNachtmusik', lowest: -5, highest: 7 },
+    ] as const
 
-    expect(Math.min(...offsets)).toBe(lowest)
-    expect(Math.max(...offsets)).toBe(highest)
+    for (const { id, lowest, highest } of spans) {
+      const offsets = SONGS[id].notes.map((note) => note.midiOffset)
+
+      expect(Math.min(...offsets), id).toBe(lowest)
+      expect(Math.max(...offsets), id).toBe(highest)
+    }
   })
 
   test('In the Hall of the Mountain King sings its theme twice', () => {
@@ -186,12 +203,14 @@ describe('singTheKeysSongs', () => {
     })
 
     /* An empty group would leave a header with nothing under it. */
-    test.each(SONG_DIFFICULTIES)('has at least one %s song', (difficulty) => {
-      const group = groupSongIdsByDifficulty().find(
-        (candidate) => candidate.difficulty === difficulty,
-      )
+    test('has at least one song of every difficulty', () => {
+      for (const difficulty of SONG_DIFFICULTIES) {
+        const group = groupSongIdsByDifficulty().find(
+          (candidate) => candidate.difficulty === difficulty,
+        )
 
-      expect(group?.songIds.length).toBeGreaterThan(0)
+        expect(group?.songIds.length, difficulty).toBeGreaterThan(0)
+      }
     })
 
     /* Semitones above the tonic that belong to the major scale. A note outside
@@ -262,23 +281,28 @@ describe('singTheKeysSongs', () => {
     /* Each option centres the song where the same Do-Re-Mi start tone's
      * one-octave scale is centred (6 semitones up), within the half-semitone
      * rounding an odd span needs. */
-    test.each(SONG_IDS)('%s is centred on the option', (id) => {
-      for (const { offset } of START_TONE_OPTIONS) {
-        const scaleMidpoint = C3_MIDI + offset + 6
+    test('every song is centred on the option', () => {
+      for (const id of SONG_IDS) {
+        for (const { offset } of START_TONE_OPTIONS) {
+          const scaleMidpoint = C3_MIDI + offset + 6
 
-        expect(
-          Math.abs(rangeMidpoint(id, offset) - scaleMidpoint),
-        ).toBeLessThanOrEqual(0.5)
+          expect(
+            Math.abs(rangeMidpoint(id, offset) - scaleMidpoint),
+            `${id} at ${offset}`,
+          ).toBeLessThanOrEqual(0.5)
+        }
       }
     })
 
     /* "Vertical Ordering" in design-rules.md: a range sorts on its midpoint. */
-    test.each(SONG_IDS)('%s options run high to low by midpoint', (id) => {
-      const midpoints = START_TONE_OPTIONS.map(({ offset }) =>
-        rangeMidpoint(id, offset),
-      )
+    test('every song runs its options high to low by midpoint', () => {
+      for (const id of SONG_IDS) {
+        const midpoints = START_TONE_OPTIONS.map(({ offset }) =>
+          rangeMidpoint(id, offset),
+        )
 
-      expect(midpoints).toEqual(midpoints.toSorted((a, b) => b - a))
+        expect(midpoints, id).toEqual(midpoints.toSorted((a, b) => b - a))
+      }
     })
 
     test('the default puts Für Elise at F3–A4', () => {
@@ -293,9 +317,8 @@ describe('singTheKeysSongs', () => {
   })
 
   describe('rangeOffsetForLowestMidi', () => {
-    test.each(SONG_IDS)(
-      '%s maps every option back from its lowest note',
-      (id) => {
+    test('every song maps every option back from its lowest note', () => {
+      for (const id of SONG_IDS) {
         const song = SONGS[id]
 
         for (const { offset } of START_TONE_OPTIONS) {
@@ -304,13 +327,13 @@ describe('singTheKeysSongs', () => {
             tonicMidiForRange(song, offset),
           )
 
-          expect(rangeOffsetForLowestMidi(song, lowestMidi)).toEqual({
-            offset,
-            isClamped: false,
-          })
+          expect(
+            rangeOffsetForLowestMidi(song, lowestMidi),
+            `${id} at ${offset}`,
+          ).toEqual({ offset, isClamped: false })
         }
-      },
-    )
+      }
+    })
 
     test('a sung A3 puts Mary Had a Little Lamb at A3–E4', () => {
       const song = SONGS.maryLamb
@@ -341,19 +364,22 @@ describe('singTheKeysSongs', () => {
     /* A2–A4: its middle, A3, is well inside the picker, so nothing clamps */
     const voiceRange = { midiMin: 45, midiMax: 69 }
 
-    test.each(SONG_IDS)('%s sits in the middle of the singer range', (id) => {
-      const song = SONGS[id]
+    test('every song sits in the middle of the singer range', () => {
       const offset = rangeOffsetForVoiceRange(voiceRange)
-      const { lowestMidi, highestMidi } = sungMidiRange(
-        song,
-        tonicMidiForRange(song, offset),
-      )
-      const roomBelow = lowestMidi - voiceRange.midiMin
-      const roomAbove = voiceRange.midiMax - highestMidi
 
-      /* An odd song span can't split evenly, so one side may get a
-       * semitone more */
-      expect(Math.abs(roomBelow - roomAbove)).toBeLessThanOrEqual(1)
+      for (const id of SONG_IDS) {
+        const song = SONGS[id]
+        const { lowestMidi, highestMidi } = sungMidiRange(
+          song,
+          tonicMidiForRange(song, offset),
+        )
+        const roomBelow = lowestMidi - voiceRange.midiMin
+        const roomAbove = voiceRange.midiMax - highestMidi
+
+        /* An odd song span can't split evenly, so one side may get a
+         * semitone more */
+        expect(Math.abs(roomBelow - roomAbove), id).toBeLessThanOrEqual(1)
+      }
     })
 
     test('clamps a range beyond the picker to the nearest option', () => {

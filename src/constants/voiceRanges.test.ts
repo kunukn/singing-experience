@@ -36,16 +36,15 @@ describe('VOICE_RANGES', () => {
    */
   /* Not My range: it builds its label from its MIDI span, so the two cannot
    * drift apart. Its own tests are at the bottom of this file. */
-  test.each(VOICE_RANGES.filter((range) => range.group !== 'mine'))(
-    '$labelKey noteRange matches its MIDI span',
-    (range) => {
+  test('every noteRange matches its MIDI span', () => {
+    for (const range of VOICE_RANGES.filter((r) => r.group !== 'mine')) {
       const from = midiToNoteLabel(range.midiMin).label
       const to = midiToNoteLabel(range.midiMax).label
 
       /* En dash U+2013, as every entry uses */
-      expect(range.noteRange).toBe(`${from}–${to}`)
-    },
-  )
+      expect(range.noteRange, range.labelKey).toBe(`${from}–${to}`)
+    }
+  })
 
   test('every range spans from low to high', () => {
     for (const range of VOICE_RANGES) {
@@ -97,16 +96,15 @@ describe('VOICE_RANGES', () => {
  * so a range added in the wrong place fails here instead of shipping.
  */
 describe('VOICE_RANGES ordering', () => {
-  test.each(VOICE_RANGE_GROUP_ORDER)(
-    '%s options run high to low',
-    (groupId) => {
+  test('every group runs its options high to low', () => {
+    for (const groupId of VOICE_RANGE_GROUP_ORDER) {
       const midpoints = rangesIn(groupId)
         .filter((range) => !CATCH_ALL_LABEL_KEYS.has(range.labelKey))
         .map(midpointOf)
 
-      expect(midpoints).toEqual([...midpoints].sort((a, b) => b - a))
-    },
-  )
+      expect(midpoints, groupId).toEqual([...midpoints].sort((a, b) => b - a))
+    }
+  })
 
   /* Both catch-alls are wide ranges, so that is the one group with something
    * to order them against. */

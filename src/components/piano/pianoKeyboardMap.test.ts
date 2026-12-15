@@ -91,12 +91,13 @@ describe('voice-range coverage', () => {
 
   /* The C3 anchor is chosen so no preset collapses to a handful of keys — a C4
    * anchor would leave "Comfy men" (C3–C4) with a single playable note. */
-  it.each(VOICE_RANGES)(
-    'leaves $noteRange with a playable span',
-    ({ midiMin, midiMax }) => {
-      expect(playableCount(midiMin, midiMax)).toBeGreaterThanOrEqual(11)
-    },
-  )
+  it('leaves every preset with a playable span', () => {
+    for (const { noteRange, midiMin, midiMax } of VOICE_RANGES) {
+      expect(playableCount(midiMin, midiMax), noteRange).toBeGreaterThanOrEqual(
+        11,
+      )
+    }
+  })
 
   it('covers the narrow low presets completely', () => {
     /* Comfy men C3–C4 and Everyone G3–G4 — every note reachable */

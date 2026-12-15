@@ -30,23 +30,20 @@ describe('toStandaloneSvg', () => {
   })
 })
 
-describe('programIconExport - README files', () => {
-  test.each(
-    allPrograms.map((program) => ({ slug: program.route.slice(1), program })),
-  )('should match the README file for $slug', async ({ slug, program }) => {
-    await expect(toStandaloneSvg(renderIcon(program.icon))).toMatchFileSnapshot(
-      `../../../../docs/icons/${slug}.svg`,
-    )
-  })
-})
+describe('programIconExport', () => {
+  test('should match the README file for every program and section icon', async () => {
+    const icons = [
+      ...allPrograms.map((program) => ({
+        slug: program.route.slice(1),
+        icon: program.icon,
+      })),
+      ...readmeIcons,
+    ]
 
-describe('programIconExport - README section icons', () => {
-  test.each(readmeIcons)(
-    'should match the README file for $slug',
-    async ({ slug, icon }) => {
-      await expect(toStandaloneSvg(renderIcon(icon))).toMatchFileSnapshot(
-        `../../../../docs/icons/${slug}.svg`,
-      )
-    },
-  )
+    for (const { slug, icon } of icons) {
+      await expect
+        .soft(toStandaloneSvg(renderIcon(icon)))
+        .toMatchFileSnapshot(`../../../../docs/icons/${slug}.svg`)
+    }
+  })
 })

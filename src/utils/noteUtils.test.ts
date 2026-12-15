@@ -267,15 +267,18 @@ describe('buildScale', () => {
   /* Every mode has a step table and a solfège list, kept by hand side by side.
    * A list one label short leaves the top note without a name; one label too
    * many, or a table that stops short of the octave, takes its closing DO. */
-  test.each(Object.keys(SCALE_MODE_SEMITONES) as ScaleMode[])(
-    'runs mode "%s" from DO on the root to DO an octave up',
-    (mode) => {
+  test('runs every mode from DO on the root to DO an octave up', () => {
+    for (const mode of Object.keys(SCALE_MODE_SEMITONES) as ScaleMode[]) {
       const scale = buildScale(C3_MIDI, mode)
 
-      expect(scale[0]).toEqual({ solfege: 'DO', note: 'C', octave: 3 })
-      expect(scale.at(-1)).toEqual({ solfege: 'DO', note: 'C', octave: 4 })
-    },
-  )
+      expect(scale[0], mode).toEqual({ solfege: 'DO', note: 'C', octave: 3 })
+      expect(scale.at(-1), mode).toEqual({
+        solfege: 'DO',
+        note: 'C',
+        octave: 4,
+      })
+    }
+  })
 
   test('ionian from C3 returns DO RE MI FA SO LA TI DO solfège labels', () => {
     const scale = buildScale(C3_MIDI, 'ionian')

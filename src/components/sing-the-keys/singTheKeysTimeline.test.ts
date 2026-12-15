@@ -356,9 +356,8 @@ describe('KEYBOARD_MIN_SEMITONE_UNIT', () => {
 
   /* The rule rather than today's numbers: a wider song has to lower the floor
    * or it scrolls on a phone. */
-  test.each(SONG_IDS)(
-    'lets the %s keyboard fit the narrowest iPhone in every range',
-    (id) => {
+  test('lets every song keyboard fit the narrowest iPhone in every range', () => {
+    for (const id of SONG_IDS) {
       for (const { offset } of START_TONE_OPTIONS) {
         const { midiMin, midiMax } = songMidiRange(
           SONGS[id],
@@ -367,10 +366,11 @@ describe('KEYBOARD_MIN_SEMITONE_UNIT', () => {
 
         expect(
           pianoSpanUnits(midiMin, midiMax) * KEYBOARD_MIN_SEMITONE_UNIT,
+          `${id} at ${offset}`,
         ).toBeLessThanOrEqual(NARROWEST_IPHONE_KEYBOARD_WIDTH)
       }
-    },
-  )
+    }
+  })
 })
 
 describe('laneEndViewMs', () => {

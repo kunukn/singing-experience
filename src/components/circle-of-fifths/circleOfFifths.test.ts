@@ -237,37 +237,41 @@ describe('circleOfFifths - voice range placement', () => {
     })),
   )
 
-  test.each(rangeCases)(
-    'keeps every $direction step of $name inside the range',
-    ({ direction, range }) => {
+  test('keeps every step of the walk inside every voice range, both ways', () => {
+    for (const { name, direction, range } of rangeCases) {
       const steps = buildWalkSteps(direction, range)
+      const where = `${name} ${direction}`
 
-      expect(steps).toHaveLength(12)
+      expect(steps, where).toHaveLength(12)
       steps.forEach((step, index) => {
-        expect(pitchClassOf(step.rootMidi)).toBe(
+        expect(pitchClassOf(step.rootMidi), where).toBe(
           CIRCLE_KEYS[step.keyIndex].pitchClass,
         )
         for (const midi of [step.rootMidi, step.nextMidi]) {
-          expect(midi).toBeGreaterThanOrEqual(range.midiMin)
-          expect(midi).toBeLessThanOrEqual(range.midiMax)
+          expect(midi, where).toBeGreaterThanOrEqual(range.midiMin)
+          expect(midi, where).toBeLessThanOrEqual(range.midiMax)
         }
-        if (index > 0) expect(step.rootMidi).toBe(steps[index - 1].nextMidi)
+        if (index > 0) {
+          expect(step.rootMidi, where).toBe(steps[index - 1].nextMidi)
+        }
       })
-    },
-  )
+    }
+  })
 
-  test.each(VOICE_RANGES.map((range) => ({ name: range.labelKey, range })))(
-    'keeps DO MI SO within 3 semitones of $name',
-    ({ range }) => {
-      const offsets = [0, 4, 7]
+  test('keeps DO MI SO within 3 semitones of every voice range', () => {
+    const offsets = [0, 4, 7]
+
+    for (const range of VOICE_RANGES) {
       CIRCLE_KEYS.forEach((key) => {
         const tonic = placePattern(key.pitchClass, offsets, range)
-        expect(pitchClassOf(tonic)).toBe(key.pitchClass)
-        expect(tonic).toBeGreaterThanOrEqual(range.midiMin - 3)
-        expect(tonic + 7).toBeLessThanOrEqual(range.midiMax + 3)
+        const where = `${range.labelKey} ${key.label}`
+
+        expect(pitchClassOf(tonic), where).toBe(key.pitchClass)
+        expect(tonic, where).toBeGreaterThanOrEqual(range.midiMin - 3)
+        expect(tonic + 7, where).toBeLessThanOrEqual(range.midiMax + 3)
       })
-    },
-  )
+    }
+  })
 
   test('an octave shift moves the walk and DO MI SO by 12 semitones', () => {
     const baritone = { midiMin: 45, midiMax: 69 }

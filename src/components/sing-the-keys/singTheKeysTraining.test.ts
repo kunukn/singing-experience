@@ -37,28 +37,34 @@ describe('singTheKeysTraining', () => {
 
   /* Lowest and highest note as semitones from do: the span decides how much
    * of a voice the drill needs */
-  test.each([
-    { id: 'pentatonicScale', lowest: 0, highest: 12 },
-    { id: 'scaleThirds', lowest: 0, highest: 12 },
-    { id: 'scaleGroupsOfThree', lowest: 0, highest: 12 },
-    { id: 'tonicIntervals', lowest: 0, highest: 12 },
-    { id: 'brokenChords', lowest: 0, highest: 12 },
-    { id: 'majorMinor', lowest: 0, highest: 14 },
-    { id: 'scaleFourths', lowest: 0, highest: 12 },
-    { id: 'highDoIntervals', lowest: 0, highest: 12 },
-    { id: 'chromaticToSo', lowest: 0, highest: 7 },
-  ] as const)('$id spans $lowest to $highest', ({ id, lowest, highest }) => {
-    const offsets = offsetsOf(id)
+  test('each drill spans the semitones its range labels assume', () => {
+    const spans = [
+      { id: 'pentatonicScale', lowest: 0, highest: 12 },
+      { id: 'scaleThirds', lowest: 0, highest: 12 },
+      { id: 'scaleGroupsOfThree', lowest: 0, highest: 12 },
+      { id: 'tonicIntervals', lowest: 0, highest: 12 },
+      { id: 'brokenChords', lowest: 0, highest: 12 },
+      { id: 'majorMinor', lowest: 0, highest: 14 },
+      { id: 'scaleFourths', lowest: 0, highest: 12 },
+      { id: 'highDoIntervals', lowest: 0, highest: 12 },
+      { id: 'chromaticToSo', lowest: 0, highest: 7 },
+    ] as const
 
-    expect(Math.min(...offsets)).toBe(lowest)
-    expect(Math.max(...offsets)).toBe(highest)
+    for (const { id, lowest, highest } of spans) {
+      const offsets = offsetsOf(id)
+
+      expect(Math.min(...offsets), id).toBe(lowest)
+      expect(Math.max(...offsets), id).toBe(highest)
+    }
   })
 
-  test.each(TRAINING_IDS)('%s starts and ends on do', (id) => {
-    const offsets = offsetsOf(id)
+  test('every drill starts and ends on do', () => {
+    for (const id of TRAINING_IDS) {
+      const offsets = offsetsOf(id)
 
-    expect(offsets[0] % 12).toBe(0)
-    expect(offsets.at(-1)! % 12).toBe(0)
+      expect(offsets[0] % 12, id).toBe(0)
+      expect(offsets.at(-1)! % 12, id).toBe(0)
+    }
   })
 
   /* Do-mi is a major third, re-fa a minor one: the motif keeps its steps in
@@ -99,9 +105,8 @@ describe('singTheKeysTraining', () => {
   })
 
   /* The last note stops at the end of its bar instead of being held on */
-  test.each(TRAINING_IDS)(
-    '%s ends at the bar line after its last note',
-    (id) => {
+  test('every drill ends at the bar line after its last note', () => {
+    for (const id of TRAINING_IDS) {
       const { notes, meter } = TRAINING_SONGS[id]
       const barBeats = meter.pulseBeats * meter.pulsesPerBar
       const beatsBeforeLast = notes
@@ -109,33 +114,32 @@ describe('singTheKeysTraining', () => {
         .reduce((sum, note) => sum + spanOf(note), 0)
       const lastNoteStartsInBar = beatsBeforeLast % barBeats
 
-      expect(lastNoteStartsInBar + notes.at(-1)!.beats).toBe(barBeats)
-    },
-  )
+      expect(lastNoteStartsInBar + notes.at(-1)!.beats, id).toBe(barBeats)
+    }
+  })
 
   /* Each motif starts a bar; a breath that pushed it off the downbeat would
    * put the metronome's strong beat in the middle of the pattern */
-  test.each(TRAINING_IDS)(
-    '%s comes back in on a downbeat after a breath',
-    (id) => {
+  test('every drill comes back in on a downbeat after a breath', () => {
+    for (const id of TRAINING_IDS) {
       const { notes, meter } = TRAINING_SONGS[id]
       const barBeats = meter.pulseBeats * meter.pulsesPerBar
       let startBeat = 0
 
       for (const note of notes) {
         startBeat += spanOf(note)
-        if (note.restAfterBeats) expect(startBeat % barBeats).toBe(0)
+        if (note.restAfterBeats) expect(startBeat % barBeats, id).toBe(0)
       }
-    },
-  )
+    }
+  })
 
   /* Sung straight through, a drill used to be one phrase of up to 43 s at
    * the slowest speed. 12 s is about what an untrained singer holds on one
    * comfortable breath. */
-  test.each(TRAINING_IDS)(
-    '%s leaves room to breathe at the slowest speed',
-    (id) => {
-      const MAX_PHRASE_S = 12
+  test('every drill leaves room to breathe at the slowest speed', () => {
+    const MAX_PHRASE_S = 12
+
+    for (const id of TRAINING_IDS) {
       const { notes, bpm } = TRAINING_SONGS[id]
       const beatS = 60 / (bpm * Math.min(...SPEED_OPTIONS))
       let phraseBeats = 0
@@ -147,7 +151,7 @@ describe('singTheKeysTraining', () => {
         if (note.restAfterBeats) phraseBeats = 0
       }
 
-      expect(longestBeats * beatS).toBeLessThanOrEqual(MAX_PHRASE_S)
-    },
-  )
+      expect(longestBeats * beatS, id).toBeLessThanOrEqual(MAX_PHRASE_S)
+    }
+  })
 })

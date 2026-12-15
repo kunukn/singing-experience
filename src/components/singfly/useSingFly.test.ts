@@ -316,9 +316,8 @@ describe('useSingFly - flying a round', () => {
   )
 
   /* A full run used to stop up to one pipe interval early: "18.0s / 20s" */
-  test.each(rounds)(
-    'should end a full $difficulty $durationSec s run on the picked length',
-    ({ difficulty, durationSec }) => {
+  test('should end a full run of every round on the picked length', () => {
+    for (const { difficulty, durationSec } of rounds) {
       const gameDurationMs = durationSec * 1000
       /* A phone and the widest the page gets: the last pipe parts from the
        * bird later on a narrow chart, and the layout allows for it */
@@ -328,15 +327,21 @@ describe('useSingFly - flying a round', () => {
           gameDurationMs,
         })
 
-        expect(api.phase.value, `width ${canvasWidth}`).toBe('won')
+        const where = `${difficulty} ${durationSec}s width ${canvasWidth}`
+
+        expect(api.phase.value, where).toBe('won')
         /* Won on the first frame at or after the picked length; the end
          * screen clamps the readout to it */
-        expect(api.elapsedMs.value).toBeGreaterThanOrEqual(gameDurationMs)
-        expect(api.elapsedMs.value).toBeLessThan(gameDurationMs + 2 * FRAME_MS)
+        expect(api.elapsedMs.value, where).toBeGreaterThanOrEqual(
+          gameDurationMs,
+        )
+        expect(api.elapsedMs.value, where).toBeLessThan(
+          gameDurationMs + 2 * FRAME_MS,
+        )
         wrappers.pop()!.unmount()
       }
-    },
-  )
+    }
+  })
 
   /* Pipes in a round, counted by hand: one as the round starts, then one per
    * pipe interval in what is left after the 4000ms approach from the live
@@ -349,11 +354,11 @@ describe('useSingFly - flying a round', () => {
     hard: { 5: 1, 10: 5, 20: 12, 30: 19, 40: 26, 50: 33, 60: 41 },
   }
 
-  test.each(rounds)(
-    'should keep the pipe count and spacing of a $difficulty $durationSec s round',
-    ({ difficulty, durationSec }) => {
+  test('should keep the pipe count and spacing of every round', () => {
+    for (const { difficulty, durationSec } of rounds) {
       const gameDurationMs = durationSec * 1000
       const intervalMs = DIFFICULTY_PIPE_INTERVAL_MS[difficulty]
+      const where = `${difficulty} ${durationSec}s`
       const api = setup(undefined, true, CANVAS_WIDTH, {
         difficulty,
         gameDurationMs,
@@ -361,17 +366,17 @@ describe('useSingFly - flying a round', () => {
       api.startGame()
       const dueTimes = api.targets.value.map((target) => target.dueTime)
 
-      expect(dueTimes).toHaveLength(PIPE_COUNTS[difficulty][durationSec])
-      if (dueTimes.length < 2) return
+      expect(dueTimes, where).toHaveLength(PIPE_COUNTS[difficulty][durationSec])
+      if (dueTimes.length < 2) continue
 
       const spacingMs =
         (dueTimes[dueTimes.length - 1] - dueTimes[0]) / (dueTimes.length - 1)
       /* Never meaningfully closer than the difficulty asks, never more than
        * 15% wider */
-      expect(spacingMs).toBeGreaterThan(intervalMs * 0.99)
-      expect(spacingMs).toBeLessThan(intervalMs * 1.15)
-    },
-  )
+      expect(spacingMs, where).toBeGreaterThan(intervalMs * 0.99)
+      expect(spacingMs, where).toBeLessThan(intervalMs * 1.15)
+    }
+  })
 
   test('should score a pipe only once its back edge has passed the bird', () => {
     const noteInfo = ref<NoteInfo | null>(null)

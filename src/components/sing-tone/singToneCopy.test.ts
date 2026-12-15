@@ -53,20 +53,28 @@ describe('Sing Tone copy', () => {
     )
   })
 
-  test.each(locales)('should fill every placeholder in %s', (locale) => {
-    for (const key of ['congratulationsMessage', 'settingsSummary'] as const) {
-      expect(translate(locale, key, 1)).not.toMatch(/[{}]/)
-      expect(translate(locale, key, 3)).not.toMatch(/[{}]/)
-      expect(translate(locale, key, 3)).toContain('3')
+  test('should fill every placeholder in every locale', () => {
+    for (const locale of locales) {
+      for (const key of [
+        'congratulationsMessage',
+        'settingsSummary',
+      ] as const) {
+        const where = `${locale} ${key}`
+
+        expect(translate(locale, key, 1), where).not.toMatch(/[{}]/)
+        expect(translate(locale, key, 3), where).not.toMatch(/[{}]/)
+        expect(translate(locale, key, 3), where).toContain('3')
+      }
     }
   })
 
-  test.each(locales.filter((locale) => !LOCALES_WITHOUT_ONE_FORM.has(locale)))(
-    'should have a separate one-tone message in %s',
-    (locale) => {
-      expect(translate(locale, 'congratulationsMessage', 1)).not.toBe(
+  test('should have a separate one-tone message in every locale with one', () => {
+    for (const locale of locales) {
+      if (LOCALES_WITHOUT_ONE_FORM.has(locale)) continue
+
+      expect(translate(locale, 'congratulationsMessage', 1), locale).not.toBe(
         translate(locale, 'congratulationsMessage', 3).replace('3', '1'),
       )
-    },
-  )
+    }
+  })
 })

@@ -273,9 +273,8 @@ function isLanguageNeutral(key: string) {
 }
 
 describe('locale completeness', () => {
-  test.each(translatedLocales)(
-    'should have every English key in %s',
-    (locale) => {
+  test('should have every English key in every locale', () => {
+    for (const locale of translatedLocales) {
       const keys = new Set(
         flatten(messagesByLocale[locale]).map(([key]) => key),
       )
@@ -283,13 +282,12 @@ describe('locale completeness', () => {
         .map(([key]) => key)
         .filter((key) => !keys.has(key))
 
-      expect(missing).toEqual([])
-    },
-  )
+      expect.soft(missing, locale).toEqual([])
+    }
+  })
 
-  test.each(translatedLocales)(
-    'should translate every string in %s',
-    (locale) => {
+  test('should translate every string in every locale', () => {
+    for (const locale of translatedLocales) {
       const values = new Map(flatten(messagesByLocale[locale]))
       const cognates = new Set(COGNATES_BY_LOCALE[locale] ?? [])
       const untranslated = englishEntries
@@ -297,21 +295,21 @@ describe('locale completeness', () => {
         .map(([key]) => key)
         .filter((key) => !isLanguageNeutral(key) && !cognates.has(key))
 
-      expect(untranslated).toEqual([])
-    },
-  )
+      expect.soft(untranslated, locale).toEqual([])
+    }
+  })
 
   /* A stale allowlist entry would hide the next untranslated copy of that key */
-  test.each(Object.keys(COGNATES_BY_LOCALE))(
-    'should list only cognates that still match English in %s',
-    (locale) => {
+  test('should list only cognates that still match English', () => {
+    const english = new Map(englishEntries)
+
+    for (const locale of Object.keys(COGNATES_BY_LOCALE)) {
       const values = new Map(flatten(messagesByLocale[locale]))
-      const english = new Map(englishEntries)
       const stale = COGNATES_BY_LOCALE[locale].filter(
         (key) => values.get(key) !== english.get(key),
       )
 
-      expect(stale).toEqual([])
-    },
-  )
+      expect.soft(stale, locale).toEqual([])
+    }
+  })
 })
