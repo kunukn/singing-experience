@@ -160,7 +160,7 @@ function formatClock(ms: number): string {
 
 <template>
   <div
-    class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4"
+    class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4"
     data-testid="song-analyser-display"
     :data-status="status"
   >
