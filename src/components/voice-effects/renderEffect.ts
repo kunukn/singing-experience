@@ -1,6 +1,11 @@
 import type { TakeSource } from '@/components/song-analyser/pitchTrack'
 
-import { createImpulseResponse, createRandom } from './impulseResponse'
+import { createImpulseResponse } from './impulseResponse'
+import {
+  createRecordSurface,
+  RECORD_TURN_SECONDS,
+  skipGroove,
+} from './recordSurface'
 import { byAmount, type Tone, type VoiceEffect } from './voiceEffects'
 
 /* -1 dBFS: a render louder than this is turned down so it can't clip. Quieter
@@ -343,30 +348,35 @@ function distortionGraph(amount: number): EffectGraph {
   }
 }
 
-/* A second of white noise, the same every render, played on a loop */
-function createNoiseSource(context: BaseAudioContext): AudioBufferSourceNode {
-  const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate)
-  const random = createRandom(2)
-  buffer.copyToChannel(
-    Float32Array.from({ length: buffer.length }, () => random() * 2 - 1),
-    0,
-  )
-  const noise = context.createBufferSource()
-  noise.buffer = buffer
-  noise.loop = true
-  noise.start(0)
+/* The worn grooves of a record, turning for as long as the take plays */
+function createRecordSurfaceSource(
+  context: BaseAudioContext,
+  amount: number,
+): AudioBufferSourceNode {
+  const samples = createRecordSurface(context.sampleRate, amount)
+  const buffer = context.createBuffer(1, samples.length, context.sampleRate)
+  buffer.copyToChannel(samples, 0)
+  const surface = context.createBufferSource()
+  surface.buffer = buffer
+  surface.loop = true
+  surface.start(0)
 
-  return noise
+  return surface
 }
 
 /*
- * An old record: thin and a bit worn, with the hiss of the groove under it
- * and the slow pitch "wow" of a turntable that doesn't spin quite evenly.
+ * An old record: thin and worn, crackling as it turns, with the pitch "wow"
+ * of a record whose hole is a little off centre, so it swings once per turn.
+ * The stuck needle of the strong levels is skipGroove, before this graph.
  */
 function lofiGraph(amount: number): EffectGraph {
-  const delaySeconds = 0.005
-  /* 0.6 Hz swing of up to 1.2 ms: about 8 cents of wow at full */
-  const wowDepthSeconds = byAmount(amount, 0.0004, 0.0012)
+  const wowHz = 1 / RECORD_TURN_SECONDS
+  const wowCents = byAmount(amount, 8, 30)
+  /* A delay swinging by `depth` at `hz` bends the speed by up to 2π·hz·depth,
+   * so a slower record needs a wider swing for the same cents */
+  const wowDepthSeconds = (2 ** (wowCents / 1200) - 1) / (2 * Math.PI * wowHz)
+  /* Just over the swing, as a delay can't go below 0 */
+  const delaySeconds = wowDepthSeconds + 0.001
 
   return {
     tailSeconds: delaySeconds + wowDepthSeconds,
@@ -384,7 +394,7 @@ function lofiGraph(amount: number): EffectGraph {
       warmth.curve = createSoftClipCurve(2)
       const wow = context.createDelay(0.05)
       wow.delayTime.value = delaySeconds
-      wobble(context, wow.delayTime, 0.6, wowDepthSeconds)
+      wobble(context, wow.delayTime, wowHz, wowDepthSeconds)
       input
         .connect(lowCut)
         .connect(highCut)
@@ -393,10 +403,9 @@ function lofiGraph(amount: number): EffectGraph {
         .connect(createGain(context, 0.5))
         .connect(wow)
         .connect(output)
-      /* Hiss at about -50 to -38 dBFS, kept thin like the voice */
-      createNoiseSource(context)
+      /* Kept thin like the voice */
+      createRecordSurfaceSource(context, amount)
         .connect(createFilter(context, 'bandpass', 2500, { q: 0.5 }))
-        .connect(createGain(context, byAmount(amount, 0.003, 0.012)))
         .connect(output)
     },
   }
@@ -583,6 +592,7 @@ export async function renderEffect(
 
   const graph =
     effect === 'original' ? PLAIN_GRAPH : createGraph(effect, amount)
+  const played = effect === 'lofi' ? skipGroove(source, amount) : source
 
-  return limitPeak(await renderGraph(source, graph, tone))
+  return limitPeak(await renderGraph(played, graph, tone))
 }
