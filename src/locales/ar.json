@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "ملف صغير · {size}",
     "smallFileEstimate": "ملف صغير · ~{size}",
     "smallFileFailed": "تعذّر إنشاء ملف صغير. ما زال بإمكانك تنزيل التسجيل الكامل.",
-    "timeLeft": "متبقٍ {time}",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "هذا المتصفح لا يستطيع تسجيل الصوت",
     "emptyTake": "لم يُسجَّل شيء. حاول مرة أخرى.",
     "stopped": {

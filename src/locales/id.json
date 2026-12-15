@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "File kecil · {size}",
     "smallFileEstimate": "File kecil · ~{size}",
     "smallFileFailed": "File kecil tidak bisa dibuat. Kamu tetap bisa mengunduh rekaman lengkapnya.",
-    "timeLeft": "Sisa {time}",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "Browser ini tidak bisa merekam suara",
     "emptyTake": "Tidak ada yang terekam. Coba lagi.",
     "stopped": {

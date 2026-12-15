@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "Faili ndogo · {size}",
     "smallFileEstimate": "Faili ndogo · ~{size}",
     "smallFileFailed": "Imeshindikana kutengeneza faili ndogo. Bado unaweza kupakua rekodi kamili.",
-    "timeLeft": "Zimebaki {time}",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "Kivinjari hiki hakiwezi kurekodi sauti",
     "emptyTake": "Hakuna kilichorekodiwa. Jaribu tena.",
     "stopped": {

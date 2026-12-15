@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "Arquivo pequeno · {size}",
     "smallFileEstimate": "Arquivo pequeno · ~{size}",
     "smallFileFailed": "Não deu para criar o arquivo pequeno. Você ainda pode baixar a gravação completa.",
-    "timeLeft": "Faltam {time}",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "Este navegador não consegue gravar som",
     "emptyTake": "Nada foi gravado. Tente de novo.",
     "stopped": {

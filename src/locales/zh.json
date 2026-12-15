@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "小文件 · {size}",
     "smallFileEstimate": "小文件 · ~{size}",
     "smallFileFailed": "生成小文件失败。你还是可以下载完整的录音。",
-    "timeLeft": "还剩 {time}",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "这个浏览器不能录音",
     "emptyTake": "什么都没录到，再试一次吧。",
     "stopped": {

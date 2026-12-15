@@ -36,6 +36,7 @@ const LANGUAGE_NEUTRAL_KEYS = new Set([
   'glossary.hz.name',
   'glossary.bpm.name',
   'glossary.solfege.name',
+  'songAnalyser.recordingTime',
 ])
 const LANGUAGE_NEUTRAL_PREFIXES = ['singTheKeys.songs.']
 

@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "小さいファイル · {size}",
     "smallFileEstimate": "小さいファイル · ~{size}",
     "smallFileFailed": "小さいファイルを作れなかったよ。元の録音はダウンロードできるよ。",
-    "timeLeft": "残り {time}",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "このブラウザーでは録音できません",
     "emptyTake": "何も録音されなかったよ。もう一度試してね。",
     "stopped": {

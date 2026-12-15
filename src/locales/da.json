@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "Lille fil · {size}",
     "smallFileEstimate": "Lille fil · ~{size}",
     "smallFileFailed": "Den lille fil kunne ikke laves. Du kan stadig hente den fulde optagelse.",
-    "timeLeft": "{time} tilbage",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "Denne browser kan ikke optage lyd",
     "emptyTake": "Der blev ikke optaget noget. Prøv igen.",
     "stopped": {

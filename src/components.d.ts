@@ -202,6 +202,7 @@ declare module 'vue' {
     ReadmeWhatsInsideIcon: typeof import('./components/icons/readme/ReadmeWhatsInsideIcon.vue')['default']
     ReadmeWrongOutputIcon: typeof import('./components/icons/readme/ReadmeWrongOutputIcon.vue')['default']
     RecommendedStar: typeof import('./components/generic/RecommendedStar.vue')['default']
+    RecordingClock: typeof import('./components/song-analyser/RecordingClock.vue')['default']
     RecordsButton: typeof import('./components/generic/RecordsButton.vue')['default']
     RecordsPage: typeof import('./components/records/RecordsPage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "ছোট ফাইল · {size}",
     "smallFileEstimate": "ছোট ফাইল · ~{size}",
     "smallFileFailed": "ছোট ফাইল বানানো গেল না। তবুও তুমি পুরো রেকর্ডিংটা ডাউনলোড করতে পারো।",
-    "timeLeft": "আর {time} বাকি",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "এই ব্রাউজারে শব্দ রেকর্ড করা যায় না",
     "emptyTake": "কিছুই রেকর্ড হয়নি। আবার চেষ্টা করো।",
     "stopped": {

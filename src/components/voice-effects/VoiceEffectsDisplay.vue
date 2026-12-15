@@ -5,6 +5,7 @@ import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
 import MelodyMap from '@/components/song-analyser/MelodyMap.vue'
+import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
 import {
   noteWithCentsLabel,
   type MapNote,
@@ -440,9 +441,6 @@ const showTake = computed(() => props.status === 'idle' && props.take !== null)
 const canPreview = computed(
   () => !props.isSimulated && props.status === 'idle' && props.take === null,
 )
-const timeLeft = computed(() =>
-  formatClock(Math.max(0, MAX_RECORDING_MS - props.elapsedMs)),
-)
 const stopMessageKey = computed(() => {
   if (props.take?.stopReason === 'limit') return 'songAnalyser.stopped.limit'
   if (props.take?.stopReason === 'interrupted') {
@@ -521,14 +519,6 @@ function handleNotesMapSeek(timeMs: number) {
 
   takePlayer.value?.seekTo(Math.min(endMs, Math.max(startMs, timeMs)) - startMs)
 }
-
-function formatClock(ms: number): string {
-  const totalSeconds = Math.ceil(ms / 1000)
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = String(totalSeconds % 60).padStart(2, '0')
-
-  return `${minutes}:${seconds}`
-}
 </script>
 
 <template>
@@ -587,18 +577,11 @@ function formatClock(ms: number): string {
           <span class="sr-only">{{ option.label }}, {{ option.detail }}</span>
         </template>
       </PrimeSelectButton>
-      <span
+      <RecordingClock
         v-if="isRecording"
-        role="timer"
-        class="flex items-center gap-2 text-sm text-(--p-text-muted-color) tabular-nums"
+        :elapsedMs="elapsedMs"
         data-testid="effects-time-left"
-      >
-        <span
-          class="size-2.5 rounded-full bg-(--p-red-500) motion-safe:animate-pulse"
-          aria-hidden="true"
-        />
-        {{ t('songAnalyser.timeLeft', { time: timeLeft }) }}
-      </span>
+      />
       <ToggleIconButton
         v-if="isRecording"
         v-model="showLiveNotes"

@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "Маленький файл · {size}",
     "smallFileEstimate": "Маленький файл · ~{size}",
     "smallFileFailed": "Не удалось сделать маленький файл. Полную запись всё равно можно скачать.",
-    "timeLeft": "Осталось {time}",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "Этот браузер не умеет записывать звук",
     "emptyTake": "Ничего не записалось. Попробуй ещё раз.",
     "stopped": {

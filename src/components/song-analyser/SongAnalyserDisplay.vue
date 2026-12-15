@@ -6,6 +6,7 @@ import type { NoteInfo } from '@/utils/noteUtils'
 import type { TakeAnalysis } from './analyzeTake'
 import ClearSingingProgress from './ClearSingingProgress.vue'
 import LiveNoteReadout from './LiveNoteReadout.vue'
+import RecordingClock from './RecordingClock.vue'
 import LiveWaveform from './LiveWaveform.vue'
 import { useShowLiveNotes } from './liveNotesSetting'
 import { megabytesPerMinute, useRecordingBitDepth } from './recordingQuality'
@@ -126,9 +127,6 @@ const showTake = computed(() => props.status === 'idle' && props.take !== null)
 const canPreview = computed(
   () => !props.isSimulated && props.status === 'idle' && props.take === null,
 )
-const timeLeft = computed(() =>
-  formatClock(Math.max(0, MAX_RECORDING_MS - props.elapsedMs)),
-)
 const stopMessageKey = computed(() => {
   if (props.take?.stopReason === 'limit') return 'songAnalyser.stopped.limit'
   if (props.take?.stopReason === 'interrupted') {
@@ -153,14 +151,6 @@ const { noteRecordPress } = useRecordStopFocus(
 function handleRecord() {
   noteRecordPress()
   emit('record')
-}
-
-function formatClock(ms: number): string {
-  const totalSeconds = Math.ceil(ms / 1000)
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = String(totalSeconds % 60).padStart(2, '0')
-
-  return `${minutes}:${seconds}`
 }
 </script>
 
@@ -223,18 +213,11 @@ function formatClock(ms: number): string {
           </span>
         </template>
       </PrimeSelectButton>
-      <span
+      <RecordingClock
         v-if="isRecording"
-        role="timer"
-        class="flex items-center gap-2 text-sm text-(--p-text-muted-color) tabular-nums"
+        :elapsedMs="elapsedMs"
         data-testid="recorder-time-left"
-      >
-        <span
-          class="size-2.5 rounded-full bg-(--p-red-500) motion-safe:animate-pulse"
-          aria-hidden="true"
-        />
-        {{ t('songAnalyser.timeLeft', { time: timeLeft }) }}
-      </span>
+      />
       <ClearSingingProgress
         v-if="isRecording && liveStream"
         :seconds="clearSingingSeconds"

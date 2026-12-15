@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "छोटी फ़ाइल · {size}",
     "smallFileEstimate": "छोटी फ़ाइल · ~{size}",
     "smallFileFailed": "छोटी फ़ाइल नहीं बन सकी। तुम फिर भी पूरी रिकॉर्डिंग डाउनलोड कर सकते हो।",
-    "timeLeft": "{time} बाकी",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "यह ब्राउज़र आवाज़ रिकॉर्ड नहीं कर सकता",
     "emptyTake": "कुछ रिकॉर्ड नहीं हुआ। फिर से कोशिश करो।",
     "stopped": {

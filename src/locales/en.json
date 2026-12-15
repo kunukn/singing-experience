@@ -1049,7 +1049,7 @@
     "smallFileWithSize": "Small file · {size}",
     "smallFileEstimate": "Small file · ~{size}",
     "smallFileFailed": "Failed to make a small file. You can still download the full one.",
-    "timeLeft": "{time} left",
+    "recordingTime": "{elapsed} / {max}",
     "notSupported": "This browser can't record sound",
     "emptyTake": "Nothing was recorded. Try again.",
     "stopped": {
