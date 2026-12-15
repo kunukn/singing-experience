@@ -340,6 +340,29 @@ describe('VoiceEffectsDisplay - tone', () => {
   })
 })
 
+describe('VoiceEffectsDisplay - slider ticks', () => {
+  const ticks = (slider: string) =>
+    wrapper.findAll(`[data-testid="${slider}"] [data-testid="slider-tick"]`)
+
+  /* One tick per stop, so a stepped slider reads as stepped */
+  test.each([
+    { slider: 'effect-amount', count: 10, zeroTicks: 0 },
+    { slider: 'effect-transpose', count: 25, zeroTicks: 1 },
+    { slider: 'effect-voice-colour', count: 9, zeroTicks: 1 },
+    { slider: 'effect-bass', count: 9, zeroTicks: 1 },
+  ])(
+    'should draw $count ticks on $slider, $zeroTicks at zero',
+    async ({ slider, count, zeroTicks }) => {
+      await mountWithTake(null)
+
+      expect(ticks(slider)).toHaveLength(count)
+      expect(
+        ticks(slider).filter((tick) => tick.attributes('data-zero') === 'true'),
+      ).toHaveLength(zeroTicks)
+    },
+  )
+})
+
 describe('VoiceEffectsDisplay - back to original', () => {
   const BACK = '[data-testid="effects-back-to-original"]'
   const backButton = () => wrapper.get(BACK)

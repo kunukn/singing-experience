@@ -5,6 +5,8 @@
  * middle; the readout counts steps from there, +2 or -1, so it reads the
  * same for decibels and semitones.
  */
+import SliderTicks from './SliderTicks.vue'
+
 type Props = {
   /* Ties the label to the slider */
   id: string
@@ -42,14 +44,17 @@ const sliderPt = computed(() => ({
 <template>
   <div class="col-span-3 grid grid-cols-subgrid items-center gap-y-2">
     <span :id="id" class="text-sm">{{ label }}</span>
-    <PrimeSlider
-      v-model="value"
-      :min="min"
-      :max="max"
-      :step="step"
-      :ariaLabelledby="id"
-      :pt="sliderPt"
-    />
+    <div class="relative">
+      <SliderTicks :min="min" :max="max" :step="step" />
+      <PrimeSlider
+        v-model="value"
+        :min="min"
+        :max="max"
+        :step="step"
+        :ariaLabelledby="id"
+        :pt="sliderPt"
+      />
+    </div>
     <!-- Last on a phone, under the ends, as the other sliders' are -->
     <span
       class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"

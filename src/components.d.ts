@@ -236,6 +236,7 @@ declare module 'vue' {
     SingToneSettingsRow: typeof import('./components/sing-tone/SingToneSettingsRow.vue')['default']
     SingToneTargetFeedback: typeof import('./components/sing-tone/SingToneTargetFeedback.vue')['default']
     SingToneTestPage: typeof import('./components/sing-tone/SingToneTestPage.vue')['default']
+    SliderTicks: typeof import('./components/voice-effects/SliderTicks.vue')['default']
     SongAnalyserDisplay: typeof import('./components/song-analyser/SongAnalyserDisplay.vue')['default']
     SongAnalyserPage: typeof import('./components/song-analyser/SongAnalyserPage.vue')['default']
     SongAnalyserTestPage: typeof import('./components/song-analyser/SongAnalyserTestPage.vue')['default']

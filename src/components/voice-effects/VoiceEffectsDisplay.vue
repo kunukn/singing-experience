@@ -30,6 +30,7 @@ import {
 import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
 import { findSungNote } from './autotuneNotes'
+import SliderTicks from './SliderTicks.vue'
 import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
@@ -785,14 +786,21 @@ function handleNotesMapSeek(timeMs: number) {
             <span id="voice-effect-amount" class="text-sm">
               {{ t('voiceEffects.amount') }}
             </span>
-            <PrimeSlider
-              v-model="draftAmount"
-              :min="AMOUNT_MIN"
-              :max="AMOUNT_MAX"
-              :step="AMOUNT_STEP"
-              ariaLabelledby="voice-effect-amount"
-              :pt="amountSliderPt"
-            />
+            <div class="relative">
+              <SliderTicks
+                :min="AMOUNT_MIN"
+                :max="AMOUNT_MAX"
+                :step="AMOUNT_STEP"
+              />
+              <PrimeSlider
+                v-model="draftAmount"
+                :min="AMOUNT_MIN"
+                :max="AMOUNT_MAX"
+                :step="AMOUNT_STEP"
+                ariaLabelledby="voice-effect-amount"
+                :pt="amountSliderPt"
+              />
+            </div>
             <!-- Last on a phone, under the ends, as the trim's times are -->
             <span
               class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
@@ -829,14 +837,21 @@ function handleNotesMapSeek(timeMs: number) {
             <span id="voice-effect-transpose" class="text-sm">
               {{ t('voiceEffects.transpose') }}
             </span>
-            <PrimeSlider
-              v-model="draftTranspose"
-              :min="TRANSPOSE_MIN"
-              :max="TRANSPOSE_MAX"
-              :step="1"
-              ariaLabelledby="voice-effect-transpose"
-              :pt="transposeSliderPt"
-            />
+            <div class="relative">
+              <SliderTicks
+                :min="TRANSPOSE_MIN"
+                :max="TRANSPOSE_MAX"
+                :step="1"
+              />
+              <PrimeSlider
+                v-model="draftTranspose"
+                :min="TRANSPOSE_MIN"
+                :max="TRANSPOSE_MAX"
+                :step="1"
+                ariaLabelledby="voice-effect-transpose"
+                :pt="transposeSliderPt"
+              />
+            </div>
             <span
               class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
             >
