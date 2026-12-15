@@ -587,6 +587,39 @@ function formatClock(ms: number): string {
         {{ t(stopMessageKey) }}
       </p>
 
+      <!-- Said, not shown: the player dims instead, so the spacing matches
+           the Song Analyser. Always in the DOM, so the live region speaks. -->
+      <p
+        class="sr-only"
+        aria-live="polite"
+        data-testid="effects-rendering"
+        :data-rendering="isRendering"
+      >
+        {{ isRendering ? t('voiceEffects.rendering') : '' }}
+      </p>
+
+      <p
+        v-if="hasRenderFailed"
+        role="alert"
+        class="text-sm text-(--p-red-400)"
+        data-testid="effects-render-error"
+      >
+        {{ t('voiceEffects.renderFailed') }}
+      </p>
+
+      <TakePlayer
+        v-if="rendered"
+        ref="takePlayer"
+        :blob="rendered.blob"
+        :mimeType="rendered.mimeType"
+        :recordedAt="take.recordedAt"
+        :fileNameSuffix="rendered.fileNameSuffix"
+        class="transition-opacity"
+        :class="{ 'opacity-50': isRendering }"
+        :aria-busy="isRendering"
+        @playheadChange="playerMs = $event"
+      />
+
       <fieldset class="flex flex-col gap-3" data-testid="effect-picker">
         <legend class="mb-2 font-semibold">
           {{ t('voiceEffects.pickEffect') }}
@@ -632,7 +665,7 @@ function formatClock(ms: number): string {
       <div
         class="grid grid-cols-[auto_minmax(0,20rem)_auto] items-center justify-start gap-x-4 gap-y-6"
       >
-        <!-- Kept in place for Original, so the player doesn't jump -->
+        <!-- Kept in place for Original, so the sliders below don't jump -->
         <div
           class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
           :class="{ invisible: effect === 'original' }"
@@ -715,7 +748,7 @@ function formatClock(ms: number): string {
             <span>{{ t('voiceEffects.transposeLower') }}</span>
             <span>{{ t('voiceEffects.transposeHigher') }}</span>
           </span>
-          <!-- Kept in place when hidden, so the player doesn't jump -->
+          <!-- Kept in place when hidden, so the slider below doesn't jump -->
           <p
             class="col-start-2 text-xs text-(--p-text-muted-color) max-xs:order-2"
             :class="{ invisible: !isOwnVoiceStretched }"
@@ -739,7 +772,7 @@ function formatClock(ms: number): string {
           </div>
         </div>
 
-        <!-- Kept in place until the take's length is known, so the player
+        <!-- Kept in place until the take's length is known, so the notes map
            doesn't jump -->
         <div
           class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
@@ -774,35 +807,6 @@ function formatClock(ms: number): string {
           </span>
         </div>
       </div>
-
-      <p
-        class="text-sm text-(--p-text-muted-color)"
-        :class="{ invisible: !isRendering }"
-        aria-live="polite"
-        data-testid="effects-rendering"
-        :data-rendering="isRendering"
-      >
-        {{ isRendering ? t('voiceEffects.rendering') : '' }}&nbsp;
-      </p>
-
-      <p
-        v-if="hasRenderFailed"
-        role="alert"
-        class="text-sm text-(--p-red-400)"
-        data-testid="effects-render-error"
-      >
-        {{ t('voiceEffects.renderFailed') }}
-      </p>
-
-      <TakePlayer
-        v-if="rendered"
-        ref="takePlayer"
-        :blob="rendered.blob"
-        :mimeType="rendered.mimeType"
-        :recordedAt="take.recordedAt"
-        :fileNameSuffix="rendered.fileNameSuffix"
-        @playheadChange="playerMs = $event"
-      />
 
       <!-- Closed until asked for: finding the notes takes a moment on a long
            take -->
