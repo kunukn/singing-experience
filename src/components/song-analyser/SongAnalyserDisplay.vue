@@ -213,6 +213,19 @@ function handleRecord() {
           </span>
         </template>
       </PrimeSelectButton>
+      <!-- Before the clock: a misclick on Record again is taken back right
+           next to where it happened -->
+      <PrimeButton
+        v-if="isRecording && take"
+        ref="keepOldTakeButton"
+        :label="t('songAnalyser.keepOldTake')"
+        icon="pi pi-undo"
+        size="small"
+        severity="secondary"
+        rounded
+        data-testid="recorder-keep-old-take"
+        @click="emit('cancel')"
+      />
       <RecordingClock
         v-if="isRecording"
         :elapsedMs="elapsedMs"
@@ -258,19 +271,6 @@ function handleRecord() {
         rounded
         data-testid="recorder-clear"
         @click="emit('clear')"
-      />
-      <!-- Last in the row, away from Stop: a misclick on Record again is
-           taken back here, and a reflex click on Stop must not land on it -->
-      <PrimeButton
-        v-if="isRecording && take"
-        ref="keepOldTakeButton"
-        :label="t('songAnalyser.keepOldTake')"
-        icon="pi pi-undo"
-        size="small"
-        severity="secondary"
-        rounded
-        data-testid="recorder-keep-old-take"
-        @click="emit('cancel')"
       />
     </div>
 
