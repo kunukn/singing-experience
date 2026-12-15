@@ -56,6 +56,12 @@ export const TONE_MIN = -12
 export const TONE_MAX = 12
 export const TONE_STEP = 3
 
+/* How far Voice moves the vowels, in semitones, keeping the note: lighter
+ * (up) or heavier (down). Past about 4 the voice stops sounding like a
+ * lighter or heavier you and starts to sound like a cartoon. */
+export const VOICE_COLOUR_MIN = -4
+export const VOICE_COLOUR_MAX = 4
+
 /* The part of the take to keep, in ms from its start. */
 export type TrimWindow = { startMs: number; endMs: number }
 
@@ -73,6 +79,9 @@ export type EffectSettings = {
   /* How the key moves: the vowels move with it, a chipmunk or a monster, or
    * (off) the singer keeps their own voice */
   isCartoonOn: boolean
+  /* Semitones the vowels move, keeping the note: up is lighter, down is
+   * heavier; 0 is the singer's own voice */
+  voiceColour: number
   /* dB, 0 leaves it as sung */
   bass: number
   treble: number
@@ -88,6 +97,7 @@ export function isUnchanged({
   effect,
   isAutotuneOn,
   transpose,
+  voiceColour,
   bass,
   treble,
   trim,
@@ -96,21 +106,43 @@ export function isUnchanged({
     effect === 'original' &&
     !isAutotuneOn &&
     transpose === 0 &&
+    voiceColour === 0 &&
     bass === 0 &&
     treble === 0 &&
     trim === null
   )
 }
 
-/* A cartoon key change, done with the cartoon shifter after the retune */
-export function isCartoonShift({ transpose, isCartoonOn }: EffectSettings) {
-  return isCartoonOn && transpose !== 0
+/*
+ * The take's pitch moves in two passes: the retune moves only the pitch, the
+ * cartoon shifter moves the pitch and the vowels together. A key change uses
+ * one of them, as Cartoon voice says. Voice uses both, in opposite
+ * directions: the cartoon shifter moves pitch and vowels up by `voiceColour`
+ * and the retune takes the pitch back down, so only the vowels have moved.
+ */
+
+type PitchSettings = Pick<
+  EffectSettings,
+  'transpose' | 'isCartoonOn' | 'voiceColour'
+>
+
+/* The semitones the cartoon shifter moves the take, after the retune */
+export function cartoonShift(settings: PitchSettings): number {
+  return (settings.isCartoonOn ? settings.transpose : 0) + settings.voiceColour
 }
 
-/* The semitones the retune moves the take: all of the key change, unless the
- * cartoon shifter does it */
-export function retuneTranspose(settings: EffectSettings): number {
-  return settings.isCartoonOn ? 0 : settings.transpose
+export function isCartoonShift(settings: PitchSettings) {
+  return cartoonShift(settings) !== 0
+}
+
+/* The semitones the retune moves the take, keeping the vowels */
+export function retuneTranspose(settings: PitchSettings): number {
+  return (settings.isCartoonOn ? 0 : settings.transpose) - settings.voiceColour
+}
+
+/* A key change that moves the vowels too: a chipmunk or a monster */
+function isCartoonKey({ transpose, isCartoonOn }: EffectSettings) {
+  return isCartoonOn && transpose !== 0
 }
 
 /* Autotune and a voice-keeping key change are one pass over the take, both
@@ -127,7 +159,8 @@ function stepName(steps: number, prefix = ''): string | null {
 }
 
 /* One cache entry per distinct sound. Amount means nothing to Original, and
- * Cartoon voice nothing to the key sung. */
+ * Cartoon voice nothing to the key sung: the two pitch passes say all the
+ * key and Voice do. */
 export function renderKey(settings: EffectSettings): string {
   const amount = settings.effect === 'original' ? 0 : settings.amount
   const trim = settings.trim
@@ -136,8 +169,8 @@ export function renderKey(settings: EffectSettings): string {
 
   return [
     settings.isAutotuneOn ? 'autotune' : 'plain',
-    isCartoonShift(settings) ? 'cartoon' : 'voice',
-    settings.transpose,
+    retuneTranspose(settings),
+    cartoonShift(settings),
     settings.bass,
     settings.treble,
     settings.effect,
@@ -148,13 +181,21 @@ export function renderKey(settings: EffectSettings): string {
     .join('|')
 }
 
+/* For file names: lighter2, heavier3 */
+function voiceColourName(voiceColour: number): string | null {
+  if (voiceColour === 0) return null
+
+  return voiceColour > 0 ? `lighter${voiceColour}` : `heavier${-voiceColour}`
+}
+
 /* For download names:
- * voice-recording-…-autotune-cartoon-up8-bassup6-echo.wav */
+ * voice-recording-…-autotune-cartoon-up8-lighter2-bassup6-echo.wav */
 export function fileNameSuffix(settings: EffectSettings): string | undefined {
   const parts = [
     settings.isAutotuneOn ? 'autotune' : null,
-    isCartoonShift(settings) ? 'cartoon' : null,
+    isCartoonKey(settings) ? 'cartoon' : null,
     stepName(settings.transpose),
+    voiceColourName(settings.voiceColour),
     stepName(settings.bass, 'bass'),
     stepName(settings.treble, 'treble'),
     settings.effect === 'original' ? null : settings.effect,

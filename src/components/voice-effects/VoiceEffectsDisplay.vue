@@ -44,7 +44,10 @@ import {
   TONE_STEP,
   TRANSPOSE_MAX,
   TRANSPOSE_MIN,
+  retuneTranspose,
   TRIM_STEP_MS,
+  VOICE_COLOUR_MAX,
+  VOICE_COLOUR_MIN,
   VOICE_EFFECTS,
   type TrimWindow,
   type VoiceEffect,
@@ -100,6 +103,7 @@ const amount = defineModel<number>('amount', { required: true })
 const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
 const transpose = defineModel<number>('transpose', { required: true })
 const isCartoonOn = defineModel<boolean>('isCartoonOn', { required: true })
+const voiceColour = defineModel<number>('voiceColour', { required: true })
 const bass = defineModel<number>('bass', { required: true })
 const treble = defineModel<number>('treble', { required: true })
 const trim = defineModel<TrimWindow | null>('trim', { required: true })
@@ -146,6 +150,7 @@ function useSettledDraft(model: Ref<number>) {
 
 const draftAmount = useSettledDraft(amount)
 const draftTranspose = useSettledDraft(transpose)
+const draftVoiceColour = useSettledDraft(voiceColour)
 const draftBass = useSettledDraft(bass)
 const draftTreble = useSettledDraft(treble)
 
@@ -192,11 +197,18 @@ const transposeSliderPt = computed(() => ({
   handle: { 'aria-valuetext': transposeReadout.value },
 }))
 
-/* Follows the slider at once, like the readout: a hint, nothing is held back */
+/* Follows the sliders at once, like the readout: a hint, nothing is held
+ * back. The retune is what turns rough, and Voice adds to it. */
 const isOwnVoiceStretched = computed(
   () =>
     !isCartoonOn.value &&
-    Math.abs(draftTranspose.value) > OWN_VOICE_TRANSPOSE_LIMIT,
+    Math.abs(
+      retuneTranspose({
+        isCartoonOn: isCartoonOn.value,
+        transpose: draftTranspose.value,
+        voiceColour: draftVoiceColour.value,
+      }),
+    ) > OWN_VOICE_TRANSPOSE_LIMIT,
 )
 const ownVoiceHint = computed(() =>
   t('voiceEffects.transposeOwnVoiceHint', {
@@ -812,11 +824,23 @@ function formatClock(ms: number): string {
           </div>
         </div>
 
-        <!-- Box: the voice's tone. Stacks on any effect, Original included -->
+        <!-- Box: the voice's tone. Stacks on any effect, Original included.
+             Voice keeps the note and moves only the vowels -->
         <div
           class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4"
           data-testid="effect-tone"
         >
+          <ToneSlider
+            id="voice-effect-voice-colour"
+            v-model="draftVoiceColour"
+            :label="t('voiceEffects.voiceColour')"
+            :min="VOICE_COLOUR_MIN"
+            :max="VOICE_COLOUR_MAX"
+            :step="1"
+            :lowLabel="t('voiceEffects.voiceHeavier')"
+            :highLabel="t('voiceEffects.voiceLighter')"
+            data-testid="effect-voice-colour"
+          />
           <ToneSlider
             id="voice-effect-bass"
             v-model="draftBass"

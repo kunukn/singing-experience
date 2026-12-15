@@ -25,6 +25,7 @@ const amount = ref(DEFAULT_AMOUNT)
 const isAutotuneOn = ref(false)
 const transpose = ref(0)
 const isCartoonOn = ref(false)
+const voiceColour = ref(0)
 const bass = ref(0)
 const treble = ref(0)
 const trim = shallowRef<TrimWindow | null>(null)
@@ -34,6 +35,7 @@ const settings = computed<EffectSettings>(() => ({
   isAutotuneOn: isAutotuneOn.value,
   transpose: transpose.value,
   isCartoonOn: isCartoonOn.value,
+  voiceColour: voiceColour.value,
   bass: bass.value,
   treble: treble.value,
   trim: trim.value,
@@ -101,6 +103,7 @@ watch(presetName, loadPreset, { immediate: true })
       v-model:isAutotuneOn="isAutotuneOn"
       v-model:transpose="transpose"
       v-model:isCartoonOn="isCartoonOn"
+      v-model:voiceColour="voiceColour"
       v-model:bass="bass"
       v-model:treble="treble"
       v-model:trim="trim"

@@ -69,6 +69,7 @@ function setUp(
     isAutotuneOn,
     transpose,
     isCartoonOn,
+    voiceColour: 0,
     bass: 0,
     treble: 0,
     trim: null,
@@ -367,6 +368,26 @@ describe('useEffectRender', () => {
     await settle()
 
     expect(rendered.value?.fileNameSuffix).toBe('autotune-down5-echo')
+  })
+
+  /* Up the cartoon way, pitch and vowels, then the pitch back down the
+   * voice-keeping way: the note stays and only the vowels move */
+  test('should make Voice lighter by shifting both ways', async () => {
+    const { take, settings, rendered } = setUp('original')
+    await settle()
+
+    settings.value = { ...settings.value, voiceColour: 2 }
+    await nextTick()
+    await settle()
+
+    expect(retuneOffPage).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.anything(),
+      { isAutotuneOn: false, transpose: -2 },
+    )
+    expect(vi.mocked(shiftPitchOffPage).mock.lastCall![1]).toBe(2)
+    expect(rendered.value?.blob).not.toBe(take.value!.blob)
+    expect(rendered.value?.fileNameSuffix).toBe('lighter2')
   })
 
   test('should change the key the cartoon way with no pitch search', async () => {

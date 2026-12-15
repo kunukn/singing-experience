@@ -4,10 +4,12 @@ import {
   AMOUNT_MAX,
   AMOUNT_MIN,
   byAmount,
+  cartoonShift,
   DEFAULT_AMOUNT,
   fileNameSuffix,
   isUnchanged,
   renderKey,
+  retuneTranspose,
   type EffectSettings,
 } from './voiceEffects'
 
@@ -17,6 +19,7 @@ const AS_SUNG: EffectSettings = {
   isAutotuneOn: false,
   transpose: 0,
   isCartoonOn: false,
+  voiceColour: 0,
   bass: 0,
   treble: 0,
   trim: null,
@@ -67,5 +70,43 @@ describe('tone', () => {
     expect(
       fileNameSuffix({ ...AS_SUNG, effect: 'echo', bass: 6, treble: -3 }),
     ).toBe('bassup6-trebledown3-echo')
+  })
+})
+
+describe('Voice', () => {
+  /* Whatever moves, the two passes add up to the key in pitch and to the
+   * key plus Voice in vowels */
+  test.each([
+    { transpose: 0, isCartoonOn: false, retune: -2, shift: 2 },
+    { transpose: 3, isCartoonOn: false, retune: 1, shift: 2 },
+    { transpose: 3, isCartoonOn: true, retune: -2, shift: 5 },
+  ])(
+    'should split Voice +2 with key $transpose, cartoon $isCartoonOn into retune $retune and shift $shift',
+    ({ transpose, isCartoonOn, retune, shift }) => {
+      const settings = { ...AS_SUNG, transpose, isCartoonOn, voiceColour: 2 }
+
+      expect(retuneTranspose(settings)).toBe(retune)
+      expect(cartoonShift(settings)).toBe(shift)
+    },
+  )
+
+  test('should leave the take as sung only in the singer own voice', () => {
+    expect(isUnchanged({ ...AS_SUNG, voiceColour: -1 })).toBe(false)
+  })
+
+  test('should keep Cartoon voice apart when it changes the sound, and not when it cannot', () => {
+    const voice = { ...AS_SUNG, voiceColour: 2 }
+
+    expect(renderKey({ ...voice, transpose: 3, isCartoonOn: true })).not.toBe(
+      renderKey({ ...voice, transpose: 3 }),
+    )
+    expect(renderKey({ ...voice, isCartoonOn: true })).toBe(renderKey(voice))
+  })
+
+  test('should name Voice in the download, and not as a cartoon key', () => {
+    expect(fileNameSuffix({ ...AS_SUNG, voiceColour: 2 })).toBe('lighter2')
+    expect(fileNameSuffix({ ...AS_SUNG, voiceColour: -3, transpose: 2 })).toBe(
+      'up2-heavier3',
+    )
   })
 })

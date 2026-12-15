@@ -44,6 +44,7 @@ function mountDisplay() {
       isAutotuneOn: false,
       transpose: 0,
       isCartoonOn: false,
+      voiceColour: 0,
       bass: 0,
       treble: 0,
       durationMs: null,
@@ -387,6 +388,27 @@ describe('VoiceEffectsDisplay - transpose', () => {
     async ({ transpose, isCartoonOn, isShown }) => {
       await mountWithTake(null)
       await wrapper.setProps({ transpose, isCartoonOn })
+
+      expect(
+        wrapper
+          .get('[data-testid="effect-transpose-hint"]')
+          .attributes('data-shown'),
+      ).toBe(String(isShown))
+    },
+  )
+
+  /* A heavier Voice retunes the pitch further down on top of the key */
+  test.each([
+    { voiceColour: -1, isShown: true },
+    { voiceColour: 1, isShown: false },
+  ])(
+    'should count Voice $voiceColour into the key for the hint: $isShown',
+    async ({ voiceColour, isShown }) => {
+      await mountWithTake(null)
+      await wrapper.setProps({
+        transpose: OWN_VOICE_TRANSPOSE_LIMIT,
+        voiceColour,
+      })
 
       expect(
         wrapper

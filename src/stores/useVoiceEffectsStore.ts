@@ -19,6 +19,8 @@ import {
   TRANSPOSE_MAX,
   TRANSPOSE_MIN,
   type TrimWindow,
+  VOICE_COLOUR_MAX,
+  VOICE_COLOUR_MIN,
   VOICE_EFFECTS,
   type VoiceEffect,
 } from '@/components/voice-effects/voiceEffects'
@@ -40,6 +42,14 @@ function isTranspose(value: number) {
   )
 }
 
+function isVoiceColour(value: number) {
+  return (
+    Number.isInteger(value) &&
+    value >= VOICE_COLOUR_MIN &&
+    value <= VOICE_COLOUR_MAX
+  )
+}
+
 function isTone(value: number) {
   return (
     Number.isInteger(value) &&
@@ -56,8 +66,8 @@ function isTone(value: number) {
  * singer's Save recordings setting is on, as in useVoiceTakeStore. Saving is
  * never awaited: memory stays the source of truth.
  *
- * The effect, its amount, autotune, the key and its Cartoon voice, bass and
- * treble, and "See your notes" are the singer's
+ * The effect, its amount, autotune, the key and its Cartoon voice, Voice,
+ * bass and treble, and "See your notes" are the singer's
  * choices, kept across takes, so they are stored as settings instead: a
  * reload keeps them whatever Save recordings says, and "Reset to defaults"
  * clears them.
@@ -74,6 +84,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   const isAutotuneOn = useLocalStorage('syng.voiceEffectsAutotune', false)
   const transpose = useLocalStorage('syng.voiceEffectsTranspose', 0)
   const isCartoonOn = useLocalStorage('syng.voiceEffectsCartoon', false)
+  const voiceColour = useLocalStorage('syng.voiceEffectsVoiceColour', 0)
   const bass = useLocalStorage('syng.voiceEffectsBass', 0)
   const treble = useLocalStorage('syng.voiceEffectsTreble', 0)
   /* Belongs to one take: a new take starts whole. */
@@ -86,6 +97,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   if (!VOICE_EFFECTS.includes(effect.value)) effect.value = DEFAULT_EFFECT
   if (!isAmount(amount.value)) amount.value = DEFAULT_AMOUNT
   if (!isTranspose(transpose.value)) transpose.value = 0
+  if (!isVoiceColour(voiceColour.value)) voiceColour.value = 0
   if (!isTone(bass.value)) bass.value = 0
   if (!isTone(treble.value)) treble.value = 0
 
@@ -100,6 +112,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     isAutotuneOn: isAutotuneOn.value,
     transpose: transpose.value,
     isCartoonOn: isCartoonOn.value,
+    voiceColour: voiceColour.value,
     bass: bass.value,
     treble: treble.value,
     trim: trim.value,
@@ -162,6 +175,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     isAutotuneOn,
     transpose,
     isCartoonOn,
+    voiceColour,
     bass,
     treble,
     trim,

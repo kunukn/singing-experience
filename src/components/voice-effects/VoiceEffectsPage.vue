@@ -19,6 +19,7 @@ const {
   isAutotuneOn,
   transpose,
   isCartoonOn,
+  voiceColour,
   bass,
   treble,
   trim,
@@ -112,6 +113,7 @@ async function handleUpload(file: File) {
     v-model:isAutotuneOn="isAutotuneOn"
     v-model:transpose="transpose"
     v-model:isCartoonOn="isCartoonOn"
+    v-model:voiceColour="voiceColour"
     v-model:bass="bass"
     v-model:treble="treble"
     v-model:trim="trim"

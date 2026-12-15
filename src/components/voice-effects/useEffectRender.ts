@@ -18,6 +18,7 @@ import { limitPeak, renderEffect } from './renderEffect'
 import { trimSamples } from './trim'
 import { waveformPeaks } from './waveformPeaks'
 import {
+  cartoonShift,
   fileNameSuffix,
   isCartoonShift,
   isRetuned,
@@ -87,7 +88,7 @@ async function decodeForEffects(take: Take): Promise<DecodedTake> {
  * so trying effects on a retuned take doesn't retune again each time. The
  * pitch the retune follows is found once per take, so moving the Key slider
  * only retunes. A cartoon key change needs no pitch: it shifts the part kept,
- * just before the effect. Renders run
+ * just before the effect. Voice uses both passes (see cartoonShift). Renders run
  * offline, much faster than the take plays, and are kept by their settings, so
  * going back to an effect already heard is instant. A render that finishes
  * after the singer has picked something else is kept for later but not shown.
@@ -198,7 +199,9 @@ export function useEffectRender(
     const kept = current.trim ? trimSamples(tuned, current.trim) : tuned
     const base = isCartoonShift(current)
       ? {
-          samples: limitPeak(await shiftPitchOffPage(kept, current.transpose)),
+          samples: limitPeak(
+            await shiftPitchOffPage(kept, cartoonShift(current)),
+          ),
           sampleRate: kept.sampleRate,
         }
       : kept
