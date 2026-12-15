@@ -385,7 +385,14 @@ describe('useEffectRender', () => {
       expect.anything(),
       { isAutotuneOn: false, transpose: -2 },
     )
-    expect(vi.mocked(shiftPitchOffPage).mock.lastCall![1]).toBe(2)
+    /* Following the take's own pitch track, over the whole take: which
+     * frames it moves is planCartoonShift's to say */
+    const track = await vi.mocked(findPitchTrackOffPage).mock.results[0].value
+    const shift = vi.mocked(shiftPitchOffPage).mock.lastCall![1]
+    expect(shift).toMatchObject({ hopMs: track.hopMs })
+    expect(
+      typeof shift === 'number' ? 0 : shift.semitones.length * shift.hopMs,
+    ).toBeGreaterThanOrEqual(1000)
     expect(rendered.value?.blob).not.toBe(take.value!.blob)
     expect(rendered.value?.fileNameSuffix).toBe('lighter2')
   })

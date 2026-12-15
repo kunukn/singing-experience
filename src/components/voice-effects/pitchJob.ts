@@ -4,11 +4,11 @@ import type {
 } from '@/components/song-analyser/pitchTrack'
 
 import { findPitchTrack, retune, type RetuneOptions } from './autotune'
-import { shiftPitch } from './pitchShift'
+import { shiftPitch, type SemitoneCurve } from './pitchShift'
 
 /* The pitch work that takes long enough to stall the page on a long take */
 export type PitchJob =
-  | { kind: 'shift'; source: TakeSource; semitones: number }
+  | { kind: 'shift'; source: TakeSource; shift: number | SemitoneCurve }
   | { kind: 'track'; trackSource: TakeSource }
   | {
       kind: 'retune'
@@ -24,11 +24,7 @@ export type PitchJobResult = Float32Array | PitchTrack
 export function runPitchJob(job: PitchJob): PitchJobResult {
   switch (job.kind) {
     case 'shift':
-      return shiftPitch(
-        job.source.samples,
-        job.source.sampleRate,
-        job.semitones,
-      )
+      return shiftPitch(job.source.samples, job.source.sampleRate, job.shift)
     case 'track':
       return findPitchTrack(job.trackSource)
     case 'retune':

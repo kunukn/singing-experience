@@ -9,6 +9,8 @@ import {
   type WavBitDepth,
 } from '@/components/song-analyser/wavEncoder'
 
+import { planCartoonShift } from './autotune'
+import type { SemitoneCurve } from './pitchShift'
 import {
   findPitchTrackOffPage,
   retuneOffPage,
@@ -18,7 +20,7 @@ import { limitPeak, renderEffect } from './renderEffect'
 import { trimSamples } from './trim'
 import { waveformPeaks } from './waveformPeaks'
 import {
-  cartoonShift,
+  cartoonKeyShift,
   fileNameSuffix,
   isCartoonShift,
   isRetuned,
@@ -185,6 +187,25 @@ export function useEffectRender(
     return work.retuned.result
   }
 
+  /* A plain cartoon key change moves the whole part kept. With Voice, the
+   * shift follows the pitch found, so it moves only the notes the retune
+   * takes back down. */
+  async function cartoonShiftFor(
+    currentTake: Take,
+    current: EffectSettings,
+    kept: TakeSource,
+  ): Promise<number | SemitoneCurve> {
+    const keySemitones = cartoonKeyShift(current)
+    if (current.voiceColour === 0) return keySemitones
+
+    return planCartoonShift(await trackFor(currentTake), {
+      keySemitones,
+      voiceColour: current.voiceColour,
+      startMs: current.trim?.startMs ?? 0,
+      durationMs: (kept.samples.length / kept.sampleRate) * 1000,
+    })
+  }
+
   async function renderFor(
     currentTake: Take,
     current: EffectSettings,
@@ -200,7 +221,10 @@ export function useEffectRender(
     const base = isCartoonShift(current)
       ? {
           samples: limitPeak(
-            await shiftPitchOffPage(kept, cartoonShift(current)),
+            await shiftPitchOffPage(
+              kept,
+              await cartoonShiftFor(currentTake, current, kept),
+            ),
           ),
           sampleRate: kept.sampleRate,
         }

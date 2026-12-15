@@ -4,7 +4,7 @@ import {
   AMOUNT_MAX,
   AMOUNT_MIN,
   byAmount,
-  cartoonShift,
+  cartoonKeyShift,
   DEFAULT_AMOUNT,
   fileNameSuffix,
   isUnchanged,
@@ -74,19 +74,20 @@ describe('tone', () => {
 })
 
 describe('Voice', () => {
-  /* Whatever moves, the two passes add up to the key in pitch and to the
-   * key plus Voice in vowels */
+  /* On a sung note the passes add up to the key in pitch and to the key
+   * plus Voice in vowels: retune + key shift + Voice = key */
   test.each([
-    { transpose: 0, isCartoonOn: false, retune: -2, shift: 2 },
-    { transpose: 3, isCartoonOn: false, retune: 1, shift: 2 },
-    { transpose: 3, isCartoonOn: true, retune: -2, shift: 5 },
+    { transpose: 0, isCartoonOn: false, retune: -2, keyShift: 0 },
+    { transpose: 3, isCartoonOn: false, retune: 1, keyShift: 0 },
+    { transpose: 3, isCartoonOn: true, retune: -2, keyShift: 3 },
   ])(
-    'should split Voice +2 with key $transpose, cartoon $isCartoonOn into retune $retune and shift $shift',
-    ({ transpose, isCartoonOn, retune, shift }) => {
+    'should split Voice +2 with key $transpose, cartoon $isCartoonOn into retune $retune and key shift $keyShift',
+    ({ transpose, isCartoonOn, retune, keyShift }) => {
       const settings = { ...AS_SUNG, transpose, isCartoonOn, voiceColour: 2 }
 
       expect(retuneTranspose(settings)).toBe(retune)
-      expect(cartoonShift(settings)).toBe(shift)
+      expect(cartoonKeyShift(settings)).toBe(keyShift)
+      expect(retune + keyShift + settings.voiceColour).toBe(transpose)
     },
   )
 
@@ -109,4 +110,27 @@ describe('Voice', () => {
       'up2-heavier3',
     )
   })
+})
+
+/* A cached render is played under the name of the settings that rendered
+ * it, so a shared key with a different name would download misnamed */
+test('should give settings that share a render the same download name', () => {
+  const nameByKey = new Map<string, string | undefined>()
+  for (const isCartoonOn of [false, true])
+    for (const transpose of [-3, 0, 2, 3])
+      for (const voiceColour of [-3, 0, 2])
+        for (const isAutotuneOn of [false, true]) {
+          const settings = {
+            ...AS_SUNG,
+            effect: 'echo' as const,
+            isCartoonOn,
+            transpose,
+            voiceColour,
+            isAutotuneOn,
+          }
+          const key = renderKey(settings)
+          const name = fileNameSuffix(settings)
+          if (nameByKey.has(key)) expect(nameByKey.get(key)).toBe(name)
+          nameByKey.set(key, name)
+        }
 })

@@ -13,6 +13,8 @@ import {
 import { findSoundGateDb } from '@/components/song-analyser/soundGate'
 import { frequencyToMidi } from '@/utils/noteUtils'
 
+import type { SemitoneCurve } from './pitchShift'
+
 /* Where there's no note to follow (breaths, consonants, silence) the grains
  * keep this spacing and the sound passes through as it was: 10 ms is about
  * the period of a 100 Hz voice, so the grain size barely changes at the edge
@@ -90,6 +92,43 @@ export function planRetune(
   }
 
   return { periodSeconds, ratio }
+}
+
+/* What the cartoon shifter does to the part kept, from `startMs` into the
+ * take: a cartoon key change moves all of it; Voice only the frames
+ * planRetune retunes, since only there does the retune take the pitch back
+ * down. Elsewhere (breaths, a note too quiet or rough to follow, a take
+ * with no pitch found) Voice leaves the sound as it was instead of moving
+ * its note. */
+export function planCartoonShift(
+  track: PitchTrack,
+  {
+    keySemitones,
+    voiceColour,
+    startMs,
+    durationMs,
+  }: {
+    keySemitones: number
+    voiceColour: number
+    startMs: number
+    durationMs: number
+  },
+): SemitoneCurve {
+  const { sungMidi } = findRetuneTargets(track)
+  const lastFrame = track.frameCount - 1
+  const semitones = new Float32Array(Math.ceil(durationMs / track.hopMs) + 1)
+
+  for (let i = 0; i < semitones.length; i++) {
+    /* Clamped like applyRetune's frameAt, so both passes agree at the ends */
+    const frame = Math.min(
+      lastFrame,
+      Math.max(0, frameIndexAt(track, startMs + i * track.hopMs)),
+    )
+    const isSung = track.frameCount > 0 && !Number.isNaN(sungMidi[frame])
+    semitones[i] = keySemitones + (isSung ? voiceColour : 0)
+  }
+
+  return { hopMs: track.hopMs, semitones }
 }
 
 function createHannWindow(length: number): Float32Array {

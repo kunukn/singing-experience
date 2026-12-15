@@ -8,6 +8,7 @@ import {
 import {
   findPitchTrack,
   findRetuneTargets,
+  planCartoonShift,
   retune,
   type RetuneOptions,
 } from './autotune'
@@ -174,5 +175,73 @@ describe('findRetuneTargets', () => {
 
     expect(sungMidi.every(Number.isNaN)).toBe(true)
     expect(targetMidi.every(Number.isNaN)).toBe(true)
+  })
+})
+
+describe('planCartoonShift', () => {
+  /* A second of silence, then a second of A4 */
+  function createSilenceThenTone() {
+    const tone = createTone(440, 1, TRACK_RATE)
+    const samples = new Float32Array(2 * TRACK_RATE)
+    samples.set(tone.samples, TRACK_RATE)
+
+    return findPitchTrack({ samples, sampleRate: TRACK_RATE })
+  }
+
+  const at = (
+    { hopMs, semitones }: { hopMs: number; semitones: Float32Array },
+    ms: number,
+  ) => semitones[Math.round(ms / hopMs)]
+
+  /* The retune leaves what isn't sung alone, so Voice must too, or the
+   * shifter would move its pitch with nothing to take it back */
+  test('should move by Voice only where a note is sung', () => {
+    const curve = planCartoonShift(createSilenceThenTone(), {
+      keySemitones: 0,
+      voiceColour: 3,
+      startMs: 0,
+      durationMs: 2000,
+    })
+
+    expect(at(curve, 500)).toBe(0)
+    expect(at(curve, 1500)).toBe(3)
+  })
+
+  test('should move everything by a cartoon key change, Voice on top', () => {
+    const curve = planCartoonShift(createSilenceThenTone(), {
+      keySemitones: 5,
+      voiceColour: -2,
+      startMs: 0,
+      durationMs: 2000,
+    })
+
+    expect(at(curve, 500)).toBe(5)
+    expect(at(curve, 1500)).toBe(3)
+  })
+
+  test('should line up with the part kept, not the start of the take', () => {
+    const curve = planCartoonShift(createSilenceThenTone(), {
+      keySemitones: 0,
+      voiceColour: 3,
+      startMs: 1000,
+      durationMs: 1000,
+    })
+
+    expect(at(curve, 500)).toBe(3)
+  })
+
+  test('should leave a take with no pitch found to the key alone', () => {
+    const track = findPitchTrack({
+      samples: new Float32Array(TRACK_RATE),
+      sampleRate: TRACK_RATE,
+    })
+    const curve = planCartoonShift(track, {
+      keySemitones: 0,
+      voiceColour: 4,
+      startMs: 0,
+      durationMs: 1000,
+    })
+
+    expect(curve.semitones.every((semitones) => semitones === 0)).toBe(true)
   })
 })

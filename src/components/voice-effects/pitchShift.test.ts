@@ -68,4 +68,19 @@ describe('shiftPitch', () => {
     /* Within one grain (40 ms) of where the note was sung */
     expect(firstSoundIndex / SAMPLE_RATE).toBeGreaterThan(1.45)
   })
+
+  /* Voice's curve: a grain takes the shift at its middle */
+  test('follows a curve: each second at its own shift', () => {
+    const curve = {
+      hopMs: 10,
+      semitones: Float32Array.from({ length: 201 }, (_, i) =>
+        i < 100 ? 0 : 12,
+      ),
+    }
+
+    const shifted = shiftPitch(createSine(220, 2), SAMPLE_RATE, curve)
+
+    expect(measureHz(shifted.subarray(0, SAMPLE_RATE))).toBeCloseTo(220, -1)
+    expect(measureHz(shifted.subarray(SAMPLE_RATE))).toBeCloseTo(440, -1)
+  })
 })

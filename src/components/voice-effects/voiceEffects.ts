@@ -132,6 +132,8 @@ export function isUnchanged({
  * one of them, as Cartoon voice says. Voice uses both, in opposite
  * directions: the cartoon shifter moves pitch and vowels up by `voiceColour`
  * and the retune takes the pitch back down, so only the vowels have moved.
+ * The retune only moves sung notes, so the shifter's Voice part follows it
+ * there (see planCartoonShift).
  */
 
 type PitchSettings = Pick<
@@ -139,13 +141,14 @@ type PitchSettings = Pick<
   'transpose' | 'isCartoonOn' | 'voiceColour'
 >
 
-/* The semitones the cartoon shifter moves the take, after the retune */
-export function cartoonShift(settings: PitchSettings): number {
-  return (settings.isCartoonOn ? settings.transpose : 0) + settings.voiceColour
+/* The semitones the cartoon shifter moves all of the take, after the
+ * retune; Voice comes on top, on sung notes only */
+export function cartoonKeyShift(settings: PitchSettings): number {
+  return settings.isCartoonOn ? settings.transpose : 0
 }
 
 export function isCartoonShift(settings: PitchSettings) {
-  return cartoonShift(settings) !== 0
+  return cartoonKeyShift(settings) !== 0 || settings.voiceColour !== 0
 }
 
 /* The semitones the retune moves the take, keeping the vowels */
@@ -172,8 +175,9 @@ function stepName(steps: number, prefix = ''): string | null {
 }
 
 /* One cache entry per distinct sound. Amount means nothing to Original, and
- * Cartoon voice nothing to the key sung: the two pitch passes say all the
- * key and Voice do. */
+ * Cartoon voice nothing to the key sung: the retune, the cartoon key shift
+ * and Voice say all the pitch passes do. A cached render keeps its download
+ * name, so two settings may share a key only if they share a name too. */
 export function renderKey(settings: EffectSettings): string {
   const amount = settings.effect === 'original' ? 0 : settings.amount
   const trim = settings.trim
@@ -183,7 +187,8 @@ export function renderKey(settings: EffectSettings): string {
   return [
     settings.isAutotuneOn ? 'autotune' : 'plain',
     retuneTranspose(settings),
-    cartoonShift(settings),
+    cartoonKeyShift(settings),
+    settings.voiceColour,
     settings.bass,
     settings.treble,
     settings.effect,

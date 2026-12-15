@@ -5,6 +5,7 @@ import type {
 
 import type { RetuneOptions } from './autotune'
 import { runPitchJob, type PitchJob, type PitchJobResult } from './pitchJob'
+import type { SemitoneCurve } from './pitchShift'
 import type { PitchJobRequest, PitchJobResponse } from './pitchWorker'
 
 type PendingJob = {
@@ -90,12 +91,12 @@ function runPitchJobOffPage(job: PitchJob): Promise<PitchJobResult> {
 /* Each job kind has one kind of result: see runPitchJob */
 export function shiftPitchOffPage(
   source: TakeSource,
-  semitones: number,
+  shift: number | SemitoneCurve,
 ): Promise<Float32Array> {
   return runPitchJobOffPage({
     kind: 'shift',
     source,
-    semitones,
+    shift,
   }) as Promise<Float32Array>
 }
 
