@@ -29,6 +29,20 @@ registerSW({
      * left-open tab also picks up a deploy without a manual reload.
      */
     setInterval(() => registration.update(), 60 * 60 * 1000)
+
+    /*
+     * An installed iOS PWA resumed from the app switcher is not a
+     * navigation, and its timers are frozen while backgrounded, so it can
+     * run an old build for up to an hour. Check again whenever it comes
+     * back into view, at most once a minute (the check fetches sw.js).
+     */
+    let lastCheck = Date.now()
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return
+      if (Date.now() - lastCheck < 60 * 1000) return
+      lastCheck = Date.now()
+      void registration.update()
+    })
   },
 })
 
