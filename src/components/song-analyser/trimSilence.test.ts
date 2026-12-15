@@ -53,8 +53,32 @@ describe('trimSilence', () => {
     })
   })
 
-  test('returns null when nothing rises above the room', () => {
-    expect(findSoundSpan(buildTake([quiet(3000)]), SAMPLE_RATE)).toBeNull()
+  test('keeps the soft parts of a voice on a quiet mic', () => {
+    /* Levels from a real iPad take: room -77 dB, voice -48 fading to -53 */
+    const room = (ms: number) => ({ ms, amplitude: 0.0002 })
+    const voice = { ms: 1000, amplitude: 0.0056 }
+    const softVoice = { ms: 2000, amplitude: 0.0032 }
+    const take = buildTake([
+      room(2000),
+      softVoice,
+      voice,
+      softVoice,
+      room(2000),
+    ])
+
+    expect(findSoundSpan(take, SAMPLE_RATE)).toEqual({
+      startSample: 2000 - 150,
+      endSample: 7000 + 250,
+    })
+  })
+
+  test('still trims a long take with only a little singing', () => {
+    const take = buildTake([quiet(15000), sung(1000), quiet(4000)])
+
+    expect(findSoundSpan(take, SAMPLE_RATE)).toEqual({
+      startSample: 15000 - 150,
+      endSample: 16000 + 250,
+    })
   })
 
   test('keeps a take with no clear sound whole', () => {

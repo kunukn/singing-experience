@@ -1,4 +1,5 @@
 import { findSoundGateDb } from './soundGate'
+import { percentile } from './takeStats'
 
 /* Fine enough to place a cut, coarse enough to scan a minute quickly. */
 const FRAME_MS = 10
@@ -10,6 +11,15 @@ const LEAD_IN_MS = 150
 const TAIL_MS = 250
 /* Too short to hear as a fade, long enough to stop a click at the cut. */
 const FADE_MS = 10
+/*
+ * A voice counts as sound down to this far below the take's peak, however
+ * quiet the mic. An iPad's raw mic can put a voice at -48 dB, right at the
+ * shared gate's fixed floor, which cut counting to ten down to "2, 3".
+ */
+const QUIET_MIC_RANGE_DB = 20
+/* Near the top, so a little singing in a long take still sets the peak, but
+ * not the very top, which may be a tap on the screen. */
+const PEAK_PERCENTILE = 0.98
 /* Below any mic's noise floor; keeps frame levels finite for the percentiles. */
 const DIGITAL_SILENCE_DB = -180
 
@@ -54,6 +64,15 @@ function findRunEdge(
   return -1
 }
 
+/* The shared gate, lowered for a quiet mic. Only ever lowered: cutting a voice
+ * is worse than keeping some quiet. */
+function findTrimGateDb(levelsDb: Float32Array): number {
+  return Math.min(
+    findSoundGateDb(levelsDb),
+    percentile(levelsDb, PEAK_PERCENTILE) - QUIET_MIC_RANGE_DB,
+  )
+}
+
 /* Where the singing starts and ends, padded; null when nothing sounds. */
 export function findSoundSpan(
   samples: Float32Array,
@@ -61,7 +80,7 @@ export function findSoundSpan(
 ): SoundSpan | null {
   const frameSamples = Math.round((sampleRate * FRAME_MS) / 1000)
   const levelsDb = measureFrameLevelsDb(samples, frameSamples)
-  const gateDb = findSoundGateDb(levelsDb)
+  const gateDb = findTrimGateDb(levelsDb)
   const runFrames = Math.ceil(MIN_SOUND_MS / FRAME_MS)
   const isLoud = (frame: number) => levelsDb[frame] >= gateDb
 
