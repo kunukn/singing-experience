@@ -189,6 +189,22 @@ describe('useVoiceRecorder', () => {
     expect(wav.sampleCount).toBeLessThan(2 * SAMPLE_RATE)
   })
 
+  test('should raise a take from a quiet mic', async () => {
+    const recorder = createRecorder()
+    /* An iPad's raw mic: a voice at about -50 dB */
+    const quietTone = createTone(1).map((sample) => sample * 0.01)
+
+    await recorder.start()
+    FakeAudioWorkletNode.latest.deliver(createTone(1).map((s) => s * 0.0003))
+    FakeAudioWorkletNode.latest.deliver(quietTone)
+    recorder.stop()
+
+    const bytes = await useVoiceTakeStore().take!.blob.arrayBuffer()
+    const samples = new Int16Array(bytes, 44)
+    const peak = Math.max(...samples.map(Math.abs)) / 32767
+    expect(peak).toBeGreaterThan(0.05)
+  })
+
   test('should save 24-bit when Studio quality was picked before the take', async () => {
     const recorder = createRecorder()
     useRecordingBitDepth().value = 24

@@ -21,11 +21,15 @@ const QUIET_MIC_RANGE_DB = 20
  * not the very top, which may be a tap on the screen. */
 const PEAK_PERCENTILE = 0.98
 /* Below any mic's noise floor; keeps frame levels finite for the percentiles. */
-const DIGITAL_SILENCE_DB = -180
+export const DIGITAL_SILENCE_DB = -180
 
 export type SoundSpan = { startSample: number; endSample: number }
 
-function measureFrameLevelsDb(samples: Float32Array, frameSamples: number) {
+export function measureFrameLevelsDb(
+  samples: Float32Array,
+  sampleRate: number,
+) {
+  const frameSamples = Math.round((sampleRate * FRAME_MS) / 1000)
   const frameCount = Math.floor(samples.length / frameSamples)
   const levelsDb = new Float32Array(frameCount)
 
@@ -79,7 +83,7 @@ export function findSoundSpan(
   sampleRate: number,
 ): SoundSpan | null {
   const frameSamples = Math.round((sampleRate * FRAME_MS) / 1000)
-  const levelsDb = measureFrameLevelsDb(samples, frameSamples)
+  const levelsDb = measureFrameLevelsDb(samples, sampleRate)
   const gateDb = findTrimGateDb(levelsDb)
   const runFrames = Math.ceil(MIN_SOUND_MS / FRAME_MS)
   const isLoud = (frame: number) => levelsDb[frame] >= gateDb
