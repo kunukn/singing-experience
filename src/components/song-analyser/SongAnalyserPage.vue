@@ -45,7 +45,9 @@ const previewNote = computed(() =>
 
 /*
  * Recording again replaces the take without asking: most takes are quick tries
- * that nobody means to keep.
+ * that nobody means to keep. The old take stays until the new one arrives, so
+ * a misclick can be taken back with Keep old take, and a mic that fails to
+ * open or an empty take loses nothing.
  *
  * On iOS the preview's mic closes before the recorder's opens. Closing it while
  * the recorder's is still pending would leave no live stream, which moves iOS to
@@ -66,15 +68,14 @@ async function handleRecord() {
     !isPlaybackQuietWhileMicOpen() &&
     isTakeRestored.value &&
     takeStore.take === null
-  takeStore.clear()
   isPreparingToRecord.value = true
   await nextTick()
   await recorder.start()
   isPreparingToRecord.value = false
 }
 
-/* A file that can't be used leaves the current take alone, unlike recording
- * again. A recording started while the file was checked wins. */
+/* A file that can't be used leaves the current take alone. A recording started
+ * while the file was checked wins. */
 async function handleUpload(file: File) {
   uploadErrorKey.value = null
   isOpeningFile.value = true
@@ -103,6 +104,7 @@ async function handleUpload(file: File) {
     :previewNote="previewNote"
     @record="handleRecord"
     @stop="recorder.stop()"
+    @cancel="recorder.cancel()"
     @upload="handleUpload"
     @clear="takeStore.clear()"
     @analyzed="takeStore.setAnalysis($event)"

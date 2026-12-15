@@ -1036,6 +1036,7 @@
     },
     "record": "Rekam",
     "recordAgain": "Rekam lagi",
+    "keepOldTake": "Kembali ke rekaman lama",
     "upload": {
       "choose": "Buka rekaman",
       "hint": "Atau buka rekaman nyanyianmu, sampai {minutes} menit.",

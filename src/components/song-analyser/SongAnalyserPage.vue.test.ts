@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { useVoiceTakeStore } from '@/stores/useVoiceTakeStore'
+import type { TakeAnalysis } from './analyzeTake'
 import type { RecorderStatus, Take } from './useVoiceRecorder'
 import SongAnalyserDisplay from './SongAnalyserDisplay.vue'
 import SongAnalyserPage from './SongAnalyserPage.vue'
@@ -10,9 +11,11 @@ import SongAnalyserPage from './SongAnalyserPage.vue'
 const mocks = vi.hoisted(() => ({
   isGameActive: null as unknown,
   start: vi.fn(),
+  cancel: vi.fn(),
   status: null as unknown,
   createUploadedTake: vi.fn(),
   isPlaybackQuietWhileMicOpen: false,
+  deleteSavedTake: vi.fn(async () => {}),
 }))
 
 vi.mock('@/utils/microphoneStream', async (importOriginal) => ({
@@ -43,13 +46,14 @@ vi.mock('./useVoiceRecorder', () => ({
     liveStream: ref(null),
     start: mocks.start,
     stop: vi.fn(),
+    cancel: mocks.cancel,
   }),
 }))
 
 vi.mock('./takePersistence', () => ({
   loadTake: vi.fn(async () => null),
   saveTake: vi.fn(async () => {}),
-  deleteSavedTake: vi.fn(async () => {}),
+  deleteSavedTake: mocks.deleteSavedTake,
 }))
 
 const TAKE: Take = {
@@ -75,6 +79,8 @@ beforeEach(() => {
   localStorage.clear()
   setActivePinia(createPinia())
   mocks.start.mockReset()
+  mocks.cancel.mockReset()
+  mocks.deleteSavedTake.mockClear()
   mocks.createUploadedTake.mockReset()
   mocks.isPlaybackQuietWhileMicOpen = false
 })
@@ -226,5 +232,53 @@ describe('SongAnalyserPage - opening a file', () => {
     await openFile()
 
     expect(useVoiceTakeStore().take).toBeNull()
+  })
+})
+
+describe('SongAnalyserPage - recording again', () => {
+  const ANALYSIS = { notes: [] } as unknown as TakeAnalysis
+
+  async function recordAgain() {
+    mocks.start.mockImplementation(async () => {
+      ;(mocks.status as Ref<RecorderStatus>).value = 'recording'
+    })
+    const wrapper = mountPage()
+    await flushPromises()
+    useVoiceTakeStore().setTake(TAKE)
+    useVoiceTakeStore().setAnalysis(ANALYSIS)
+
+    wrapper.getComponent(SongAnalyserDisplay).vm.$emit('record')
+    await flushPromises()
+
+    return wrapper
+  }
+
+  test('should keep the old take, its results and its saved copy while recording', async () => {
+    await recordAgain()
+
+    expect(useVoiceTakeStore().take).toEqual(TAKE)
+    expect(useVoiceTakeStore().analysis).toBe(ANALYSIS)
+    expect(mocks.deleteSavedTake).not.toHaveBeenCalled()
+  })
+
+  test('should hand Keep old take to the recorder', async () => {
+    const wrapper = await recordAgain()
+
+    wrapper.getComponent(SongAnalyserDisplay).vm.$emit('cancel')
+
+    expect(mocks.cancel).toHaveBeenCalledOnce()
+    expect(useVoiceTakeStore().take).toEqual(TAKE)
+  })
+
+  test('should keep the old take when recording fails to start', async () => {
+    mocks.start.mockResolvedValue(undefined)
+    const wrapper = mountPage()
+    await flushPromises()
+    useVoiceTakeStore().setTake(TAKE)
+
+    wrapper.getComponent(SongAnalyserDisplay).vm.$emit('record')
+    await flushPromises()
+
+    expect(useVoiceTakeStore().take).toEqual(TAKE)
   })
 })

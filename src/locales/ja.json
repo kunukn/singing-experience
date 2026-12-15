@@ -1036,6 +1036,7 @@
     },
     "record": "録音",
     "recordAgain": "もう一度録音",
+    "keepOldTake": "前の録音に戻す",
     "upload": {
       "choose": "録音ファイルを開く",
       "hint": "自分の歌の録音を開くこともできるよ（最大{minutes}分）。",

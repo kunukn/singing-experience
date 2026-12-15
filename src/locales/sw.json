@@ -1036,6 +1036,7 @@
     },
     "record": "Rekodi",
     "recordAgain": "Rekodi tena",
+    "keepOldTake": "Rudi kwenye rekodi ya zamani",
     "upload": {
       "choose": "Fungua rekodi",
       "hint": "Au fungua rekodi ya uimbaji wako, hadi dakika {minutes}.",

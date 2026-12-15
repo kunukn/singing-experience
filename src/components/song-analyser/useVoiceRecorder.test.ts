@@ -319,4 +319,36 @@ describe('useVoiceRecorder', () => {
     expect(useVoiceTakeStore().take).not.toBe(firstTake)
     expect(useVoiceTakeStore().take?.stopReason).toBe('user')
   })
+
+  test('should throw a take away on cancel and keep the one before', async () => {
+    const recorder = createRecorder()
+
+    await recorder.start()
+    FakeAudioWorkletNode.latest.deliver(createTone(1))
+    recorder.stop()
+    const firstTake = useVoiceTakeStore().take
+
+    await recorder.start()
+    FakeAudioWorkletNode.latest.deliver(createTone(1))
+    recorder.cancel()
+    /* Closing the context must not count as an interruption that keeps it */
+    await vi.runAllTimersAsync()
+
+    expect(recorder.status.value).toBe('idle')
+    expect(recorder.errorKey.value).toBeNull()
+    expect(releaseMicStream).toHaveBeenLastCalledWith(stream)
+    expect(FakeAudioContext.latest.state).toBe('closed')
+    expect(useVoiceTakeStore().take).toBe(firstTake)
+  })
+
+  test('should ignore cancel when not recording', () => {
+    const onTake = vi.fn()
+    scope = effectScope()
+    const recorder = scope.run(() => useVoiceRecorder({ onTake }))!
+
+    recorder.cancel()
+
+    expect(recorder.status.value).toBe('idle')
+    expect(onTake).not.toHaveBeenCalled()
+  })
 })

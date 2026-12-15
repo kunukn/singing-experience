@@ -1036,6 +1036,7 @@
     },
     "record": "Optag",
     "recordAgain": "Optag igen",
+    "keepOldTake": "Behold den gamle optagelse",
     "upload": {
       "choose": "Åbn en optagelse",
       "hint": "Eller åbn en optagelse af din sang, op til {minutes} minutter.",

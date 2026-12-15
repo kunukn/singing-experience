@@ -46,6 +46,8 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   record: []
   stop: []
+  /* Throw the new recording away and keep the take from before */
+  cancel: []
   clear: []
   upload: [file: File]
   analyzed: [analysis: TakeAnalysis]
@@ -138,10 +140,14 @@ const stopMessageKey = computed(() => {
 
 const recordButton = useTemplateRef<{ $el: HTMLElement }>('recordButton')
 const stopButton = useTemplateRef<{ $el: HTMLElement }>('stopButton')
+const keepOldTakeButton = useTemplateRef<{ $el: HTMLElement }>(
+  'keepOldTakeButton',
+)
 const { noteRecordPress } = useRecordStopFocus(
   () => props.status,
   recordButton,
   stopButton,
+  keepOldTakeButton,
 )
 
 function handleRecord() {
@@ -270,6 +276,19 @@ function formatClock(ms: number): string {
         data-testid="recorder-clear"
         @click="emit('clear')"
       />
+      <!-- Last in the row, away from Stop: a misclick on Record again is
+           taken back here, and a reflex click on Stop must not land on it -->
+      <PrimeButton
+        v-if="isRecording && take"
+        ref="keepOldTakeButton"
+        :label="t('songAnalyser.keepOldTake')"
+        icon="pi pi-undo"
+        size="small"
+        severity="secondary"
+        rounded
+        data-testid="recorder-keep-old-take"
+        @click="emit('cancel')"
+      />
     </div>
 
     <LiveNoteReadout
@@ -300,14 +319,25 @@ function formatClock(ms: number): string {
       >
         {{ t(stopMessageKey) }}
       </p>
-      <TakePlayer
-        ref="playerElement"
-        :key="take.recordedAt.getTime()"
-        :blob="take.blob"
-        :mimeType="take.mimeType"
-        :recordedAt="take.recordedAt"
-        @playheadChange="playheadMs = $event"
-      />
+      <!-- Pinned while the results below scroll under it, so playing never
+           means reaching back up past Record again. Native sticky over the
+           document scroller; the fade lets what scrolls under dissolve. The
+           negative margins cancel the padding, so the spacing is unchanged.
+           Not on phones: the downloads wrap there, and the pinned block
+           would take a fifth of the screen -->
+      <div
+        class="-mx-4 -my-2 bg-(--p-content-background) px-4 py-2 xs:sticky xs:top-0 xs:z-10 xs:after:pointer-events-none xs:after:absolute xs:after:inset-x-0 xs:after:top-full xs:after:h-4 xs:after:bg-linear-to-b xs:after:from-(--p-content-background) xs:after:to-transparent"
+        data-testid="recorder-player-bar"
+      >
+        <TakePlayer
+          ref="playerElement"
+          :key="take.recordedAt.getTime()"
+          :blob="take.blob"
+          :mimeType="take.mimeType"
+          :recordedAt="take.recordedAt"
+          @playheadChange="playheadMs = $event"
+        />
+      </div>
       <TakeAnalysisPanel
         :key="`analysis-${take.recordedAt.getTime()}`"
         :blob="take.blob"

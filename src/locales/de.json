@@ -1036,6 +1036,7 @@
     },
     "record": "Aufnehmen",
     "recordAgain": "Nochmal aufnehmen",
+    "keepOldTake": "Alte Aufnahme behalten",
     "upload": {
       "choose": "Aufnahme öffnen",
       "hint": "Oder öffne eine Aufnahme von deinem Gesang, bis zu {minutes} Minuten.",

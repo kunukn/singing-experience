@@ -1036,6 +1036,7 @@
     },
     "record": "Record",
     "recordAgain": "Record again",
+    "keepOldTake": "Keep old take",
     "upload": {
       "choose": "Open a recording",
       "hint": "Or open a recording of your singing, up to {minutes} minutes.",

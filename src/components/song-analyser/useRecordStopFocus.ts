@@ -15,12 +15,14 @@ type ButtonInstance = { $el: HTMLElement } | null
  * focus stays put.
  *
  * Stop to Record: whenever Stop has focus as recording ends, pressed or not.
- * A take that hits the time limit ends with focus on Stop too.
+ * A take that hits the time limit ends with focus on Stop too. Keep old take
+ * leaves with recording as well, so it hands focus to Record the same way.
  */
 export function useRecordStopFocus(
   status: () => RecorderStatus,
   recordButton: Readonly<ShallowRef<ButtonInstance>>,
   stopButton: Readonly<ShallowRef<ButtonInstance>>,
+  keepOldTakeButton?: Readonly<ShallowRef<ButtonInstance>>,
 ) {
   let shouldFocusStop = false
   let shouldFocusRecord = false
@@ -35,7 +37,11 @@ export function useRecordStopFocus(
     status,
     (current, previous) => {
       if (previous === 'recording' && current !== 'recording') {
-        shouldFocusRecord = document.activeElement === stopButton.value?.$el
+        const focused = document.activeElement
+        shouldFocusRecord =
+          focused !== null &&
+          (focused === stopButton.value?.$el ||
+            focused === keepOldTakeButton?.value?.$el)
       }
     },
     { flush: 'pre' },

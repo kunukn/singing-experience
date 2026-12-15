@@ -1036,6 +1036,7 @@
     },
     "record": "录音",
     "recordAgain": "再录一次",
+    "keepOldTake": "保留上一段录音",
     "upload": {
       "choose": "打开录音",
       "hint": "也可以打开一段你唱歌的录音，最长{minutes}分钟。",

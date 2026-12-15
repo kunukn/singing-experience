@@ -1036,6 +1036,7 @@
     },
     "record": "Gravar",
     "recordAgain": "Gravar de novo",
+    "keepOldTake": "Ficar com a gravação anterior",
     "upload": {
       "choose": "Abrir uma gravação",
       "hint": "Ou abra uma gravação do seu canto, de até {minutes} minutos.",

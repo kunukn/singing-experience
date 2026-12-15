@@ -258,6 +258,15 @@ export function useVoiceRecorder({ onTake }: VoiceRecorderOptions = {}) {
     requestStop('user')
   }
 
+  /* Throws away what was sung: no take is handed over, so the one before it
+   * stays. */
+  function cancel() {
+    if (status.value !== 'recording') return
+
+    releaseResources()
+    status.value = 'idle'
+  }
+
   useEventListener(window, 'pagehide', () => requestStop('interrupted'))
 
   onScopeDispose(() => {
@@ -274,5 +283,6 @@ export function useVoiceRecorder({ onTake }: VoiceRecorderOptions = {}) {
     liveStream,
     start,
     stop,
+    cancel,
   }
 }

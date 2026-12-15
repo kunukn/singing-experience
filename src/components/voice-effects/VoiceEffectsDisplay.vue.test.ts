@@ -145,6 +145,34 @@ describe('VoiceEffectsDisplay - keyboard', () => {
   })
 })
 
+const KEEP_OLD_TAKE = '[data-testid="effects-keep-old-take"]'
+
+describe('VoiceEffectsDisplay - keep old take', () => {
+  test('should offer Keep old take only while recording over a take', async () => {
+    await mountWithTake(null)
+    expect(wrapper.find(KEEP_OLD_TAKE).exists()).toBe(false)
+
+    await startRecording()
+    expect(wrapper.find(KEEP_OLD_TAKE).exists()).toBe(true)
+
+    await wrapper.setProps({ take: null })
+    expect(wrapper.find(KEEP_OLD_TAKE).exists()).toBe(false)
+  })
+
+  test('should ask to cancel and hand focus to Record when it was focused', async () => {
+    await mountWithTake(null)
+    await startRecording()
+    const keepOldTake = wrapper.get<HTMLButtonElement>(KEEP_OLD_TAKE)
+
+    keepOldTake.element.focus()
+    await keepOldTake.trigger('click')
+    await wrapper.setProps({ status: 'idle' })
+
+    expect(wrapper.emitted('cancel')).toHaveLength(1)
+    expect(document.activeElement).toBe(wrapper.get(RECORD).element)
+  })
+})
+
 const TEN_SECONDS_MS = 10_000
 
 function mountWithTake(trim: { startMs: number; endMs: number } | null) {

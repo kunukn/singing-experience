@@ -69,7 +69,8 @@ const previewNote = computed(() =>
 
 /*
  * Recording again replaces the take without asking, as in the Song Analyser:
- * most takes are quick tries.
+ * most takes are quick tries. The old take, with its trim, stays until the new
+ * one arrives, so Keep old take can bring it back.
  *
  * The preview's mic is handed over the same way as there (see
  * SongAnalyserPage.handleRecord): on iOS it closes before the recorder's
@@ -81,7 +82,6 @@ async function handleRecord() {
   uploadErrorKey.value = null
   isPreviewMicKeptThroughTake.value =
     !isPlaybackQuietWhileMicOpen() && take.value === null
-  store.clear()
   isPreparingToRecord.value = true
   await nextTick()
   await recorder.start()
@@ -135,6 +135,7 @@ async function handleUpload(file: File) {
     :notesMapProgress="notesMap.progress.value"
     @record="handleRecord"
     @stop="recorder.stop()"
+    @cancel="recorder.cancel()"
     @upload="handleUpload"
     @clear="store.clear()"
   />

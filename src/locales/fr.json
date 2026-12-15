@@ -1036,6 +1036,7 @@
     },
     "record": "Enregistrer",
     "recordAgain": "Enregistrer encore",
+    "keepOldTake": "Garder l'ancien enregistrement",
     "upload": {
       "choose": "Ouvrir un enregistrement",
       "hint": "Ou ouvre un enregistrement de ton chant, jusqu'à {minutes} minutes.",
