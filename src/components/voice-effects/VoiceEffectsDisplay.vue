@@ -814,16 +814,16 @@ function formatClock(ms: number): string {
           <span class="text-sm">{{ t('voiceEffects.trim') }}</span>
           <!-- A trim bar, not a plain slider: the take drawn inside, the cut
                parts greyed and [ ] handles, so it reads as cutting the sound.
-               The padding leaves room for the handles, which sit outside the
-               part they keep. -->
+               The padding leaves room for the half of each handle that
+               reaches past its end. -->
           <div
-            class="relative px-3"
+            class="relative px-1.5"
             @click.capture="noteTrimTap"
             @click="endTrimTap"
           >
             <div
               v-if="waveform"
-              class="pointer-events-none absolute inset-x-3 inset-y-0 flex items-center gap-px"
+              class="pointer-events-none absolute inset-x-1.5 inset-y-0 flex items-center gap-px"
               aria-hidden="true"
               data-testid="effect-trim-waveform"
             >
@@ -921,7 +921,7 @@ function formatClock(ms: number): string {
 <style scoped>
 /* PrimeVue's slider restyled as a trim bar. The root is the track and the
  * range is the kept part, so the range becomes a frame and each handle a
- * bracket on the outside of it. */
+ * bracket at its edge. */
 .trim-slider.p-slider-horizontal {
   height: 3rem;
   background: transparent;
@@ -939,20 +939,21 @@ function formatClock(ms: number): string {
   height: 100%;
   margin-block-start: 0;
   inset-block-start: 0;
+  /* Centred on its time, half the width: PrimeVue puts the time under the
+   * pointer, not where the handle was grabbed, so a bracket set beside its
+   * time would jump by half its width as a drag starts. */
+  margin-inline-start: -0.375rem;
   background: var(--p-primary-color);
   border-radius: 0;
 }
 
-/* The start bracket sits before its time and the end bracket after it, so
- * neither hides the sound it keeps */
+/* Rounded on the outer side only, so the pair reads as [ ] */
 .trim-slider :deep(.trim-handle-start) {
-  margin-inline-start: -0.75rem;
   border-start-start-radius: 0.375rem;
   border-end-start-radius: 0.375rem;
 }
 
 .trim-slider :deep(.trim-handle-end) {
-  margin-inline-start: 0;
   border-start-end-radius: 0.375rem;
   border-end-end-radius: 0.375rem;
 }
