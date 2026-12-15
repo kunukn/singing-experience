@@ -16,6 +16,7 @@ import {
 } from './pitchWorkerClient'
 import { limitPeak, renderEffect } from './renderEffect'
 import { trimSamples } from './trim'
+import { waveformPeaks } from './waveformPeaks'
 import {
   fileNameSuffix,
   isCartoonShift,
@@ -34,6 +35,9 @@ export const MAX_CACHED_RENDERS = 4
 const EFFECTS_SAMPLE_RATE = 48000
 /* Where a WAV header keeps its bits per sample */
 const WAV_BITS_PER_SAMPLE_OFFSET = 34
+/* Bars in the trim bar: about 4px each on a phone, fine enough to see where
+ * the singing starts and stops */
+const WAVEFORM_BAR_COUNT = 80
 
 /* The suffix names the effect in download names, and travels with the file
  * so a name never describes an effect still rendering. */
@@ -97,6 +101,9 @@ export function useEffectRender(
   const hasFailed = ref(false)
   /* The take's length, for the trim handles; null until it is decoded. */
   const durationMs = ref<number | null>(null)
+  /* The raw take's loudness for the trim bar, so it stays put when the effect
+   * changes; null until it is decoded. */
+  const waveform = shallowRef<number[] | null>(null)
 
   /* Map keeps insertion order: the first key is the one used longest ago. */
   const cache = new Map<string, RenderedTake>()
@@ -130,6 +137,7 @@ export function useEffectRender(
       if (take.value !== currentTake) return
 
       durationMs.value = (source.samples.length / source.sampleRate) * 1000
+      waveform.value = waveformPeaks(source, WAVEFORM_BAR_COUNT)
     } catch {
       /* update() reports a take that can't be decoded */
     }
@@ -257,6 +265,7 @@ export function useEffectRender(
     (currentTake) => {
       cache.clear()
       durationMs.value = null
+      waveform.value = null
       if (currentTake) void measureDuration(currentTake)
     },
     { immediate: true },
@@ -268,5 +277,6 @@ export function useEffectRender(
     isRendering: readonly(isRendering),
     hasFailed: readonly(hasFailed),
     durationMs: readonly(durationMs),
+    waveform: shallowReadonly(waveform),
   }
 }

@@ -34,10 +34,8 @@ const settings = computed<EffectSettings>(() => ({
   isCartoonOn: isCartoonOn.value,
   trim: trim.value,
 }))
-const { rendered, isRendering, hasFailed, durationMs } = useEffectRender(
-  take,
-  settings,
-)
+const { rendered, isRendering, hasFailed, durationMs, waveform } =
+  useEffectRender(take, settings)
 const isNotesMapOpen = ref(false)
 const notesMap = useAutotuneMap(take, isNotesMapOpen)
 /* A new take starts whole */
@@ -110,6 +108,7 @@ watch(presetName, loadPreset, { immediate: true })
       :isRendering="isRendering"
       :hasRenderFailed="hasFailed"
       :durationMs="durationMs"
+      :waveform="waveform"
       :notesMap="notesMap.map.value"
       :notesMapStatus="notesMap.status.value"
       :notesMapProgress="notesMap.progress.value"

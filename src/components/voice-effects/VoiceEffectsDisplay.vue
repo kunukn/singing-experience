@@ -49,6 +49,8 @@ import {
 /* Waits for a slider to rest, so a drag renders once, not at every step.
  * Also covers arrow keys, which fire no drag-end event. */
 const SLIDER_SETTLE_MS = 300
+/* The loudest bar's height in the trim bar, leaving a gap inside the frame */
+const WAVEFORM_HEIGHT_PERCENT = 70
 
 type Props = {
   status: RecorderStatus
@@ -66,6 +68,8 @@ type Props = {
   hasRenderFailed: boolean
   /* The take's length, known once it is decoded */
   durationMs: number | null
+  /* The raw take's loudness, 0–1 per bar, drawn inside the trim bar */
+  waveform?: readonly number[] | null
   /* The note heard by "See my voice" before recording. */
   previewNote?: NoteInfo | null
   /* The notes sung and where autotune moves them, once found */
@@ -315,13 +319,28 @@ const trimReadoutSizer = computed(() => {
 
   return `${longest} – ${longest}`
 })
+/* Each bar is kept or cut by where its middle falls, so the colours follow
+ * the handles as they move */
+const waveformBars = computed(() => {
+  const peaks = props.waveform ?? []
+  const duration = props.durationMs ?? 0
+  const [start, end] = draftTrim.value
+
+  return peaks.map((peak, index) => {
+    const middleMs = ((index + 0.5) / peaks.length) * duration
+
+    return { peak, isKept: middleMs >= start && middleMs <= end }
+  })
+})
 /* Each handle names itself and reads its time, not a count of ms */
 const trimSliderPt = computed(() => ({
   startHandler: {
+    class: 'trim-handle-start',
     'aria-label': t('voiceEffects.trimStart'),
     'aria-valuetext': formatTrimTime(draftTrim.value[0]),
   },
   endHandler: {
+    class: 'trim-handle-end',
     'aria-label': t('voiceEffects.trimEnd'),
     'aria-valuetext': formatTrimTime(draftTrim.value[1]),
   },
@@ -793,8 +812,36 @@ function formatClock(ms: number): string {
           data-testid="effect-trim"
         >
           <span class="text-sm">{{ t('voiceEffects.trim') }}</span>
-          <div @click.capture="noteTrimTap" @click="endTrimTap">
+          <!-- A trim bar, not a plain slider: the take drawn inside, the cut
+               parts greyed and [ ] handles, so it reads as cutting the sound.
+               The padding leaves room for the handles, which sit outside the
+               part they keep. -->
+          <div
+            class="relative px-3"
+            @click.capture="noteTrimTap"
+            @click="endTrimTap"
+          >
+            <div
+              v-if="waveform"
+              class="pointer-events-none absolute inset-x-3 inset-y-0 flex items-center gap-px"
+              aria-hidden="true"
+              data-testid="effect-trim-waveform"
+            >
+              <span
+                v-for="(bar, index) in waveformBars"
+                :key="index"
+                class="min-h-0.5 flex-1 rounded-full"
+                :class="
+                  bar.isKept
+                    ? 'bg-(--p-primary-color)'
+                    : 'bg-(--p-surface-300) dark:bg-(--p-surface-600)'
+                "
+                :style="{ height: `${bar.peak * WAVEFORM_HEIGHT_PERCENT}%` }"
+                :data-kept="bar.isKept"
+              />
+            </div>
             <PrimeSlider
+              class="trim-slider"
               :modelValue="draftTrim"
               range
               :min="0"
@@ -870,3 +917,53 @@ function formatClock(ms: number): string {
     </template>
   </div>
 </template>
+
+<style scoped>
+/* PrimeVue's slider restyled as a trim bar. The root is the track and the
+ * range is the kept part, so the range becomes a frame and each handle a
+ * bracket on the outside of it. */
+.trim-slider.p-slider-horizontal {
+  height: 3rem;
+  background: transparent;
+}
+
+.trim-slider :deep(.p-slider-range) {
+  background: transparent;
+  border-block: 2px solid var(--p-primary-color);
+  border-radius: 0;
+}
+
+.trim-slider :deep(.p-slider-handle),
+.trim-slider:not(.p-disabled) :deep(.p-slider-handle:hover) {
+  width: 0.75rem;
+  height: 100%;
+  margin-block-start: 0;
+  inset-block-start: 0;
+  background: var(--p-primary-color);
+  border-radius: 0;
+}
+
+/* The start bracket sits before its time and the end bracket after it, so
+ * neither hides the sound it keeps */
+.trim-slider :deep(.trim-handle-start) {
+  margin-inline-start: -0.75rem;
+  border-start-start-radius: 0.375rem;
+  border-end-start-radius: 0.375rem;
+}
+
+.trim-slider :deep(.trim-handle-end) {
+  margin-inline-start: 0;
+  border-start-end-radius: 0.375rem;
+  border-end-end-radius: 0.375rem;
+}
+
+/* A grip line in place of Aura's round knob */
+.trim-slider :deep(.p-slider-handle)::before,
+.trim-slider:not(.p-disabled) :deep(.p-slider-handle:hover)::before {
+  width: 2px;
+  height: 1rem;
+  background: var(--p-primary-contrast-color);
+  border-radius: 1px;
+  box-shadow: none;
+}
+</style>

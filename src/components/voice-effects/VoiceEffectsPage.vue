@@ -24,10 +24,8 @@ const {
   settings,
 } = storeToRefs(store)
 const recorder = useVoiceRecorder({ onTake: store.setTake })
-const { rendered, isRendering, hasFailed, durationMs } = useEffectRender(
-  take,
-  settings,
-)
+const { rendered, isRendering, hasFailed, durationMs, waveform } =
+  useEffectRender(take, settings)
 const notesMap = useAutotuneMap(take, isNotesMapOpen)
 
 const { isPreviewEnabled } = useSettings()
@@ -124,6 +122,7 @@ async function handleUpload(file: File) {
     :isRendering="isRendering"
     :hasRenderFailed="hasFailed"
     :durationMs="durationMs"
+    :waveform="waveform"
     :previewNote="previewNote"
     :notesMap="notesMap.map.value"
     :notesMapStatus="notesMap.status.value"
