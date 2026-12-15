@@ -118,6 +118,58 @@ describe('autotune', () => {
   })
 })
 
+describe('autotune - a quiet mic', () => {
+  /* Levels from a real iPad take: voice about -50 dB, mic hiss about -83 dB */
+  const VOICE_PEAK = 0.0045
+  const HISS_PEAK = 0.00012
+
+  /* A second of hiss, then a second of a sharp A4 over it */
+  function createQuietTake(sampleRate: number) {
+    /* Any fixed seed: the same hiss on every run */
+    let seed = 1
+    const random = () => {
+      seed = (seed * 16807) % 2147483647
+
+      return seed / 2147483647
+    }
+    const samples = Float32Array.from({ length: 2 * sampleRate }, (_, i) => {
+      const hiss = HISS_PEAK * (random() * 2 - 1)
+      const isSung = i >= sampleRate
+      const voice = Math.sin((2 * Math.PI * 452 * i) / sampleRate)
+
+      return hiss + (isSung ? VOICE_PEAK * voice : 0)
+    })
+
+    return { samples, sampleRate }
+  }
+
+  const source = createQuietTake(SOURCE_RATE)
+  const tuned = retune(
+    source,
+    findPitchTrack(createQuietTake(TRACK_RATE)),
+    AUTOTUNE,
+  )
+
+  test('snaps the voice to the note', () => {
+    const sung = tuned.subarray(SOURCE_RATE)
+
+    expect(Math.abs(measureHz(sung, SOURCE_RATE) - 440)).toBeLessThanOrEqual(2)
+  })
+
+  test('does not make the hiss louder', () => {
+    const rms = (samples: Float32Array) =>
+      Math.sqrt(
+        samples.reduce((sum, sample) => sum + sample ** 2, 0) / samples.length,
+      )
+    /* Ends short of the voice, whose first grain reaches a little back */
+    const hissEnd = Math.round(0.9 * SOURCE_RATE)
+
+    expect(rms(tuned.subarray(0, hissEnd))).toBeLessThanOrEqual(
+      rms(source.samples.subarray(0, hissEnd)) * 1.05,
+    )
+  })
+})
+
 describe('retune - transpose', () => {
   test.each([
     { transpose: 3, expectedHz: 523.3 }, // A4 up a minor third to C5

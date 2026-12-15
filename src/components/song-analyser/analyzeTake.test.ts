@@ -197,6 +197,20 @@ describe('analyzeTake - quality', () => {
     expect(quality.isTooQuiet).toBe(true)
   })
 
+  test('finds the same notes when the mic is quiet', async () => {
+    const take = createSyntheticTake('steadyScale')
+    /* An iPad's raw mic records a voice at about -50 dB */
+    const quietTake = { ...take, samples: take.samples.map((s) => s * 0.01) }
+
+    const normal = await analyzeTake(take)
+    const quiet = await analyzeTake(quietTake)
+
+    expect(quiet.notes.length).toBeGreaterThan(0)
+    expect(quiet.notes.map((note) => note.midi)).toEqual(
+      normal.notes.map((note) => note.midi),
+    )
+  })
+
   test('finds no notes in silence', async () => {
     const { notes, notesUsed, key } = await analyzePreset('silence')
 
