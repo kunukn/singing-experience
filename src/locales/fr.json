@@ -1187,6 +1187,7 @@
       "chipmunk": "Tamia",
       "monster": "Monstre"
     },
+    "backToOriginal": "Revenir à l’original",
     "rendering": "Ajout de l’effet…",
     "renderFailed": "Impossible d’ajouter l’effet. Essaie un autre effet ou un autre enregistrement.",
     "notesMap": {

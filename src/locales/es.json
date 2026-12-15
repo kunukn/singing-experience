@@ -1187,6 +1187,7 @@
       "chipmunk": "Ardilla",
       "monster": "Monstruo"
     },
+    "backToOriginal": "Volver al original",
     "rendering": "Poniendo el efecto…",
     "renderFailed": "No se pudo poner el efecto. Prueba otro o una grabación distinta.",
     "notesMap": {

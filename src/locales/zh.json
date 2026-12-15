@@ -1187,6 +1187,7 @@
       "chipmunk": "花栗鼠",
       "monster": "怪兽"
     },
+    "backToOriginal": "恢复原声",
     "rendering": "正在加特效…",
     "renderFailed": "特效没加上。换一个特效或换一段录音试试。",
     "notesMap": {

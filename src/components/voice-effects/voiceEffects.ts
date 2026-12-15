@@ -92,6 +92,19 @@ export type EffectSettings = {
 /* Bass and treble, which go on before any effect, Original included */
 export type Tone = Pick<EffectSettings, 'bass' | 'treble'>
 
+/* Every sound setting back to the take as sung, for "Back to original".
+ * The trim stays: it picks the part to work on, not how it sounds. */
+export const SOUND_AS_SUNG = {
+  effect: 'original',
+  amount: DEFAULT_AMOUNT,
+  isAutotuneOn: false,
+  transpose: 0,
+  isCartoonOn: false,
+  voiceColour: 0,
+  bass: 0,
+  treble: 0,
+} as const satisfies Omit<EffectSettings, 'trim'>
+
 /* The raw take as it was sung: nothing to render. */
 export function isUnchanged({
   effect,

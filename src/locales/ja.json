@@ -1187,6 +1187,7 @@
       "chipmunk": "シマリス",
       "monster": "モンスター"
     },
+    "backToOriginal": "元に戻す",
     "rendering": "エフェクトをかけているよ…",
     "renderFailed": "エフェクトをかけられなかったよ。別のエフェクトか別の録音で試してね。",
     "notesMap": {

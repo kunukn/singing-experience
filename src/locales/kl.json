@@ -935,6 +935,7 @@
       "chipmunk": "Chipmunk",
       "monster": "Monster"
     },
+    "backToOriginal": "Back to original",
     "rendering": "Adding the effect…",
     "renderFailed": "Failed to add the effect. Try another one or a different recording.",
     "notesMap": {

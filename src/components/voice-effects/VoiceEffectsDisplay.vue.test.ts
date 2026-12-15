@@ -317,6 +317,92 @@ describe('VoiceEffectsDisplay - tone', () => {
   })
 })
 
+describe('VoiceEffectsDisplay - back to original', () => {
+  const BACK = '[data-testid="effects-back-to-original"]'
+  const backButton = () => wrapper.get(BACK)
+  const AS_SUNG = { effect: 'original' } as const
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /* What can't be heard can't be undone: the trim is no sound, and Cartoon
+   * voice in the key sung changes nothing */
+  test('should be greyed out while the take sounds as sung', async () => {
+    await mountWithTake({ startMs: 1000, endMs: 5000 })
+    await wrapper.setProps({ ...AS_SUNG, isCartoonOn: true, amount: 100 })
+
+    expect(backButton().attributes('disabled')).toBeDefined()
+  })
+
+  test.each([
+    { effect: 'echo' },
+    { isAutotuneOn: true },
+    { transpose: -2 },
+    { voiceColour: 1 },
+    { bass: 3 },
+    { treble: -3 },
+  ])('should be ready once $0 changes the sound', async (change) => {
+    await mountWithTake(null)
+    await wrapper.setProps({ ...AS_SUNG, ...change })
+
+    expect(backButton().attributes('disabled')).toBeUndefined()
+  })
+
+  test('should put every sound setting back and keep the trim', async () => {
+    await mountWithTake({ startMs: 1000, endMs: 5000 })
+    await wrapper.setProps({
+      effect: 'distortion',
+      amount: 80,
+      isAutotuneOn: true,
+      transpose: 3,
+      isCartoonOn: true,
+      voiceColour: -2,
+      bass: 6,
+      treble: 3,
+    })
+
+    await backButton().trigger('click')
+
+    expect(wrapper.emitted('update:effect')?.at(-1)).toEqual(['original'])
+    expect(wrapper.emitted('update:amount')?.at(-1)).toEqual([DEFAULT_AMOUNT])
+    expect(wrapper.emitted('update:isAutotuneOn')?.at(-1)).toEqual([false])
+    expect(wrapper.emitted('update:transpose')?.at(-1)).toEqual([0])
+    expect(wrapper.emitted('update:isCartoonOn')?.at(-1)).toEqual([false])
+    expect(wrapper.emitted('update:voiceColour')?.at(-1)).toEqual([0])
+    expect(wrapper.emitted('update:bass')?.at(-1)).toEqual([0])
+    expect(wrapper.emitted('update:treble')?.at(-1)).toEqual([0])
+    expect(wrapper.emitted('update:trim')).toBeUndefined()
+  })
+
+  /* The slider waits to rest before it sets the bass: a reset in that wait
+   * must not be undone when it does */
+  test('should win over a slider that has not settled yet', async () => {
+    await mountWithTake(null)
+    await wrapper.setProps(AS_SUNG)
+    const bassHandle = wrapper.get(
+      '[data-testid="effect-bass"] [role="slider"]',
+    )
+    await bassHandle.trigger('keydown', { code: 'ArrowRight' })
+    expect(backButton().attributes('disabled')).toBeUndefined()
+
+    await backButton().trigger('click')
+    await vi.runAllTimersAsync()
+
+    /* The bass was flat all along: the step the slider took never lands */
+    expect(wrapper.emitted('update:bass')).toBeUndefined()
+    expect(
+      wrapper
+        .get('[data-testid="effect-bass"] [data-testid="tone-slider-readout"]')
+        .text(),
+    ).toBe('Normal')
+  })
+})
+
 describe('VoiceEffectsDisplay - transpose', () => {
   const transposeHandle = () =>
     wrapper.get('[data-testid="effect-transpose"] [role="slider"]')

@@ -1187,6 +1187,7 @@
       "chipmunk": "Jordegern",
       "monster": "Monster"
     },
+    "backToOriginal": "Tilbage til original",
     "rendering": "Tilføjer effekten…",
     "renderFailed": "Effekten kunne ikke tilføjes. Prøv en anden effekt eller en anden optagelse.",
     "notesMap": {

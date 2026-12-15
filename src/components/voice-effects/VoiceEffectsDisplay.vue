@@ -36,6 +36,7 @@ import {
   AMOUNT_MAX,
   AMOUNT_MIN,
   AMOUNT_STEP,
+  isUnchanged,
   KEY_PRESETS,
   MIN_TRIM_MS,
   OWN_VOICE_TRANSPOSE_LIMIT,
@@ -45,6 +46,7 @@ import {
   TRANSPOSE_MAX,
   TRANSPOSE_MIN,
   retuneTranspose,
+  SOUND_AS_SUNG,
   TRIM_STEP_MS,
   VOICE_COLOUR_MAX,
   VOICE_COLOUR_MIN,
@@ -220,6 +222,40 @@ const ownVoiceHint = computed(() =>
 function applyKeyPreset(preset: (typeof KEY_PRESETS)[number]) {
   transpose.value = preset.transpose
   isCartoonOn.value = true
+}
+
+/* Read from the sliders, so the button follows them at once. Only what can
+ * be heard counts: the trim is left out, and amount on Original or Cartoon
+ * voice in the key sung change nothing. */
+const isSoundAsSung = computed(() =>
+  isUnchanged({
+    effect: effect.value,
+    amount: draftAmount.value,
+    isAutotuneOn: isAutotuneOn.value,
+    transpose: draftTranspose.value,
+    isCartoonOn: isCartoonOn.value,
+    voiceColour: draftVoiceColour.value,
+    bass: draftBass.value,
+    treble: draftTreble.value,
+    trim: null,
+  }),
+)
+
+/*
+ * "Back to original": every sound setting as sung, the trim kept. The drafts
+ * are set too: a slider still settling would otherwise write its old value
+ * back once it rests, and a model already at its reset value never tells its
+ * draft.
+ */
+function resetSound() {
+  effect.value = SOUND_AS_SUNG.effect
+  amount.value = draftAmount.value = SOUND_AS_SUNG.amount
+  isAutotuneOn.value = SOUND_AS_SUNG.isAutotuneOn
+  transpose.value = draftTranspose.value = SOUND_AS_SUNG.transpose
+  isCartoonOn.value = SOUND_AS_SUNG.isCartoonOn
+  voiceColour.value = draftVoiceColour.value = SOUND_AS_SUNG.voiceColour
+  bass.value = draftBass.value = SOUND_AS_SUNG.bass
+  treble.value = draftTreble.value = SOUND_AS_SUNG.treble
 }
 
 /* The trim handles, [start, end] in ms. Like the amount, the take is cut only
@@ -655,6 +691,22 @@ function formatClock(ms: number): string {
         :aria-busy="isRendering"
         @playheadChange="playerMs = $event"
       />
+
+      <!-- Greyed out, not hidden, when there is nothing to undo, so the
+           picker below never jumps. Half the page's gap either side: a
+           whole one each way set it adrift between player and picker -->
+      <div class="-my-4 flex justify-end">
+        <PrimeButton
+          :label="t('voiceEffects.backToOriginal')"
+          severity="secondary"
+          variant="text"
+          rounded
+          size="small"
+          :disabled="isSoundAsSung"
+          data-testid="effects-back-to-original"
+          @click="resetSound"
+        />
+      </div>
 
       <fieldset
         class="flex flex-col gap-3 rounded-lg border border-(--p-content-border-color) px-4 pt-1 pb-4"

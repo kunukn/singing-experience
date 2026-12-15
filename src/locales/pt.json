@@ -1187,6 +1187,7 @@
       "chipmunk": "Esquilo",
       "monster": "Monstro"
     },
+    "backToOriginal": "Voltar ao original",
     "rendering": "Colocando o efeito…",
     "renderFailed": "Não deu para colocar o efeito. Tente outro ou uma gravação diferente.",
     "notesMap": {
