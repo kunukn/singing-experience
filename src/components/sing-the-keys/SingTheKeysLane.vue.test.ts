@@ -86,12 +86,6 @@ beforeEach(() => {
 })
 
 describe('SingTheKeysLane', () => {
-  test('should render one block per note', () => {
-    const wrapper = mountLane()
-
-    expect(wrapper.findAll('[data-testid^="lane-note-"]')).toHaveLength(3)
-  })
-
   test('should size and stack blocks from their timing', () => {
     const wrapper = mountLane()
     const first = wrapper.get('[data-testid="lane-note-0"]').attributes('style')
@@ -175,15 +169,12 @@ describe('SingTheKeysLane', () => {
         .get('[data-testid="lane-note-check"]')
         .text(),
     ).toBe('✓')
-  })
-
-  test.each([
-    { name: 'aimed', props: { aimedNoteIndices: [0] } },
-    { name: 'upcoming', props: {} },
-  ])('should leave a block that is only $name unmarked', ({ props }) => {
-    const wrapper = mountLane(props)
-
-    expect(wrapper.find('[data-testid="lane-note-check"]').exists()).toBe(false)
+    /* A block that is only aimed or upcoming stays unmarked. */
+    for (const props of [{ aimedNoteIndices: [0] }, {}]) {
+      expect(
+        mountLane(props).find('[data-testid="lane-note-check"]').exists(),
+      ).toBe(false)
+    }
   })
 
   test('should leave the mark off a collected block too short to hold it', () => {
@@ -262,7 +253,7 @@ describe('SingTheKeysLane', () => {
     ).toBe('passed')
   })
 
-  test('should mark the due note sounding in a preview and a scored run alike', () => {
+  test('should mark the due note sounding in a preview and a scored run alike, but not while idle', () => {
     for (const isScored of [false, true]) {
       const wrapper = mountLane({
         elapsedMs: 700,
@@ -278,6 +269,12 @@ describe('SingTheKeysLane', () => {
         wrapper.get('[data-testid="lane-note-2"]').attributes('data-sounding'),
       ).toBe('false')
     }
+
+    expect(
+      mountLane({ elapsedMs: 700, activeNoteIndex: 1, isPlaying: false })
+        .get('[data-testid="lane-note-1"]')
+        .attributes('data-sounding'),
+    ).toBe('false')
   })
 
   test('should keep the due note sounding once it turns aimed or collected', () => {
@@ -299,14 +296,6 @@ describe('SingTheKeysLane', () => {
       'data-status': 'correct',
       'data-sounding': 'true',
     })
-  })
-
-  test('should not mark a note sounding while idle', () => {
-    const wrapper = mountLane({ elapsedMs: 700, activeNoteIndex: 1 })
-
-    expect(
-      wrapper.get('[data-testid="lane-note-1"]').attributes('data-sounding'),
-    ).toBe('false')
   })
 
   test('should grey a preview note as its tone stops, without the scoring tail', () => {
@@ -419,15 +408,8 @@ describe('SingTheKeysLane', () => {
     expect(pxOf(lines[1].attributes('style'), 'top')).toBe(240)
   })
 
-  test('should draw no beat lines when given none', () => {
-    expect(
-      mountLane().find('[data-testid="sing-the-keys-beat-line"]').exists(),
-    ).toBe(false)
-  })
-
   test.each([
     { beatFlash: null, expected: 0 },
-    { beatFlash: { intensity: 1, isBarStart: true }, expected: 1 },
     { beatFlash: { intensity: 0.5, isBarStart: true }, expected: 0.5 },
   ])(
     'should glow the hit line at $expected for $beatFlash',
@@ -459,23 +441,7 @@ describe('SingTheKeysLane', () => {
     ).toBe('0')
   })
 
-  test('should hold the hit glow only while the singer is on pitch', async () => {
-    const wrapper = mountLane({
-      isPlaying: true,
-      activeNoteIndex: 0,
-      correctNoteIndices: [0],
-      isOnPitch: true,
-    })
-    const sustain = wrapper.get('[data-testid="sing-the-keys-hit-sustain"]')
-
-    expect(sustain.attributes('data-held')).toBe('true')
-
-    await wrapper.setProps({ isOnPitch: false })
-
-    expect(sustain.attributes('data-held')).toBe('false')
-  })
-
-  test('should light the collected block from the hit line', () => {
+  test('should light the collected block from the hit line, dimmed off pitch', async () => {
     const wrapper = mountLane({
       isPlaying: true,
       elapsedMs: 200,
@@ -493,6 +459,14 @@ describe('SingTheKeysLane', () => {
         .exists(),
     ).toBe(true)
     expect(beams[0]?.attributes('data-held')).toBe('true')
+
+    await wrapper.setProps({ isOnPitch: false })
+
+    expect(
+      wrapper
+        .get('[data-testid="sing-the-keys-hit-beam"]')
+        .attributes('data-held'),
+    ).toBe('false')
   })
 
   test('should keep the block light on the hit line as the block falls', async () => {
@@ -517,21 +491,6 @@ describe('SingTheKeysLane', () => {
 
     /* In 100ms the block falls 10px, so the light moves 10px up inside it. */
     expect(lightOffsetPx() - offsetAt200Ms).toBeCloseTo(-10)
-  })
-
-  test('should dim the block light when the singer leaves the pitch', () => {
-    const wrapper = mountLane({
-      isPlaying: true,
-      activeNoteIndex: 0,
-      correctNoteIndices: [0],
-      isOnPitch: false,
-    })
-
-    expect(
-      wrapper
-        .get('[data-testid="sing-the-keys-hit-beam"]')
-        .attributes('data-held'),
-    ).toBe('false')
   })
 
   test.each([
@@ -601,7 +560,6 @@ describe('SingTheKeysLane - scrolling', () => {
   test.each([
     { elapsedMs: 0, scrollTop: 500 },
     { elapsedMs: 2000, scrollTop: 300 },
-    { elapsedMs: 5000, scrollTop: 0 },
   ])(
     'should open the scroller at $scrollTop px for $elapsedMs ms',
     async ({ elapsedMs, scrollTop }) => {

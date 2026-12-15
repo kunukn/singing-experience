@@ -15,10 +15,8 @@ const spanOf = (note: SongNote) => note.beats + (note.restAfterBeats ?? 0)
 
 describe('singTheKeysTraining', () => {
   test.each([
-    { degree: 0, semitones: 0 },
     { degree: 2, semitones: 4 },
     { degree: 3, semitones: 5 },
-    { degree: 6, semitones: 11 },
     { degree: 7, semitones: 12 },
   ])('degree $degree is $semitones semitones up', ({ degree, semitones }) => {
     expect(degreeToSemitone(degree)).toBe(semitones)

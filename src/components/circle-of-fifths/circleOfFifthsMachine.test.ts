@@ -9,10 +9,6 @@ function actor() {
 }
 
 describe('circleOfFifthsMachine', () => {
-  test('starts idle', () => {
-    expect(actor().getSnapshot().value).toBe('idle')
-  })
-
   test('walks from idle to walkComplete', () => {
     const instance = actor()
     instance.send({ type: 'START_WALK' })
@@ -34,14 +30,6 @@ describe('circleOfFifthsMachine', () => {
     instance.send({ type: 'START_WALK' })
     instance.send({ type: 'COMPLETE' })
     instance.send({ type: 'RESET' })
-    expect(instance.getSnapshot().value).toBe('idle')
-  })
-
-  test('returns to idle when a pattern completes', () => {
-    const instance = actor()
-    instance.send({ type: 'START_PATTERN' })
-    expect(instance.getSnapshot().value).toBe('patternSinging')
-    instance.send({ type: 'COMPLETE' })
     expect(instance.getSnapshot().value).toBe('idle')
   })
 

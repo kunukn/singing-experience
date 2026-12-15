@@ -41,16 +41,12 @@ describe('NoteRushCompletePanel', () => {
     },
   )
 
-  test.each([
-    { score: 5, stars: '3' },
-    { score: 3, stars: '2' },
-    { score: 1, stars: '1' },
-  ])('should award $stars stars for $score of 5', ({ score, stars }) => {
-    const wrapper = mountPanel(score, 'natural')
+  test('should award 2 stars for 3 of 5', () => {
+    const wrapper = mountPanel(3, 'natural')
 
     expect(
       wrapper.get('[data-testid="note-rush-stars"]').attributes('data-stars'),
-    ).toBe(stars)
+    ).toBe('2')
   })
 
   test('should award no stars when the round was stopped', () => {

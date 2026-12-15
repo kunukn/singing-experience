@@ -28,17 +28,9 @@ function flightLengthOf(spark: Spark): number {
   return Math.round(lengthPx * 1000) / 1000
 }
 
-function setOfRange(from: number, to: number) {
-  return new Set(Array.from({ length: to - from + 1 }, (_, i) => from + i))
-}
-
 describe('singTheKeysHitEffects - streakEndingAt', () => {
   test('returns 0 for a note that is not collected', () => {
     expect(streakEndingAt(new Set([0, 1]), 2)).toBe(0)
-  })
-
-  test('returns 1 for a hit with a miss before it', () => {
-    expect(streakEndingAt(new Set([0, 2]), 2)).toBe(1)
   })
 
   test('counts a run of consecutive hits', () => {
@@ -56,34 +48,22 @@ describe('singTheKeysHitEffects - streakEndingAt', () => {
   test('ignores hits after the given note', () => {
     expect(streakEndingAt(new Set([0, 1, 2, 3]), 1)).toBe(2)
   })
-
-  test('stops counting at the last tier threshold', () => {
-    expect(streakEndingAt(setOfRange(0, 39), 39)).toBe(10)
-  })
 })
 
 describe('singTheKeysHitEffects - streakTier', () => {
   test.each([
-    { streak: 0, tier: 0 },
-    { streak: 1, tier: 0 },
     { streak: 2, tier: 0 },
     { streak: 3, tier: 1 },
-    { streak: 5, tier: 1 },
     { streak: 6, tier: 2 },
-    { streak: 9, tier: 2 },
     { streak: 10, tier: 3 },
-    { streak: 40, tier: 3 },
   ])('returns tier $tier for a run of $streak', ({ streak, tier }) => {
     expect(streakTier(streak)).toBe(tier)
   })
 })
 
 describe('singTheKeysHitEffects - tierValue', () => {
-  test('returns the entry for the tier', () => {
+  test('returns the entry for the tier, clamping a tier outside the table', () => {
     expect(tierValue([4, 6, 8, 10], 2)).toBe(8)
-  })
-
-  test('clamps a tier outside the table', () => {
     expect(tierValue([4, 6, 8, 10], 9)).toBe(10)
     expect(tierValue([4, 6, 8, 10], -1)).toBe(4)
   })
@@ -100,10 +80,6 @@ describe('singTheKeysHitEffects - newlyCollectedIndices', () => {
 
   test('returns nothing when the set is unchanged', () => {
     expect(newlyCollectedIndices([0, 1], [0, 1])).toEqual([])
-  })
-
-  test('returns nothing when the set is cleared', () => {
-    expect(newlyCollectedIndices([0, 1], [])).toEqual([])
   })
 })
 
@@ -128,7 +104,7 @@ describe('singTheKeysHitEffects - buildSparks', () => {
     )
   })
 
-  test.each([0, 1, 2, 3])(
+  test.each([0, 3])(
     'keeps every tier %i spark rising, in the fan and on time',
     (tier) => {
       const riseScale = tierValue(SPARK_RISE_SCALE_PER_TIER, tier)

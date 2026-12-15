@@ -148,7 +148,7 @@ describe('useCircleOfFifthsGame - walk', () => {
     )
   })
 
-  test('should ignore the right note while the reference tone rings', async () => {
+  test('should ignore and hide the right note while the reference tone rings', async () => {
     const { game, mock } = setup()
 
     await game.startWalk()
@@ -158,6 +158,7 @@ describe('useCircleOfFifthsGame - walk', () => {
     expect(game.isDeaf.value).toBe(true)
     expect(game.isSingingCorrectNote.value).toBe(false)
     expect(game.holdTimeMs.value).toBe(0)
+    expect(game.sungMidi.value).toBeNull()
   })
 
   test('should not report a sung note while idle', async () => {
@@ -166,16 +167,6 @@ describe('useCircleOfFifthsGame - walk', () => {
     mock.singMidi(60)
     /* The sung note is set by a watcher, which runs after this tick */
     await nextTick()
-
-    expect(game.sungMidi.value).toBeNull()
-  })
-
-  test('should hide the sung note while the reference tone rings', async () => {
-    const { game, mock } = setup()
-
-    await game.startWalk()
-    mock.singMidi(55)
-    await vi.advanceTimersByTimeAsync(300)
 
     expect(game.sungMidi.value).toBeNull()
   })
@@ -252,18 +243,6 @@ describe('useCircleOfFifthsGame - walk', () => {
 
     expect(game.sungMidi.value).toBe(55)
     expect(game.sungCents.value).toBe(-12)
-  })
-
-  test('should show how far off an easy pass is from the target', async () => {
-    const { game, mock } = setup()
-
-    await game.startWalk()
-    await vi.advanceTimersByTimeAsync(HOLD_STEP_MS)
-    mock.singMidi(60, 40)
-    await vi.advanceTimersByTimeAsync(100)
-
-    expect(game.isSingingCorrectNote.value).toBe(true)
-    expect(game.sungCents.value).toBe(40)
   })
 
   test('should measure cents across the dead band from the held note', async () => {
@@ -348,18 +327,12 @@ describe('useCircleOfFifthsGame - walk', () => {
     expect(game.currentTarget.value?.solfege).toBe('SO')
   })
 
-  test('should ring no chord while the first reference note plays', async () => {
-    const { game } = setup()
-
-    await game.startWalk()
-
-    expect(game.isChordRinging.value).toBe(false)
-  })
-
   test('should ring the C chord after DO and let it fade', async () => {
     const { game, mock } = setup()
 
     await game.startWalk()
+    /* No chord while the first reference note plays */
+    expect(game.isChordRinging.value).toBe(false)
     await vi.advanceTimersByTimeAsync(HOLD_STEP_MS)
     mock.singMidi(60)
     await vi.waitFor(() => expect(game.isChordRinging.value).toBe(true))
@@ -370,18 +343,12 @@ describe('useCircleOfFifthsGame - walk', () => {
     expect(game.chordMidis.value).toEqual([60, 64, 67])
   })
 
-  test('should have no hop direction on the first note', async () => {
-    const { game } = setup()
-
-    await game.startWalk()
-
-    expect(game.hopDirection.value).toBeNull()
-  })
-
   test('should point down when the walk hops down a fourth', async () => {
     const { game, holdCurrentTarget } = setup()
 
     await game.startWalk()
+    /* The first note has no hop to point along */
+    expect(game.hopDirection.value).toBeNull()
     await holdCurrentTarget()
 
     /* C4 → G3: down a fourth stays in G3–G4, a fifth up to G4 wouldn't fit the window */

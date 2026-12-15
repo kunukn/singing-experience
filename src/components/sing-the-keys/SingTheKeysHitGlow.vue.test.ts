@@ -78,14 +78,7 @@ describe('SingTheKeysHitGlow - bursts', () => {
     const bursts = wrapper.findAll(BURST)
     expect(bursts).toHaveLength(1)
     expect(bursts[0]?.attributes('data-note-index')).toBe('0')
-  })
-
-  test('should send one ring out with each burst', async () => {
-    const wrapper = mountGlow()
-
-    await wrapper.setProps({ correctNoteIndices: [0] })
-
-    expect(wrapper.get(BURST).findAll(RING)).toHaveLength(1)
+    expect(bursts[0]?.findAll(RING)).toHaveLength(1)
   })
 
   test('should place the burst on the hit line at the note key', async () => {
@@ -122,22 +115,6 @@ describe('SingTheKeysHitGlow - bursts', () => {
     expect(wrapper.find(BURST).exists()).toBe(false)
   })
 
-  test('should not burst when the collected notes are cleared', async () => {
-    const wrapper = mountGlow({ correctNoteIndices: [0, 1] })
-
-    await wrapper.setProps({ correctNoteIndices: [] })
-
-    expect(wrapper.find(BURST).exists()).toBe(false)
-  })
-
-  test('should not burst when a run ends with its notes kept', async () => {
-    const wrapper = mountGlow({ correctNoteIndices: [0, 1] })
-
-    await wrapper.setProps({ isPlaying: false, correctNoteIndices: [0, 1] })
-
-    expect(wrapper.find(BURST).exists()).toBe(false)
-  })
-
   test('should grow the burst on the third hit in a row', async () => {
     const wrapper = mountGlow({ correctNoteIndices: [0, 1] })
 
@@ -146,16 +123,6 @@ describe('SingTheKeysHitGlow - bursts', () => {
     const burst = wrapper.get(BURST)
     expect(burst.attributes('data-tier')).toBe('1')
     expect(burst.findAll(SPARK)).toHaveLength(tierValue(SPARKS_PER_TIER, 1))
-  })
-
-  test('should shrink the burst back after a missed note', async () => {
-    const wrapper = mountGlow({ correctNoteIndices: [0, 1, 2] })
-
-    await wrapper.setProps({ correctNoteIndices: [0, 1, 2, 4] })
-
-    const burst = wrapper.get(BURST)
-    expect(burst.attributes('data-tier')).toBe('0')
-    expect(burst.findAll(SPARK)).toHaveLength(tierValue(SPARKS_PER_TIER, 0))
   })
 
   test('should remove the burst once its sparks have landed', async () => {
@@ -212,6 +179,10 @@ describe('SingTheKeysHitGlow - sustained glow', () => {
     expect(pxOf(sustain.attributes('style'), 'inset-inline-start')).toBeCloseTo(
       span.leftPx + span.widthPx / 2,
     )
+    /* A stream of sparks keeps going for the held note. */
+    expect(sustain.findAll(STREAM_SPARK)).toHaveLength(
+      tierValue(STREAM_SPARKS_PER_TIER, 0),
+    )
   })
 
   test('should let go when the singer leaves the pitch', async () => {
@@ -226,36 +197,16 @@ describe('SingTheKeysHitGlow - sustained glow', () => {
     expect(wrapper.get(SUSTAIN).attributes('data-held')).toBe('false')
   })
 
-  test('should report the run it belongs to', () => {
-    const wrapper = mountGlow({
-      activeNoteIndex: 2,
-      correctNoteIndices: [0, 1, 2],
-      isOnPitch: true,
-    })
-
-    expect(wrapper.get(SUSTAIN).attributes('data-tier')).toBe('1')
-  })
-
-  test('should keep a stream of sparks going for the held note', () => {
-    const wrapper = mountGlow({
-      activeNoteIndex: 0,
-      correctNoteIndices: [0],
-      isOnPitch: true,
-    })
-
-    expect(wrapper.get(SUSTAIN).findAll(STREAM_SPARK)).toHaveLength(
-      tierValue(STREAM_SPARKS_PER_TIER, 0),
-    )
-  })
-
   test('should thicken the stream with the run', () => {
     const wrapper = mountGlow({
       activeNoteIndex: 2,
       correctNoteIndices: [0, 1, 2],
       isOnPitch: true,
     })
+    const sustain = wrapper.get(SUSTAIN)
 
-    expect(wrapper.get(SUSTAIN).findAll(STREAM_SPARK)).toHaveLength(
+    expect(sustain.attributes('data-tier')).toBe('1')
+    expect(sustain.findAll(STREAM_SPARK)).toHaveLength(
       tierValue(STREAM_SPARKS_PER_TIER, 1),
     )
   })

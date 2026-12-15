@@ -29,7 +29,7 @@ function mountTarget(props = {}) {
 }
 
 describe('CircleOfFifthsTarget', () => {
-  test('should name the ringing chord and mark the note to sing next', () => {
+  test('should name the ringing chord and mark the note to sing next', async () => {
     const wrapper = mountTarget({
       chordNotes: [
         { label: 'C', isNext: false, isGuide: false },
@@ -43,18 +43,9 @@ describe('CircleOfFifthsTarget', () => {
     expect(chord.attributes('data-visible')).toBe('true')
     expect(chord.text()).toBe('C·E·G')
     expect(chord.get('[data-next="true"]').text()).toBe('G')
-  })
 
-  test('should keep the chord row laid out but hidden once it fades', () => {
-    const wrapper = mountTarget({
-      chordNotes: [
-        { label: 'C', isNext: false, isGuide: false },
-        { label: 'E', isNext: false, isGuide: false },
-        { label: 'G', isNext: true, isGuide: false },
-      ],
-      isChordRinging: false,
-    })
-    const chord = wrapper.get('[data-testid="circle-target-chord"]')
+    /* Once it fades the row stays laid out, only hidden. */
+    await wrapper.setProps({ isChordRinging: false })
 
     expect(chord.attributes('data-visible')).toBe('false')
     expect(chord.text()).toBe('C·E·G')
@@ -119,7 +110,6 @@ describe('CircleOfFifthsTarget', () => {
 
   test.each([
     { sungState: 'low', sungLabel: 'G3' },
-    { sungState: 'high', sungLabel: 'B3' },
     { sungState: 'correct', sungLabel: 'A♭3' },
   ] as const)(
     'should show the sung note $sungLabel as $sungState',

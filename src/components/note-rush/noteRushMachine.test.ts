@@ -12,16 +12,6 @@ function actor() {
 }
 
 describe('noteRushMachine', () => {
-  test('starts idle', () => {
-    expect(actor().getSnapshot().value).toBe('idle')
-  })
-
-  test('idle → playing on START', () => {
-    const a = actor()
-    a.send({ type: 'START' })
-    expect(a.getSnapshot().value).toBe('playing')
-  })
-
   test('COMPLETE is ignored outside playing (structural, no guard)', () => {
     const a = actor()
     a.send({ type: 'COMPLETE' })

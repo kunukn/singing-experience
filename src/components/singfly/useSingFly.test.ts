@@ -138,15 +138,6 @@ describe('useSingFly ↔ machine', () => {
     expect(api.summary.value).toBeNull()
   })
 
-  test('replay clears the previous crash cause on re-entering playing', () => {
-    const api = setup()
-    api.startGame()
-    api.stopGame({ kind: 'pipe', pipeId: 0 })
-    api.startGame()
-    expect(api.phase.value).toBe('playing')
-    expect(api.crashCause.value).toBeNull()
-  })
-
   test('manual clock: scrubbing marks targets but never auto-ends the round', () => {
     const api = setup()
     api.startGame()

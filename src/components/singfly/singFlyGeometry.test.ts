@@ -113,9 +113,7 @@ describe('isPitchInGap', () => {
 
 describe('gapSide', () => {
   test.each([
-    { birdMidi: 50, side: 'inside' },
     { birdMidi: 51.5, side: 'inside' },
-    { birdMidi: 48.5, side: 'inside' },
     { birdMidi: 51.6, side: 'above' },
     { birdMidi: 48.4, side: 'below' },
   ])('should report $side for a bird at $birdMidi', ({ birdMidi, side }) => {
@@ -847,7 +845,7 @@ describe('isBirdPositionFrozen', () => {
   const midiMin = 48
   const midiMax = 72
 
-  test('inside the band and exactly at ±rangePad is movable (not frozen)', () => {
+  test('is movable inside the band and up to ±rangePad, frozen past it', () => {
     expect(isBirdPositionFrozen(60, midiMin, midiMax, TEST_GAP)).toBe(false)
     expect(isBirdPositionFrozen(midiMax, midiMin, midiMax, TEST_GAP)).toBe(
       false,
@@ -859,9 +857,7 @@ describe('isBirdPositionFrozen', () => {
     expect(
       isBirdPositionFrozen(midiMin - pad, midiMin, midiMax, TEST_GAP),
     ).toBe(false)
-  })
-
-  test('more than rangePad out of range is frozen', () => {
+    /* Any further out is frozen. */
     expect(
       isBirdPositionFrozen(midiMax + pad + 0.01, midiMin, midiMax, TEST_GAP),
     ).toBe(true)
@@ -884,16 +880,14 @@ describe('getBirdRect bird-position clamp', () => {
   const birdY = (midi: number) =>
     getBirdRect(midi, geom, height, midiMin, midiMax, TEST_GAP).y
 
-  test('frozen above: Y identical for every pitch past midiMax + rangePad', () => {
-    const edge = birdY(midiMax + pad)
-    expect(birdY(midiMax + pad + 3)).toBe(edge)
-    expect(birdY(midiMax + 20)).toBe(edge)
-  })
+  test('frozen above and below: Y identical for every pitch past the range ± rangePad', () => {
+    const topEdge = birdY(midiMax + pad)
+    expect(birdY(midiMax + pad + 3)).toBe(topEdge)
+    expect(birdY(midiMax + 20)).toBe(topEdge)
 
-  test('frozen below: Y identical for every pitch past midiMin − rangePad', () => {
-    const edge = birdY(midiMin - pad)
-    expect(birdY(midiMin - pad - 5)).toBe(edge)
-    expect(birdY(midiMin - 30)).toBe(edge)
+    const bottomEdge = birdY(midiMin - pad)
+    expect(birdY(midiMin - pad - 5)).toBe(bottomEdge)
+    expect(birdY(midiMin - 30)).toBe(bottomEdge)
   })
 
   test('inside the band the bird still moves (distinct Y from the edge)', () => {

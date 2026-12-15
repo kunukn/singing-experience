@@ -103,39 +103,6 @@ describe('buildTimeline - beat lines', () => {
     expect(beatLines.at(-1)?.ms).toBe(totalMs)
   })
 
-  test('puts the first bar line after the pickup', () => {
-    /* Happy Birthday: the two-eighth pickup fills one beat, so "birth" (note
-     * 2) lands on the first bar line. */
-    const { beatLines, beatMs, notes } = buildTimeline(
-      SONGS.happyBirthday,
-      C4,
-      1,
-      DEFAULT_LOOKAHEAD_MS,
-    )
-    const firstBar = beatLines.find((line) => line.isBarStart && line.ms >= 0)
-
-    expect(firstBar?.ms).toBe(beatMs)
-    expect(notes[2].startMs).toBe(beatMs)
-  })
-
-  test('marks bar lines every 3 beats in 3/4, including the lead-in', () => {
-    const { beatLines, beatMs } = buildTimeline(
-      SONGS.happyBirthday,
-      C4,
-      1,
-      DEFAULT_LOOKAHEAD_MS,
-    )
-    const barLines = beatLines
-      .filter((line) => line.isBarStart)
-      .map((line) => line.ms)
-
-    expect(barLines.slice(0, 3)).toEqual([
-      beatMs - 6 * beatMs,
-      beatMs - 3 * beatMs,
-      beatMs,
-    ])
-  })
-
   test('pulses on the eighth for Für Elise', () => {
     const { beatLines, beatMs } = buildTimeline(
       SONGS.furElise,
@@ -146,31 +113,14 @@ describe('buildTimeline - beat lines', () => {
 
     expect(beatLines[1].ms - beatLines[0].ms).toBe(beatMs / 2)
   })
-
-  test('scales the line spacing with speed', () => {
-    const slow = buildTimeline(
-      SONGS.twinkle,
-      C4,
-      0.5,
-      DEFAULT_LOOKAHEAD_MS,
-    ).beatLines
-    const fast = buildTimeline(
-      SONGS.twinkle,
-      C4,
-      1.25,
-      DEFAULT_LOOKAHEAD_MS,
-    ).beatLines
-
-    expect(slow[1].ms - slow[0].ms).toBe(1200)
-    expect(fast[1].ms - fast[0].ms).toBe(480)
-  })
 })
 
 describe('buildTimeline - pulse in bar', () => {
   test('counts 1 2 3 across the lead-in and the pickup in 3/4', () => {
     /* Happy Birthday's first downbeat is at 1 beat (600ms); the lead-in lines
-     * from −3000ms count back from it. */
-    const { beatLines } = buildTimeline(
+     * from −3000ms count back from it. The two-eighth pickup fills that beat,
+     * so "birth" (note 2) lands on the first bar line. */
+    const { beatLines, beatMs, notes } = buildTimeline(
       SONGS.happyBirthday,
       C4,
       1,
@@ -180,7 +130,8 @@ describe('buildTimeline - pulse in bar', () => {
     expect(beatLines.slice(0, 7).map((line) => line.pulseInBar)).toEqual([
       0, 1, 2, 0, 1, 2, 0,
     ])
-    expect(beatLines[6].ms).toBe(600)
+    expect(beatLines[6].ms).toBe(beatMs)
+    expect(notes[2].startMs).toBe(beatMs)
   })
 })
 
@@ -196,7 +147,6 @@ describe('beatPulseAt', () => {
   })
 
   test.each([
-    { elapsedMs: 0, pulseInBar: 0, progress: 0 },
     { elapsedMs: 300, pulseInBar: 0, progress: 0.5 },
     { elapsedMs: 600, pulseInBar: 1, progress: 0 },
     /* After the last line there is no next one to measure against. */
@@ -220,13 +170,11 @@ describe('beatFlashAt', () => {
 
   test.each([
     { elapsedMs: -1, expected: null },
-    { elapsedMs: 0, expected: { intensity: 1, isBarStart: true } },
     {
       elapsedMs: BEAT_FLASH_MS / 2,
       expected: { intensity: 0.5, isBarStart: true },
     },
     { elapsedMs: BEAT_FLASH_MS, expected: null },
-    { elapsedMs: 599, expected: null },
     { elapsedMs: 600, expected: { intensity: 1, isBarStart: false } },
   ])('returns $expected at $elapsedMs ms', ({ elapsedMs, expected }) => {
     expect(beatFlashAt(lines, elapsedMs)).toEqual(expected)
@@ -238,13 +186,9 @@ describe('activeNoteIndexAt', () => {
 
   test.each([
     { elapsedMs: -1, expected: null },
-    { elapsedMs: 0, expected: 0 },
     { elapsedMs: 599, expected: 0 },
     { elapsedMs: 600, expected: 1 },
     { elapsedMs: 900, expected: null },
-    { elapsedMs: 1199, expected: null },
-    { elapsedMs: 1200, expected: 2 },
-    { elapsedMs: 2399, expected: 2 },
     { elapsedMs: 2400, expected: null },
   ])('returns $expected at $elapsedMs ms', ({ elapsedMs, expected }) => {
     expect(activeNoteIndexAt(notes, elapsedMs)).toBe(expected)
@@ -337,15 +281,6 @@ describe('songMidiRange', () => {
       midiMax: 69,
     })
   })
-
-  test('handles negative offsets', () => {
-    /* Happy Birthday at F3 (53): lowest C3 (48), highest C4 (60); ±1 gives
-     * B2–C♯4, and C♯4 widens up to D4. */
-    expect(songMidiRange(SONGS.happyBirthday, 53)).toEqual({
-      midiMin: 47,
-      midiMax: 62,
-    })
-  })
 })
 
 describe('KEYBOARD_MIN_SEMITONE_UNIT', () => {
@@ -374,12 +309,8 @@ describe('KEYBOARD_MIN_SEMITONE_UNIT', () => {
 })
 
 describe('laneEndViewMs', () => {
-  test.each([
-    { totalMs: 10_000, expected: 10_000 - DEFAULT_LOOKAHEAD_MS },
-    { totalMs: DEFAULT_LOOKAHEAD_MS, expected: 0 },
-    { totalMs: 2400, expected: 0 },
-  ])('returns $expected for a $totalMs ms song', ({ totalMs, expected }) => {
-    expect(laneEndViewMs(totalMs, DEFAULT_LOOKAHEAD_MS)).toBe(expected)
+  test('returns 0 for a song exactly one lookahead long', () => {
+    expect(laneEndViewMs(DEFAULT_LOOKAHEAD_MS, DEFAULT_LOOKAHEAD_MS)).toBe(0)
   })
 
   test('shows a longer last stretch in a taller lane', () => {

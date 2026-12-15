@@ -62,14 +62,6 @@ const notesOf = (wrapper: ReturnType<typeof mountLadder>) =>
     .map((note) => note.text())
 
 describe('CircleOfFifthsSolfegeLadder - walk', () => {
-  test('should list the scale syllables from DO up to DO', () => {
-    const solfege = stepsOf(mountLadder()).map((step) =>
-      step.attributes('data-solfege'),
-    )
-
-    expect(solfege).toEqual(['DO', 'RE', 'MI', 'FA', 'SO', 'LA', 'TI', 'DO'])
-  })
-
   test('should highlight the bottom DO and SO for a walk in fifths', () => {
     expect(stepsWhere(mountLadder(), 'data-highlighted')).toEqual([
       '0:DO',
@@ -98,26 +90,26 @@ describe('CircleOfFifthsSolfegeLadder - walk', () => {
     expect(stepsWhere(mountLadder(), 'data-active')).toEqual([])
   })
 
-  test('should mark DO, MI and SO as the notes of the chord', () => {
-    expect(stepsWhere(mountLadder(), 'data-chord-tone')).toEqual([
+  test('should mark DO, MI and SO as the notes of the chord, and the half steps up to FA and the top DO', () => {
+    const wrapper = mountLadder()
+
+    expect(stepsWhere(wrapper, 'data-chord-tone')).toEqual([
       '0:DO',
       '2:MI',
       '4:SO',
     ])
+    expect(stepsWhere(wrapper, 'data-half-step-up')).toEqual(['3:FA', '7:DO'])
   })
 
-  test('should mark the half steps up to FA and the top DO', () => {
-    expect(stepsWhere(mountLadder(), 'data-half-step-up')).toEqual([
-      '3:FA',
-      '7:DO',
-    ])
-  })
-
-  test('should name the notes of the key under the syllables', () => {
+  test('should list the syllables from DO up to DO with the notes of the key under them', () => {
     const wrapper = mountLadder({ keyIndex: 1 })
     const ladder = wrapper.get('[data-testid="circle-solfege-ladder"]')
+    const solfege = stepsOf(wrapper).map((step) =>
+      step.attributes('data-solfege'),
+    )
 
     expect(ladder.attributes('aria-label')).toBe('G major')
+    expect(solfege).toEqual(['DO', 'RE', 'MI', 'FA', 'SO', 'LA', 'TI', 'DO'])
     expect(notesOf(wrapper)).toEqual(['G', 'A', 'B', 'C', 'D', 'E', 'F♯', 'G'])
   })
 })

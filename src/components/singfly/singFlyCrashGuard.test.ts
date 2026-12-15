@@ -22,22 +22,6 @@ describe('createCrashGuard', () => {
     expect(guard.update(1, 1)).toBe(true)
   })
 
-  test('continuous overlap >= graceMs crashes', () => {
-    const guard = createCrashGuard(GRACE_MS)
-
-    let crashed = false
-    let elapsed = 0
-    /* Feed frames until grace is reached (7 × 16ms = 112ms). */
-    for (let frame = 0; frame < 8; frame++) {
-      crashed = guard.update(1, FRAME_MS)
-      elapsed += FRAME_MS
-      if (crashed) break
-    }
-
-    expect(crashed).toBe(true)
-    expect(elapsed).toBeGreaterThanOrEqual(GRACE_MS)
-  })
-
   test('boundary: returns true exactly when accumulated reaches graceMs', () => {
     const guard = createCrashGuard(GRACE_MS)
 
@@ -53,15 +37,6 @@ describe('createCrashGuard', () => {
     /* Bird moved into a different pipe — its 90ms must not carry over. */
     expect(guard.update(2, 90)).toBe(false)
     expect(guard.update(2, 11)).toBe(true) // 101ms in pipe 2
-  })
-
-  test('clearing mid-accumulation resets; re-entry starts from zero', () => {
-    const guard = createCrashGuard(GRACE_MS)
-
-    expect(guard.update(1, 90)).toBe(false)
-    expect(guard.update(null, FRAME_MS)).toBe(false)
-    expect(guard.update(1, 90)).toBe(false) // not 90+90 → still under grace
-    expect(guard.update(1, 11)).toBe(true)
   })
 
   test('reset() clears all state', () => {

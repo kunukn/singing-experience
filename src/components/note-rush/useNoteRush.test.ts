@@ -86,15 +86,7 @@ describe('useNoteRush - hold detection', () => {
 
     expect(target.status).toBe('hit')
     expect(game.score.value).toBe(1)
-  })
-
-  test('should stamp a hit with its time and start a streak', async () => {
-    const game = setup()
-    game.startGame()
-    const target = game.targets.value[0]
-
-    await singFor(target.midi, ZONE_START_MS, HOLD_MS + FRAME_MS)
-
+    /* The hit is stamped with its time and starts a streak */
     expect(target.resolvedAt).toBe(now)
     expect(target.streak).toBe(1)
     expect(game.streak.value).toBe(1)

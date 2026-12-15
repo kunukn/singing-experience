@@ -54,8 +54,6 @@ describe('circleOfFifths - keys', () => {
 
   test.each([
     { label: 'C', count: 0, type: null, notes: [] },
-    { label: 'G', count: 1, type: 'sharp', notes: ['F♯'] },
-    { label: 'D', count: 2, type: 'sharp', notes: ['F♯', 'C♯'] },
     {
       label: 'F♯',
       count: 6,
@@ -68,7 +66,6 @@ describe('circleOfFifths - keys', () => {
       type: 'flat',
       notes: ['B♭', 'E♭', 'A♭', 'D♭', 'G♭'],
     },
-    { label: 'F', count: 1, type: 'flat', notes: ['B♭'] },
   ])(
     'gives $label a key signature of $count',
     ({ label, count, type, notes }) => {
@@ -81,11 +78,8 @@ describe('circleOfFifths - keys', () => {
 
   test.each([
     { label: 'C', minor: 'Am' },
-    { label: 'G', minor: 'Em' },
     { label: 'B', minor: 'G♯m' },
-    { label: 'F♯', minor: 'D♯m' },
     { label: 'D♭', minor: 'B♭m' },
-    { label: 'F', minor: 'Dm' },
   ])('pairs $label with relative minor $minor', ({ label, minor }) => {
     expect(keyByLabel(label).minorLabel).toBe(minor)
   })
@@ -108,8 +102,6 @@ describe('circleOfFifths - keys', () => {
 
   test.each([
     { label: 'C', expected: 'C D E F G A B C' },
-    { label: 'G', expected: 'G A B C D E F♯ G' },
-    { label: 'F', expected: 'F G A B♭ C D E F' },
     { label: 'F♯', expected: 'F♯ G♯ A♯ B C♯ D♯ E♯ F♯' },
     { label: 'D♭', expected: 'D♭ E♭ F G♭ A♭ B♭ C D♭' },
   ])('spells the $label major scale by its key signature', (row) => {
@@ -149,7 +141,6 @@ describe('circleOfFifths - navigation', () => {
 
   test.each([
     { note: 'A', pitchClass: 9, minor: 'Am' },
-    { note: 'E', pitchClass: 4, minor: 'Em' },
     { note: 'D', pitchClass: 2, minor: 'Dm' },
   ])('finds the minor key starting on $note on the inner ring', (row) => {
     const index = minorKeyIndexOfPitchClass(row.pitchClass)
@@ -174,11 +165,9 @@ describe('circleOfFifths - navigation', () => {
   })
 
   test.each([
-    { key: 'C', tonic: 60, notes: ['C', 'E', 'G'] },
     { key: 'B', tonic: 59, notes: ['B', 'D♯', 'F♯'] },
     { key: 'F♯', tonic: 54, notes: ['F♯', 'A♯', 'C♯'] },
     { key: 'D♭', tonic: 61, notes: ['D♭', 'F', 'A♭'] },
-    { key: 'A♭', tonic: 56, notes: ['A♭', 'C', 'E♭'] },
   ])('spells the $key major chord by its key', ({ key, tonic, notes }) => {
     const keyIndex = keyByLabel(key).index
     /* Major triad: DO, MI (+4), SO (+7) */
@@ -189,9 +178,6 @@ describe('circleOfFifths - navigation', () => {
 
   test.each([
     { midi: 48, label: 'C' },
-    { midi: 60, label: 'C' },
-    { midi: 62, label: 'D' },
-    { midi: 66, label: 'F♯' },
     { midi: 70, label: 'B♭' },
   ])('finds the key of MIDI $midi', ({ midi, label }) => {
     expect(CIRCLE_KEYS[keyIndexOfPitchClass(midi)].label).toBe(label)

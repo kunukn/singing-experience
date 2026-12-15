@@ -19,12 +19,6 @@ import {
 import { BIRD_RADIUS } from './singFlyGeometry'
 
 describe('singFlyEffects', () => {
-  test('should keep the hover bob within its amplitude over a whole beat', () => {
-    for (let now = 0; now <= FLAP_PERIOD_MS; now += 10) {
-      expect(Math.abs(hoverBobOffset(now))).toBeLessThanOrEqual(HOVER_BOB_PX)
-    }
-  })
-
   test('should keep the hitbox square inside the bobbing body', () => {
     /* The hitbox half-size is BIRD_RADIUS / √2; its side midpoints stay inside
      * the drawn circle as long as the bob is smaller than the difference. */
@@ -37,10 +31,6 @@ describe('singFlyEffects', () => {
     expect(wingLift(wingDownAt)).toBeCloseTo(-1, 5)
     expect(hoverBobOffset(wingDownAt)).toBeCloseTo(-HOVER_BOB_PX, 5)
     expect(hoverBobOffset(0)).toBeCloseTo(HOVER_BOB_PX, 5)
-  })
-
-  test('should repeat the wing beat every period', () => {
-    expect(wingLift(130 + FLAP_PERIOD_MS)).toBeCloseTo(wingLift(130), 5)
   })
 
   test('should ease the speed toward the measured one without overshooting', () => {

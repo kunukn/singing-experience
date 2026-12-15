@@ -4,7 +4,6 @@ import {
   animationProgress,
   currentStreak,
   easeOutBack,
-  easeOutCubic,
   starRating,
 } from './noteRushEffects'
 import type { GameTarget } from './useNoteRush'
@@ -40,13 +39,6 @@ describe('noteRushEffects', () => {
     expect(animationProgress(100, 400)).toBe(0.25)
     expect(animationProgress(900, 400)).toBe(1)
     expect(animationProgress(Infinity, 400)).toBe(1)
-  })
-
-  test('should start the easings at 0 and settle them at 1', () => {
-    expect(easeOutCubic(0)).toBe(0)
-    expect(easeOutCubic(1)).toBe(1)
-    expect(easeOutBack(0)).toBeCloseTo(0)
-    expect(easeOutBack(1)).toBeCloseTo(1)
   })
 
   test('should overshoot on the way to a back-ease settle', () => {

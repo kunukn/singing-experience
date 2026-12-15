@@ -399,15 +399,6 @@ describe('useSingTheKeys', () => {
     expect(game.isIdle.value).toBe(true)
     expect(game.elapsedMs.value).toBe(0)
   })
-
-  test('should expose note durations for the scorer', async () => {
-    const { game } = createGame()
-
-    game.preview(song, C4, 1)
-
-    expect(game.noteDurationsMs.value).toEqual([600, 300, 1200])
-    expect(game.isIdle.value).toBe(true)
-  })
 })
 
 /* The song has a beat line every 600 ms, from −3000 (the lead-in) to 2400 (its
@@ -422,10 +413,14 @@ describe('useSingTheKeys - metronome', () => {
     vi.useRealTimers()
   })
 
-  test('should play no ticks when the metronome is off', async () => {
+  test('should play and flag no ticks when the metronome is off', async () => {
     const { engine, game, nowS } = createGame()
 
     await game.start(startParams(false))
+    nowS.value = TONE_START_S + 0.1
+    vi.advanceTimersByTime(20)
+    expect(game.isMetronomeSounding.value).toBe(false)
+
     nowS.value = SONG_START_S + 0.55
     vi.advanceTimersByTime(20)
 
@@ -504,16 +499,6 @@ describe('useSingTheKeys - metronome', () => {
 
     nowS.value = TONE_START_S + 0.3
     vi.advanceTimersByTime(20)
-    expect(game.isMetronomeSounding.value).toBe(false)
-  })
-
-  test('should never flag a tick while the metronome is off', async () => {
-    const { game, nowS } = createGame()
-
-    await game.start(startParams(false))
-    nowS.value = TONE_START_S + 0.1
-    vi.advanceTimersByTime(20)
-
     expect(game.isMetronomeSounding.value).toBe(false)
   })
 

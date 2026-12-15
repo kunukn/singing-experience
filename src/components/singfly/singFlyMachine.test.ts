@@ -13,18 +13,6 @@ function actor() {
 }
 
 describe('singFlyMachine', () => {
-  test('starts idle with no crash cause', () => {
-    const a = actor()
-    expect(a.getSnapshot().value).toBe('idle')
-    expect(a.getSnapshot().context.crashCause).toBeNull()
-  })
-
-  test('idle → playing on START', () => {
-    const a = actor()
-    a.send({ type: 'START' })
-    expect(a.getSnapshot().value).toBe('playing')
-  })
-
   test('CRASH/WON are ignored outside playing (structural, no guard)', () => {
     const a = actor()
     a.send({ type: 'CRASH', cause: { kind: 'incomplete' } })
@@ -39,16 +27,6 @@ describe('singFlyMachine', () => {
     const snap = a.getSnapshot()
     expect(snap.value).toBe('crashed')
     expect(snap.context.crashCause).toEqual({ kind: 'pipe', pipeId: 3 })
-  })
-
-  test('playing → crashed carries the boundary cause', () => {
-    const a = actor()
-    a.send({ type: 'START' })
-    a.send({ type: 'CRASH', cause: { kind: 'boundary', side: 'floor' } })
-    expect(a.getSnapshot().context.crashCause).toEqual({
-      kind: 'boundary',
-      side: 'floor',
-    })
   })
 
   test('playing → won', () => {

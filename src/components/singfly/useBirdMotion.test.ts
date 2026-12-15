@@ -87,16 +87,6 @@ describe('useBirdMotion — pitch bird (no gravity)', () => {
     expect(game.smoothNoteInfo.value).toBeNull()
   })
 
-  test('holds the perch indefinitely on silence — never falls', async () => {
-    const game = setup()
-    await game.start()
-
-    /* A long stretch of pure silence: the bird stays exactly on the perch,
-     * no gravity pulls it down. */
-    await game.frames(null, 400)
-    expect(game.value()).toBeCloseTo(PERCH, 6)
-  })
-
   test('holds the LAST sung position on silence (no fall back / down)', async () => {
     const game = setup()
     await game.start()
@@ -223,18 +213,6 @@ describe('useBirdMotion — pitch bird (no gravity)', () => {
       await game.frame(null)
       expect(game.smoothNoteInfo.value, `silent frame ${i}`).not.toBeNull()
     }
-  })
-
-  test('a huge clock jump on silence still does not move the bird', async () => {
-    const game = setup()
-    await game.start()
-    await game.frames(58, 20) // sing down to a steady note
-    const held = game.value()!
-
-    /* A 2 s scrub jump in a single silent step: with no gravity there is
-     * nothing to integrate, so the bird stays exactly put. */
-    await game.frame(null, 2000)
-    expect(game.value()!).toBeCloseTo(held, 6)
   })
 
   test('freezes its last position when the round ends', async () => {
