@@ -158,7 +158,7 @@ export const tools: Program[] = [
     icon: ProgramVoiceEffectsIcon,
     route: '/voice-effects',
     section: 'seeYourVoice',
-    stage: 'alpha',
+    stage: 'beta',
   },
   {
     key: 'melodyWriter',
