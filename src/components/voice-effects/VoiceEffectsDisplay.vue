@@ -775,7 +775,7 @@ function formatClock(ms: number): string {
                  Last, so its empty space reads as the box's bottom edge
                  rather than a gap above the buttons. -->
             <p
-              class="col-start-2 text-xs text-(--p-text-muted-color) max-xs:order-3"
+              class="col-span-2 col-start-2 text-xs leading-none text-(--p-text-muted-color) max-xs:order-3"
               :class="{ invisible: !isOwnVoiceStretched }"
               data-testid="effect-transpose-hint"
               :data-shown="isOwnVoiceStretched"
