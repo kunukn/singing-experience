@@ -82,7 +82,7 @@ expect(wrapper.get('[data-testid="status-icon"]').text()).toBe('○')
 
 - **Runner**: Vitest (no `globals: true`) — all vitest APIs must be explicitly imported
 - **Component testing**: `@vue/test-utils`
-- **DOM environment**: `happy-dom` (configured in `vite.config.ts`)
+- **Environment**: plain Node by default (`vite.config.ts`). A file that needs the DOM — it mounts a component, or touches `window`, `document`, `localStorage` or a `useLocalStorage` ref — starts with `// @vitest-environment happy-dom`. Leave it off for pure logic: a happy-dom window costs every file that loads one, and was most of the suite's run time. A missing line fails fast with `document is not defined`.
 
 ## File Naming
 

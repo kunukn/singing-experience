@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, test } from 'vitest'
 import { DARK_MODE_STORAGE_KEY } from '@/composables/useDarkMode'
 

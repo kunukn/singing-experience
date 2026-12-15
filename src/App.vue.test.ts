@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import en from '@/locales/en.json'
 import { createHead } from '@unhead/vue/client'
 import { mount } from '@vue/test-utils'

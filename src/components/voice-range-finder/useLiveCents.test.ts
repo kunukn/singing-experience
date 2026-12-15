@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, test } from 'vitest'
 import { effectScope, ref } from 'vue'
 import { formatSignedCents, useLiveCents } from './useLiveCents'

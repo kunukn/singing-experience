@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, test } from 'vitest'
 import { DEFAULT_MY_VOICE_RANGE } from '@/utils/normalizeVoiceRange'
 import {

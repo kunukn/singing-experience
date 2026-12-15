@@ -310,7 +310,15 @@ export default defineConfig(({ command, mode }) => {
       },
     },
     test: {
-      environment: 'happy-dom',
+      /* Pure-logic tests run in plain Node. A file that needs the DOM
+       * (mounts a component, touches window, localStorage or Pinia's
+       * persisted refs) opts in on its first line:
+       *   // @vitest-environment happy-dom
+       * Building a happy-dom window per file was ~60% of the run, so the
+       * split cuts the suite by about a third. */
+      environment: 'node',
+      /* Worker threads start faster than the default child processes. */
+      pool: 'threads',
       /* e2e/*.spec.ts are Playwright specs (npm run e2e). Vitest's default
        * include matches *.spec.ts too and would try to run them. */
       exclude: [...configDefaults.exclude, 'e2e/**'],

@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, test } from 'vitest'
 import { useDarkMode } from './useDarkMode'
 import { usePitchPreviewColor } from './usePitchPreviewColor'

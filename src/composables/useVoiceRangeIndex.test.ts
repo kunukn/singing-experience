@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, test } from 'vitest'
 import { DEFAULT_RANGE_INDEX, VOICE_RANGES } from '@/constants/voiceRanges'
 import { useVoiceRangeIndex } from './useVoiceRangeIndex'

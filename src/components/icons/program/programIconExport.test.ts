@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 /*
  * Keeps docs/icons/*.svg (the README's program and section icons) in sync
  * with the Vue icon components. After changing an icon, regenerate with:

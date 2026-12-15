@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, test, vi, beforeEach, afterEach } from 'vitest'
 import { buildMajorScale, C3_MIDI } from '@/utils/noteUtils'
 import { createMockToneEngine } from '@/composables/toneEngine.mock'

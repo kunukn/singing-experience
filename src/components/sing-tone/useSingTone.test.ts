@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { mount } from '@vue/test-utils'
 import type { NoteInfo } from '@/utils/noteUtils'
 import { frequencyToNote, midiToFrequency } from '@/utils/noteUtils'

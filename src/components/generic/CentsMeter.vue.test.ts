@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, test } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { OFF_CENTS } from '@/utils/pitchColors'
