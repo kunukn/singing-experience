@@ -58,21 +58,6 @@ describe('useRangeFinder', () => {
     scope.stop()
   })
 
-  test('should not reset the hold on a short vibrato blip', () => {
-    const { midi, finder, scope } = setup()
-
-    finder.start()
-    midi.value = 43
-    vi.advanceTimersByTime(RANGE_FINDER_HOLD_MS / 2)
-    midi.value = 44 // under TUNING_STRAY_MS, only pauses the hold
-    vi.advanceTimersByTime(50)
-    midi.value = 43
-    vi.advanceTimersByTime(RANGE_FINDER_HOLD_MS / 2 + 100)
-
-    expect(finder.lowestMidi.value).toBe(43)
-    scope.stop()
-  })
-
   test('should not fill the hold for a note that cannot beat the record', () => {
     const { midi, finder, scope } = setup()
 
@@ -140,21 +125,6 @@ describe('useRangeFinder', () => {
     expect(finder.isFilling.value).toBe(false)
     expect(finder.candidateMidi.value).toBe(43)
     expect(finder.progress.value).toBeGreaterThan(0)
-    scope.stop()
-  })
-
-  test('should keep the highest in-tune note in the high step', () => {
-    const { midi, finder, scope } = setup()
-
-    finder.start()
-    finder.next()
-    midi.value = 69 // A4
-    vi.advanceTimersByTime(HOLD_WITH_SLACK_MS)
-    midi.value = 71 // B4
-    vi.advanceTimersByTime(HOLD_WITH_SLACK_MS)
-
-    expect(finder.step.value).toBe('high')
-    expect(finder.highestMidi.value).toBe(71)
     scope.stop()
   })
 

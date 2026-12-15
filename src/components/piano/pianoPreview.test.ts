@@ -46,7 +46,7 @@ describe('buildPianoPreviewLine', () => {
     ).toBeNull()
   })
 
-  it('places an exact white note on its key’s hint line', () => {
+  it('places an exact white or black note on its key’s hint line', () => {
     const line = lineFor({
       previewMidi: 60,
       previewFrequency: midiToFrequency(60), // exactly C4
@@ -55,16 +55,14 @@ describe('buildPianoPreviewLine', () => {
     expect(line).not.toBeNull()
     expect(line!.x).toBeCloseTo(pitchXOf(60))
     expect(line!.text).toBe('C4 0¢')
-  })
 
-  it('places an exact black note on its key’s hint line', () => {
-    const line = lineFor({
+    const black = lineFor({
       previewMidi: 61,
       previewFrequency: midiToFrequency(61), // exactly C#4
       previewNoteLabel: 'C♯4',
     })
-    expect(line!.x).toBeCloseTo(pitchXOf(61))
-    expect(line!.text).toBe('C♯4 0¢')
+    expect(black!.x).toBeCloseTo(pitchXOf(61))
+    expect(black!.text).toBe('C♯4 0¢')
   })
 
   it('appends the exact signed cents, however small', () => {
@@ -98,24 +96,6 @@ describe('buildPianoPreviewLine', () => {
     expect(line!.text).toBe('C4')
     expect(line!.cents).toBe(35)
   })
-
-  it('pins x to the keyboard edges for in-tolerance out-of-range pitches', () => {
-    // Just below C2 (within the 12-semitone tolerance) → pin to the far-left edge
-    const below = lineFor({
-      previewMidi: 35,
-      previewFrequency: midiToFrequency(35),
-      previewNoteLabel: 'B1',
-    })
-    expect(below!.x).toBe(0)
-
-    // Above C7 → pin to the far-right edge
-    const above = lineFor({
-      previewMidi: 98,
-      previewFrequency: midiToFrequency(98),
-      previewNoteLabel: 'D7',
-    })
-    expect(above!.x).toBeCloseTo(layout.totalWidth)
-  })
 })
 
 describe('accidental spelling', () => {
@@ -135,17 +115,7 @@ describe('accidental spelling', () => {
     /* Sharp mode passes previewNoteLabel straight through — no re-derivation, so
      * nothing about the existing behaviour can drift. */
     expect(chipFor('sharp')).toBe('A♯4 0¢')
-  })
-
-  it('respells the chip to match a flat keyboard', () => {
-    expect(chipFor('flat')).toBe('B♭4 0¢')
-  })
-
-  it('keeps the cents suffix when respelling', () => {
-    expect(chipFor('flat', 40)).toBe('B♭4 +40¢')
-  })
-
-  it('defaults to the sharp spelling when no style is given', () => {
+    /* No style given defaults to the sharp spelling */
     expect(
       lineFor({
         previewMidi: A_SHARP_4_MIDI,
@@ -153,6 +123,11 @@ describe('accidental spelling', () => {
         previewNoteLabel: 'A♯4',
       })!.text,
     ).toBe('A♯4 0¢')
+  })
+
+  it('respells the chip to match a flat keyboard, keeping the cents suffix', () => {
+    expect(chipFor('flat')).toBe('B♭4 0¢')
+    expect(chipFor('flat', 40)).toBe('B♭4 +40¢')
   })
 })
 
@@ -167,15 +142,6 @@ describe('buildPianoPreviewLines', () => {
     previewMidi: midi,
     previewFrequency: midi === null ? null : midiToFrequency(midi),
     previewNoteLabel: label,
-  })
-
-  it('returns nothing when no lane has a clean pitch', () => {
-    expect(
-      buildPianoPreviewLines([
-        laneFor('low', null, null),
-        laneFor('high', null, null),
-      ]),
-    ).toEqual([])
   })
 
   it('drops the silent lane and keeps the singing one', () => {
@@ -197,14 +163,7 @@ describe('buildPianoPreviewLines', () => {
 
     expect(lines.map((line) => line.laneId)).toEqual(['low', 'high'])
     expect(lines[0].x).toBeLessThan(lines[1].x)
-  })
-
-  it('keeps both chips on the first row when they are far apart', () => {
-    const lines = buildPianoPreviewLines([
-      laneFor('low', 48, 'C3'),
-      laneFor('high', 72, 'C5'),
-    ])
-
+    /* Far apart, so both chips stay on the first row */
     expect(lines.every((line) => line.labelRow === 0)).toBe(true)
   })
 

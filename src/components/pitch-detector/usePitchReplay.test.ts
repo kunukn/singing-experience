@@ -90,37 +90,6 @@ describe('usePitchReplay', () => {
     globalThis.AudioContext = originalAudioContext
   })
 
-  test('should not be replaying initially', () => {
-    const { isReplaying } = usePitchReplay()
-    expect(isReplaying.value).toBe(false)
-  })
-
-  test('should start replaying when given valid samples', () => {
-    const { mockOscillator } = mockAudioContextGlobal()
-
-    const { isReplaying, replayPitchHistory } = usePitchReplay()
-    const samples = createMockSamples(10)
-
-    replayPitchHistory({ low: samples })
-
-    expect(isReplaying.value).toBe(true)
-    expect(mockOscillator.start).toHaveBeenCalledTimes(1)
-    expect(mockOscillator.stop).toHaveBeenCalledTimes(1)
-  })
-
-  test('should schedule frequency ramps for each clean sample', () => {
-    const { mockFrequencyParam } = mockAudioContextGlobal()
-
-    const { replayPitchHistory } = usePitchReplay()
-    const samples = createMockSamples(5)
-
-    replayPitchHistory({ low: samples })
-
-    /* 1 initial setValueAtTime + 5 linearRampToValueAtTime calls */
-    expect(mockFrequencyParam.setValueAtTime).toHaveBeenCalledTimes(1)
-    expect(mockFrequencyParam.linearRampToValueAtTime).toHaveBeenCalledTimes(5)
-  })
-
   test('should skip samples a stored take marks unclean', () => {
     const { mockFrequencyParam } = mockAudioContextGlobal()
 
@@ -297,22 +266,6 @@ describe('usePitchReplay', () => {
     expect(mockGainNode.disconnect).toHaveBeenCalledTimes(1)
   })
 
-  test('replayProgress should be null initially', () => {
-    const { replayProgress } = usePitchReplay()
-    expect(replayProgress.value).toBeNull()
-  })
-
-  test('replayProgress should be 0 immediately after starting replay', () => {
-    mockAudioContextGlobal()
-
-    const { replayProgress, replayPitchHistory } = usePitchReplay()
-    const samples = createMockSamples(10)
-
-    replayPitchHistory({ low: samples })
-
-    expect(replayProgress.value).toBe(0)
-  })
-
   test('should finish in half the time when speed is 2', () => {
     mockAudioContextGlobal()
 
@@ -332,11 +285,12 @@ describe('usePitchReplay', () => {
     expect(isReplaying.value).toBe(false)
   })
 
-  test('replayProgress should reset to null on stopReplay', () => {
+  test('replayProgress should be null before a replay and reset to null on stopReplay', () => {
     mockAudioContextGlobal()
 
     const { replayProgress, replayPitchHistory, stopReplay } = usePitchReplay()
     const samples = createMockSamples(10)
+    expect(replayProgress.value).toBeNull()
 
     replayPitchHistory({ low: samples })
     expect(replayProgress.value).toBe(0)

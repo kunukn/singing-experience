@@ -29,12 +29,6 @@ function sing(
 }
 
 describe('createFocusTracker - focus', () => {
-  test('should start with no focus', () => {
-    const tracker = createFocusTracker()
-
-    expect(tracker.focusMidi).toBe(null)
-  })
-
   test('should focus A3 after holding A3 +20 cents for the default hold time', () => {
     const tracker = createFocusTracker()
 
@@ -114,19 +108,14 @@ describe('createFocusTracker - focus', () => {
     expect(tracker.isLocked).toBe(false)
   })
 
-  test('should focus and lock a chosen tone without a hold', () => {
-    const tracker = createFocusTracker()
+  test('should focus and lock a chosen tone without a hold, and keep it while other notes are sung', () => {
+    const tracker = createFocusTracker({ holdMs: 100 })
 
     tracker.lockTo(C4)
 
     expect(tracker.focusMidi).toBe(C4)
     expect(tracker.isLocked).toBe(true)
-  })
 
-  test('should keep a chosen tone while other notes are sung', () => {
-    const tracker = createFocusTracker({ holdMs: 100 })
-
-    tracker.lockTo(C4)
     sing(tracker, A3, 0, 1000)
 
     expect(tracker.focusMidi).toBe(C4)

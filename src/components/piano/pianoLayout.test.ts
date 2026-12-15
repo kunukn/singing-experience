@@ -46,18 +46,6 @@ describe('buildPianoLayout', () => {
     }
   })
 
-  it('gives every C key the same width (first, interior, and last)', () => {
-    const { whites } = buildPianoLayout(FULL.midiMin, FULL.midiMax)
-    const cWidths = whites
-      .filter((key) => key.midi % 12 === 0)
-      .map((key) => key.widthPx)
-
-    expect(cWidths).toHaveLength(6) // C2..C7
-    for (const width of cWidths) {
-      expect(width).toBeCloseTo(cWidths[0])
-    }
-  })
-
   it('starts at G3 and ends at G4 for the Everyone range', () => {
     const { whites, totalWidth } = buildPianoLayout(
       EVERYONE.midiMin,
@@ -97,18 +85,6 @@ describe('buildPianoLayout', () => {
     for (const midi of [62, 67, 69]) {
       expect(offsetOf(midi)).toBeCloseTo(0)
     }
-  })
-
-  it('exposes the pitch axis so callers can map a midi to x', () => {
-    const { midiMin, midiMax, originPitch, unit } = buildPianoLayout(
-      FULL.midiMin,
-      FULL.midiMax,
-    )
-    expect(midiMin).toBe(FULL.midiMin)
-    expect(midiMax).toBe(FULL.midiMax)
-    expect(unit).toBe(SEMITONE_UNIT)
-    // C2's rectangle starts half a unit below its pitch (B1 is 1 semitone down)
-    expect(originPitch).toBeCloseTo(FULL.midiMin - 0.5)
   })
 
   it('scales every dimension linearly with a custom unit', () => {

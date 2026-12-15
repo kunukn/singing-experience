@@ -46,31 +46,16 @@ describe('VoiceRangeResult', () => {
     )
   })
 
-  test('should show the sung range without a widened note when saved as sung', () => {
+  test('should show the sung range and its width, without a widened note, when saved as sung', () => {
     const range = { midiMin: C3, midiMax: C4 }
     const wrapper = mountResult(range, range)
 
     expect(wrapper.text()).toContain('You sang C3–C4')
     expect(widenedNote(wrapper).exists()).toBe(false)
-  })
-
-  test('should say how wide a range saved as sung is', () => {
-    const range = { midiMin: C3, midiMax: C4 }
-    const wrapper = mountResult(range, range)
-
     expect(width(wrapper).text()).toBe('12 semitones · 1 octave')
   })
 
-  test('should leave the width out when the sung range was too short', () => {
-    const wrapper = mountResult(
-      { midiMin: C3, midiMax: G3 },
-      { midiMin: C3, midiMax: C4 },
-    )
-
-    expect(width(wrapper).exists()).toBe(false)
-  })
-
-  test('should name the octave it will save when the sung range was too short', () => {
+  test('should name the octave it will save, and leave the width out, when the sung range was too short', () => {
     const wrapper = mountResult(
       { midiMin: C3, midiMax: G3 },
       { midiMin: C3, midiMax: C4 },
@@ -78,6 +63,7 @@ describe('VoiceRangeResult', () => {
 
     expect(wrapper.text()).toContain('You sang C3–G3')
     expect(widenedNote(wrapper).text()).toContain('C3–C4')
+    expect(width(wrapper).exists()).toBe(false)
   })
 
   test('should emit use and tryAgain from its buttons', async () => {

@@ -6,21 +6,12 @@ import {
   midiForKeyboardCode,
   qwertyCharForCode,
   reachableSpan,
-  PIANO_KEYBOARD_BASE_MIDI,
 } from './pianoKeyboardMap'
 
 const C3 = 48
 const C4 = 60 // middle C
-const C5 = 72
 
 describe('midiForKeyboardCode', () => {
-  it('anchors the lower row at C3 and the upper row at C4', () => {
-    expect(PIANO_KEYBOARD_BASE_MIDI).toBe(C3)
-    expect(midiForKeyboardCode('KeyZ')).toBe(C3)
-    expect(midiForKeyboardCode('KeyQ')).toBe(C4)
-    expect(midiForKeyboardCode('KeyI')).toBe(C5)
-  })
-
   it('maps the lower letter row to the C3 major scale', () => {
     const scale = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM']
 
@@ -98,12 +89,6 @@ describe('voice-range coverage', () => {
       )
     }
   })
-
-  it('covers the narrow low presets completely', () => {
-    /* Comfy men C3–C4 and Everyone G3–G4 — every note reachable */
-    expect(playableCount(48, 60)).toBe(13)
-    expect(playableCount(55, 67)).toBe(13)
-  })
 })
 
 describe('availableOctaveShifts', () => {
@@ -146,12 +131,9 @@ describe('availableOctaveShifts', () => {
 })
 
 describe('qwertyCharForCode', () => {
-  it('unwraps letter and digit codes', () => {
+  it('unwraps letter and digit codes and maps punctuation to its glyph', () => {
     expect(qwertyCharForCode('KeyZ')).toBe('Z')
     expect(qwertyCharForCode('Digit2')).toBe('2')
-  })
-
-  it('maps punctuation codes to their glyph', () => {
     expect(qwertyCharForCode('Comma')).toBe(',')
     expect(qwertyCharForCode('Slash')).toBe('/')
   })

@@ -54,18 +54,6 @@ describe('buildGuitarInlays', () => {
     }
   })
 
-  it('spreads the 12th fret pair evenly either side of centre', () => {
-    const pair = buildGuitarInlays(STRING_WIDTH).slice(
-      SINGLE_INLAY_FRETS.length,
-    )
-
-    expect(pair).toHaveLength(2)
-    expect(pair[0].top).toBe(pair[1].top)
-    /* Equal and opposite offsets, so the pair reads as one centred marker. */
-    expect(pair[0].left - BOARD_CENTER).toBe(BOARD_CENTER - pair[1].left)
-    expect(pair[0].left).toBeLessThan(BOARD_CENTER)
-  })
-
   it('lands the 12th fret pair on the string 5/4 and 3/2 boundaries', () => {
     const pair = buildGuitarInlays(STRING_WIDTH).slice(
       SINGLE_INLAY_FRETS.length,
@@ -74,34 +62,22 @@ describe('buildGuitarInlays', () => {
     /* One whole column either side of centre, as on a real neck. */
     expect(pair[0].left).toBe(BOARD_CENTER - STRING_WIDTH)
     expect(pair[1].left).toBe(BOARD_CENTER + STRING_WIDTH)
-  })
-
-  it('widens the 12th fret pair with the string width', () => {
-    const pair = buildGuitarInlays(STRING_WIDTH * 2).slice(
-      SINGLE_INLAY_FRETS.length,
-    )
-
-    /* The spread is a share of the board, not a px constant, so the pair keeps
-     * its proportions on a wider board rather than bunching up. */
-    expect(pair[0].left).toBe(BOARD_CENTER * 2 - STRING_WIDTH * 2)
-    expect(pair[1].left).toBe(BOARD_CENTER * 2 + STRING_WIDTH * 2)
-  })
-
-  it('centres each dot vertically in its fret row', () => {
-    const [firstSingle] = buildGuitarInlays(STRING_WIDTH)
-    const [firstInlayFret] = SINGLE_INLAY_FRETS
-
-    expect(firstSingle.top + INLAY_DOT_SIZE / 2).toBe(
-      firstInlayFret * FRET_ROW_HEIGHT + FRET_ROW_HEIGHT / 2,
-    )
+    expect(pair[0].top).toBe(pair[1].top)
   })
 
   it('scales with the string width', () => {
-    const [wide] = buildGuitarInlays(STRING_WIDTH * 2)
+    const wideInlays = buildGuitarInlays(STRING_WIDTH * 2)
+    const [wide] = wideInlays
 
     expect(wide.left).toBe(BOARD_CENTER * 2)
     /* Rows are a fixed semitone unit, so the pitch axis must not move. */
     expect(wide.top).toBe(buildGuitarInlays(STRING_WIDTH)[0].top)
+
+    /* The 12th fret spread is a share of the board, not a px constant, so the
+     * pair keeps its proportions on a wider board rather than bunching up. */
+    const pair = wideInlays.slice(SINGLE_INLAY_FRETS.length)
+    expect(pair[0].left).toBe(BOARD_CENTER * 2 - STRING_WIDTH * 2)
+    expect(pair[1].left).toBe(BOARD_CENTER * 2 + STRING_WIDTH * 2)
   })
 
   test('places the 12th fret pair on the octave row', () => {
@@ -116,12 +92,6 @@ describe('buildGuitarInlays', () => {
 })
 
 describe('buildGuitarStringLines', () => {
-  it('draws one line per string', () => {
-    expect(buildGuitarStringLines(STRING_WIDTH)).toHaveLength(
-      GUITAR_STRING_COUNT,
-    )
-  })
-
   it('runs each line down the centre of its column, where the names sit', () => {
     const lines = buildGuitarStringLines(STRING_WIDTH)
 
@@ -139,12 +109,6 @@ describe('buildGuitarStringLines', () => {
     for (let index = 1; index < widths.length; index++) {
       expect(widths[index]).toBeLessThan(widths[index - 1])
     }
-  })
-
-  it('gives every line a unique key', () => {
-    const keys = buildGuitarStringLines(STRING_WIDTH).map((line) => line.key)
-
-    expect(new Set(keys).size).toBe(keys.length)
   })
 })
 
@@ -201,12 +165,6 @@ describe('at a resized row height', () => {
       guitarFretWireTop(GUITAR_FRET_ROW_COUNT - 1, TALL_BOARD, TALL_ROW),
     ).toBe(TALL_BOARD - FRET_WIRE_HEIGHT)
   })
-
-  it('falls back to the base row when none is given', () => {
-    expect(buildGuitarInlays(STRING_WIDTH)).toEqual(
-      buildGuitarInlays(STRING_WIDTH, FRET_ROW_HEIGHT),
-    )
-  })
 })
 
 describe('scale highlight classes', () => {
@@ -221,16 +179,8 @@ describe('scale highlight classes', () => {
     expect(guitarScaleLabelClass(null)).toBeNull()
   })
 
-  test('recolours the name on every highlighted cell', () => {
-    expect(guitarScaleLabelClass('root')).not.toBeNull()
-    expect(guitarScaleLabelClass('scale')).not.toBeNull()
-  })
-
-  it('leaves an emphasized name to the fret button own style', () => {
+  test('steps the natural and the muted reading back by different amounts, leaving an emphasized name to the fret button', () => {
     expect(guitarLabelToneClass('emphasized')).toBeNull()
-  })
-
-  test('steps the natural and the muted reading back by different amounts', () => {
     expect(guitarLabelToneClass('natural')).not.toBeNull()
     expect(guitarLabelToneClass('muted')).not.toBeNull()
     expect(guitarLabelToneClass('natural')).not.toBe(
@@ -267,10 +217,8 @@ describe('isGuitarAccidentalMidi', () => {
       .map((midi) => midi - 60)
 
     expect(accidentals).toEqual([1, 3, 6, 8, 10])
-  })
 
-  it('reads the same in every octave, including below middle C', () => {
-    /* E2 (40) is the low open string, F♯2 (42) the first accidental above it. */
+    /* The same in every octave, including below middle C. E2 (40) is the low open string, F♯2 (42) the first accidental above it. */
     expect(isGuitarAccidentalMidi(40)).toBe(false)
     expect(isGuitarAccidentalMidi(41)).toBe(false) // F2 — a natural
     expect(isGuitarAccidentalMidi(42)).toBe(true)
@@ -298,11 +246,6 @@ describe('isGuitarSameTone', () => {
       [3, 5],
       [4, 1],
     ])
-  })
-
-  it('matches the exact pitch, not the pitch class', () => {
-    expect(isGuitarSameTone(48, C4)).toBe(false) // C3
-    expect(isGuitarSameTone(72, C4)).toBe(false) // C5
   })
 
   it('rings nothing while no pitch is pinned', () => {

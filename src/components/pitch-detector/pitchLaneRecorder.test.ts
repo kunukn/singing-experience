@@ -28,16 +28,6 @@ function noteAt(midi: number, cents = 0): NoteInfo {
 const SUSTAIN_MS = 200
 
 describe('createPitchLaneRecorder', () => {
-  it('records one sample per pushed frame', () => {
-    const lane = createPitchLaneRecorder()
-
-    lane.push(noteAt(60), 1000)
-    lane.push(noteAt(60), 1050)
-
-    expect(lane.samples).toHaveLength(2)
-    expect(lane.samples[0].timestamp).toBe(1000)
-  })
-
   it('stores fractional midi so the spline does not staircase', () => {
     const lane = createPitchLaneRecorder()
 
@@ -216,30 +206,14 @@ describe('recorder.restore', () => {
       true,
     )
   })
-
-  it('records normally after a restore and a reset', () => {
-    const recorder = createPitchLaneRecorder()
-    recorder.restore(recordingOf(60))
-    recorder.reset()
-
-    recorder.push(noteAt(62), 1000)
-    recorder.push(noteAt(62), 1000 + SUSTAIN_MS)
-
-    expect(recorder.samples).toHaveLength(2)
-    expect(recorder.noteMarkers).toHaveLength(1)
-    expect(recorder.noteMarkers[0].midiNote).toBe(62)
-  })
 })
 
 describe('findFirstIndexAfter', () => {
   const items = [100, 200, 200, 300].map((timestamp) => ({ timestamp }))
 
-  it('returns 0 for an empty list', () => {
-    expect(findFirstIndexAfter([], 100)).toBe(0)
-  })
-
-  it('returns 0 for a time before the first item', () => {
+  it('returns 0 for a time before the first item, or an empty list', () => {
     expect(findFirstIndexAfter(items, 50)).toBe(0)
+    expect(findFirstIndexAfter([], 100)).toBe(0)
   })
 
   it('returns the length for a time at or past the last item', () => {

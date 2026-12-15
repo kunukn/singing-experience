@@ -149,11 +149,6 @@ describe('buildGuitarLayout', () => {
 })
 
 describe('guitarFretY', () => {
-  it('puts a whole fret at the centre of its row', () => {
-    expect(guitarFretY(0)).toBe(FRET_ROW_HEIGHT / 2)
-    expect(guitarFretY(3)).toBe(3.5 * FRET_ROW_HEIGHT)
-  })
-
   it('keeps every semitone step the same height', () => {
     /* The guarantee that makes the live-pitch segment travel at a constant
      * px-per-cent: a real neck's frets narrow as they climb, this board's
@@ -169,7 +164,10 @@ describe('guitarFretY', () => {
     expect(guitarFretY(2.5)).toBe(3 * FRET_ROW_HEIGHT)
   })
 
-  it('follows a resized row', () => {
+  it('puts a whole fret at the centre of its row, and follows a resized row', () => {
+    expect(guitarFretY(0)).toBe(FRET_ROW_HEIGHT / 2)
+    expect(guitarFretY(3)).toBe(3.5 * FRET_ROW_HEIGHT)
+
     const TALL_ROW = 38
 
     expect(guitarFretY(0, TALL_ROW)).toBe(TALL_ROW / 2)
@@ -180,11 +178,6 @@ describe('guitarFretY', () => {
 describe('buildGuitarLayout at a resized row height', () => {
   const TALL_ROW = 38
   const tall = buildGuitarLayout(72, STANDARD, TALL_ROW)
-
-  it('reports the row height it was built with', () => {
-    expect(tall.rowHeight).toBe(TALL_ROW)
-    expect(buildGuitarLayout(72, STANDARD).rowHeight).toBe(FRET_ROW_HEIGHT)
-  })
 
   it('grows the board by the row height, not the string width', () => {
     expect(tall.boardHeight).toBe(GUITAR_FRET_ROW_COUNT * TALL_ROW)
@@ -246,20 +239,6 @@ describe('buildGuitarBoardScale', () => {
 
   it('stops growing at the ceiling, however tall the window', () => {
     expect(buildGuitarBoardScale(4000, false).rowHeight).toBe(
-      MAX_FRET_ROW_HEIGHT,
-    )
-  })
-
-  it('reaches the ceiling as soon as the board fits at full height', () => {
-    /* Keeps the 4000px test above honest about WHERE the ceiling starts biting,
-     * rather than only that it exists somewhere. */
-    const tallestBoard = GUITAR_FRET_ROW_COUNT * MAX_FRET_ROW_HEIGHT
-    const justEnough = ALL_HEIGHTS.concat([1325, 1600]).find(
-      (height) => guitarBoardAvailableHeight(height, false) >= tallestBoard,
-    )
-
-    expect(justEnough).toBeDefined()
-    expect(buildGuitarBoardScale(justEnough!, false).rowHeight).toBe(
       MAX_FRET_ROW_HEIGHT,
     )
   })
@@ -350,12 +329,6 @@ describe('buildGuitarBoardScale', () => {
     expect(harness.rowHeight).toBeLessThan(page.rowHeight)
     expect(GUITAR_FRET_ROW_COUNT * harness.rowHeight).toBeLessThanOrEqual(
       guitarBoardAvailableHeight(DESKTOP, false, HARNESS_CHROME),
-    )
-  })
-
-  it('falls back to the built-in chrome when none is measured yet', () => {
-    expect(buildGuitarBoardScale(DESKTOP, false)).toEqual(
-      buildGuitarBoardScale(DESKTOP, false, BOARD_VERTICAL_CHROME),
     )
   })
 

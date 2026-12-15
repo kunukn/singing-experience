@@ -54,18 +54,12 @@ describe('VoiceRangeSearchStep', () => {
         pauseReason: 'aboveLimit',
       })
 
-    test('should say how high the notes count', () => {
+    test('should say how high the notes count, with no arrow', () => {
       const wrapper = mountAbove()
 
       expect(
         wrapper.get('[data-testid="voice-range-finder-hold-hint"]').text(),
       ).toBe('We only count notes up to C7.')
-      wrapper.unmount()
-    })
-
-    test('should not point anywhere with an arrow', () => {
-      const wrapper = mountAbove()
-
       expect(wrapper.find(CUE).exists()).toBe(false)
       wrapper.unmount()
     })
@@ -74,18 +68,12 @@ describe('VoiceRangeSearchStep', () => {
   describe('sound with no clear pitch', () => {
     const mountUnclear = () => mountStep({ pauseReason: 'unclear' })
 
-    test('should say no clear note is heard', () => {
+    test('should say no clear note is heard, with no arrow', () => {
       const wrapper = mountUnclear()
 
       expect(
         wrapper.get('[data-testid="voice-range-finder-hold-hint"]').text(),
       ).toBe("Can't hear a clear note.")
-      wrapper.unmount()
-    })
-
-    test('should not point anywhere with an arrow', () => {
-      const wrapper = mountUnclear()
-
       expect(wrapper.find(CUE).exists()).toBe(false)
       wrapper.unmount()
     })

@@ -82,6 +82,10 @@ describe('VoiceRangeSlots', () => {
     expect(wrapper.find('[data-testid="range-slot-clear"]').exists()).toBe(
       false,
     )
+    /* The draft already matches My range */
+    expect(
+      wrapper.find('[data-testid="range-slot-use-my-range"]').exists(),
+    ).toBe(false)
 
     await wrapper.get('[data-testid="range-slot-name"]').setValue('Choir')
     await wrapper.get('[data-testid="range-slot-save"]').trigger('click')
@@ -134,16 +138,6 @@ describe('VoiceRangeSlots', () => {
       midiMax: D4,
       name: 'Warm-up',
     })
-  })
-
-  test('should hide Use My range when the draft already matches it', async () => {
-    const wrapper = mountSlots()
-
-    await slotButton(wrapper, 2).trigger('click')
-
-    expect(
-      wrapper.find('[data-testid="range-slot-use-my-range"]').exists(),
-    ).toBe(false)
   })
 
   test('should clear a slot from its editor', async () => {

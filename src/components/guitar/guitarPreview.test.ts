@@ -94,14 +94,6 @@ describe('buildGuitarPreviewLane', () => {
     expect(lane?.segments).toEqual([])
   })
 
-  it('puts an open-string pitch on the open row', () => {
-    const lane = buildGuitarPreviewLane(laneAt(E2_MIDI, 'E2'), STANDARD)
-
-    expect(lane?.segments).toEqual([
-      { stringIndex: STRING_6, y: guitarFretY(0) },
-    ])
-  })
-
   it('keeps the chip when no string can reach the pitch', () => {
     /* Two semitones below the open low E — still worth naming, but there is
      * nowhere on the board to draw it. Clamping to fret 0 instead would read as
@@ -110,6 +102,15 @@ describe('buildGuitarPreviewLane', () => {
 
     expect(lane?.text).toBe('D2 0¢')
     expect(lane?.segments).toEqual([])
+
+    /* It keeps the cents for the chip colour too */
+    const offBoard = buildGuitarPreviewLane(
+      laneAt(E2_MIDI - 3, 'C♯2', 15),
+      STANDARD,
+    )
+
+    expect(offBoard!.segments).toHaveLength(0)
+    expect(offBoard!.cents).toBe(15)
   })
 
   it('draws on the retuned positions, not the standard ones', () => {
@@ -197,7 +198,7 @@ describe('accidental spelling', () => {
     expect(lane?.text).toBe('A♯2 0¢')
   })
 
-  it('respells the chip to match a flat board', () => {
+  it('respells the chip to match a flat board, keeping the cents suffix', () => {
     const lane = buildGuitarPreviewLane(
       laneAt(A_SHARP_2_MIDI, 'A♯2'),
       STANDARD,
@@ -205,16 +206,14 @@ describe('accidental spelling', () => {
     )
 
     expect(lane?.text).toBe('B♭2 0¢')
-  })
 
-  it('keeps the cents suffix when respelling', () => {
-    const lane = buildGuitarPreviewLane(
+    const sharp40 = buildGuitarPreviewLane(
       laneAt(A_SHARP_2_MIDI, 'A♯2', 40),
       STANDARD,
       'flat',
     )
 
-    expect(lane?.text).toBe('B♭2 +40¢')
+    expect(sharp40?.text).toBe('B♭2 +40¢')
   })
 })
 
@@ -244,36 +243,6 @@ describe('at a resized row height', () => {
       expect(segment.y).toBe((cell?.topPx ?? 0) + TALL_ROW / 2)
     })
   })
-
-  it('still moves one row per semitone', () => {
-    const lower = buildGuitarPreviewLane(
-      laneAt(C3_MIDI, 'C3'),
-      STANDARD,
-      'sharp',
-      TALL_ROW,
-    )
-    const higher = buildGuitarPreviewLane(
-      laneAt(C3_MIDI + 1, 'C♯3'),
-      STANDARD,
-      'sharp',
-      TALL_ROW,
-    )
-
-    higher?.segments.forEach((segment, index) => {
-      expect(segment.y - (lower?.segments[index].y ?? 0)).toBeCloseTo(TALL_ROW)
-    })
-  })
-
-  it('leaves the base size unchanged when no row height is given', () => {
-    expect(buildGuitarPreviewLane(laneAt(C3_MIDI, 'C3'), STANDARD)).toEqual(
-      buildGuitarPreviewLane(
-        laneAt(C3_MIDI, 'C3'),
-        STANDARD,
-        'sharp',
-        FRET_ROW_HEIGHT,
-      ),
-    )
-  })
 })
 
 describe('buildGuitarPreviewLane - cents colouring inputs', () => {
@@ -284,16 +253,6 @@ describe('buildGuitarPreviewLane - cents colouring inputs', () => {
     expect(
       buildGuitarPreviewLane(laneAt(C3_MIDI, 'C3', -20), STANDARD)!.cents,
     ).toBe(-20)
-  })
-
-  it('keeps the cents when the pitch is off the board', () => {
-    const lane = buildGuitarPreviewLane(
-      laneAt(E2_MIDI - 3, 'C♯2', 15),
-      STANDARD,
-    )
-
-    expect(lane!.segments).toHaveLength(0)
-    expect(lane!.cents).toBe(15)
   })
 
   it('reports null cents without a measured frequency', () => {

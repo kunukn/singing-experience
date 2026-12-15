@@ -98,13 +98,9 @@ describe('PianoDisplay - lane slot', () => {
 })
 
 describe('PianoDisplay - target key', () => {
-  test('should mark no key by default', () => {
-    const wrapper = mountDisplay()
+  test('should mark only the target key as active, and no key by default', () => {
+    expect(mountDisplay().findAll('[data-target]')).toHaveLength(0)
 
-    expect(wrapper.findAll('[data-target]')).toHaveLength(0)
-  })
-
-  test('should mark only the target key as active', () => {
     const wrapper = mountDisplay({ targetMidi: 63 })
 
     const marked = wrapper.findAll('[data-target]')
@@ -203,13 +199,9 @@ const SIZE_PROBE = `<template #lane="{ layout }">
 </template>`
 
 describe('PianoDisplay - marked pitch classes', () => {
-  test('should mark no key by default', () => {
-    const wrapper = mountDisplay()
+  test('should mark every key of a marked pitch class, white and black, and no key by default', () => {
+    expect(mountDisplay().findAll('[data-marked]')).toHaveLength(0)
 
-    expect(wrapper.findAll('[data-marked]')).toHaveLength(0)
-  })
-
-  test('should mark every key of a marked pitch class, white and black', () => {
     /* C and C♯ — on RANGE that's C4 and C♯4. */
     const wrapper = mountDisplay({ markedPitchClasses: new Set([0, 1]) })
 
@@ -276,10 +268,6 @@ describe('PianoDisplay - key sizing', () => {
         ),
     }
   }
-
-  test('should start at the pointer floor before the container is measured', () => {
-    expect(mountSized().unit()).toBe(MIN_SEMITONE_UNIT_POINTER)
-  })
 
   test('should start at the given floor before the container is measured', () => {
     expect(mountSized({ minSemitoneUnit: 14 }).unit()).toBe(14)

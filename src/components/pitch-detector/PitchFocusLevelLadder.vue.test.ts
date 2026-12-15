@@ -48,22 +48,13 @@ describe('PitchFocusLevelLadder', () => {
     ])
   })
 
-  test('should mark only the current level', () => {
+  test('should mark only the current level, and none before one is given', () => {
     const wrapper = mountLadder('niceAndClose')
 
     expect(
       wrapper.findAll('[data-current="true"]').map((item) => item.text()),
     ).toEqual([expect.stringContaining('Nice and close')])
     expect(row(wrapper, 'niceAndClose').text()).toContain('You')
-  })
-
-  test('should say the level follows recent singing', () => {
-    expect(
-      mountLadder(null).get('[data-testid="focus-level-recent"]').text(),
-    ).toBe('Your level follows your last few seconds')
-  })
-
-  test('should mark no level before one is given', () => {
     expect(mountLadder(null).find('[data-current="true"]').exists()).toBe(false)
   })
 
@@ -84,14 +75,14 @@ describe('PitchFocusLevelLadder', () => {
     expect(row(mountLadder(null), 'stageReady').text()).not.toContain('spot on')
   })
 
-  test('should welcome everyone on the first level', () => {
-    expect(row(mountLadder(null), 'warmingUp').text()).toContain(
-      'Everyone starts here',
-    )
-  })
+  test('should explain how levels work, and on pitch and spot on in cents', () => {
+    const wrapper = mountLadder(null)
 
-  test('should explain on pitch and spot on in cents', () => {
-    expect(mountLadder(null).text()).toContain(
+    expect(wrapper.get('[data-testid="focus-level-recent"]').text()).toBe(
+      'Your level follows your last few seconds',
+    )
+    expect(row(wrapper, 'warmingUp').text()).toContain('Everyone starts here')
+    expect(wrapper.text()).toContain(
       `On pitch: within ${CLOSE_CENTS} cents · Spot on: within ${CLEAN_CENTS} cents`,
     )
   })

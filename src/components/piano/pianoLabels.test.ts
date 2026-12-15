@@ -23,14 +23,11 @@ describe('pianoKeyLabel', () => {
       expect(labelFor(RANGE.midiMax, 'off')).toBe('A5')
     })
 
-    it('labels a black key only when it is a range edge', () => {
+    it('labels a black key only when it is a range edge, and no other key', () => {
       expect(labelFor(61, 'off')).toBeNull() // C♯4, mid-range
       expect(
         pianoKeyLabel(keyFor(70), 'off', { midiMin: 70, midiMax: 81 }, 'sharp'),
       ).toBe('A♯4')
-    })
-
-    it('leaves every other key unlabelled', () => {
       expect(labelFor(62, 'off')).toBeNull() // D4
       expect(labelFor(71, 'off')).toBeNull() // B4
     })
@@ -63,13 +60,10 @@ describe('pianoKeyAltLabel', () => {
   const altFor = (midi: number, mode: 'off' | 'simple' | 'advanced') =>
     pianoKeyAltLabel(keyFor(midi), mode, 'sharp')
 
-  it('spells the black keys as flats under a sharp label', () => {
+  it("spells the black keys as flats under a sharp label, without the octave even in 'advanced'", () => {
     expect(altFor(61, 'simple')).toBe('D♭')
     expect(altFor(63, 'simple')).toBe('E♭')
     expect(altFor(66, 'simple')).toBe('G♭')
-  })
-
-  it("omits the octave even in 'advanced'", () => {
     expect(altFor(66, 'advanced')).toBe('G♭') // paired with F♯4 above it
   })
 

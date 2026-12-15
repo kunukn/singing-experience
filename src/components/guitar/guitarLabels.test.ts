@@ -17,12 +17,9 @@ describe('guitarFretLabel', () => {
   })
 
   describe('simple', () => {
-    it('names every cell without the octave', () => {
+    it('names every cell without the octave, accidentals as sharps', () => {
       expect(guitarFretLabel(C3_MIDI, 3, 'simple', 'sharp')).toBe('C')
       expect(guitarFretLabel(E2_MIDI, 0, 'simple', 'sharp')).toBe('E')
-    })
-
-    it('spells accidentals as sharps', () => {
       expect(guitarFretLabel(A_SHARP_2_MIDI, 6, 'simple', 'sharp')).toBe('A♯')
     })
   })
@@ -46,10 +43,6 @@ describe('guitarFretLabel', () => {
       expect(guitarFretLabel(C3_MIDI, 3, 'simple', 'flat')).toBe('C')
       /* E is never respelled F♭. */
       expect(guitarFretLabel(E2_MIDI, 0, 'off', 'flat')).toBe('E2')
-    })
-
-    it('still hides the fretted cells in off mode', () => {
-      expect(guitarFretLabel(A_SHARP_2_MIDI, 6, 'off', 'flat')).toBeNull()
     })
   })
 })

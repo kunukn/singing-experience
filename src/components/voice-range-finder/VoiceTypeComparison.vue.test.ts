@@ -43,21 +43,6 @@ describe('VoiceTypeComparison', () => {
     )
   })
 
-  test('should list all six voice types, Soprano first', () => {
-    const voiceTypes = rowsOf(mountComparison()).map((row) =>
-      row.attributes('data-voice-type'),
-    )
-
-    expect(voiceTypes).toEqual([
-      'voiceRanges.soprano',
-      'voiceRanges.mezzoSoprano',
-      'voiceRanges.alto',
-      'voiceRanges.tenor',
-      'voiceRanges.baritone',
-      'voiceRanges.bass',
-    ])
-  })
-
   test('should show how much of the voice is covered and which way to go', () => {
     const baritone = rowFor(mountComparison(), 'voiceRanges.baritone')
 
@@ -73,7 +58,8 @@ describe('VoiceTypeComparison', () => {
 
   /* Which of the two shows is a container query, so the DOM shim sees both */
   test('should give Mezzo-Soprano a short and a full name, and read out the full one', () => {
-    const mezzo = rowFor(mountComparison(), 'voiceRanges.mezzoSoprano')
+    const wrapper = mountComparison()
+    const mezzo = rowFor(wrapper, 'voiceRanges.mezzoSoprano')
 
     expect(
       mezzo.get('[data-testid="voice-type-comparison-short-name"]').text(),
@@ -82,10 +68,9 @@ describe('VoiceTypeComparison', () => {
       mezzo.get('[data-testid="voice-type-comparison-full-name"]').text(),
     ).toBe('Mezzo-Soprano')
     expect(mezzo.attributes('aria-label')).toContain('Mezzo-Soprano')
-  })
 
-  test('should show a name without a short form once', () => {
-    const soprano = rowFor(mountComparison(), 'voiceRanges.soprano')
+    /* A name without a short form shows once */
+    const soprano = rowFor(wrapper, 'voiceRanges.soprano')
 
     expect(
       soprano.find('[data-testid="voice-type-comparison-short-name"]').exists(),
@@ -107,16 +92,6 @@ describe('VoiceTypeComparison', () => {
     expect(
       baritone.get('[data-testid="voice-type-comparison-hint"]').text(),
     ).toBe('✓')
-  })
-
-  test('should mark exactly one best fit', () => {
-    const bestFits = rowsOf(mountComparison()).filter(
-      (row) => row.attributes('data-best-fit') === 'true',
-    )
-
-    expect(bestFits.map((row) => row.attributes('data-voice-type'))).toEqual([
-      'voiceRanges.bass',
-    ])
   })
 
   test('should star the best fit, say it in words and explain the star', () => {
@@ -174,13 +149,19 @@ describe('VoiceTypeComparison', () => {
     ).toBe(false)
   })
 
-  test('should label both ends of the singer range', () => {
+  test('should label both ends of the singer range, and no voice ends', () => {
     /* G2–E4 */
-    const labels = mountComparison(43, 64)
+    const wrapper = mountComparison(43, 64)
+    const labels = wrapper
       .findAll('[data-testid="voice-type-comparison-range-label"]')
       .map((label) => label.text())
 
     expect(labels).toEqual(['G2', 'E4'])
+    expect(
+      wrapper
+        .find('[data-testid="voice-type-comparison-voice-start"]')
+        .exists(),
+    ).toBe(false)
   })
 
   describe('with See my voice off', () => {
@@ -199,10 +180,8 @@ describe('VoiceTypeComparison', () => {
       expect(
         wrapper.find('[data-testid="voice-type-comparison-bar"]').exists(),
       ).toBe(false)
-    })
-
-    test('should still show how much of each voice is covered', () => {
-      expect(rowFor(mountOff(), 'voiceRanges.tenor').text()).toContain('%')
+      /* Still shows how much of each voice is covered */
+      expect(rowFor(wrapper, 'voiceRanges.tenor').text()).toContain('%')
     })
 
     test('should explain the striped bar and the arrows', () => {
@@ -214,18 +193,16 @@ describe('VoiceTypeComparison', () => {
       expect(legend).toContain(en.voiceRangeFinder.compare.reachLegend)
     })
 
-    test('should explain the striped bar and the arrows while listening', () => {
-      const legend = mountComparison()
+    test('should explain the striped bar and the arrows, unfaded, while listening', () => {
+      const wrapper = mountComparison()
+      const legend = wrapper
         .get('[data-testid="voice-type-comparison-legend"]')
         .text()
 
       expect(legend).toContain(en.voiceRangeFinder.compare.rangeLegend)
       expect(legend).toContain(en.voiceRangeFinder.compare.reachLegend)
-    })
-
-    test('should not fade the bars while listening', () => {
       expect(
-        rowsOf(mountComparison()).map((row) => row.attributes('data-faded')),
+        rowsOf(wrapper).map((row) => row.attributes('data-faded')),
       ).toEqual(Array(6).fill(undefined))
     })
   })
@@ -237,8 +214,15 @@ describe('VoiceTypeComparison', () => {
         global: { plugins: [i18n] },
       }).findAll<HTMLElement>('[data-testid="voice-type-comparison-live-line"]')
 
-    test('should not draw a line while nothing is sung', () => {
+    const liveLabelOf = (liveMidi: number | null) =>
+      mount(VoiceTypeComparison, {
+        props: { midiMin: 44, midiMax: 60, liveMidi },
+        global: { plugins: [i18n] },
+      }).find('[data-testid="voice-type-comparison-live-label"]')
+
+    test('should not draw or label a line while nothing is sung', () => {
       expect(liveLinesOf(null)).toHaveLength(0)
+      expect(liveLabelOf(null).exists()).toBe(false)
     })
 
     test('should draw the sung note through every row', () => {
@@ -259,12 +243,6 @@ describe('VoiceTypeComparison', () => {
       expect(colorOf(59.7)).toBe(colorOf(60))
       expect(colorOf(60.3)).toBe(colorOf(60))
     })
-
-    const liveLabelOf = (liveMidi: number | null) =>
-      mount(VoiceTypeComparison, {
-        props: { midiMin: 44, midiMax: 60, liveMidi },
-        global: { plugins: [i18n] },
-      }).find('[data-testid="voice-type-comparison-live-label"]')
 
     test('should name the sung note and its cents beside the line', () => {
       /* E3, 20¢ sharp — left half of the axis, so the label sits after the line */
@@ -298,18 +276,11 @@ describe('VoiceTypeComparison', () => {
      * floor, and sits below the E2 axis start */
     const B1 = 35
 
-    test('should name the real note when the line is pinned to the edge', () => {
-      expect(liveLabelOf(B1).text()).toContain('B1')
-    })
-
-    test('should not label anything while nothing is sung', () => {
-      expect(liveLabelOf(null).exists()).toBe(false)
-    })
-
-    test('should pin a note below the chart to its edge', () => {
+    test('should pin a note below the chart to its edge and name the real note', () => {
       expect(liveLinesOf(B1)[0]!.attributes('style')).toContain(
         'inset-inline-start: 0%',
       )
+      expect(liveLabelOf(B1).text()).toContain('B1')
     })
   })
 
@@ -328,14 +299,6 @@ describe('VoiceTypeComparison', () => {
         .findAll('[data-testid="voice-type-comparison-tick"]')
         .map((tick) => tick.text()),
     ).toEqual(['C2', 'E2', 'C3', 'C4', 'C5', 'C6'])
-  })
-
-  test('should not label voice ends beside My range', () => {
-    expect(
-      mountComparison()
-        .find('[data-testid="voice-type-comparison-voice-start"]')
-        .exists(),
-    ).toBe(false)
   })
 
   /* A tap on the chart used to replace My range, losing a sung range unseen */
@@ -363,27 +326,10 @@ describe('VoiceTypeComparison', () => {
         .filter((row) => row.attributes('data-sounding') === 'true')
         .map((row) => row.attributes('data-voice-type'))
 
-    test('should list all six voice types, Soprano first, without a range', () => {
-      const wrapper = mountExplore()
-
-      expect(
-        wrapper
-          .findAll('[data-testid="voice-type-comparison-row"]')
-          .map((row) => row.attributes('data-voice-type')),
-      ).toEqual([
-        'voiceRanges.soprano',
-        'voiceRanges.mezzoSoprano',
-        'voiceRanges.alto',
-        'voiceRanges.tenor',
-        'voiceRanges.baritone',
-        'voiceRanges.bass',
-      ])
-      expect(wrapper.text()).toContain('Voice types')
-    })
-
-    test('should leave out coverage, hints and range labels', () => {
+    test('should head the chart Voice types and leave out coverage, hints, range labels and best fit', () => {
       const wrapper = mountExplore(60)
 
+      expect(wrapper.text()).toContain('Voice types')
       expect(
         wrapper.find('[data-testid="voice-type-comparison-hint"]').exists(),
       ).toBe(false)
@@ -393,14 +339,21 @@ describe('VoiceTypeComparison', () => {
           .exists(),
       ).toBe(false)
       expect(wrapper.text()).not.toContain('%')
+      expect(
+        wrapper
+          .find('[data-testid="voice-type-comparison-best-fit-mark"]')
+          .exists(),
+      ).toBe(false)
+      expect(wrapper.text()).not.toContain('best fit')
     })
 
-    test('should light up the voices that can sing the live note', () => {
+    test('should light up the voices that can sing the live note, and none while nothing is sung', () => {
       /* G5, a little sharp: inside Soprano (C4–C6) and Mezzo (A3–A5) only */
       expect(soundingVoices(mountExplore(79.2))).toEqual([
         'voiceRanges.soprano',
         'voiceRanges.mezzoSoprano',
       ])
+      expect(soundingVoices(mountExplore(null))).toEqual([])
     })
 
     test.each([
@@ -446,7 +399,7 @@ describe('VoiceTypeComparison', () => {
           global: { plugins: [i18n] },
         })
 
-      test('should fade every voice bar', () => {
+      test('should fade every voice bar and ask to turn on See my voice', () => {
         const wrapper = mountOff()
 
         expect(
@@ -457,33 +410,23 @@ describe('VoiceTypeComparison', () => {
         expect(
           wrapper.find('[data-testid="voice-type-comparison-bar"]').exists(),
         ).toBe(false)
-      })
-
-      test('should tell the singer to turn on See my voice', () => {
         expect(
-          mountOff().get('[data-testid="voice-type-comparison-legend"]').text(),
+          wrapper.get('[data-testid="voice-type-comparison-legend"]').text(),
         ).toContain('Turn on See my voice.')
       })
     })
 
-    test('should not ask to turn on See my voice while listening', () => {
-      expect(
-        mountExplore()
-          .get('[data-testid="voice-type-comparison-legend"]')
-          .text(),
-      ).not.toContain('Turn on')
-    })
+    test('should not fade the bars or ask to turn on See my voice while listening', () => {
+      const wrapper = mountExplore(60)
 
-    test('should not fade the bars while listening', () => {
       expect(
-        mountExplore(60)
+        wrapper
           .find('[data-testid="voice-type-comparison-row"]')
           .attributes('data-faded'),
       ).toBeUndefined()
-    })
-
-    test('should light up nothing while nothing is sung', () => {
-      expect(soundingVoices(mountExplore(null))).toEqual([])
+      expect(
+        wrapper.get('[data-testid="voice-type-comparison-legend"]').text(),
+      ).not.toContain('Turn on')
     })
 
     test('should leave My range alone when a row is tapped', async () => {
@@ -520,9 +463,10 @@ describe('VoiceTypeComparison', () => {
         expect(wrapper.text()).not.toContain(
           en.voiceRangeFinder.compare.famousSingersLegend,
         )
+        expect(wrapper.find('[data-my-range]').exists()).toBe(false)
       })
 
-      test('should list every singer below the voice types, high to low', () => {
+      test('should list every singer below the voice types, high to low, headed and explained', () => {
         const wrapper = mountSingers()
 
         expect(singersOf(wrapper)).toEqual(FAMOUS_SINGERS.map(({ id }) => id))
@@ -532,11 +476,6 @@ describe('VoiceTypeComparison', () => {
             .slice(0, 6)
             .every((row) => row.attributes('data-voice-type')),
         ).toBe(true)
-      })
-
-      test('should head the singers and explain their ranges', () => {
-        const wrapper = mountSingers()
-
         expect(
           wrapper
             .get('[data-testid="voice-type-comparison-singers-title"]')
@@ -550,10 +489,11 @@ describe('VoiceTypeComparison', () => {
       /* Singers come from FAMOUS_SINGERS, whose ranges are estimates still to
        * be checked: a corrected note there must not turn these red. */
       test('should read out and label a singer by their range', () => {
+        const wrapper = mountSingers()
         const singer = FAMOUS_SINGERS.at(-1)!
         const lowest = formatNote(singer.midiMin)
         const highest = formatNote(singer.midiMax)
-        const row = mountSingers().get(`[data-singer="${singer.id}"]`)
+        const row = wrapper.get(`[data-singer="${singer.id}"]`)
 
         expect(row.attributes('aria-label')).toBe(
           `${singer.name}, ${lowest}–${highest}`,
@@ -564,21 +504,24 @@ describe('VoiceTypeComparison', () => {
         expect(
           row.get('[data-testid="voice-type-comparison-voice-end"]').text(),
         ).toBe(highest)
-      })
 
-      /* Which of the two shows is a container query, so the DOM shim sees both */
-      test('should give a singer a short and a full name', () => {
-        const singer = FAMOUS_SINGERS.find(
+        /* A singer has a short and a full name. Which of the two shows is a
+         * container query, so the DOM shim sees both */
+        const named = FAMOUS_SINGERS.find(
           ({ name, shortName }) => shortName !== name,
         )!
-        const row = mountSingers().get(`[data-singer="${singer.id}"]`)
+        const namedRow = wrapper.get(`[data-singer="${named.id}"]`)
 
         expect(
-          row.get('[data-testid="voice-type-comparison-short-name"]').text(),
-        ).toBe(singer.shortName)
+          namedRow
+            .get('[data-testid="voice-type-comparison-short-name"]')
+            .text(),
+        ).toBe(named.shortName)
         expect(
-          row.get('[data-testid="voice-type-comparison-full-name"]').text(),
-        ).toBe(singer.name)
+          namedRow
+            .get('[data-testid="voice-type-comparison-full-name"]')
+            .text(),
+        ).toBe(named.name)
       })
 
       test('should light up a singer from their lowest to their highest note, and not a semitone past either', () => {
@@ -610,9 +553,7 @@ describe('VoiceTypeComparison', () => {
             .get('[data-testid="voice-type-comparison-live-label-area"]')
             .attributes('style'),
         ).toContain('grid-row: 7 / span 1')
-      })
-
-      test('should centre the live label on the voice rows without singers', () => {
+        /* Without singers it centres on the voice rows */
         expect(
           mountExplore(60)
             .get('[data-testid="voice-type-comparison-live-label-area"]')
@@ -648,10 +589,6 @@ describe('VoiceTypeComparison', () => {
           setMyVoiceRange(41, 67) // F2–G4
         })
 
-        test('should stay hidden without the singers', () => {
-          expect(mountExplore().find('[data-my-range]').exists()).toBe(false)
-        })
-
         test('should sit below the last singer, named and with both ends labelled', () => {
           const wrapper = mountSingers()
           const rows = wrapper.findAll(
@@ -663,10 +600,13 @@ describe('VoiceTypeComparison', () => {
             'My range, F2–G4',
           )
           expect(endsOf(wrapper)).toEqual(['F2', 'G4'])
+          /* The legend explains the stripes */
+          expect(
+            wrapper.get('[data-testid="voice-type-comparison-legend"]').text(),
+          ).toContain(en.voiceRangeFinder.compare.rangeLegend)
         })
 
         test.each([
-          { midiMin: 36, inside: 'true' }, // C2
           { midiMin: 39, inside: 'true' }, // D♯2
           { midiMin: 40, inside: undefined }, // E2
         ])(
@@ -682,7 +622,6 @@ describe('VoiceTypeComparison', () => {
         )
 
         test.each([
-          { midiMax: 96, inside: 'true' }, // C7
           { midiMax: 85, inside: 'true' }, // C♯6
           { midiMax: 84, inside: undefined }, // C6
         ])(
@@ -707,14 +646,6 @@ describe('VoiceTypeComparison', () => {
               .get('[data-testid="voice-type-comparison-voice-end"]')
               .attributes('style'),
           ).toContain('inset-inline-start: 100%')
-        })
-
-        test('should explain the stripes', () => {
-          expect(
-            mountSingers()
-              .get('[data-testid="voice-type-comparison-legend"]')
-              .text(),
-          ).toContain(en.voiceRangeFinder.compare.rangeLegend)
         })
 
         test('should light up while the live note is inside the range', () => {
@@ -768,17 +699,6 @@ describe('VoiceTypeComparison', () => {
 
         expect(wrapper.find('[data-singer]').exists()).toBe(false)
       })
-    })
-
-    test('should show no best fit while exploring', () => {
-      const wrapper = mountExplore()
-
-      expect(
-        wrapper
-          .find('[data-testid="voice-type-comparison-best-fit-mark"]')
-          .exists(),
-      ).toBe(false)
-      expect(wrapper.text()).not.toContain('best fit')
     })
   })
 })

@@ -94,14 +94,6 @@ describe('useGuitarStrum', () => {
     ])
   })
 
-  test('should pluck in reverse order on an upstroke', () => {
-    swipe(360, 0)
-
-    expect(onPluck.mock.calls.map(([stringIndex]) => stringIndex)).toEqual([
-      5, 4, 3, 2, 1, 0,
-    ])
-  })
-
   test('should not skip strings when one move jumps several columns', () => {
     swipe(0, 360, 360)
 

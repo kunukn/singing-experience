@@ -35,13 +35,6 @@ describe('PianoNoteLog', () => {
     })
   })
 
-  test('should show the logged notes in the text box', () => {
-    const wrapper = mountLog('D4 E4')
-    const textarea = wrapper.get('textarea').element as HTMLTextAreaElement
-
-    expect(textarea.value).toBe('D4 E4')
-  })
-
   test('should empty the log when Clear is pressed', async () => {
     const wrapper = mountLog('D4 E4')
 
@@ -71,8 +64,11 @@ describe('PianoNoteLog', () => {
     expect(copyButtonOf(wrapper).text()).toBe('Copy')
   })
 
-  test('should pass typed edits up', async () => {
+  test('should show the logged notes in the text box and pass typed edits up', async () => {
     const wrapper = mountLog('D4')
+    const textarea = wrapper.get('textarea').element as HTMLTextAreaElement
+
+    expect(textarea.value).toBe('D4')
 
     await wrapper.get('textarea').setValue('D4\n')
 

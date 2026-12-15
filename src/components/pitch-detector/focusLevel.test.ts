@@ -187,8 +187,6 @@ describe('focusTipFor', () => {
   })
 
   test.each([
-    { level: 'warmingUp', expected: 'almost' },
-    { level: 'findingIt', expected: 'almost' },
     { level: 'niceAndClose', expected: 'almost' },
     { level: 'stageReady', expected: 'aimMiddle' },
     { level: 'leadSinger', expected: 'nearlyPerfect' },

@@ -38,13 +38,12 @@ describe('VoiceRangeExplorePanel', () => {
     expect(mountPanel().find('[data-singer]').exists()).toBe(false)
   })
 
-  test('should hide the famous singers until the toggle is on', () => {
-    expect(mountPanel().find('[data-singer]').exists()).toBe(false)
-  })
-
   test('should add and remove the famous singers with the toggle', async () => {
     const wrapper = mountPanel()
     const toggle = wrapper.get('input#voice-range-famous-singers')
+
+    /* Hidden until the toggle is on */
+    expect(wrapper.find('[data-singer]').exists()).toBe(false)
 
     await toggle.trigger('change')
 
