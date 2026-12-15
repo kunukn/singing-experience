@@ -621,7 +621,7 @@ function formatClock(ms: number): string {
         class="flex flex-col gap-3 rounded-lg border border-(--p-content-border-color) px-4 pt-1 pb-4"
         data-testid="effect-picker"
       >
-        <legend class="-ms-1 mb-2 px-1 font-semibold">
+        <legend class="-ms-1 mb-2 w-fit px-1 font-semibold">
           {{ t('voiceEffects.pickEffect') }}
         </legend>
         <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
