@@ -1174,6 +1174,11 @@
     "transposeNone": "একই স্কেল",
     "transposeSteps": "{count} সেমিটোন",
     "transposeOwnVoiceHint": "{count} সেমিটোন পর্যন্ত এটা সবচেয়ে বেশি তোমার গলার মতো শোনায়। তার বেশি হলে কার্টুন গলা চেষ্টা করো।",
+    "bass": "বেস",
+    "treble": "ট্রেবল",
+    "toneLess": "কম",
+    "toneMore": "বেশি",
+    "toneNormal": "স্বাভাবিক",
     "cartoon": "কার্টুন গলা",
     "keyPresets": {
       "chipmunk": "কাঠবিড়ালি",

@@ -1,7 +1,7 @@
 import type { TakeSource } from '@/components/song-analyser/pitchTrack'
 
 import { createImpulseResponse, createRandom } from './impulseResponse'
-import { byAmount, type VoiceEffect } from './voiceEffects'
+import { byAmount, type Tone, type VoiceEffect } from './voiceEffects'
 
 /* -1 dBFS: a render louder than this is turned down so it can't clip. Quieter
  * ones are left alone: the singer's own level is part of the take. */
@@ -505,9 +505,41 @@ function createGraph(
   }
 }
 
+/* The voice as sung, for Original with only the tone changed */
+const PLAIN_GRAPH: EffectGraph = {
+  tailSeconds: 0,
+  connect(_context, input, output) {
+    input.connect(output)
+  },
+}
+
+/*
+ * Bass and treble as shelves: everything below 250 Hz (the chest of a voice)
+ * or above 4 kHz (its air and sparkle) turned up or down by the same amount.
+ * Only the ones moved are added.
+ */
+function connectTone(
+  context: BaseAudioContext,
+  input: AudioNode,
+  { bass, treble }: Tone,
+): AudioNode {
+  let node = input
+  if (bass !== 0) {
+    node = node.connect(createFilter(context, 'lowshelf', 250, { gain: bass }))
+  }
+  if (treble !== 0) {
+    node = node.connect(
+      createFilter(context, 'highshelf', 4000, { gain: treble }),
+    )
+  }
+
+  return node
+}
+
 async function renderGraph(
   { samples, sampleRate }: TakeSource,
   graph: EffectGraph,
+  tone: Tone,
 ): Promise<Float32Array> {
   const length = samples.length + Math.round(graph.tailSeconds * sampleRate)
   const context = new OfflineAudioContext(1, length, sampleRate)
@@ -515,7 +547,12 @@ async function renderGraph(
   buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
   const source = context.createBufferSource()
   source.buffer = buffer
-  graph.connect(context, source, context.destination)
+  /* Before the effect, so an echo or hall repeats the voice as shaped */
+  graph.connect(
+    context,
+    connectTone(context, source, tone),
+    context.destination,
+  )
   source.start(0)
   const rendered = await context.startRendering()
 
@@ -533,15 +570,19 @@ export function limitPeak(samples: Float32Array): Float32Array {
   return samples.map((sample) => sample * scale)
 }
 
-/* The take with one effect on it, at the take's own sample rate. */
+/* The take with one effect and the tone on it, at the take's own sample
+ * rate. A boost that would clip is caught by limitPeak. */
 export async function renderEffect(
   source: TakeSource,
   effect: VoiceEffect,
   amount: number,
+  tone: Tone,
 ): Promise<Float32Array> {
-  if (effect === 'original') return source.samples
+  const isFlat = tone.bass === 0 && tone.treble === 0
+  if (effect === 'original' && isFlat) return source.samples
 
-  const graph = createGraph(effect, amount)
+  const graph =
+    effect === 'original' ? PLAIN_GRAPH : createGraph(effect, amount)
 
-  return limitPeak(await renderGraph(source, graph))
+  return limitPeak(await renderGraph(source, graph, tone))
 }

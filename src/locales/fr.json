@@ -1174,6 +1174,11 @@
     "transposeNone": "Même tonalité",
     "transposeSteps": "{count} demi-ton | {count} demi-tons",
     "transposeOwnVoiceHint": "Ça te ressemble le plus jusqu'à {count} demi-tons. Au-delà, essaie la Voix de dessin animé.",
+    "bass": "Graves",
+    "treble": "Aigus",
+    "toneLess": "Moins",
+    "toneMore": "Plus",
+    "toneNormal": "Normal",
     "cartoon": "Voix de dessin animé",
     "keyPresets": {
       "chipmunk": "Tamia",

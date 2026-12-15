@@ -19,6 +19,8 @@ const {
   isAutotuneOn,
   transpose,
   isCartoonOn,
+  bass,
+  treble,
   trim,
   isNotesMapOpen,
   settings,
@@ -110,6 +112,8 @@ async function handleUpload(file: File) {
     v-model:isAutotuneOn="isAutotuneOn"
     v-model:transpose="transpose"
     v-model:isCartoonOn="isCartoonOn"
+    v-model:bass="bass"
+    v-model:treble="treble"
     v-model:trim="trim"
     v-model:isNotesMapOpen="isNotesMapOpen"
     :status="recorder.status.value"

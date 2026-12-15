@@ -25,6 +25,8 @@ const amount = ref(DEFAULT_AMOUNT)
 const isAutotuneOn = ref(false)
 const transpose = ref(0)
 const isCartoonOn = ref(false)
+const bass = ref(0)
+const treble = ref(0)
 const trim = shallowRef<TrimWindow | null>(null)
 const settings = computed<EffectSettings>(() => ({
   effect: effect.value,
@@ -32,6 +34,8 @@ const settings = computed<EffectSettings>(() => ({
   isAutotuneOn: isAutotuneOn.value,
   transpose: transpose.value,
   isCartoonOn: isCartoonOn.value,
+  bass: bass.value,
+  treble: treble.value,
   trim: trim.value,
 }))
 const { rendered, isRendering, hasFailed, durationMs, waveform } =
@@ -97,6 +101,8 @@ watch(presetName, loadPreset, { immediate: true })
       v-model:isAutotuneOn="isAutotuneOn"
       v-model:transpose="transpose"
       v-model:isCartoonOn="isCartoonOn"
+      v-model:bass="bass"
+      v-model:treble="treble"
       v-model:trim="trim"
       v-model:isNotesMapOpen="isNotesMapOpen"
       status="idle"

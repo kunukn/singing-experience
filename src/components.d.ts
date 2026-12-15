@@ -253,6 +253,7 @@ declare module 'vue' {
     ToneDetectorTestPage: typeof import('./components/tone-detector/ToneDetectorTestPage.vue')['default']
     ToneModeIcon: typeof import('./components/icons/tone/ToneModeIcon.vue')['default']
     ToneModeSelect: typeof import('./components/generic/ToneModeSelect.vue')['default']
+    ToneSlider: typeof import('./components/voice-effects/ToneSlider.vue')['default']
     ToolsPage: typeof import('./components/ToolsPage.vue')['default']
     TopBar: typeof import('./components/generic/TopBar.vue')['default']
     TunerCentsDeviationBar: typeof import('./components/tuner/TunerCentsDeviationBar.vue')['default']

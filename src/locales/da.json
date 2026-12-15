@@ -1174,6 +1174,11 @@
     "transposeNone": "Samme toneart",
     "transposeSteps": "{count} halvtone | {count} halvtoner",
     "transposeOwnVoiceHint": "Lyder mest som dig inden for {count} halvtoner. Længere ude kan du prøve Tegnefilmsstemme.",
+    "bass": "Bas",
+    "treble": "Diskant",
+    "toneLess": "Mindre",
+    "toneMore": "Mere",
+    "toneNormal": "Normal",
     "cartoon": "Tegnefilmsstemme",
     "keyPresets": {
       "chipmunk": "Jordegern",

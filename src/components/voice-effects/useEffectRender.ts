@@ -202,7 +202,10 @@ export function useEffectRender(
           sampleRate: kept.sampleRate,
         }
       : kept
-    const samples = await renderEffect(base, current.effect, current.amount)
+    const samples = await renderEffect(base, current.effect, current.amount, {
+      bass: current.bass,
+      treble: current.treble,
+    })
 
     return {
       blob: encodeWav(samples, source.sampleRate, bitDepth),

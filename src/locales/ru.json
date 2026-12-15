@@ -1174,6 +1174,11 @@
     "transposeNone": "Та же тональность",
     "transposeSteps": "Полутонов: {count}",
     "transposeOwnVoiceHint": "Больше всего похоже на тебя в пределах {count} полутонов. Дальше попробуй «Мультяшный голос».",
+    "bass": "Басы",
+    "treble": "Высокие",
+    "toneLess": "Меньше",
+    "toneMore": "Больше",
+    "toneNormal": "Обычно",
     "cartoon": "Мультяшный голос",
     "keyPresets": {
       "chipmunk": "Бурундук",

@@ -1174,6 +1174,11 @@
     "transposeNone": "Mismo tono",
     "transposeSteps": "{count} semitono | {count} semitonos",
     "transposeOwnVoiceHint": "Suena más a ti dentro de {count} semitonos. Más allá, prueba la Voz de dibujos.",
+    "bass": "Graves",
+    "treble": "Agudos",
+    "toneLess": "Menos",
+    "toneMore": "Más",
+    "toneNormal": "Normal",
     "cartoon": "Voz de dibujos",
     "keyPresets": {
       "chipmunk": "Ardilla",

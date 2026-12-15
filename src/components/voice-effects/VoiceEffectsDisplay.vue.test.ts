@@ -44,6 +44,8 @@ function mountDisplay() {
       isAutotuneOn: false,
       transpose: 0,
       isCartoonOn: false,
+      bass: 0,
+      treble: 0,
       durationMs: null,
       trim: null,
     },
@@ -269,6 +271,48 @@ describe('VoiceEffectsDisplay - amount', () => {
     await amountHandle().trigger('keydown', { code: 'ArrowRight' })
 
     expect(amountLevel()).toBe('6 of 10')
+  })
+})
+
+describe('VoiceEffectsDisplay - tone', () => {
+  const bassHandle = () =>
+    wrapper.get('[data-testid="effect-bass"] [role="slider"]')
+  const bassReadout = () =>
+    wrapper
+      .get('[data-testid="effect-bass"] [data-testid="tone-slider-readout"]')
+      .text()
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /* Steps from flat, signed, whatever the unit: 6 dB is two steps up */
+  test.each([
+    { bass: 0, shown: 'Normal' },
+    { bass: 6, shown: '+2' },
+    { bass: -12, shown: '-4' },
+  ])('should show a bass of $bass dB as $shown', async ({ bass, shown }) => {
+    await mountWithTake(null)
+    await wrapper.setProps({ bass })
+
+    expect(bassReadout()).toBe(shown)
+    expect(bassHandle().attributes('aria-valuetext')).toBe(shown)
+  })
+
+  test('should change the bass once the slider rests, not at every step', async () => {
+    await mountWithTake(null)
+
+    await bassHandle().trigger('keydown', { code: 'ArrowRight' })
+    await bassHandle().trigger('keydown', { code: 'ArrowRight' })
+    expect(bassReadout()).toBe('+2')
+    expect(wrapper.emitted('update:bass')).toBeUndefined()
+    await vi.runAllTimersAsync()
+
+    expect(wrapper.emitted('update:bass')).toEqual([[6]])
   })
 })
 

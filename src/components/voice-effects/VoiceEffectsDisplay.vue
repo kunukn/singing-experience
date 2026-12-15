@@ -29,6 +29,7 @@ import {
 import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
 import { findSungNote } from './autotuneNotes'
+import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
 import {
@@ -38,6 +39,9 @@ import {
   KEY_PRESETS,
   MIN_TRIM_MS,
   OWN_VOICE_TRANSPOSE_LIMIT,
+  TONE_MAX,
+  TONE_MIN,
+  TONE_STEP,
   TRANSPOSE_MAX,
   TRANSPOSE_MIN,
   TRIM_STEP_MS,
@@ -96,6 +100,8 @@ const amount = defineModel<number>('amount', { required: true })
 const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
 const transpose = defineModel<number>('transpose', { required: true })
 const isCartoonOn = defineModel<boolean>('isCartoonOn', { required: true })
+const bass = defineModel<number>('bass', { required: true })
+const treble = defineModel<number>('treble', { required: true })
 const trim = defineModel<TrimWindow | null>('trim', { required: true })
 const isNotesMapOpen = defineModel<boolean>('isNotesMapOpen', {
   default: false,
@@ -140,6 +146,8 @@ function useSettledDraft(model: Ref<number>) {
 
 const draftAmount = useSettledDraft(amount)
 const draftTranspose = useSettledDraft(transpose)
+const draftBass = useSettledDraft(bass)
+const draftTreble = useSettledDraft(treble)
 
 /* The amount as a level, 1 to 10, not a percentage: the lowest step is the
  * effect's lightest setting, which still sounds. */
@@ -802,6 +810,35 @@ function formatClock(ms: number): string {
               {{ ownVoiceHint }}
             </p>
           </div>
+        </div>
+
+        <!-- Box: the voice's tone. Stacks on any effect, Original included -->
+        <div
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4"
+          data-testid="effect-tone"
+        >
+          <ToneSlider
+            id="voice-effect-bass"
+            v-model="draftBass"
+            :label="t('voiceEffects.bass')"
+            :min="TONE_MIN"
+            :max="TONE_MAX"
+            :step="TONE_STEP"
+            :lowLabel="t('voiceEffects.toneLess')"
+            :highLabel="t('voiceEffects.toneMore')"
+            data-testid="effect-bass"
+          />
+          <ToneSlider
+            id="voice-effect-treble"
+            v-model="draftTreble"
+            :label="t('voiceEffects.treble')"
+            :min="TONE_MIN"
+            :max="TONE_MAX"
+            :step="TONE_STEP"
+            :lowLabel="t('voiceEffects.toneLess')"
+            :highLabel="t('voiceEffects.toneMore')"
+            data-testid="effect-treble"
+          />
         </div>
 
         <!-- Box: the part to keep. Kept in place until the take's length is

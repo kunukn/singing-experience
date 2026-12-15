@@ -922,6 +922,11 @@
     "transposeNone": "Same key",
     "transposeSteps": "{count} semitone | {count} semitones",
     "transposeOwnVoiceHint": "Sounds most like you within {count} semitones. Further than that, try Cartoon voice.",
+    "bass": "Bass",
+    "treble": "Treble",
+    "toneLess": "Less",
+    "toneMore": "More",
+    "toneNormal": "Normal",
     "cartoon": "Cartoon voice",
     "keyPresets": {
       "chipmunk": "Chipmunk",

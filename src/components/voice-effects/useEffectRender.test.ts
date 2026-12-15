@@ -69,6 +69,8 @@ function setUp(
     isAutotuneOn,
     transpose,
     isCartoonOn,
+    bass: 0,
+    treble: 0,
     trim: null,
   })
   scope = effectScope()
@@ -321,6 +323,25 @@ describe('useEffectRender', () => {
     )
     expect(rendered.value?.blob).not.toBe(take.value!.blob)
     expect(rendered.value?.fileNameSuffix).toBe('up3')
+  })
+
+  test('should put the bass and treble on Original too, with no pitch search', async () => {
+    const { take, settings, rendered } = setUp('original')
+    await settle()
+
+    settings.value = { ...settings.value, bass: 6, treble: -3 }
+    await nextTick()
+    await settle()
+
+    expect(renderEffect).toHaveBeenCalledWith(
+      expect.anything(),
+      'original',
+      expect.anything(),
+      { bass: 6, treble: -3 },
+    )
+    expect(findPitchTrackOffPage).not.toHaveBeenCalled()
+    expect(rendered.value?.blob).not.toBe(take.value!.blob)
+    expect(rendered.value?.fileNameSuffix).toBe('bassup6-trebledown3')
   })
 
   test('should find the pitch once while the key moves', async () => {

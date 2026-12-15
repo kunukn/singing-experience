@@ -49,6 +49,13 @@ export const KEY_PRESETS = [
   { name: 'monster', transpose: -8 },
 ] as const
 
+/* Bass and treble, in dB: cut or boost, flat in the middle like a stereo's
+ * tone knobs. ±12 dB is plenty for a voice, and 3 dB steps are each easy to
+ * hear. */
+export const TONE_MIN = -12
+export const TONE_MAX = 12
+export const TONE_STEP = 3
+
 /* The part of the take to keep, in ms from its start. */
 export type TrimWindow = { startMs: number; endMs: number }
 
@@ -66,19 +73,32 @@ export type EffectSettings = {
   /* How the key moves: the vowels move with it, a chipmunk or a monster, or
    * (off) the singer keeps their own voice */
   isCartoonOn: boolean
+  /* dB, 0 leaves it as sung */
+  bass: number
+  treble: number
   /* null keeps the whole take */
   trim: TrimWindow | null
 }
+
+/* Bass and treble, which go on before any effect, Original included */
+export type Tone = Pick<EffectSettings, 'bass' | 'treble'>
 
 /* The raw take as it was sung: nothing to render. */
 export function isUnchanged({
   effect,
   isAutotuneOn,
   transpose,
+  bass,
+  treble,
   trim,
 }: EffectSettings): boolean {
   return (
-    effect === 'original' && !isAutotuneOn && transpose === 0 && trim === null
+    effect === 'original' &&
+    !isAutotuneOn &&
+    transpose === 0 &&
+    bass === 0 &&
+    treble === 0 &&
+    trim === null
   )
 }
 
@@ -99,11 +119,11 @@ export function isRetuned(settings: EffectSettings) {
   return settings.isAutotuneOn || retuneTranspose(settings) !== 0
 }
 
-/* For file names: up3, down5 */
-function transposeName(transpose: number): string | null {
-  if (transpose === 0) return null
+/* For file names: up3, down5; with a prefix, bassup6, trebledown3 */
+function stepName(steps: number, prefix = ''): string | null {
+  if (steps === 0) return null
 
-  return transpose > 0 ? `up${transpose}` : `down${-transpose}`
+  return steps > 0 ? `${prefix}up${steps}` : `${prefix}down${-steps}`
 }
 
 /* One cache entry per distinct sound. Amount means nothing to Original, and
@@ -118,6 +138,8 @@ export function renderKey(settings: EffectSettings): string {
     settings.isAutotuneOn ? 'autotune' : 'plain',
     isCartoonShift(settings) ? 'cartoon' : 'voice',
     settings.transpose,
+    settings.bass,
+    settings.treble,
     settings.effect,
     amount,
     trim,
@@ -126,12 +148,15 @@ export function renderKey(settings: EffectSettings): string {
     .join('|')
 }
 
-/* For download names: voice-recording-…-autotune-cartoon-up8-echo.wav */
+/* For download names:
+ * voice-recording-…-autotune-cartoon-up8-bassup6-echo.wav */
 export function fileNameSuffix(settings: EffectSettings): string | undefined {
   const parts = [
     settings.isAutotuneOn ? 'autotune' : null,
     isCartoonShift(settings) ? 'cartoon' : null,
-    transposeName(settings.transpose),
+    stepName(settings.transpose),
+    stepName(settings.bass, 'bass'),
+    stepName(settings.treble, 'treble'),
     settings.effect === 'original' ? null : settings.effect,
   ].filter((part) => part !== null)
 

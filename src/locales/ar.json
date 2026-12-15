@@ -1174,6 +1174,11 @@
     "transposeNone": "نفس الطبقة",
     "transposeSteps": "{count} نصف نغمة",
     "transposeOwnVoiceHint": "يبدو أقرب إلى صوتك ضمن {count} أنصاف نغمات. أبعد من ذلك، جرّب الصوت الكرتوني.",
+    "bass": "جهير",
+    "treble": "حاد",
+    "toneLess": "أقل",
+    "toneMore": "أكثر",
+    "toneNormal": "عادي",
     "cartoon": "صوت كرتوني",
     "keyPresets": {
       "chipmunk": "سنجاب",
