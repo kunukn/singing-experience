@@ -617,8 +617,11 @@ function formatClock(ms: number): string {
         @playheadChange="playerMs = $event"
       />
 
-      <fieldset class="flex flex-col gap-3" data-testid="effect-picker">
-        <legend class="mb-2 font-semibold">
+      <fieldset
+        class="flex flex-col gap-3 rounded-lg border border-(--p-content-border-color) px-4 pt-1 pb-4"
+        data-testid="effect-picker"
+      >
+        <legend class="-ms-1 mb-2 px-1 font-semibold">
           {{ t('voiceEffects.pickEffect') }}
         </legend>
         <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
@@ -641,138 +644,149 @@ function formatClock(ms: number): string {
         </div>
       </fieldset>
 
-      <!-- Stack on any effect, Original included -->
-      <div class="flex flex-wrap gap-2">
-        <ToggleIconButton
-          v-model="isAutotuneOn"
-          control="autotune"
-          labelFrom="always"
-          data-testid="effects-autotune"
-        />
-        <ToggleIconButton
-          v-model="isCartoonOn"
-          control="cartoon"
-          labelFrom="always"
-          data-testid="effects-cartoon"
-        />
-      </div>
-
       <!-- One grid for all sliders, so they start and end together: label,
-           slider, then the readout (under the slider on a phone) -->
+           slider, then the readout (under the slider on a phone). The boxes
+           are subgrids of it, so they share its columns; the last column
+           takes the spare width, so the boxes span the page like the picker -->
       <div
-        class="grid grid-cols-[auto_minmax(0,20rem)_auto] items-center justify-start gap-x-4 gap-y-6"
+        class="grid grid-cols-[auto_minmax(0,20rem)_1fr] items-center gap-x-4 gap-y-4"
       >
-        <!-- Kept in place for Original, so the sliders below don't jump -->
+        <!-- Box: what changes the sound -->
         <div
-          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
-          :class="{ invisible: effect === 'original' }"
-          data-testid="effect-amount"
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4"
+          data-testid="effect-sound"
         >
-          <span id="voice-effect-amount" class="text-sm">
-            {{ t('voiceEffects.amount') }}
-          </span>
-          <PrimeSlider
-            v-model="draftAmount"
-            :min="AMOUNT_MIN"
-            :max="AMOUNT_MAX"
-            :step="AMOUNT_STEP"
-            ariaLabelledby="voice-effect-amount"
-            :pt="amountSliderPt"
-          />
-          <!-- Last on a phone, under the ends, as the trim's times are -->
-          <span
-            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
-          >
-            <span class="invisible col-start-1 row-start-1" aria-hidden="true">
-              {{ amountReadoutSizer }}
-            </span>
-            <span
-              class="col-start-1 row-start-1"
-              data-testid="effect-amount-level"
-            >
-              {{ amountReadout }}
-            </span>
-          </span>
-          <!-- The level already reads out; these only name the ends -->
-          <span
-            class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
-            aria-hidden="true"
-          >
-            <span>{{ t('voiceEffects.amountLight') }}</span>
-            <span>{{ t('voiceEffects.amountStrong') }}</span>
-          </span>
-        </div>
+          <!-- Stack on any effect, Original included -->
+          <div class="col-span-3 flex flex-wrap gap-2">
+            <ToggleIconButton
+              v-model="isAutotuneOn"
+              control="autotune"
+              labelFrom="always"
+              data-testid="effects-autotune"
+            />
+            <ToggleIconButton
+              v-model="isCartoonOn"
+              control="cartoon"
+              labelFrom="always"
+              data-testid="effects-cartoon"
+            />
+          </div>
 
-        <!-- Stacks on any effect, like Autotune. The quick buttons only set
-             it, so nothing here stays picked when the slider moves on. -->
-        <div
-          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
-          data-testid="effect-transpose"
-        >
-          <span id="voice-effect-transpose" class="text-sm">
-            {{ t('voiceEffects.transpose') }}
-          </span>
-          <PrimeSlider
-            v-model="draftTranspose"
-            :min="TRANSPOSE_MIN"
-            :max="TRANSPOSE_MAX"
-            :step="1"
-            ariaLabelledby="voice-effect-transpose"
-            :pt="transposeSliderPt"
-          />
-          <span
-            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+          <!-- Kept in place for Original, so the sliders below don't jump -->
+          <div
+            class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+            :class="{ invisible: effect === 'original' }"
+            data-testid="effect-amount"
           >
+            <span id="voice-effect-amount" class="text-sm">
+              {{ t('voiceEffects.amount') }}
+            </span>
+            <PrimeSlider
+              v-model="draftAmount"
+              :min="AMOUNT_MIN"
+              :max="AMOUNT_MAX"
+              :step="AMOUNT_STEP"
+              ariaLabelledby="voice-effect-amount"
+              :pt="amountSliderPt"
+            />
+            <!-- Last on a phone, under the ends, as the trim's times are -->
             <span
-              v-for="sizer in transposeReadoutSizers"
-              :key="sizer"
-              class="invisible col-start-1 row-start-1"
+              class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+            >
+              <span
+                class="invisible col-start-1 row-start-1"
+                aria-hidden="true"
+              >
+                {{ amountReadoutSizer }}
+              </span>
+              <span
+                class="col-start-1 row-start-1"
+                data-testid="effect-amount-level"
+              >
+                {{ amountReadout }}
+              </span>
+            </span>
+            <!-- The level already reads out; these only name the ends -->
+            <span
+              class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
               aria-hidden="true"
             >
-              {{ sizer }}
+              <span>{{ t('voiceEffects.amountLight') }}</span>
+              <span>{{ t('voiceEffects.amountStrong') }}</span>
+            </span>
+          </div>
+
+          <!-- Stacks on any effect, like Autotune. The quick buttons only set
+             it, so nothing here stays picked when the slider moves on. -->
+          <div
+            class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+            data-testid="effect-transpose"
+          >
+            <span id="voice-effect-transpose" class="text-sm">
+              {{ t('voiceEffects.transpose') }}
+            </span>
+            <PrimeSlider
+              v-model="draftTranspose"
+              :min="TRANSPOSE_MIN"
+              :max="TRANSPOSE_MAX"
+              :step="1"
+              ariaLabelledby="voice-effect-transpose"
+              :pt="transposeSliderPt"
+            />
+            <span
+              class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+            >
+              <span
+                v-for="sizer in transposeReadoutSizers"
+                :key="sizer"
+                class="invisible col-start-1 row-start-1"
+                aria-hidden="true"
+              >
+                {{ sizer }}
+              </span>
+              <span
+                class="col-start-1 row-start-1"
+                data-testid="effect-transpose-steps"
+              >
+                {{ transposeReadout }}
+              </span>
             </span>
             <span
-              class="col-start-1 row-start-1"
-              data-testid="effect-transpose-steps"
+              class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
+              aria-hidden="true"
             >
-              {{ transposeReadout }}
+              <span>{{ t('voiceEffects.transposeLower') }}</span>
+              <span>{{ t('voiceEffects.transposeHigher') }}</span>
             </span>
-          </span>
-          <span
-            class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
-            aria-hidden="true"
-          >
-            <span>{{ t('voiceEffects.transposeLower') }}</span>
-            <span>{{ t('voiceEffects.transposeHigher') }}</span>
-          </span>
-          <!-- Kept in place when hidden, so the slider below doesn't jump -->
-          <p
-            class="col-start-2 text-xs text-(--p-text-muted-color) max-xs:order-2"
-            :class="{ invisible: !isOwnVoiceStretched }"
-            data-testid="effect-transpose-hint"
-            :data-shown="isOwnVoiceStretched"
-          >
-            {{ ownVoiceHint }}
-          </p>
-          <!-- Last on a phone too, under the readout -->
-          <div class="col-start-2 flex flex-wrap gap-2 max-xs:order-3">
-            <PrimeButton
-              v-for="preset in KEY_PRESETS"
-              :key="preset.name"
-              :label="t(`voiceEffects.keyPresets.${preset.name}`)"
-              severity="secondary"
-              rounded
-              size="small"
-              :data-testid="`effects-key-${preset.name}`"
-              @click="applyKeyPreset(preset)"
-            />
+            <!-- Kept in place when hidden, so the slider below doesn't jump -->
+            <p
+              class="col-start-2 text-xs text-(--p-text-muted-color) max-xs:order-2"
+              :class="{ invisible: !isOwnVoiceStretched }"
+              data-testid="effect-transpose-hint"
+              :data-shown="isOwnVoiceStretched"
+            >
+              {{ ownVoiceHint }}
+            </p>
+            <!-- Last on a phone too, under the readout -->
+            <div class="col-start-2 flex flex-wrap gap-2 max-xs:order-3">
+              <PrimeButton
+                v-for="preset in KEY_PRESETS"
+                :key="preset.name"
+                :label="t(`voiceEffects.keyPresets.${preset.name}`)"
+                severity="secondary"
+                rounded
+                size="small"
+                :data-testid="`effects-key-${preset.name}`"
+                @click="applyKeyPreset(preset)"
+              />
+            </div>
           </div>
         </div>
 
-        <!-- Kept in place until the take's length is known, so the notes map
-           doesn't jump -->
+        <!-- Box: the part to keep. Kept in place until the take's length is
+           known, so the notes map doesn't jump -->
         <div
-          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2 rounded-lg border border-(--p-content-border-color) p-4"
           :class="{ invisible: durationMs === null }"
           data-testid="effect-trim"
         >
