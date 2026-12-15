@@ -17,14 +17,20 @@ const cents = computed(() => noteInfo.value?.cents ?? null)
   <!-- Fixed widths, sized for the widest note (D♯5) and reading (−50¢), so
     nothing shifts as the note changes or the singer takes a breath -->
   <div
-    class="flex items-center justify-center gap-2 text-2xl font-semibold tabular-nums"
+    class="relative flex items-center justify-center gap-2 text-2xl font-semibold tabular-nums"
     data-testid="live-note"
   >
+    <!-- Without a pitch the slot keeps its width and the dash covers the
+      whole row, so it sits in the middle, not beside the hidden meter -->
     <span
       class="w-[2em] text-center whitespace-nowrap"
-      :class="{ 'text-(--p-text-muted-color)': label === null }"
       data-testid="live-note-label"
-      >{{ label ?? '–' }}</span
+      >{{ label
+      }}<span
+        v-if="label === null"
+        class="absolute inset-0 flex items-center justify-center text-(--p-text-muted-color)"
+        >–</span
+      ></span
     >
     <CentsMeter :cents="cents" />
     <span class="min-w-[3.2em] text-start">
