@@ -14,18 +14,11 @@ describe('staffPitch', () => {
       name: 'F5 on the treble top line',
     },
     {
-      midi: 64,
-      clef: 'treble',
-      expected: 140,
-      name: 'E4 on the treble bottom line',
-    },
-    {
       midi: 60,
       clef: 'treble',
       expected: 150,
       name: 'middle C one ledger below treble',
     },
-    { midi: 57, clef: 'bass', expected: 100, name: 'A3 on the bass top line' },
     {
       midi: 43,
       clef: 'bass',

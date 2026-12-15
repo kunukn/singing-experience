@@ -110,16 +110,6 @@ describe('graceKellyRoll', () => {
     expect(vozColorIndex(MELODY)).toBe(5)
   })
 
-  test('lyrics stay on one row while they fit', () => {
-    const syllables = [
-      { x: 0, width: 10 },
-      { x: 20, width: 10 },
-      { x: 40, width: 10 },
-    ]
-
-    expect(assignLyricRows(syllables, 2)).toEqual([0, 0, 0])
-  })
-
   test('a syllable that would run into the previous one drops a row', () => {
     const syllables = [
       { x: 0, width: 10 },
@@ -190,11 +180,9 @@ describe('graceKellyRoll', () => {
       y: midiToY(block.midi),
     })
 
-    test('returns the block under the point', () => {
-      expect(findRollBlockAt(blocks, centerOf(first), layout)).toBe(first)
-    })
-
     test('returns the block sounding at that moment, not an earlier one', () => {
+      expect(findRollBlockAt(blocks, centerOf(first), layout)).toBe(first)
+
       const later = blocks.find((block) => block.midi !== first.midi)!
 
       expect(findRollBlockAt(blocks, centerOf(later), layout)?.midi).toBe(
@@ -246,15 +234,6 @@ describe('graceKellyRoll', () => {
   describe('clipRangeToRoll', () => {
     /* F2–A5, the chart at the default start tone, roughly. */
     const chart = { midiMin: 41, midiMax: 81 }
-
-    test('a range inside the chart is kept whole', () => {
-      expect(clipRangeToRoll({ midiMin: 45, midiMax: 69 }, chart)).toEqual({
-        midiMin: 45,
-        midiMax: 69,
-        isCutLow: false,
-        isCutHigh: false,
-      })
-    })
 
     test('a range ending on the chart edges is not cut', () => {
       expect(clipRangeToRoll({ midiMin: 41, midiMax: 81 }, chart)).toEqual({

@@ -15,20 +15,14 @@ function mountHeader(props: Record<string, unknown> = {}) {
 
 describe('ProgramHeader', () => {
   test('should show the name from the program card as the heading', () => {
-    expect(mountHeader().get('h1').text()).toBe('Note Rush')
-  })
-
-  test('should append the title suffix', () => {
-    const wrapper = mountHeader({ titleSuffix: 'Test' })
-
-    expect(wrapper.get('h1').text()).toBe('Note Rush Test')
-  })
-
-  test('should render no subtitle when none is given', () => {
     const wrapper = mountHeader()
 
+    expect(wrapper.get('h1').text()).toBe('Note Rush')
     expect(wrapper.find('[data-testid="program-subtitle"]').exists()).toBe(
       false,
+    )
+    expect(mountHeader({ titleSuffix: 'Test' }).get('h1').text()).toBe(
+      'Note Rush Test',
     )
   })
 

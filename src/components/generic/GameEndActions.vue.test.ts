@@ -15,19 +15,12 @@ function mountActions(slot?: string) {
 }
 
 describe('GameEndActions', () => {
-  test('should label the buttons Play Again and Settings', () => {
-    const wrapper = mountActions()
-
-    expect(wrapper.get('[data-testid="game-play-again"]').text()).toBe(
-      'Play Again',
-    )
-    expect(wrapper.get('[data-testid="game-settings"]').text()).toBe('Settings')
-  })
-
   test('should ask to play again when Play Again is pressed', async () => {
     const wrapper = mountActions()
+    const button = wrapper.get('[data-testid="game-play-again"]')
+    expect(button.text()).toBe('Play Again')
 
-    await wrapper.get('[data-testid="game-play-again"]').trigger('click')
+    await button.trigger('click')
 
     expect(wrapper.emitted('playAgain')).toHaveLength(1)
     expect(wrapper.emitted('settings')).toBeUndefined()
@@ -35,8 +28,10 @@ describe('GameEndActions', () => {
 
   test('should ask for the settings when Settings is pressed', async () => {
     const wrapper = mountActions()
+    const button = wrapper.get('[data-testid="game-settings"]')
+    expect(button.text()).toBe('Settings')
 
-    await wrapper.get('[data-testid="game-settings"]').trigger('click')
+    await button.trigger('click')
 
     expect(wrapper.emitted('settings')).toHaveLength(1)
     expect(wrapper.emitted('playAgain')).toBeUndefined()

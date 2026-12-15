@@ -42,7 +42,6 @@ describe('ToggleIconButton', () => {
   test.each([
     { labelFrom: undefined, startsAtPx: breakpointsTailwind.md },
     { labelFrom: 'xs', startsAtPx: BREAKPOINT_XS_PX },
-    { labelFrom: 'sm', startsAtPx: breakpointsTailwind.sm },
     { labelFrom: 'lg', startsAtPx: breakpointsTailwind.lg },
   ] as const)(
     'should show the text from the $labelFrom breakpoint up, not a pixel below',

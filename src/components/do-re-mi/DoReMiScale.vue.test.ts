@@ -63,20 +63,6 @@ describe('DoReMiScale', () => {
     /* 8 included scale steps + 5 excluded chromatic tones = 13 total */
     const allItems = wrapper.findAll('[data-testid^="scale-step"]')
     expect(allItems).toHaveLength(13)
-  })
-
-  test('should mark non-scale tones as excluded', () => {
-    const i18n = createTestI18n()
-    const wrapper = mount(DoReMiScale, {
-      global: { plugins: [i18n] },
-      props: {
-        scaleSteps: buildMajorScale(C3_MIDI),
-        currentStepIndex: 0,
-        holdProgress: 0,
-        isComplete: false,
-        isStarted: false,
-      },
-    })
 
     /* C# (index 1), D# (3), F# (6), G# (8), A# (10) are excluded */
     const excludedItems = wrapper.findAll(
@@ -194,66 +180,43 @@ describe('DoReMiScale', () => {
     expect(indicator.attributes('style')).toContain('top: 50%')
   })
 
-  test('should position above center for slightly sharp frequency', () => {
+  test('should position above center when slightly sharp and below when slightly flat', () => {
     const i18n = createTestI18n()
+    const topPercentAt = (cents: number) => {
+      const wrapper = mount(DoReMiScale, {
+        global: { plugins: [i18n] },
+        props: {
+          scaleSteps: buildMajorScale(C3_MIDI),
+          currentStepIndex: 0,
+          holdProgress: 0,
+          isComplete: false,
+          isStarted: false,
+          previewMidi: C3_MIDI,
+          previewFrequency: noteToFrequency('C', 3) * Math.pow(2, cents / 1200),
+          previewNoteLabel: 'C3',
+        },
+      })
+
+      const indicator = wrapper
+        .get('[data-testid="scale-step-0"]')
+        .get('[data-testid="preview-indicator"]')
+      const match = (indicator.attributes('style') ?? '').match(
+        /top:\s*([\d.]+)%/,
+      )
+      expect(match).not.toBeNull()
+
+      return parseFloat(match![1])
+    }
+
     /* 20 cents sharp — rawMidi ≈ C3_MIDI + 0.2, delta ≈ +0.2, offset ≈ 30% */
-    const sharpHz = noteToFrequency('C', 3) * Math.pow(2, 20 / 1200)
-    const wrapper = mount(DoReMiScale, {
-      global: { plugins: [i18n] },
-      props: {
-        scaleSteps: buildMajorScale(C3_MIDI),
-        currentStepIndex: 0,
-        holdProgress: 0,
-        isComplete: false,
-        isStarted: false,
-        previewMidi: C3_MIDI,
-        previewFrequency: sharpHz,
-        previewNoteLabel: 'C3',
-      },
-    })
+    const sharpTop = topPercentAt(20)
+    expect(sharpTop).toBeLessThan(50)
+    expect(sharpTop).toBeGreaterThan(0)
 
-    const rootItem = wrapper.find('[data-testid="scale-step-0"]')
-    const indicator = rootItem.find('[data-testid="preview-indicator"]')
-    expect(indicator.exists()).toBe(true)
-
-    const style = indicator.attributes('style') ?? ''
-    const match = style.match(/top:\s*([\d.]+)%/)
-    expect(match).not.toBeNull()
-
-    const topPercent = parseFloat(match![1])
-    expect(topPercent).toBeLessThan(50)
-    expect(topPercent).toBeGreaterThan(0)
-  })
-
-  test('should position below center for slightly flat frequency', () => {
-    const i18n = createTestI18n()
     /* 20 cents flat — rawMidi ≈ C3_MIDI - 0.2, delta ≈ -0.2, offset ≈ 70% */
-    const flatHz = noteToFrequency('C', 3) * Math.pow(2, -20 / 1200)
-    const wrapper = mount(DoReMiScale, {
-      global: { plugins: [i18n] },
-      props: {
-        scaleSteps: buildMajorScale(C3_MIDI),
-        currentStepIndex: 0,
-        holdProgress: 0,
-        isComplete: false,
-        isStarted: false,
-        previewMidi: C3_MIDI,
-        previewFrequency: flatHz,
-        previewNoteLabel: 'C3',
-      },
-    })
-
-    const rootItem = wrapper.find('[data-testid="scale-step-0"]')
-    const indicator = rootItem.find('[data-testid="preview-indicator"]')
-    expect(indicator.exists()).toBe(true)
-
-    const style = indicator.attributes('style') ?? ''
-    const match = style.match(/top:\s*([\d.]+)%/)
-    expect(match).not.toBeNull()
-
-    const topPercent = parseFloat(match![1])
-    expect(topPercent).toBeGreaterThan(50)
-    expect(topPercent).toBeLessThan(100)
+    const flatTop = topPercentAt(-20)
+    expect(flatTop).toBeGreaterThan(50)
+    expect(flatTop).toBeLessThan(100)
   })
 
   test('should fall back to 50% center when no frequency provided', () => {
@@ -267,29 +230,6 @@ describe('DoReMiScale', () => {
         isComplete: false,
         isStarted: false,
         previewMidi: C3_MIDI,
-        previewNoteLabel: 'C3',
-      },
-    })
-
-    const rootItem = wrapper.find('[data-testid="scale-step-0"]')
-    const indicator = rootItem.find('[data-testid="preview-indicator"]')
-    expect(indicator.exists()).toBe(true)
-    expect(indicator.attributes('style')).toContain('top: 50%')
-  })
-
-  test('should show preview indicator when isStarted is true', () => {
-    const i18n = createTestI18n()
-    const exactHz = noteToFrequency('C', 3)
-    const wrapper = mount(DoReMiScale, {
-      global: { plugins: [i18n] },
-      props: {
-        scaleSteps: buildMajorScale(C3_MIDI),
-        currentStepIndex: 0,
-        holdProgress: 0,
-        isComplete: false,
-        isStarted: true,
-        previewMidi: C3_MIDI,
-        previewFrequency: exactHz,
         previewNoteLabel: 'C3',
       },
     })

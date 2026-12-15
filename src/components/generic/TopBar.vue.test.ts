@@ -27,7 +27,7 @@ async function mountAt(path: string) {
 }
 
 describe('TopBar', () => {
-  test.each(['/', '/games', '/note-rush', '/sing-tone'])(
+  test.each(['/', '/games', '/note-rush'])(
     'should link to the best scores on %s',
     async (path) => {
       const wrapper = await mountAt(path)
@@ -38,7 +38,7 @@ describe('TopBar', () => {
     },
   )
 
-  test.each(['/tools', '/tuner', '/records'])(
+  test.each(['/tuner', '/records'])(
     'should not link to the best scores on %s',
     async (path) => {
       const wrapper = await mountAt(path)

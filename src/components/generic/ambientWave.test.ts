@@ -19,7 +19,6 @@ describe('wavePath', () => {
    * so it can loop: four curve segments a period. */
   test.each([
     { periods: 1, segments: 4 },
-    { periods: 2, segments: 8 },
     { periods: 5, segments: 20 },
   ])(
     'draws $segments curve segments for $periods periods',

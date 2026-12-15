@@ -12,25 +12,16 @@ function actor() {
 }
 
 describe('doReMiMachine', () => {
-  test('starts idle', () => {
-    expect(actor().getSnapshot().value).toBe('idle')
-  })
-
-  test('idle → playing on START', () => {
-    const a = actor()
-    a.send({ type: 'START' })
-    expect(a.getSnapshot().value).toBe('playing')
-  })
-
   test('COMPLETE is ignored outside playing (structural, no guard)', () => {
     const a = actor()
     a.send({ type: 'COMPLETE' })
     expect(a.getSnapshot().value).toBe('idle')
   })
 
-  test('playing → complete on COMPLETE', () => {
+  test('idle → playing on START → complete on COMPLETE', () => {
     const a = actor()
     a.send({ type: 'START' })
+    expect(a.getSnapshot().value).toBe('playing')
     a.send({ type: 'COMPLETE' })
     expect(a.getSnapshot().value).toBe('complete')
   })

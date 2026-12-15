@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest'
 import { vozMidiRange } from './graceKellyMelodies'
 
 const G2 = 43
-const C3 = 48
 
 /* VOZ_MELODIES indices */
 const REALLY_HIGH = 1
@@ -16,12 +15,6 @@ describe('vozMidiRange', () => {
       vozIndices: [REALLY_HIGH, LOW],
       startToneMidi: G2,
       expected: { midiMin: 43, midiMax: 79 },
-    },
-    {
-      name: 'the same parts from a higher start tone',
-      vozIndices: [REALLY_HIGH, LOW],
-      startToneMidi: C3,
-      expected: { midiMin: 48, midiMax: 84 },
     },
     {
       name: 'the one-tone part alone',

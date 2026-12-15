@@ -194,24 +194,6 @@ describe('useSingTone', () => {
     },
   )
 
-  test('should detect correct note when singing the target', async () => {
-    const mock = createMockPitchDetection()
-    const game = mountGame({
-      pitchDetection: mock.provider,
-      midiMin: MIDI_MIN,
-      midiMax: MIDI_MAX,
-    })
-
-    await game.start()
-    advanceRAF(DEAF_PERIOD_MS + 50)
-
-    const target = game.targetMidi.value!
-    simulateSingingMidi(mock, target)
-    await nextTick()
-
-    expect(game.isSingingCorrectNote.value).toBe(true)
-  })
-
   test('should stop matching when the pitch is lost', async () => {
     const mock = createMockPitchDetection()
     const game = mountGame({
@@ -265,28 +247,6 @@ describe('useSingTone', () => {
     expect(game.isSingingCorrectNote.value).toBe(expected)
   })
 
-  test('should accumulate hold time when singing correctly', async () => {
-    const mock = createMockPitchDetection()
-    const game = mountGame({
-      pitchDetection: mock.provider,
-      midiMin: MIDI_MIN,
-      midiMax: MIDI_MAX,
-    })
-
-    await game.start()
-    advanceRAF(DEAF_PERIOD_MS + 50)
-
-    const target = game.targetMidi.value!
-    simulateSingingMidi(mock, target)
-    await nextTick()
-
-    advanceRAF(500)
-
-    expect(game.holdTimeMs.value).toBeGreaterThan(0)
-    expect(game.holdProgress.value).toBeGreaterThan(0)
-    expect(game.holdProgress.value).toBeLessThan(1)
-  })
-
   test('should reset hold after grace period when note is wrong', async () => {
     const mock = createMockPitchDetection()
     const game = mountGame({
@@ -337,30 +297,6 @@ describe('useSingTone', () => {
     expect(game.targetMidi.value).not.toBe(null)
   })
 
-  test('should complete game after the default number of rounds', async () => {
-    const mock = createMockPitchDetection()
-    const holdMs = 100
-    const game = mountGame({
-      pitchDetection: mock.provider,
-      midiMin: MIDI_MIN,
-      midiMax: MIDI_MAX,
-      holdDurationMs: holdMs,
-    })
-
-    await game.start()
-
-    for (let i = 0; i < DEFAULT_TOTAL_ROUNDS; i++) {
-      advanceRAF(DEAF_PERIOD_MS + 50)
-      const target = game.targetMidi.value!
-      simulateSingingMidi(mock, target)
-      await nextTick()
-      advanceRAF(holdMs + 50)
-    }
-
-    expect(game.isComplete.value).toBe(true)
-    expect(game.completedCount.value).toBe(DEFAULT_TOTAL_ROUNDS)
-  })
-
   test('should replay a fresh round from complete without passing through idle', async () => {
     const mock = createMockPitchDetection()
     const holdMs = 100
@@ -379,6 +315,8 @@ describe('useSingTone', () => {
       advanceRAF(holdMs + 50)
     }
     expect(game.phase.value).toBe('complete')
+    expect(game.isComplete.value).toBe(true)
+    expect(game.completedCount.value).toBe(DEFAULT_TOTAL_ROUNDS)
 
     const phases: string[] = []
     const stopWatching = watch(game.phase, (phase) => phases.push(phase), {

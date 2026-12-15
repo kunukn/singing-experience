@@ -19,10 +19,6 @@ function toReview() {
 }
 
 describe('melodyWriterMachine', () => {
-  test('starts idle', () => {
-    expect(startActor().getSnapshot().value).toBe('idle')
-  })
-
   test('goes idle → countIn → recording', () => {
     const actor = startActor()
     actor.send({ type: 'RECORD' })

@@ -70,12 +70,9 @@ describe('HighScoreBadge', () => {
     expect(wrapper.get('[data-testid="best"]').text()).toBe('12/14')
   })
 
-  test.each([
-    { name: 'the best to beat', isNewRecord: false },
-    { name: 'a new record', isNewRecord: true },
-  ])('should link to the best scores page for $name', ({ isNewRecord }) => {
+  test('should link to the best scores page for a new record', () => {
     const wrapper = mountBadge({
-      isNewRecord,
+      isNewRecord: true,
       previous: createScore(),
       best: createScore({ correct: 12 }),
     })

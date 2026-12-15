@@ -28,14 +28,6 @@ function mountRibbon(labelKey: string, containerHeight = 600) {
 }
 
 describe('VoiceRangeRibbon', () => {
-  test('should render one segment per voice type inside a wide range', () => {
-    const wrapper = mountRibbon('voiceRanges.choir')
-
-    expect(wrapper.findAll('[data-testid="voice-range-segment"]')).toHaveLength(
-      6,
-    )
-  })
-
   test('should render the neighbouring voices for a single-voice range', () => {
     /* Mezzo-Soprano A3–A5 keeps the three voices that reach meaningfully into
      * it; Bass, Baritone and Tenor barely do and are filtered out. */
@@ -101,10 +93,12 @@ describe('VoiceRangeRibbon', () => {
 
   test('should mark no segment when the range spans several voices', () => {
     const wrapper = mountRibbon('voiceRanges.choir')
-    const selected = wrapper
-      .findAll('[data-testid="voice-range-segment"]')
-      .filter((segment) => segment.attributes('data-selected') === 'true')
+    const segments = wrapper.findAll('[data-testid="voice-range-segment"]')
+    const selected = segments.filter(
+      (segment) => segment.attributes('data-selected') === 'true',
+    )
 
+    expect(segments).toHaveLength(6)
     expect(selected).toHaveLength(0)
   })
 
@@ -123,14 +117,10 @@ describe('VoiceRangeRibbon', () => {
     const baritone = wrapper.get('[data-voice-type="voiceRanges.baritone"]')
 
     expect(baritone.attributes('aria-label')).toBe('Baritone, C3–A4, 88%')
-  })
 
-  test("should leave coverage out of a whole-covered voice's label", () => {
     /* Men & Women is C3–C5, exactly Tenor's span, so the bar says nothing a
      * sighted user cannot see — and neither does its accessible name. */
-    const wrapper = mountRibbon('voiceRanges.duet')
     const tenor = wrapper.get('[data-voice-type="voiceRanges.tenor"]')
-
     expect(tenor.attributes('aria-label')).toBe('Tenor, C3–C5')
   })
 

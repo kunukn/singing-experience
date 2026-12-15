@@ -23,25 +23,6 @@ describe('useDoReMiPlaySequence', () => {
     vi.useRealTimers()
   })
 
-  test('should start with idle state', () => {
-    const { isPlayingSequence, currentPlayingIndex } = useDoReMiPlaySequence({
-      toneEngine: createMockToneEngine(),
-    })
-
-    expect(isPlayingSequence.value).toBe(false)
-    expect(currentPlayingIndex.value).toBe(-1)
-  })
-
-  test('should set isPlayingSequence to true when playing', async () => {
-    const { isPlayingSequence, playSequence } = useDoReMiPlaySequence({
-      toneEngine: createMockToneEngine(),
-    })
-
-    await playSequence(scaleSteps)
-
-    expect(isPlayingSequence.value).toBe(true)
-  })
-
   test('should play the scale from C3 up to C4, one note per interval', async () => {
     const mockPlayToneAt = vi.fn()
     const { playSequence } = useDoReMiPlaySequence({
@@ -77,11 +58,17 @@ describe('useDoReMiPlaySequence', () => {
   })
 
   test('should track currentPlayingIndex as steps play', async () => {
-    const { currentPlayingIndex, playSequence } = useDoReMiPlaySequence({
-      toneEngine: createMockToneEngine(),
-    })
+    const { isPlayingSequence, currentPlayingIndex, playSequence } =
+      useDoReMiPlaySequence({
+        toneEngine: createMockToneEngine(),
+      })
+
+    expect(isPlayingSequence.value).toBe(false)
+    expect(currentPlayingIndex.value).toBe(-1)
 
     await playSequence(scaleSteps)
+
+    expect(isPlayingSequence.value).toBe(true)
 
     await vi.advanceTimersByTimeAsync(LEAD_IN_MS)
     expect(currentPlayingIndex.value).toBe(0)

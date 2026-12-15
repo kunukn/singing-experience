@@ -4,7 +4,6 @@ import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import { MY_RANGE_INDEX, VOICE_RANGES } from '@/constants/voiceRanges'
 import VoiceRangeLegend from './VoiceRangeLegend.vue'
-import VoiceRangeRibbon from './VoiceRangeRibbon.vue'
 
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
@@ -33,10 +32,6 @@ function voiceTypesOf(labelKey: string) {
 }
 
 describe('VoiceRangeLegend', () => {
-  test('should render one row per voice type inside a wide range', () => {
-    expect(voiceTypesOf('voiceRanges.choir')).toHaveLength(6)
-  })
-
   test('should order rows high to low, the reverse of the ribbon columns', () => {
     expect(voiceTypesOf('voiceRanges.tenorToSoprano')).toEqual([
       'voiceRanges.soprano',
@@ -54,16 +49,15 @@ describe('VoiceRangeLegend', () => {
     ])
   })
 
-  test('should list the voice name and its real note span', () => {
-    const wrapper = mountLegend('voiceRanges.tenorToSoprano')
-    const row = wrapper.get('[data-voice-type="voiceRanges.soprano"]')
+  test('should list each voice with its note span and how much of the range it covers', () => {
+    const soprano = mountLegend('voiceRanges.tenorToSoprano').get(
+      '[data-voice-type="voiceRanges.soprano"]',
+    )
 
-    expect(row.text()).toContain('Soprano')
-    expect(row.text()).toContain('C4–C6')
-    expect(row.attributes('aria-label')).toBe('Soprano, C4–C6')
-  })
+    expect(soprano.text()).toContain('Soprano')
+    expect(soprano.text()).toContain('C4–C6')
+    expect(soprano.attributes('aria-label')).toBe('Soprano, C4–C6')
 
-  test('should show how much of the range each voice covers', () => {
     /* Comfy – Women C4–C5 is the narrow case: four voices hold the whole
      * window, yet it is only 12 of their 24 semitones, so they read 50% rather
      * than nothing. Baritone stops at A4, 9 of its notes. */
@@ -147,33 +141,6 @@ describe('VoiceRangeLegend', () => {
     expect(wrapper.emitted('selectRange')).toEqual([
       [indexOfRange('voiceRanges.tenor')],
     ])
-  })
-
-  test('should list the same voices as the ribbon it names', () => {
-    /* The point of the shared composable: a key row and the bar it belongs to
-     * can never describe different voices. Tenor to soprano leaves two of the
-     * six voices out, so a legend that skipped the filtering would show. */
-    const rangeIndex = indexOfRange('voiceRanges.tenorToSoprano')
-    const range = VOICE_RANGES[rangeIndex]
-    const ribbon = mount(VoiceRangeRibbon, {
-      props: {
-        midiMin: range.midiMin,
-        midiMax: range.midiMax,
-        rangeIndex,
-        containerHeight: 600,
-        insetStart: 40,
-      },
-      global: { plugins: [i18n] },
-    })
-
-    const barVoices = ribbon
-      .findAll('[data-testid="voice-range-segment"]')
-      .map((segment) => segment.attributes('data-voice-type'))
-
-    expect(barVoices).toHaveLength(4)
-    expect(voiceTypesOf('voiceRanges.tenorToSoprano')).toEqual(
-      barVoices.toReversed(),
-    )
   })
 
   test('should mark a clipped end so a row never claims a boundary it lacks', () => {

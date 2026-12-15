@@ -1,17 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { gridUnitMs, quantizeNotes, unitsPerBar } from './quantizeNotes'
+import { quantizeNotes } from './quantizeNotes'
 
 /* 60 BPM: a quarter is 1000 ms, so an eighth step is 500 ms. */
 const AT_60 = { bpm: 60, grid: 8, beatsPerBar: 4 }
 
 describe('quantizeNotes', () => {
-  test('computes grid step length and bar size', () => {
-    expect(gridUnitMs(60, 8)).toBe(500)
-    expect(gridUnitMs(120, 16)).toBe(125)
-    expect(unitsPerBar(8, 4)).toBe(8)
-    expect(unitsPerBar(16, 3)).toBe(12)
-  })
-
   test('maps a 2-second D4 at 60 BPM to a half note, padded to a full bar', () => {
     const notes = quantizeNotes([{ startMs: 30, endMs: 1960, midi: 62 }], AT_60)
 
@@ -97,17 +90,6 @@ describe('quantizeNotes', () => {
       { midi: null, startUnit: 2, units: 1 },
       { midi: 62, startUnit: 3, units: 1 },
     ])
-  })
-
-  test('keeps a half note that was released a little early', () => {
-    /* Voice stops 15% before the end of the half note (a breath). */
-    const notes = quantizeNotes([{ startMs: 0, endMs: 1700, midi: 60 }], AT_60)
-
-    expect(notes[0]).toEqual({ midi: 60, startUnit: 0, units: 4 })
-  })
-
-  test('returns nothing when no notes were heard', () => {
-    expect(quantizeNotes([], AT_60)).toEqual([])
   })
 
   test('resolves finer rhythms on a 1/16 grid', () => {

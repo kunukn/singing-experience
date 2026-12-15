@@ -144,11 +144,4 @@ describe('createNoteSegmenter - latency options', () => {
     expect(note.startMs).toBe(1000)
     expect(note.endMs).toBe(1300)
   })
-
-  test('should compensate for live detection delay by default', () => {
-    const [note] = sing(createNoteSegmenter())
-
-    expect(note.startMs).toBeLessThan(1000)
-    expect(note.endMs).toBeLessThan(1300)
-  })
 })

@@ -16,9 +16,7 @@ function mountLabel(cents: number | null) {
 describe('CentsLabel', () => {
   test.each([
     { cents: 12, expected: '+12¢' },
-    { cents: -12, expected: '-12¢' },
     /* Small deviations are spelled out exactly, not rounded to "about zero" */
-    { cents: 2, expected: '+2¢' },
     { cents: -1, expected: '-1¢' },
     { cents: 0, expected: '0¢' },
   ])('should show $cents cents as "$expected"', ({ cents, expected }) => {

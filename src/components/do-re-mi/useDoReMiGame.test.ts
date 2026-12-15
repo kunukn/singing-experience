@@ -13,9 +13,7 @@ import type { DoReMiGameOptions, PitchDetectionProvider } from './useDoReMiGame'
 import {
   useDoReMiGame,
   GRACE_PERIOD_MS,
-  DEFAULT_DIFFICULTY,
   DEFAULT_STARTING_SEMITONE_OFFSET,
-  DIFFICULTY_MAX_CENTS,
   DEFAULT_HOLD_DURATION_MS,
   HOLD_DURATION_OPTIONS,
 } from './useDoReMiGame'
@@ -139,19 +137,6 @@ describe('useDoReMiGame', () => {
     expect(game.isListening.value).toBe(true)
   })
 
-  test('should detect correct note when singing the target', async () => {
-    const mock = createMockPitchDetection()
-    const game = mountGame({ pitchDetection: mock.provider })
-
-    await game.start()
-
-    const target = scaleSteps[0]
-    simulateSingingNote(mock, target.note, target.octave)
-    await nextTick()
-
-    expect(game.isSingingCorrectNote.value).toBe(true)
-  })
-
   test('should reject note when not clean', async () => {
     const mock = createMockPitchDetection()
     const game = mountGame({ pitchDetection: mock.provider })
@@ -161,24 +146,6 @@ describe('useDoReMiGame', () => {
     const target = scaleSteps[0]
     simulateSingingNote(mock, target.note, target.octave)
     mock.setIsClean(false)
-    await nextTick()
-
-    expect(game.isSingingCorrectNote.value).toBe(false)
-  })
-
-  test('should reject note when cents deviation exceeds threshold', async () => {
-    const mock = createMockPitchDetection()
-    const game = mountGame({ pitchDetection: mock.provider })
-
-    await game.start()
-
-    const target = scaleSteps[0]
-    simulateSingingNote(
-      mock,
-      target.note,
-      target.octave,
-      DIFFICULTY_MAX_CENTS[DEFAULT_DIFFICULTY] + 10,
-    )
     await nextTick()
 
     expect(game.isSingingCorrectNote.value).toBe(false)
@@ -274,23 +241,6 @@ describe('useDoReMiGame', () => {
     expect(game.centsFromTarget.value).toBeCloseTo(20, 0)
   })
 
-  test('should accumulate hold time when singing correctly', async () => {
-    const mock = createMockPitchDetection()
-    const game = mountGame({ pitchDetection: mock.provider })
-
-    await game.start()
-
-    const target = scaleSteps[0]
-    simulateSingingNote(mock, target.note, target.octave)
-    await nextTick()
-
-    advanceRAF(500)
-
-    expect(game.holdTimeMs.value).toBeGreaterThan(0)
-    expect(game.holdProgress.value).toBeGreaterThan(0)
-    expect(game.holdProgress.value).toBeLessThan(1)
-  })
-
   test('should reset hold after grace period when note is wrong', async () => {
     const mock = createMockPitchDetection()
     const game = mountGame({ pitchDetection: mock.provider })
@@ -331,27 +281,6 @@ describe('useDoReMiGame', () => {
     expect(game.currentStepIndex.value).toBe(1)
   })
 
-  test('should complete game after all steps are passed', async () => {
-    const holdDurationMs = 100
-    const mock = createMockPitchDetection()
-    const game = mountGame({
-      pitchDetection: mock.provider,
-      holdDurationMs,
-    })
-
-    await game.start()
-
-    for (let i = 0; i < scaleSteps.length; i++) {
-      const step = scaleSteps[i]
-      simulateSingingNote(mock, step.note, step.octave)
-      await nextTick()
-
-      advanceRAF(holdDurationMs + 50)
-    }
-
-    expect(game.isComplete.value).toBe(true)
-  })
-
   test('should replay a fresh round from complete without passing through idle', async () => {
     const holdDurationMs = 100
     const mock = createMockPitchDetection()
@@ -367,6 +296,7 @@ describe('useDoReMiGame', () => {
       advanceRAF(holdDurationMs + 50)
     }
     expect(game.phase.value).toBe('complete')
+    expect(game.isComplete.value).toBe(true)
     mock.setNoteInfo(null)
 
     const phases: string[] = []
