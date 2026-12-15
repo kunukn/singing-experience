@@ -2,7 +2,6 @@ import { useEventListener, useIntervalFn, useWakeLock } from '@vueuse/core'
 
 import { acquireMicStream, releaseMicStream } from '@/utils/microphoneStream'
 
-import { boostQuietTake } from './boostQuietTake'
 import {
   createSampleCollector,
   loadPcmCaptureProcessor,
@@ -137,7 +136,7 @@ export function useVoiceRecorder({ onTake }: VoiceRecorderOptions = {}) {
 
     handleTake({
       blob: encodeWav(
-        boostQuietTake(trimSilence(samples, sampleRate), samples, sampleRate),
+        trimSilence(samples, sampleRate),
         sampleRate,
         takeBitDepth,
       ),
