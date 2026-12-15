@@ -452,7 +452,7 @@ function formatClock(ms: number): string {
 
 <template>
   <div
-    class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4"
+    class="mx-auto flex w-full max-w-3xl flex-col gap-8 p-4"
     data-testid="voice-effects-display"
     :data-status="status"
   >
@@ -649,7 +649,7 @@ function formatClock(ms: number): string {
            are subgrids of it, so they share its columns; the last column
            takes the spare width, so the boxes span the page like the picker -->
       <div
-        class="grid grid-cols-[auto_minmax(0,20rem)_1fr] items-center gap-x-4 gap-y-4"
+        class="grid grid-cols-[auto_minmax(0,20rem)_1fr] items-center gap-x-4 gap-y-8"
       >
         <!-- Box: what changes the sound -->
         <div

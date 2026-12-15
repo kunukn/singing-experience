@@ -235,8 +235,13 @@ defineExpose({ seekTo, pause })
       @ended="playheadLoop.pause()"
       @seeked="emitPlayhead"
     />
-    <!-- One wrap unit: the two downloads move to the next line together -->
-    <div class="flex items-center gap-3" data-testid="take-downloads">
+    <!-- One wrap unit: the two downloads move to the next line together, and
+      on a narrow screen the second drops below whole instead of its label
+      breaking over two lines -->
+    <div
+      class="flex flex-wrap items-center gap-3 whitespace-nowrap"
+      data-testid="take-downloads"
+    >
       <PrimeButton
         as="a"
         :href="audioUrl"
