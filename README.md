@@ -31,8 +31,8 @@ Everything is reachable from the home screen, split into <img src="docs/icons/to
 | <img src="docs/icons/piano.svg" width="20" height="20" align="absmiddle" alt="" /> Piano                           | Play the keys and watch your voice land on the keyboard                                                                            |
 | <img src="docs/icons/guitar.svg" width="20" height="20" align="absmiddle" alt="" /> Guitar                         | Play the fretboard and watch your voice land on it                                                                                 |
 | <img src="docs/icons/scale-detector.svg" width="20" height="20" align="absmiddle" alt="" /> Chord & Scale Detector | Sing or play a few notes and see which chords and scales fit — plus twins with the same notes                                      |
+| <img src="docs/icons/voice-effects.svg" width="20" height="20" align="absmiddle" alt="" /> Voice Effects           | Record a song or open one, then add echo, choir or robot, change its key, go chipmunk or monster, or autotune it — and download it |
 | <img src="docs/icons/song-analyser.svg" width="20" height="20" align="absmiddle" alt="" /> Song Analyser           | Sing a song or open a recording and get it analysed: your notes over time, the likely key, how steady you sang and tips to improve |
-| <img src="docs/icons/voice-effects.svg" width="20" height="20" align="absmiddle" alt="" /> Voice Effects           | Record a song or open one, add fun effects like echo, robot or chipmunk, and download it                                           |
 | <img src="docs/icons/melody-writer.svg" width="20" height="20" align="absmiddle" alt="" /> Melody Writer           | Sing a tune to a metronome and see it as sheet music; copy the ABC notation                                                        |
 | <img src="docs/icons/tone-detector.svg" width="20" height="20" align="absmiddle" alt="" /> Tone Detector           | Picks up several notes at once — sing or play a harmony and see every tone                                                         |
 | <img src="docs/icons/voice-tuner.svg" width="20" height="20" align="absmiddle" alt="" /> Voice Tuner               | Sing and see your note and how sharp or flat you are — nothing else on screen, made for a phone. Two singers at once too           |
@@ -72,9 +72,9 @@ English · 中文 · Español · हिन्दी · العربية · বা�
 
 - Your voice data is **never sent anywhere**
 - Most programs analyse your voice in real time and keep no audio
-- Song Analyser saves your recording on your device until you clear it or record again
+- Song Analyser and Voice Effects save your recording on your device until you clear it or record again
 - Pitch Detector saves the pitch line of your last recording, without audio, on your device until you clear it or record again
-- Both follow **Save recordings** in App settings, on by default. Turn it off to keep recordings only until you leave or reload the page
+- All three follow **Save recordings** in App settings, on by default. Turn it off to keep recordings only until you leave or reload the page
 
 You'll be asked to allow microphone access when you start a program. That's a standard browser permission, and you can revoke it any time in your browser settings.
 
