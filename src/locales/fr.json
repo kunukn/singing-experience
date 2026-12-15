@@ -862,7 +862,7 @@
     },
     "voiceEffects": {
       "step1": "Appuie sur Enregistrer et chante, ou ouvre un enregistrement.",
-      "step2": "Appuie sur Arrêter, puis choisis un effet. Bouge le curseur pour en mettre plus ou moins.",
+      "step2": "Appuie sur Arrêter, puis choisis un effet. Bouge le curseur pour en mettre plus ou moins. Voix, Graves et Aigus changent ta façon de sonner, avec n’importe quel effet.",
       "step3": "Écoute-le pour entendre le résultat, et télécharge ceux que tu aimes."
     }
   },

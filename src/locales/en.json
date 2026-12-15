@@ -862,7 +862,7 @@
     },
     "voiceEffects": {
       "step1": "Press Record and sing, or open a recording.",
-      "step2": "Press Stop, then pick an effect. Move the slider for more or less of it.",
+      "step2": "Press Stop, then pick an effect. Move the slider for more or less of it. Voice, Bass and Treble change how you sound, with any effect.",
       "step3": "Play it to hear how it sounds, and download the ones you like."
     }
   },

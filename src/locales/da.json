@@ -862,7 +862,7 @@
     },
     "voiceEffects": {
       "step1": "Tryk på Optag og syng, eller åbn en optagelse.",
-      "step2": "Tryk på Stop, og vælg en effekt. Flyt skyderen for mere eller mindre af den.",
+      "step2": "Tryk på Stop, og vælg en effekt. Flyt skyderen for mere eller mindre af den. Stemme, Bas og Diskant ændrer, hvordan du lyder, med enhver effekt.",
       "step3": "Afspil den for at høre, hvordan den lyder, og hent dem, du kan lide."
     }
   },
