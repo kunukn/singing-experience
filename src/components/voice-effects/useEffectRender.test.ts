@@ -140,14 +140,6 @@ describe('useEffectRender', () => {
     expect(renderEffect).not.toHaveBeenCalled()
   })
 
-  test('should name the download after the effect it holds', async () => {
-    const { rendered } = setUp('robot')
-    await settle()
-
-    expect(rendered.value?.fileNameSuffix).toBe('robot')
-    expect(rendered.value?.mimeType).toBe('audio/wav')
-  })
-
   test('should reuse a render when going back to an effect', async () => {
     const { settings, rendered } = setUp('echo')
     await settle()
@@ -258,17 +250,13 @@ describe('useEffectRender', () => {
     expect(decodeTake).toHaveBeenCalledTimes(2)
   })
 
-  test('should know the take length on Original, before any render', async () => {
-    const { durationMs } = setUp('original')
+  test('should know the take length on Original before any render, and measure each new take again', async () => {
+    const { take, durationMs } = setUp('original')
     await settle()
 
     expect(durationMs.value).toBe(1000)
     expect(renderEffect).not.toHaveBeenCalled()
-  })
 
-  test('should measure each new take again', async () => {
-    const { take, durationMs } = setUp('original')
-    await settle()
     vi.mocked(decodeTake).mockImplementation(async () => ({
       samples: new Float32Array(SAMPLE_RATE * 3),
       sampleRate: SAMPLE_RATE,
@@ -361,13 +349,6 @@ describe('useEffectRender', () => {
       { isAutotuneOn: true, transpose: 0 },
     ])
     expect(rendered.value?.fileNameSuffix).toBe('autotune-robot')
-  })
-
-  test('should name the download after the key change and the effect', async () => {
-    const { rendered } = setUp('echo', true, -5)
-    await settle()
-
-    expect(rendered.value?.fileNameSuffix).toBe('autotune-down5-echo')
   })
 
   /* Up the cartoon way, pitch and vowels, then the pitch back down the

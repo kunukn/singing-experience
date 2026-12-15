@@ -80,20 +80,16 @@ describe('createUploadedTake', () => {
     expect(result).toEqual({ errorKey: 'songAnalyser.upload.notAudio' })
   })
 
-  test('should refuse a recording longer than the limit', async () => {
-    const result = await createUploadedTake(createFile(), {
+  test('should accept a recording at the limit and refuse a longer one', async () => {
+    const atLimit = await createUploadedTake(createFile(), {
+      readDuration: lastingSeconds(MAX_UPLOAD_MS / 1000),
+    })
+    const tooLong = await createUploadedTake(createFile(), {
       readDuration: lastingSeconds(MAX_UPLOAD_MS / 1000 + 1),
     })
 
-    expect(result).toEqual({ errorKey: 'songAnalyser.upload.tooLong' })
-  })
-
-  test('should accept a recording exactly at the limit', async () => {
-    const result = await createUploadedTake(createFile(), {
-      readDuration: lastingSeconds(MAX_UPLOAD_MS / 1000),
-    })
-
-    expect('take' in result).toBe(true)
+    expect('take' in atLimit).toBe(true)
+    expect(tooLong).toEqual({ errorKey: 'songAnalyser.upload.tooLong' })
   })
 
   test('should accept a file whose length the browser cannot tell', async () => {

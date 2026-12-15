@@ -69,20 +69,8 @@ afterEach(() => {
 })
 
 describe('useInTuneBell', () => {
-  test('should ring once a string has held in tune for 500 ms', async () => {
-    const { onBell, hear } = setup()
-
-    await hear(E2)
-    vi.advanceTimersByTime(499)
-    expect(onBell).not.toHaveBeenCalled()
-
-    vi.advanceTimersByTime(1)
-    expect(onBell).toHaveBeenCalledTimes(1)
-    expect(onBell).toHaveBeenCalledWith(E2)
-  })
-
-  test('should confirm the highlight after 250 ms', async () => {
-    const { bell, hear } = setup()
+  test('should confirm the highlight after 250 ms and ring once a string has held in tune for 500 ms', async () => {
+    const { bell, onBell, hear } = setup()
 
     await hear(E2)
     vi.advanceTimersByTime(249)
@@ -90,6 +78,13 @@ describe('useInTuneBell', () => {
 
     vi.advanceTimersByTime(1)
     expect(bell.confirmedInTuneString.value).toEqual(E2)
+
+    vi.advanceTimersByTime(249)
+    expect(onBell).not.toHaveBeenCalled()
+
+    vi.advanceTimersByTime(1)
+    expect(onBell).toHaveBeenCalledTimes(1)
+    expect(onBell).toHaveBeenCalledWith(E2)
   })
 
   test.each([TUNER_IN_TUNE_CENTS, -TUNER_IN_TUNE_CENTS])(

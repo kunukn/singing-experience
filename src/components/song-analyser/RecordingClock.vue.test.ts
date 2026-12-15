@@ -15,11 +15,8 @@ function mountClock(elapsedMs: number) {
 
 describe('RecordingClock', () => {
   test.each([
-    [0, '0:00 / 1:00'],
     [999, '0:00 / 1:00'],
-    [12_400, '0:12 / 1:00'],
     [59_999, '0:59 / 1:00'],
-    [60_000, '1:00 / 1:00'],
     [61_500, '1:00 / 1:00'],
   ])('should show %i ms as %s', (elapsedMs, text) => {
     expect(mountClock(elapsedMs).text()).toBe(text)

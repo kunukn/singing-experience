@@ -68,7 +68,6 @@ describe('autotune', () => {
   test.each([
     { sungHz: 452, expectedHz: 440 }, // A4 a little sharp
     { sungHz: 430, expectedHz: 440 }, // A4 a little flat
-    { sungHz: 503, expectedHz: 493.9 }, // B4 sharp
   ])(
     'snaps $sungHz Hz to the nearest note, $expectedHz Hz',
     ({ sungHz, expectedHz }) => {

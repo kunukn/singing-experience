@@ -44,11 +44,13 @@ describe('analyzeTake - notes', () => {
     expect(notes.slice(0, 8).map((note) => note.midi)).toEqual(SCALE_MIDIS)
   })
 
-  test('does not split notes with centred vibrato', async () => {
-    const { notes } = await analyzePreset('vibrato')
+  test('does not split notes with centred vibrato and reads them as tuned', async () => {
+    const { notes, tuning } = await analyzePreset('vibrato')
 
     expect(notes).toHaveLength(14)
     expect(notes[0].vibrato?.rateHz).toBeCloseTo(5.5, 0)
+    /* Not half a semitone off */
+    expect(Math.abs(tuning.offsetCents)).toBeLessThanOrEqual(5)
   })
 
   test('reads the right notes through off-centre vibrato', async () => {
@@ -58,12 +60,6 @@ describe('analyzeTake - notes', () => {
     expect(notes.slice(0, 8).map((note) => note.midi)).toEqual(SCALE_MIDIS)
     expect(key?.pitchClasses.has(1)).toBe(false)
     expect(Math.abs(tuning.offsetCents - 25)).toBeLessThanOrEqual(5)
-  })
-
-  test('reads vibrato as tuned, not half a semitone off', async () => {
-    const { tuning } = await analyzePreset('vibrato')
-
-    expect(Math.abs(tuning.offsetCents)).toBeLessThanOrEqual(5)
   })
 
   test('folds a slide into the note it was heading for', async () => {

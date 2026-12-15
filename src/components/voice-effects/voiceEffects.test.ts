@@ -28,16 +28,10 @@ const AS_SUNG: EffectSettings = {
 describe('byAmount', () => {
   /* A range of 3 to 12: the lowest step still gives 3, since there is no
    * "off" step on the slider */
-  test('should give the lightest setting at the lowest step', () => {
+  test('should run in a straight line from the lightest to the strongest setting', () => {
     expect(byAmount(AMOUNT_MIN, 3, 12)).toBe(3)
-  })
-
-  test('should give the strongest setting at the highest step', () => {
-    expect(byAmount(AMOUNT_MAX, 3, 12)).toBe(12)
-  })
-
-  test('should run in a straight line between them', () => {
     expect(byAmount((AMOUNT_MIN + AMOUNT_MAX) / 2, 3, 12)).toBe(7.5)
+    expect(byAmount(AMOUNT_MAX, 3, 12)).toBe(12)
   })
 
   test('should not go past either end', () => {
@@ -47,10 +41,11 @@ describe('byAmount', () => {
 })
 
 describe('tone', () => {
-  test('should leave the take as sung only when bass and treble are flat', () => {
+  test('should leave the take as sung only when bass and treble are flat in the singer own voice', () => {
     expect(isUnchanged(AS_SUNG)).toBe(true)
     expect(isUnchanged({ ...AS_SUNG, bass: 3 })).toBe(false)
     expect(isUnchanged({ ...AS_SUNG, treble: -3 })).toBe(false)
+    expect(isUnchanged({ ...AS_SUNG, voiceColour: -1 })).toBe(false)
   })
 
   test('should keep a render for each bass and treble apart', () => {
@@ -90,10 +85,6 @@ describe('Voice', () => {
       expect(retune + keyShift + settings.voiceColour).toBe(transpose)
     },
   )
-
-  test('should leave the take as sung only in the singer own voice', () => {
-    expect(isUnchanged({ ...AS_SUNG, voiceColour: -1 })).toBe(false)
-  })
 
   test('should keep Cartoon voice apart when it changes the sound, and not when it cannot', () => {
     const voice = { ...AS_SUNG, voiceColour: 2 }

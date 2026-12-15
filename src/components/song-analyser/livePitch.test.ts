@@ -59,25 +59,19 @@ describe('createLivePitchReader', () => {
     expect(readFrames(createSine(D_SHARP_3_HZ), 1)).toBeNull()
   })
 
-  test('should name a held note', () => {
-    const { readFrames } = createHarness()
+  test('should name a held note and report a sharp one with positive cents', () => {
+    const held = createHarness().readFrames(createSine(D_SHARP_3_HZ), 10)
 
-    const note = readFrames(createSine(D_SHARP_3_HZ), 10)
+    expect(held?.note).toBe('D#')
+    expect(held?.octave).toBe(3)
+    expect(Math.abs(held?.cents ?? Infinity)).toBeLessThanOrEqual(2)
 
-    expect(note?.note).toBe('D#')
-    expect(note?.octave).toBe(3)
-    expect(Math.abs(note?.cents ?? Infinity)).toBeLessThanOrEqual(2)
-  })
-
-  test('should report a sharp note with positive cents', () => {
-    const { readFrames } = createHarness()
     const twentyCentsSharpHz = D_SHARP_3_HZ * 2 ** (20 / 1200)
+    const sharp = createHarness().readFrames(createSine(twentyCentsSharpHz), 10)
 
-    const note = readFrames(createSine(twentyCentsSharpHz), 10)
-
-    expect(note?.note).toBe('D#')
-    expect(note?.cents).toBeGreaterThanOrEqual(18)
-    expect(note?.cents).toBeLessThanOrEqual(22)
+    expect(sharp?.note).toBe('D#')
+    expect(sharp?.cents).toBeGreaterThanOrEqual(18)
+    expect(sharp?.cents).toBeLessThanOrEqual(22)
   })
 
   test.each([

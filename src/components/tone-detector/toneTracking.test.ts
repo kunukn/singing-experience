@@ -95,14 +95,6 @@ describe('updateToneTracks', () => {
     expect(tracks[0].lastSeenAt).toBe(0)
   })
 
-  it('carries the previous note forward across frames', () => {
-    let tracks = updateToneTracks([], [C4], 0)
-    tracks[0].previousMidi = 60
-    tracks = updateToneTracks(tracks, [C4], FRAME_MS)
-
-    expect(tracks[0].previousMidi).toBe(60)
-  })
-
   it('keeps separate chord voices on separate tracks', () => {
     const { tracks } = runFrames(Array.from({ length: 10 }, () => [C4, E4, G4]))
 

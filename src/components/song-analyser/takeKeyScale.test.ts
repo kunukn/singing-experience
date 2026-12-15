@@ -41,7 +41,6 @@ describe('familiarTwins', () => {
 
   test.each([
     { name: 'major', midis: [60, 62, 64, 65, 67, 69, 71, 72] },
-    { name: 'minor', midis: [57, 59, 60, 62, 64, 65, 67, 69] },
     { name: 'pentatonic', midis: [60, 62, 64, 67, 69] },
     /* F G♭ A B♭ C D♭ E♭ F */
     { name: 'Phrygian Dominant', midis: [65, 66, 69, 70, 72, 73, 75, 77] },

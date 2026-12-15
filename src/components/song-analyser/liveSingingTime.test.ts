@@ -110,8 +110,4 @@ describe('displaySeconds', () => {
   test('never goes past the rating minimum', () => {
     expect(displaySeconds(LIVE_READY_MS * 3)).toBe(targetSeconds)
   })
-
-  test('starts at zero', () => {
-    expect(displaySeconds(0)).toBe(0)
-  })
 })

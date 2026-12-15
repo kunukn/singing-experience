@@ -34,15 +34,11 @@ describe('liveWaveform', () => {
 })
 
 describe('createNoSoundWatch', () => {
-  test('stays quiet while the singer gets ready', () => {
+  test('raises the hint only once no sound has arrived in time', () => {
     const watch = createNoSoundWatch(1000)
 
+    /* The singer is still getting ready */
     expect(watch.update(QUIET_ROOM_RMS, 3500)).toBe(false)
-  })
-
-  test('raises the hint when no sound arrives in time', () => {
-    const watch = createNoSoundWatch(1000)
-
     expect(watch.update(QUIET_ROOM_RMS, 4000)).toBe(true)
   })
 

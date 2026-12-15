@@ -3,11 +3,8 @@ import { chordNameOf } from './toneChord'
 
 /* MIDI: C3 48, E3 52, G3 55, A3 57, C4 60, E4 64 */
 describe('chordNameOf', () => {
-  it('names a root-position triad', () => {
+  it('names a root-position triad, whatever order the tones arrive in', () => {
     expect(chordNameOf([48, 52, 55])).toBe('C')
-  })
-
-  it('names the chord whatever order the tones arrive in', () => {
     expect(chordNameOf([55, 48, 52])).toBe('C')
   })
 

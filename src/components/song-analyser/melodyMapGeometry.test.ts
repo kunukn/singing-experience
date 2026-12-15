@@ -15,11 +15,8 @@ const axis = { durationMs: 10_000, contentWidth: 600, isRtl: false }
 const rtlAxis = { ...axis, isRtl: true }
 
 describe('melodyMapGeometry', () => {
-  test('fills the viewport for a short take', () => {
+  test('fills the viewport for a short take and scales with duration for a long one', () => {
     expect(contentWidthFor(1000, 400)).toBe(400)
-  })
-
-  test('scales with duration for a long take', () => {
     expect(contentWidthFor(60_000, 400)).toBe(3600)
   })
 
@@ -57,11 +54,8 @@ describe('melodyMapGeometry', () => {
     expect(startScrollLeft(1000, 400, false)).toBe(0)
   })
 
-  test('leaves the scroll alone while the playhead is on screen', () => {
+  test('turns the page only when the playhead leaves the screen', () => {
     expect(scrollLeftToReveal(150, 100, 400, false)).toBeNull()
-  })
-
-  test('turns the page when the playhead leaves the screen', () => {
     expect(scrollLeftToReveal(600, 100, 400, false)).toBe(550)
     expect(scrollLeftToReveal(450, 0, 400, true)).toBe(100)
     expect(scrollLeftToReveal(50, 100, 400, true)).toBe(0)

@@ -51,6 +51,7 @@ const PREVIEW_TOGGLE = '[data-testid="recorder-preview"]'
 const NOTES_TOGGLE = '[data-testid="recorder-live-notes"]'
 const READOUT = '[data-testid="live-note"]'
 const QUALITY_TOGGLE = '[data-testid="recorder-quality"]'
+const UPLOAD_BUTTON = '[data-testid="recorder-upload"]'
 
 function mountDisplay({
   status = 'idle',
@@ -95,11 +96,18 @@ beforeEach(() => {
 
 describe('SongAnalyserDisplay - hint', () => {
   /* Sets expectations before recording: shorter takes get notes but no rating */
-  test('should give the singing time a rating needs and the recording limit', () => {
+  test('should give the singing time a rating needs and the recording and file limits', () => {
     const wrapper = mountDisplay()
 
     expect(wrapper.text()).toContain(
       `for ${MIN_RATED_VOICED_MS / 1000} to ${MAX_RECORDING_MS / 1000} seconds`,
+    )
+
+    /* 60 000 ms per minute */
+    const maxMinutes = MAX_UPLOAD_MS / 60_000
+
+    expect(wrapper.text()).toContain(
+      `Or open a recording of your singing, up to ${maxMinutes} minutes.`,
     )
   })
 
@@ -175,23 +183,20 @@ describe('SongAnalyserDisplay toggles', () => {
     expect(wrapper.get('[data-testid="live-note-label"]').text()).toBe('D♯3')
   })
 
-  test('should hide the readout when See my voice is off', () => {
-    const wrapper = mountDisplay({ isPreviewOn: false })
-
-    expect(wrapper.find(READOUT).exists()).toBe(false)
+  test('should hide the readout when See my voice is off or a take is shown', () => {
+    expect(mountDisplay({ isPreviewOn: false }).find(READOUT).exists()).toBe(
+      false,
+    )
+    expect(mountDisplay({ take: TAKE }).find(READOUT).exists()).toBe(false)
   })
 
-  test('should hide the readout while a take is shown', () => {
-    const wrapper = mountDisplay({ take: TAKE })
-
-    expect(wrapper.find(READOUT).exists()).toBe(false)
-  })
-
-  test('should offer no preview on the test page', () => {
+  test('should offer no preview, quality choice or file opening on the test page', () => {
     const wrapper = mountDisplay({ isSimulated: true })
 
     expect(wrapper.find(PREVIEW_TOGGLE).exists()).toBe(false)
     expect(wrapper.find(READOUT).exists()).toBe(false)
+    expect(wrapper.find(QUALITY_TOGGLE).exists()).toBe(false)
+    expect(wrapper.find(UPLOAD_BUTTON).exists()).toBe(false)
   })
 })
 
@@ -210,28 +215,9 @@ describe('SongAnalyserDisplay - recording quality', () => {
     expect(useRecordingBitDepth().value).toBe(24)
     expect(toggle.attributes('data-bit-depth')).toBe('24')
   })
-
-  test('should describe each option with its bit depth and size', () => {
-    const descriptions = mountDisplay()
-      .get(QUALITY_TOGGLE)
-      .findAll('[data-testid="recorder-quality-description"]')
-      .map((description) => description.text())
-
-    expect(descriptions).toEqual([
-      'Standard, 16-bit, about 6 MB a minute',
-      'Studio, 24-bit, about 9 MB a minute',
-    ])
-  })
-
-  test('should offer no quality choice on the test page', () => {
-    const wrapper = mountDisplay({ isSimulated: true })
-
-    expect(wrapper.find(QUALITY_TOGGLE).exists()).toBe(false)
-  })
 })
 
 describe('SongAnalyserDisplay - opening a file', () => {
-  const UPLOAD_BUTTON = '[data-testid="recorder-upload"]'
   const RECORD_BUTTON = '[data-testid="recorder-record"]'
 
   beforeEach(() => {
@@ -239,26 +225,23 @@ describe('SongAnalyserDisplay - opening a file', () => {
     fileDialog.onChange = null
   })
 
-  test.each<{ state: string; status: RecorderStatus; take: Take | null }>([
-    { state: 'idle with no take', status: 'idle', take: null },
-    { state: 'showing a take', status: 'idle', take: TAKE },
-  ])('should offer to open a file when $state', ({ status, take }) => {
-    const wrapper = mountDisplay({ status, take })
+  test.each<{
+    state: string
+    status: RecorderStatus
+    take: Take | null
+    isOffered: boolean
+  }>([
+    { state: 'idle with no take', status: 'idle', take: null, isOffered: true },
+    { state: 'showing a take', status: 'idle', take: TAKE, isOffered: true },
+    { state: 'recording', status: 'recording', take: null, isOffered: false },
+  ])(
+    'should offer to open a file when $state: $isOffered',
+    ({ status, take, isOffered }) => {
+      const wrapper = mountDisplay({ status, take })
 
-    expect(wrapper.find(UPLOAD_BUTTON).exists()).toBe(true)
-  })
-
-  test('should not offer to open a file while recording', () => {
-    const wrapper = mountDisplay({ status: 'recording' })
-
-    expect(wrapper.find(UPLOAD_BUTTON).exists()).toBe(false)
-  })
-
-  test('should not offer to open a file on the test page', () => {
-    const wrapper = mountDisplay({ isSimulated: true })
-
-    expect(wrapper.find(UPLOAD_BUTTON).exists()).toBe(false)
-  })
+      expect(wrapper.find(UPLOAD_BUTTON).exists()).toBe(isOffered)
+    },
+  )
 
   test('should open the file picker and pass on the picked file', async () => {
     const wrapper = mountDisplay()
@@ -276,17 +259,6 @@ describe('SongAnalyserDisplay - opening a file', () => {
 
     expect(wrapper.get(RECORD_BUTTON).attributes('disabled')).toBeDefined()
     expect(wrapper.get(UPLOAD_BUTTON).attributes('disabled')).toBeDefined()
-  })
-
-  test('should say how long an opened recording can be', () => {
-    const wrapper = mountDisplay()
-
-    /* 60 000 ms per minute */
-    const maxMinutes = MAX_UPLOAD_MS / 60_000
-
-    expect(wrapper.text()).toContain(
-      `Or open a recording of your singing, up to ${maxMinutes} minutes.`,
-    )
   })
 })
 

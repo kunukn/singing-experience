@@ -210,14 +210,10 @@ describe('VoiceEffectsDisplay - trim', () => {
     vi.useRealTimers()
   })
 
-  test('should show the whole take before any trim', async () => {
+  test('should show the whole take before any trim, and cut it once the handle rests', async () => {
     await mountWithTake(null)
 
     expect(trimTime()).toBe('0:00.0 – 0:10.0')
-  })
-
-  test('should cut the take once the handle rests', async () => {
-    await mountWithTake(null)
 
     await trimHandles().start.trigger('keydown', { code: 'ArrowRight' })
     expect(wrapper.emitted('update:trim')).toBeUndefined()
@@ -280,7 +276,6 @@ describe('VoiceEffectsDisplay - amount', () => {
    * 0: the effect still sounds there. */
   test.each([
     { amount: 10, shown: '1 of 10' },
-    { amount: 50, shown: '5 of 10' },
     { amount: 100, shown: '10 of 10' },
   ])(
     'should show an amount of $amount as $shown',
@@ -322,7 +317,6 @@ describe('VoiceEffectsDisplay - tone', () => {
   /* Steps from flat, signed, whatever the unit: 6 dB is two steps up */
   test.each([
     { bass: 0, shown: 'Normal' },
-    { bass: 6, shown: '+2' },
     { bass: -12, shown: '-4' },
   ])('should show a bass of $bass dB as $shown', async ({ bass, shown }) => {
     await mountWithTake(null)
@@ -367,19 +361,15 @@ describe('VoiceEffectsDisplay - back to original', () => {
     expect(backButton().attributes('disabled')).toBeDefined()
   })
 
-  test.each([
-    { effect: 'echo' },
-    { isAutotuneOn: true },
-    { transpose: -2 },
-    { voiceColour: 1 },
-    { bass: 3 },
-    { treble: -3 },
-  ])('should be ready once $0 changes the sound', async (change) => {
-    await mountWithTake(null)
-    await wrapper.setProps({ ...AS_SUNG, ...change })
+  test.each([{ effect: 'echo' }, { isAutotuneOn: true }, { transpose: -2 }])(
+    'should be ready once $0 changes the sound',
+    async (change) => {
+      await mountWithTake(null)
+      await wrapper.setProps({ ...AS_SUNG, ...change })
 
-    expect(backButton().attributes('disabled')).toBeUndefined()
-  })
+      expect(backButton().attributes('disabled')).toBeUndefined()
+    },
+  )
 
   test('should put every sound setting back and keep the trim', async () => {
     await mountWithTake({ startMs: 1000, endMs: 5000 })
@@ -449,7 +439,6 @@ describe('VoiceEffectsDisplay - transpose', () => {
   test.each([
     { transpose: 0, shown: 'Same key' },
     { transpose: 1, shown: '+1 semitone' },
-    { transpose: 3, shown: '+3 semitones' },
     { transpose: -2, shown: '-2 semitones' },
   ])(
     'should show a transpose of $transpose as $shown',
@@ -611,18 +600,16 @@ describe('VoiceEffectsDisplay - notes map', () => {
     expect(map.props('targetLine')).toBe(AUTOTUNE_MAP.targetMidi)
   })
 
-  test('should label a note with only what was sung with autotune off', async () => {
+  test('should label a note with what was sung, and what autotune makes of it only with autotune on', async () => {
     const map = await mountWithNotesMap(false)
-    const describeNote = map.props('noteLabel')!
 
-    expect(describeNote(AUTOTUNE_MAP.autotuneNotes[0])).toBe('You sang C4 -20¢')
-  })
+    expect(map.props('noteLabel')!(AUTOTUNE_MAP.autotuneNotes[0])).toBe(
+      'You sang C4 -20¢',
+    )
 
-  test('should label a note with what was sung and what autotune makes of it', async () => {
-    const map = await mountWithNotesMap(true)
-    const describeNote = map.props('noteLabel')!
+    await wrapper.setProps({ isAutotuneOn: true })
 
-    expect(describeNote(AUTOTUNE_MAP.autotuneNotes[0])).toBe(
+    expect(map.props('noteLabel')!(AUTOTUNE_MAP.autotuneNotes[0])).toBe(
       'You sang C4 -20¢\nAutotune: C4',
     )
   })

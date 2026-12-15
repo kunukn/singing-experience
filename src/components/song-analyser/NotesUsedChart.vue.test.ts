@@ -57,12 +57,13 @@ afterEach(() => {
 })
 
 describe('NotesUsedChart - hear a note', () => {
-  test('should play the tapped note and pause the take', async () => {
+  test('should play the tapped note, named for screen readers, and pause the take', async () => {
     const wrapper = mountChart()
+    const button = rowFor(wrapper, 'G3').get('[data-testid="notes-used-play"]')
 
-    await rowFor(wrapper, 'G3')
-      .get('[data-testid="notes-used-play"]')
-      .trigger('click')
+    expect(button.attributes('aria-label')).toBe('Play G3')
+
+    await button.trigger('click')
 
     expect(playTone).toHaveBeenCalledOnce()
     expect(playTone.mock.calls[0][0]).toBeCloseTo(G3_HZ, 1)
@@ -80,13 +81,5 @@ describe('NotesUsedChart - hear a note', () => {
     vi.advanceTimersByTime(TONE_CLICK_HIGHLIGHT_DURATION_MS)
     await nextTick()
     expect(row.attributes('data-playing')).toBe('false')
-  })
-
-  test('should name the action for screen readers', () => {
-    const button = rowFor(mountChart(), 'G3').get(
-      '[data-testid="notes-used-play"]',
-    )
-
-    expect(button.attributes('aria-label')).toBe('Play G3')
   })
 })

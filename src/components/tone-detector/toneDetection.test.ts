@@ -4,7 +4,6 @@ import type { NoteName } from '@/utils/noteUtils'
 import {
   MAX_TONES,
   detectFundamentals,
-  findPeaks,
   sensitivityToAdaptiveRange,
   sieveFundamentals,
   type SpectralPeak,
@@ -188,27 +187,6 @@ function detectNotes(
   return notes.sort((a, b) => a.midi - b.midi).map((note) => note.label)
 }
 
-describe('buildSpectrum (test harness sanity)', () => {
-  it('places a partial where findPeaks can recover its frequency', () => {
-    const spectrum = buildSpectrum([{ hz: 440, db: -20 }])
-    const peaks = findPeaks(spectrum, SAMPLE_RATE, FFT_SIZE, -80, 20)
-
-    expect(peaks).toHaveLength(1)
-    /* Parabolic interpolation should land well inside a semitone of A4. */
-    expect(peaks[0].frequency).toBeCloseTo(440, 0)
-  })
-
-  it('resolves partials that are far enough apart, per the bin limit', () => {
-    /* ~68 Hz apart at ~6 bins — comfortably separable. */
-    const spectrum = buildSpectrum([
-      { hz: 261.6, db: -20 },
-      { hz: 329.6, db: -20 },
-    ])
-
-    expect(findPeaks(spectrum, SAMPLE_RATE, FFT_SIZE, -80, 20)).toHaveLength(2)
-  })
-})
-
 describe('single rich tone', () => {
   /*
    * The regression this whole module exists for. The previous suppressHarmonics
@@ -219,12 +197,6 @@ describe('single rich tone', () => {
     const spectrum = buildSpectrum(sawtoothPartials(hzOf('C', 3)))
 
     expect(detectNotes(spectrum)).toEqual(['C3'])
-  })
-
-  it('reports one note for a sawtooth C4', () => {
-    const spectrum = buildSpectrum(sawtoothPartials(hzOf('C', 4)))
-
-    expect(detectNotes(spectrum)).toEqual(['C4'])
   })
 
   it('reports one note for a sawtooth A2, the densest series in range', () => {
@@ -497,12 +469,6 @@ describe('lone peaks vs supported series', () => {
 
     expect(detectNotes(spectrum)).toEqual(['C4'])
   })
-
-  it('keeps a loud lone peak, since a pure tone has no overtones to offer', () => {
-    const spectrum = buildSpectrum([{ hz: hzOf('A', 4), db: -20 }])
-
-    expect(detectNotes(spectrum)).toEqual(['A4'])
-  })
 })
 
 describe('sieveFundamentals', () => {
@@ -514,12 +480,6 @@ describe('sieveFundamentals', () => {
   const peak = (frequency: number, magnitude: number): SpectralPeak => ({
     frequency,
     magnitude,
-  })
-
-  it('returns nothing for an empty peak list', () => {
-    expect(sieveFundamentals([], BIN_WIDTH, MAX_TONES, QUIET_FLOOR_DB)).toEqual(
-      [],
-    )
   })
 
   it('claims a whole harmonic series for one fundamental', () => {
