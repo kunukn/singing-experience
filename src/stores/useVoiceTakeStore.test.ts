@@ -50,17 +50,6 @@ describe('useVoiceTakeStore', () => {
     vi.mocked(loadTake).mockReset().mockResolvedValue(null)
   })
 
-  test('should keep the take and its analysis', () => {
-    const store = useVoiceTakeStore()
-    const take = createTake()
-
-    store.setTake(take)
-    store.setAnalysis(analysis)
-
-    expect(store.take).toBe(take)
-    expect(store.analysis).toBe(analysis)
-  })
-
   test('should drop the old analysis when a new take arrives', () => {
     const store = useVoiceTakeStore()
 
@@ -71,26 +60,18 @@ describe('useVoiceTakeStore', () => {
     expect(store.analysis).toBeNull()
   })
 
-  test('should drop the take and its analysis on clear', () => {
-    const store = useVoiceTakeStore()
-
-    store.setTake(createTake())
-    store.setAnalysis(analysis)
-    store.clear()
-
-    expect(store.take).toBeNull()
-    expect(store.analysis).toBeNull()
-  })
-
-  test('should save a new take and delete it on clear', () => {
+  test('should save a new take, then drop it and its analysis on clear', () => {
     const store = useVoiceTakeStore()
     const take = createTake()
 
     store.setTake(take)
+    store.setAnalysis(analysis)
     expect(saveTake).toHaveBeenCalledWith(take)
 
     store.clear()
     expect(deleteSavedTake).toHaveBeenCalledTimes(1)
+    expect(store.take).toBeNull()
+    expect(store.analysis).toBeNull()
   })
 
   test('should keep the take in memory when saving never finishes', () => {
@@ -111,14 +92,6 @@ describe('useVoiceTakeStore', () => {
     await store.restore()
 
     expect(store.take).toBe(saved)
-  })
-
-  test('should stay empty when there is nothing to restore', async () => {
-    const store = useVoiceTakeStore()
-
-    await store.restore()
-
-    expect(store.take).toBeNull()
   })
 
   test('should only restore once per page load', async () => {

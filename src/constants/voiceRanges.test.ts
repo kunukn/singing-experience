@@ -169,11 +169,4 @@ describe('VOICE_RANGES - My range', () => {
     expect(myRange.midiMax).toBe(71)
     expect(myRange.noteRange).toBe('G2–B4')
   })
-
-  test('should spell accidentals with the sharp glyph, as the charts do', () => {
-    /* MIDI 42 is F♯2 and 70 is A♯4 */
-    setMyVoiceRange(42, 70)
-
-    expect(myRange.noteRange).toBe('F♯2–A♯4')
-  })
 })

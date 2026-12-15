@@ -24,15 +24,6 @@ describe('getGridMidis', () => {
     ])
   })
 
-  test('always ends on the top of the range', () => {
-    for (const height of [SHORT_CHART, MEDIUM_CHART, TALL_CHART]) {
-      const midis = getGridMidis(40, 84, height)
-
-      expect(midis[0]).toBe(40)
-      expect(midis[midis.length - 1]).toBe(84)
-    }
-  })
-
   test('replaces the last step rather than crowding the top label', () => {
     /* Choir E2–C6 on a medium chart: 44 semitones over 8 divisions gives a
      * step of 6, which overshoots to 82 and leaves C6 only 2 semitones above
@@ -57,10 +48,13 @@ describe('getGridMidis', () => {
     expect(getGridMidis(60, 61, SHORT_CHART)).toEqual([60, 61])
   })
 
-  test('leaves no gap smaller than the previous ones', () => {
+  test('spans the whole range and leaves no gap smaller than the previous ones', () => {
     /* The regression this guards: a trailing gap far tighter than the step. */
     for (const height of [SHORT_CHART, MEDIUM_CHART, TALL_CHART]) {
       const midis = getGridMidis(40, 84, height)
+
+      expect(midis[0]).toBe(40)
+      expect(midis[midis.length - 1]).toBe(84)
       const gaps = midis.slice(1).map((midi, index) => midi - midis[index])
       const step = gaps[0]
 

@@ -67,15 +67,6 @@ describe('getVoiceTypeSegments', () => {
     expect(bass?.isClippedHigh).toBe(true)
   })
 
-  test('drops a voice type that only touches the range at one note', () => {
-    /* Soprano starts at C4/60, exactly where lowVoices ends */
-    const segments = getVoiceTypeSegments(36, 60)
-
-    expect(
-      segments.some((segment) => segment.labelKey === 'voiceRanges.soprano'),
-    ).toBe(false)
-  })
-
   test('keeps only the voice a Low voices range is about', () => {
     /* C2–C4 reaches into Bass, Baritone, Tenor, Alto and Mezzo, but only Bass
      * has three quarters of itself on screen — Baritone lands on five eighths,

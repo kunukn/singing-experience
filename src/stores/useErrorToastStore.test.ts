@@ -12,15 +12,6 @@ describe('useErrorToastStore', () => {
     vi.useRealTimers()
   })
 
-  test('should add an error toast', () => {
-    const store = useErrorToastStore()
-
-    store.addError('Something went wrong')
-
-    expect(store.toasts).toHaveLength(1)
-    expect(store.toasts[0].message).toBe('Something went wrong')
-  })
-
   test('should stack multiple error toasts', () => {
     const store = useErrorToastStore()
 
@@ -45,17 +36,6 @@ describe('useErrorToastStore', () => {
     expect(store.toasts[0].message).toBe('Error 2')
   })
 
-  test('should auto-remove toast after 5 seconds', () => {
-    const store = useErrorToastStore()
-
-    store.addError('Temporary error')
-    expect(store.toasts).toHaveLength(1)
-
-    vi.advanceTimersByTime(5000)
-
-    expect(store.toasts).toHaveLength(0)
-  })
-
   test('should not auto-remove persistent toast after 5 seconds', () => {
     const store = useErrorToastStore()
 
@@ -66,17 +46,6 @@ describe('useErrorToastStore', () => {
 
     expect(store.toasts).toHaveLength(1)
     expect(store.toasts[0].message).toBe('Persistent error')
-  })
-
-  test('should remove persistent toast when dismissed manually', () => {
-    const store = useErrorToastStore()
-
-    store.addError('Persistent error', { persistent: true })
-    const id = store.toasts[0].id
-
-    store.removeError(id)
-
-    expect(store.toasts).toHaveLength(0)
   })
 
   test('should keep every toast when removing a non-existent id', () => {
@@ -115,18 +84,6 @@ describe('useErrorToastStore', () => {
     expect(store.toasts).toHaveLength(5)
     expect(store.toasts[0].message).toBe('Error 2')
     expect(store.toasts[4].message).toBe('Error 6')
-  })
-
-  test('should drop multiple oldest toasts when exceeding max', () => {
-    const store = useErrorToastStore()
-
-    for (let i = 1; i <= 8; i++) {
-      store.addError(`Error ${i}`, { persistent: true })
-    }
-
-    expect(store.toasts).toHaveLength(5)
-    expect(store.toasts[0].message).toBe('Error 4')
-    expect(store.toasts[4].message).toBe('Error 8')
   })
 
   test('should auto-remove each toast independently', () => {

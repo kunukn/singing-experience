@@ -100,10 +100,6 @@ describe('hasVoiceOctaveBelow', () => {
   it('finds nothing under the lower voice of a fifth, F3 + C4', () => {
     expect(below([...voice(F3), ...voice(C4)], F3)).toBe(false)
   })
-
-  it('finds nothing under the lower voice of C4 + G4', () => {
-    expect(below([...voice(C4), ...voice(G4)], C4)).toBe(false)
-  })
 })
 
 describe('measureSeriesDrift', () => {

@@ -54,26 +54,20 @@ beforeEach(() => {
 })
 
 describe('App', () => {
-  test('should render the page of the current route', async () => {
-    const wrapper = await mountAt('/')
-    expect(wrapper.find('[data-testid="home-page"]').exists()).toBe(true)
-  })
-
-  test('should show the top bar on every page', async () => {
+  test('should render the current route under the top bar on every page', async () => {
     const home = await mountAt('/')
     const catalogue = await mountAt('/catalogue')
 
+    expect(home.find('[data-testid="home-page"]').exists()).toBe(true)
     expect(home.findComponent(TopBar).exists()).toBe(true)
     expect(catalogue.findComponent(TopBar).exists()).toBe(true)
   })
 
-  test('should show the wave backdrop on a page that opts in', async () => {
-    const wrapper = await mountAt('/catalogue')
-    expect(wrapper.find('[data-testid="ambient-waves"]').exists()).toBe(true)
-  })
+  test('should show the wave backdrop only on a page that opts in', async () => {
+    const catalogue = await mountAt('/catalogue')
+    const home = await mountAt('/')
 
-  test('should not show the wave backdrop on other pages', async () => {
-    const wrapper = await mountAt('/')
-    expect(wrapper.find('[data-testid="ambient-waves"]').exists()).toBe(false)
+    expect(catalogue.find('[data-testid="ambient-waves"]').exists()).toBe(true)
+    expect(home.find('[data-testid="ambient-waves"]').exists()).toBe(false)
   })
 })

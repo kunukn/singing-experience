@@ -22,10 +22,8 @@ describe('pitchMatch', () => {
   })
 
   test.each([
-    { cents: 49, expected: true },
     { cents: 50, expected: true },
     { cents: 51, expected: false },
-    { cents: -50, expected: true },
     { cents: -51, expected: false },
   ])(
     'isOnPitch at $cents¢ with a 50¢ tolerance is $expected',

@@ -55,17 +55,14 @@ describe('guitarTuningStrings', () => {
   }
 
   it('spells each tuning strings 6 to 1', () => {
+    /* Raw sharp names, not display glyphs: a '♯' would match no sample key in
+     * useGuitarSampler. */
     GUITAR_TUNING_IDS.forEach((id) => {
       const spelled = guitarTuningStrings(id).map(
         ({ note, octave }) => `${note}${octave}`,
       )
       expect(spelled, id).toEqual(EXPECTED[id])
     })
-  })
-
-  it('uses raw sharp names, not display glyphs', () => {
-    /* A '♯' would match no sample key in useGuitarSampler. */
-    expect(guitarTuningStrings('ebStandard')[0].note).toBe('D#')
   })
 })
 

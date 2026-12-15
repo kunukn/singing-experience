@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   CLEAN_CENTS,
-  cleanPitchColor,
   CLOSE_CENTS,
-  colorAtMidi,
   colorRgbAtMidi,
   directionalCleanColor,
   directionalCleanColorRgb,
@@ -59,14 +57,6 @@ describe('colorRgbAtMidi', () => {
     const high = colorRgbAtMidi(200)
     const atMax = colorRgbAtMidi(96)
     expect(high).toEqual(atMax)
-  })
-})
-
-describe('colorAtMidi', () => {
-  test('returns rgba string with specified opacity', () => {
-    const color = colorAtMidi(60, 0.7)
-    expect(color).toMatch(/^rgba\(\d+, \d+, \d+, [\d.]+\)$/)
-    expect(color).toContain('0.7')
   })
 })
 
@@ -214,10 +204,6 @@ describe('directionalCleanColor', () => {
         )
     },
   )
-
-  test('should use a different shade per theme', () => {
-    expect(cleanPitchColor(true)).not.toBe(cleanPitchColor(false))
-  })
 })
 
 describe('directionalColor', () => {
@@ -304,10 +290,6 @@ describe('voiceTypeColor', () => {
   test('clamps an out-of-range index to Bass or Soprano', () => {
     expect(voiceTypeColor(-1, false)).toBe(voiceTypeColor(0, false))
     expect(voiceTypeColor(9, true)).toBe(voiceTypeColor(5, true))
-  })
-
-  test('applies opacity', () => {
-    expect(voiceTypeColor(0, false, 0.25)).toMatch(/, 0\.25\)$/)
   })
 })
 

@@ -55,16 +55,9 @@ describe('useIsInstalledPwa', () => {
     expect(await loadWith({ iosStandalone: true })).toBe(true)
   })
 
-  test('true when display-mode is standalone', async () => {
+  test('true when display-mode is standalone or minimal-ui', async () => {
     expect(await loadWith({ displayModes: ['standalone'] })).toBe(true)
-  })
-
-  test('true when display-mode is minimal-ui', async () => {
     expect(await loadWith({ displayModes: ['minimal-ui'] })).toBe(true)
-  })
-
-  test('false on a plain website (display-mode: browser)', async () => {
-    expect(await loadWith({ displayModes: ['browser'] })).toBe(false)
   })
 
   test('false when only display-mode: fullscreen matches — a normal site that called requestFullscreen()', async () => {

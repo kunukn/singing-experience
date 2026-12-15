@@ -1,4 +1,4 @@
-import { buildScaleModeGroups, SCALE_MODE_SEMITONES } from '@/utils/noteUtils'
+import { buildScaleModeGroups } from '@/utils/noteUtils'
 import { describe, expect, it } from 'vitest'
 import {
   buildScalePitchClasses,
@@ -17,22 +17,14 @@ const sorted = (pitchClasses: ReadonlySet<number>) =>
   [...pitchClasses].toSorted((a, b) => a - b)
 
 describe('pitchClassOf', () => {
-  it('maps every C to 0 regardless of octave', () => {
+  it('maps every C to 0 and stays positive below MIDI 0', () => {
     expect(pitchClassOf(60)).toBe(0)
     expect(pitchClassOf(24)).toBe(0)
-  })
-
-  it('stays positive below MIDI 0', () => {
     expect(pitchClassOf(-1)).toBe(11)
   })
 })
 
 describe('buildScalePitchClasses', () => {
-  it('drops the duplicated octave from the semitone table', () => {
-    expect(SCALE_MODE_SEMITONES.ionian).toHaveLength(8) // includes the octave
-    expect(buildScalePitchClasses(C, 'ionian').size).toBe(7)
-  })
-
   it('builds C major', () => {
     expect(sorted(buildScalePitchClasses(C, 'ionian'))).toEqual([
       0, 2, 4, 5, 7, 9, 11,
@@ -90,15 +82,13 @@ describe('scaleRoleForMidi', () => {
 })
 
 describe('scaleEmphasisFor', () => {
-  it('emphasizes every scale member', () => {
+  it('emphasizes every scale member and steps back every other note', () => {
     expect(scaleEmphasisFor('root')).toBe('emphasized')
     expect(scaleEmphasisFor('scale')).toBe('emphasized')
-  })
-
-  /* Covers both null-role cases at once, which is the point of the rule: a note
-   * a chosen scale leaves out and every note on a board with no scale on it read
-   * the same way. Emphasis is earned by membership, and neither has any. */
-  it('steps back every note that belongs to no scale', () => {
+    /* Covers both null-role cases at once, which is the point of the rule: a
+     * note a chosen scale leaves out and every note on a board with no scale on
+     * it read the same way. Emphasis is earned by membership, and neither has
+     * any. */
     expect(scaleEmphasisFor(null)).toBe('diminished')
   })
 })

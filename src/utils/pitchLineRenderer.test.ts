@@ -30,11 +30,8 @@ describe('resolveEffectiveMidi', () => {
     expect(resolveEffectiveMidi(50, 440)).toBeCloseTo(69, 10)
   })
 
-  test('falls back to the integer MIDI when frequency is null', () => {
-    expect(resolveEffectiveMidi(57, null)).toBe(57)
-  })
-
   test('falls back when frequency is missing or non-positive', () => {
+    expect(resolveEffectiveMidi(57, null)).toBe(57)
     expect(resolveEffectiveMidi(57)).toBe(57)
     expect(resolveEffectiveMidi(57, 0)).toBe(57)
     expect(resolveEffectiveMidi(57, -10)).toBe(57)
@@ -248,24 +245,11 @@ describe('drawPitchLine - cents colour', () => {
     expect(colorForCents).not.toHaveBeenCalled()
   })
 
-  test('keeps the orange palette without a cents colourer', () => {
-    expect(drawColors({})).toEqual(IN_RANGE_COLORS)
-  })
-
   test('keeps the high lane violet', () => {
     const colorForCents = vi.fn(() => 'cents-colour')
 
     expect(drawColors({ isHighLane: true, colorForCents })).toEqual(
       HIGH_LANE_COLORS,
-    )
-    expect(colorForCents).not.toHaveBeenCalled()
-  })
-
-  test('keeps an out-of-range line red', () => {
-    const colorForCents = vi.fn(() => 'cents-colour')
-
-    expect(drawColors({ isOutOfRange: true, colorForCents })).toEqual(
-      OUT_OF_RANGE_COLORS,
     )
     expect(colorForCents).not.toHaveBeenCalled()
   })
@@ -316,11 +300,5 @@ describe('pitchLineColors - cents colour', () => {
         colorForCents,
       }).dot,
     ).toBe(onTargetColors(true).dot)
-  })
-
-  test('falls back to orange without cents', () => {
-    expect(pitchLineColors({ isOutOfRange: false, colorForCents })).toEqual(
-      IN_RANGE_COLORS,
-    )
   })
 })

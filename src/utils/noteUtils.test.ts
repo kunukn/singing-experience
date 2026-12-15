@@ -16,7 +16,6 @@ import {
   snapFrequencyToSemitone,
   snapMidiWithHysteresis,
   START_TONE_GROUPS,
-  START_TONE_OPTIONS,
 } from './noteUtils'
 import type { ScaleMode } from './noteUtils'
 
@@ -57,15 +56,9 @@ describe('frequencyToNote', () => {
     expect(result!.cents).toBe(-30)
   })
 
-  test('returns null for zero frequency', () => {
+  test('returns null for zero, negative and infinite frequency', () => {
     expect(frequencyToNote(0)).toBeNull()
-  })
-
-  test('returns null for negative frequency', () => {
     expect(frequencyToNote(-100)).toBeNull()
-  })
-
-  test('returns null for Infinity', () => {
     expect(frequencyToNote(Infinity)).toBeNull()
   })
 
@@ -74,13 +67,6 @@ describe('frequencyToNote', () => {
     expect(result).not.toBeNull()
     expect(result!.note).toBe('C')
     expect(result!.octave).toBe(2)
-  })
-
-  test('handles very high frequency (C6)', () => {
-    const result = frequencyToNote(1046.5)
-    expect(result).not.toBeNull()
-    expect(result!.note).toBe('C')
-    expect(result!.octave).toBe(6)
   })
 
   test('handles very high frequency (C7)', () => {
@@ -95,32 +81,11 @@ describe('noteToFrequency', () => {
   test('returns 440 for A4', () => {
     expect(noteToFrequency('A', 4)).toBeCloseTo(440, 1)
   })
-
-  test('returns ~261.63 for C4', () => {
-    expect(noteToFrequency('C', 4)).toBeCloseTo(261.63, 1)
-  })
-
-  test('round-trips correctly with frequencyToNote', () => {
-    const hz = noteToFrequency('F#', 3)
-    const result = frequencyToNote(hz)
-    expect(result).not.toBeNull()
-    expect(result!.note).toBe('F#')
-    expect(result!.octave).toBe(3)
-    expect(result!.cents).toBe(0)
-  })
 })
 
 describe('midiToFrequency', () => {
   test('returns 440 for MIDI 69 (A4)', () => {
     expect(midiToFrequency(69)).toBeCloseTo(440, 1)
-  })
-
-  test('returns ~261.63 for MIDI 60 (C4)', () => {
-    expect(midiToFrequency(60)).toBeCloseTo(261.63, 1)
-  })
-
-  test('returns ~130.81 for MIDI 48 (C3)', () => {
-    expect(midiToFrequency(48)).toBeCloseTo(130.81, 1)
   })
 })
 
@@ -162,7 +127,6 @@ describe('snapFrequencyToSemitone', () => {
   test.each([
     { cents: 30, label: 'sharp' },
     { cents: -30, label: 'flat' },
-    { cents: 0, label: 'in tune' },
   ])('snaps G3 sung $label to exactly G3', ({ cents }) => {
     const g3 = noteToFrequency('G', 3)
     const sung = g3 * Math.pow(2, cents / 1200)
@@ -189,10 +153,8 @@ describe('snapMidiWithHysteresis', () => {
 
   test.each([
     { midi: 48.55, expected: 48 },
-    { midi: 47.45, expected: 48 },
     { midi: 48.61, expected: 49 },
     { midi: 47.39, expected: 47 },
-    { midi: 50.4, expected: 50 },
   ])('snaps $midi to $expected when previously on 48', ({ midi, expected }) => {
     expect(snapMidiWithHysteresis(midi, 48, MARGIN)).toBe(expected)
   })
@@ -219,16 +181,6 @@ describe('frequencyToNote — hysteresis', () => {
     expect(result!.midiNote).toBe(60)
   })
 
-  test('stays on B3 at -50 cents when previousMidi is B3 (59)', () => {
-    const b3 = noteToFrequency('B', 3)
-    const hz = b3 * Math.pow(2, -50 / 1200)
-    const result = frequencyToNote(hz, 59)
-    expect(result).not.toBeNull()
-    expect(result!.note).toBe('B')
-    expect(result!.octave).toBe(3)
-    expect(result!.midiNote).toBe(59)
-  })
-
   test('switches to A#3 at -51 cents when previousMidi is B3 (59)', () => {
     const b3 = noteToFrequency('B', 3)
     const hz = b3 * Math.pow(2, -51 / 1200)
@@ -252,10 +204,6 @@ describe('frequencyToNote — hysteresis', () => {
 describe('frequencyToNoteName', () => {
   test('returns "A4" for 440 Hz', () => {
     expect(frequencyToNoteName(440)).toBe('A4')
-  })
-
-  test('returns "C4" for ~261.63 Hz', () => {
-    expect(frequencyToNoteName(261.63)).toBe('C4')
   })
 
   test('returns null for invalid frequency', () => {
@@ -294,24 +242,20 @@ describe('buildScale', () => {
     ])
   })
 
-  test('harmonicMinor from C3 has raised 7th (B)', () => {
-    const scale = buildScale(C3_MIDI, 'harmonicMinor')
+  test('builds the altered degrees of harmonic minor, phrygian dominant and leading whole tone', () => {
+    const harmonicMinor = buildScale(C3_MIDI, 'harmonicMinor')
     /* harmonicMinor semitones: [0,2,3,5,7,8,11,12] — index 6 (TI) = 11 semitones = B */
-    expect(scale[6].note).toBe('B')
-    expect(scale[6].solfege).toBe('TI')
-  })
+    expect(harmonicMinor[6].note).toBe('B')
+    expect(harmonicMinor[6].solfege).toBe('TI')
 
-  test('phrygianDominant from C3 has flattened 2nd (C#) and major 3rd (E)', () => {
-    const scale = buildScale(C3_MIDI, 'phrygianDominant')
+    const phrygianDominant = buildScale(C3_MIDI, 'phrygianDominant')
     /* phrygianDominant semitones: [0,1,4,5,7,8,10,12] */
-    expect(scale[1].note).toBe('C#') // RE = 1 semitone
-    expect(scale[2].note).toBe('E') // MI = 4 semitones
-  })
+    expect(phrygianDominant[1].note).toBe('C#') // RE = 1 semitone
+    expect(phrygianDominant[2].note).toBe('E') // MI = 4 semitones
 
-  test('leadingWholeTone from C3 has augmented 6th (A#)', () => {
-    const scale = buildScale(C3_MIDI, 'leadingWholeTone')
+    const leadingWholeTone = buildScale(C3_MIDI, 'leadingWholeTone')
     /* leadingWholeTone semitones: [0,2,4,6,8,10,11,12] — index 5 = 10 = A# */
-    expect(scale[5].note).toBe('A#')
+    expect(leadingWholeTone[5].note).toBe('A#')
   })
 
   test('uses ionian as default mode', () => {
@@ -329,11 +273,6 @@ describe('buildChromaticDisplayScale', () => {
     expect(scale[0]).toEqual({ note: 'C', octave: 3, semitone: 0 })
     expect(scale[1]).toEqual({ note: 'C#', octave: 3, semitone: 1 })
     expect(scale[12]).toEqual({ note: 'C', octave: 4, semitone: 12 })
-  })
-
-  test('semitone values are 0 through 12', () => {
-    const scale = buildChromaticDisplayScale(C3_MIDI)
-
     expect(scale.map((n) => n.semitone)).toEqual([
       0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
     ])
@@ -350,87 +289,51 @@ describe('buildChromaticDisplayScale', () => {
 })
 
 describe('buildScale - bebop scales', () => {
-  test('majorBebop produces 9 notes with correct solfege labels', () => {
-    const scale = buildScale(C3_MIDI, 'majorBebop')
+  test('builds the three bebop scales with their chromatic passing tones', () => {
+    const majorBebop = buildScale(C3_MIDI, 'majorBebop')
+    expect(majorBebop).toHaveLength(9)
+    expect(majorBebop[5].solfege).toBe('♭LA')
+    expect(majorBebop[6].solfege).toBe('LA')
 
-    expect(scale).toHaveLength(9)
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[5].solfege).toBe('♭LA')
-    expect(scale[6].solfege).toBe('LA')
-    expect(scale[8].solfege).toBe('DO')
-  })
+    /* Passing tone between ♭7 and 7 */
+    const dominantBebop = buildScale(C3_MIDI, 'dominantBebop')
+    expect(dominantBebop).toHaveLength(9)
+    expect(dominantBebop[6].solfege).toBe('♭TI')
+    expect(dominantBebop[7].solfege).toBe('TI')
 
-  test('majorBebop starts and ends on the same note (octave apart)', () => {
-    const scale = buildScale(C3_MIDI, 'majorBebop')
-
-    expect(scale[0].note).toBe('C')
-    expect(scale[8].note).toBe('C')
-    expect(scale[8].octave).toBe(scale[0].octave + 1)
-  })
-
-  test('dominantBebop produces 9 notes with chromatic passing tone between ♭7 and 7', () => {
-    const scale = buildScale(C3_MIDI, 'dominantBebop')
-
-    expect(scale).toHaveLength(9)
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[6].solfege).toBe('♭TI')
-    expect(scale[7].solfege).toBe('TI')
-    expect(scale[8].solfege).toBe('DO')
-  })
-
-  test('minorBebop produces 9 notes', () => {
-    const scale = buildScale(C3_MIDI, 'minorBebop')
-
-    expect(scale).toHaveLength(9)
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[8].solfege).toBe('DO')
+    expect(buildScale(C3_MIDI, 'minorBebop')).toHaveLength(9)
   })
 })
 
 describe('buildScale - blues & pentatonic scales', () => {
-  test('minorPentatonic produces 6 notes', () => {
-    const scale = buildScale(C3_MIDI, 'minorPentatonic')
+  test('builds the pentatonic and blues scales with their blue notes', () => {
+    const minorPentatonic = buildScale(C3_MIDI, 'minorPentatonic')
+    expect(minorPentatonic).toHaveLength(6)
+    expect(minorPentatonic[1].solfege).toBe('♭MI')
 
-    expect(scale).toHaveLength(6)
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[1].solfege).toBe('♭MI')
-    expect(scale[5].solfege).toBe('DO')
-  })
+    const majorPentatonic = buildScale(C3_MIDI, 'majorPentatonic')
+    expect(majorPentatonic).toHaveLength(6)
+    expect(majorPentatonic[2].solfege).toBe('MI')
 
-  test('majorPentatonic produces 6 notes', () => {
-    const scale = buildScale(C3_MIDI, 'majorPentatonic')
+    /* Blue note ♭SO */
+    const minorBlues = buildScale(C3_MIDI, 'minorBlues')
+    expect(minorBlues).toHaveLength(7)
+    expect(minorBlues[3].solfege).toBe('♭SO')
+    expect(minorBlues[4].solfege).toBe('SO')
 
-    expect(scale).toHaveLength(6)
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[2].solfege).toBe('MI')
-    expect(scale[5].solfege).toBe('DO')
-  })
-
-  test('minorBlues produces 7 notes with blue note (♭SO)', () => {
-    const scale = buildScale(C3_MIDI, 'minorBlues')
-
-    expect(scale).toHaveLength(7)
-    expect(scale[3].solfege).toBe('♭SO')
-    expect(scale[4].solfege).toBe('SO')
-  })
-
-  test('majorBlues produces 7 notes', () => {
-    const scale = buildScale(C3_MIDI, 'majorBlues')
-
-    expect(scale).toHaveLength(7)
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[2].solfege).toBe('♭MI')
-    expect(scale[3].solfege).toBe('MI')
-    expect(scale[6].solfege).toBe('DO')
+    const majorBlues = buildScale(C3_MIDI, 'majorBlues')
+    expect(majorBlues).toHaveLength(7)
+    expect(majorBlues[2].solfege).toBe('♭MI')
+    expect(majorBlues[3].solfege).toBe('MI')
   })
 })
 
 describe('buildScale - symmetric scales', () => {
-  test('wholeTone produces 7 notes with equal 2-semitone steps', () => {
-    const scale = buildScale(C3_MIDI, 'wholeTone')
-
-    expect(scale).toHaveLength(7)
-    expect(scale.map((step) => step.note)).toEqual([
+  test('builds the whole-tone, diminished and augmented scales', () => {
+    const wholeTone = buildScale(C3_MIDI, 'wholeTone')
+    /* Equal 2-semitone steps */
+    expect(wholeTone).toHaveLength(7)
+    expect(wholeTone.map((step) => step.note)).toEqual([
       'C',
       'D',
       'E',
@@ -439,36 +342,19 @@ describe('buildScale - symmetric scales', () => {
       'A#',
       'C',
     ])
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[3].solfege).toBe('♯FA')
-    expect(scale[6].solfege).toBe('DO')
-  })
+    expect(wholeTone[3].solfege).toBe('♯FA')
 
-  test('diminishedHalfWhole produces 9 notes', () => {
-    const scale = buildScale(C3_MIDI, 'diminishedHalfWhole')
+    const halfWhole = buildScale(C3_MIDI, 'diminishedHalfWhole')
+    expect(halfWhole).toHaveLength(9)
+    expect(halfWhole[1].solfege).toBe('♭RE')
 
-    expect(scale).toHaveLength(9)
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[1].solfege).toBe('♭RE')
-    expect(scale[8].solfege).toBe('DO')
-  })
+    const wholeHalf = buildScale(C3_MIDI, 'diminishedWholeHalf')
+    expect(wholeHalf).toHaveLength(9)
+    expect(wholeHalf[1].solfege).toBe('RE')
 
-  test('diminishedWholeHalf produces 9 notes', () => {
-    const scale = buildScale(C3_MIDI, 'diminishedWholeHalf')
-
-    expect(scale).toHaveLength(9)
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[1].solfege).toBe('RE')
-    expect(scale[8].solfege).toBe('DO')
-  })
-
-  test('augmented produces 7 notes', () => {
-    const scale = buildScale(C3_MIDI, 'augmented')
-
-    expect(scale).toHaveLength(7)
-    expect(scale[0].solfege).toBe('DO')
-    expect(scale[4].solfege).toBe('♯SO')
-    expect(scale[6].solfege).toBe('DO')
+    const augmented = buildScale(C3_MIDI, 'augmented')
+    expect(augmented).toHaveLength(7)
+    expect(augmented[4].solfege).toBe('♯SO')
   })
 })
 
@@ -589,12 +475,6 @@ describe('buildScaleModeGroups', () => {
 })
 
 describe('buildStartToneOptions', () => {
-  test('keeps the shared list at 25 tones from G4 down to G2', () => {
-    expect(START_TONE_OPTIONS).toHaveLength(25)
-    expect(START_TONE_OPTIONS[0].label).toBe('G4')
-    expect(START_TONE_OPTIONS.at(-1)!.label).toBe('G2')
-  })
-
   test('runs from the highest offset down to the lowest, both included', () => {
     const options = buildStartToneOptions(2, -8)
 

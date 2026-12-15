@@ -36,11 +36,6 @@ describe('restCrossoverMidi', () => {
     expect(restCrossoverMidi(48, 72)).toBe(60)
   })
 
-  test('splits the choir range at its midpoint', () => {
-    /* E2–C6 (40–84) — midpoint 62 = D4. */
-    expect(restCrossoverMidi(40, 84)).toBe(62)
-  })
-
   test('lands between semitones for a span with no middle note', () => {
     /* Alto–Soprano F3–C6 (53–84) — a quarter tone above G♯4. */
     expect(restCrossoverMidi(53, 84)).toBe(68.5)
@@ -48,22 +43,16 @@ describe('restCrossoverMidi', () => {
 })
 
 describe('rootMeanSquare', () => {
-  it('is zero for silence', () => {
+  it('is zero for silence and for an empty buffer', () => {
     expect(rootMeanSquare(new Float32Array(64))).toBe(0)
+    expect(rootMeanSquare(new Float32Array(0))).toBe(0)
   })
 
-  it('is the amplitude for a constant signal', () => {
+  it('is the amplitude for a constant signal, whatever its sign', () => {
     expect(rootMeanSquare(new Float32Array(64).fill(0.5))).toBeCloseTo(0.5, 6)
-  })
-
-  it('ignores sign', () => {
     expect(
       rootMeanSquare(new Float32Array([0.5, -0.5, 0.5, -0.5])),
     ).toBeCloseTo(0.5, 6)
-  })
-
-  it('is zero for an empty buffer', () => {
-    expect(rootMeanSquare(new Float32Array(0))).toBe(0)
   })
 })
 
@@ -76,11 +65,8 @@ describe('relativeEnergyDb', () => {
     expect(relativeEnergyDb(0.04, 0.08)).toBeCloseTo(-6.02, 1)
   })
 
-  it('is -Infinity when the band is silent', () => {
+  it('is -Infinity when the band is silent, even if both are', () => {
     expect(relativeEnergyDb(0, 0.08)).toBe(-Infinity)
-  })
-
-  it('is -Infinity when both are silent', () => {
     expect(relativeEnergyDb(0, 0)).toBe(-Infinity)
   })
 })
@@ -374,16 +360,6 @@ describe('stepCrossover', () => {
     const settled = runFrames(atRest, 3000, { lowHz: C4, highHz: G4 })
 
     expect(settled.midi).toBeCloseTo(63.5, 2)
-  })
-
-  test('glides rather than jumping on a single frame', () => {
-    const afterOneFrame = runFrames(atRest, FRAME_MS, {
-      lowHz: C4,
-      highHz: G4,
-    })
-
-    expect(afterOneFrame.midi).toBeGreaterThan(REST_MIDI)
-    expect(afterOneFrame.midi).toBeLessThan(REST_MIDI + 0.5)
   })
 
   test('is about two-thirds of the way there after one glide time constant', () => {

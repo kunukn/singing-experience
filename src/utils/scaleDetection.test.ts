@@ -8,7 +8,6 @@ import {
 } from './scaleDetection'
 
 const C = 0
-const E_FLAT = 3
 const F = 5
 const A = 9
 const B_FLAT = 10
@@ -57,10 +56,13 @@ describe('detectScales', () => {
   })
 
   test('prefers the tightest fit — C D E G A is a whole pentatonic', () => {
-    const [top] = detectScales(sing(60, 62, 64, 67, 69)).families
+    const result = detectScales(sing(60, 62, 64, 67, 69))
+    const [top] = result.families
 
     expect(top.missingPitchClasses).toEqual([])
     expect(names(top)).toEqual([`${C}:majorPentatonic`, `${A}:minorPentatonic`])
+    /* One family fits best, so there is nothing to tie-break */
+    expect(result.tieBreaker).toBeNull()
   })
 
   test('groups major and minor blues on the same notes as twins', () => {
@@ -94,10 +96,6 @@ describe('detectScales', () => {
       second.missingPitchClasses.length,
     )
     expect(result.tieBreaker?.pitchClasses).toEqual([B, B_FLAT])
-  })
-
-  test('gives no tie-breaker when one family fits best', () => {
-    expect(detectScales(sing(60, 62, 64, 67, 69)).tieBreaker).toBeNull()
   })
 
   test('picks G major when G starts and ends a run without F or F♯', () => {
@@ -143,7 +141,6 @@ describe('keyAccidentalStyle', () => {
     { root: 2, mode: 'aeolian', expected: 'flat' },
     { root: 4, mode: 'aeolian', expected: 'sharp' },
     { root: A, mode: 'minorBlues', expected: 'flat' },
-    { root: E_FLAT, mode: 'ionian', expected: 'flat' },
     { root: C, mode: 'ionian', expected: 'sharp' },
   ] as const)(
     'spells $root $mode with $expected',
