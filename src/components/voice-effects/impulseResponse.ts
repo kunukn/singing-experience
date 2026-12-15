@@ -6,7 +6,7 @@ const DECAY_END_AMPLITUDE = 0.001
 
 /* Small seeded random numbers (mulberry32), so the same hall sounds the same
  * every time it is rendered. */
-function createRandom(seed: number) {
+export function createRandom(seed: number) {
   let state = seed
 
   return function random() {

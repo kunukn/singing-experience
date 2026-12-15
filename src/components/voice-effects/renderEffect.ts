@@ -1,6 +1,6 @@
 import type { TakeSource } from '@/components/song-analyser/pitchTrack'
 
-import { createImpulseResponse } from './impulseResponse'
+import { createImpulseResponse, createRandom } from './impulseResponse'
 import { byAmount, type VoiceEffect } from './voiceEffects'
 
 /* -1 dBFS: a render louder than this is turned down so it can't clip. Quieter
@@ -68,28 +68,106 @@ function echoGraph(amount: number): EffectGraph {
   }
 }
 
-/* A big room, from a made-up impulse response. */
-function hallGraph(amount: number, sampleRate: number): EffectGraph {
+/* A room that rings for `seconds`, from a made-up impulse response */
+function createReverb(
+  context: BaseAudioContext,
+  seconds: number,
+): ConvolverNode {
+  const convolver = context.createConvolver()
+  const impulseSamples = createImpulseResponse(context.sampleRate, seconds)
+  const impulseBuffer = context.createBuffer(
+    1,
+    impulseSamples.length,
+    context.sampleRate,
+  )
+  impulseBuffer.copyToChannel(impulseSamples, 0)
+  /* Scales the impulse so the room is about as loud as the voice */
+  convolver.normalize = true
+  convolver.buffer = impulseBuffer
+
+  return convolver
+}
+
+function createFilter(
+  context: BaseAudioContext,
+  type: BiquadFilterType,
+  frequency: number,
+  { gain = 0, q = 1 } = {},
+): BiquadFilterNode {
+  const filter = context.createBiquadFilter()
+  filter.type = type
+  filter.frequency.value = frequency
+  filter.gain.value = gain
+  filter.Q.value = q
+
+  return filter
+}
+
+/* A big room. */
+function hallGraph(amount: number): EffectGraph {
   const seconds = byAmount(amount, 1, MAX_TAIL_SECONDS)
   const wetLevel = byAmount(amount, 0.2, 0.6)
 
   return {
     tailSeconds: seconds,
     connect(context, input, output) {
-      const convolver = context.createConvolver()
-      const impulseSamples = createImpulseResponse(sampleRate, seconds)
-      const impulseBuffer = context.createBuffer(
-        1,
-        impulseSamples.length,
-        sampleRate,
-      )
-      impulseBuffer.copyToChannel(impulseSamples, 0)
-      /* Scales the impulse so the hall is about as loud as the voice */
-      convolver.normalize = true
-      convolver.buffer = impulseBuffer
       input.connect(createGain(context, 1 - wetLevel / 2)).connect(output)
       input
-        .connect(convolver)
+        .connect(createReverb(context, seconds))
+        .connect(createGain(context, wetLevel))
+        .connect(output)
+    },
+  }
+}
+
+/* Singing in the shower: a small tiled room, short and bright. */
+function showerGraph(amount: number): EffectGraph {
+  const seconds = byAmount(amount, 0.4, 1.2)
+  const wetLevel = byAmount(amount, 0.25, 0.6)
+
+  return {
+    tailSeconds: seconds,
+    connect(context, input, output) {
+      /* Tiles bounce the highs back: +6 dB above 3 kHz on the room only */
+      const tiles = createFilter(context, 'highshelf', 3000, { gain: 6 })
+      input.connect(createGain(context, 1 - wetLevel / 2)).connect(output)
+      input
+        .connect(createReverb(context, seconds))
+        .connect(tiles)
+        .connect(createGain(context, wetLevel))
+        .connect(output)
+    },
+  }
+}
+
+/*
+ * A take from a recording studio: the loud and quiet parts evened out, the
+ * words brought forward, and a touch of room. The compressor turns the
+ * result back up by itself (its "makeup gain"), so it isn't just quieter.
+ */
+function studioGraph(amount: number): EffectGraph {
+  /* A small plate-like room, just enough to not sound dry */
+  const roomSeconds = 0.8
+  const wetLevel = byAmount(amount, 0.08, 0.2)
+
+  return {
+    tailSeconds: roomSeconds,
+    connect(context, input, output) {
+      const compressor = context.createDynamicsCompressor()
+      /* dBFS where it starts to even out; lower evens out more */
+      compressor.threshold.value = byAmount(amount, -18, -30)
+      compressor.ratio.value = byAmount(amount, 3, 6)
+      /* Fast enough to catch a loud word, slow enough to keep its start */
+      compressor.attack.value = 0.005
+      compressor.release.value = 0.15
+      /* The 2–4 kHz "presence" range is where words are understood */
+      const presence = createFilter(context, 'peaking', 3000, {
+        gain: byAmount(amount, 2, 5),
+      })
+      const voice = input.connect(compressor).connect(presence)
+      voice.connect(output)
+      voice
+        .connect(createReverb(context, roomSeconds))
         .connect(createGain(context, wetLevel))
         .connect(output)
     },
@@ -137,6 +215,191 @@ function createSoftClipCurve(drive: number): Float32Array<ArrayBuffer> {
   }
 
   return curve
+}
+
+/* Straight-line clip: anything past ±1/drive is cut flat, a harsh buzz */
+function createHardClipCurve(drive: number): Float32Array<ArrayBuffer> {
+  const points = 1024
+  const curve = new Float32Array(points)
+  for (let i = 0; i < points; i++) {
+    const x = (i / (points - 1)) * 2 - 1
+    curve[i] = Math.max(-1, Math.min(1, drive * x))
+  }
+
+  return curve
+}
+
+/* A singer's own vibrato: the pitch swings a little, about 5.5 times a
+ * second. A delay that keeps changing length moves the pitch up and down. */
+function vibratoGraph(amount: number): EffectGraph {
+  const delaySeconds = 0.005
+  /* 0.2–1.2 ms at 5.5 Hz swings the pitch by about 0.1 to 0.7 semitone */
+  const depthSeconds = byAmount(amount, 0.0002, 0.0012)
+
+  return {
+    tailSeconds: delaySeconds + depthSeconds,
+    connect(context, input, output) {
+      const delay = context.createDelay(0.05)
+      delay.delayTime.value = delaySeconds
+      wobble(context, delay.delayTime, 5.5, depthSeconds)
+      input.connect(delay).connect(output)
+    },
+  }
+}
+
+/* The loudness pulses, like a guitar amp's tremolo. */
+function tremoloGraph(amount: number): EffectGraph {
+  /* How far the loudness dips: 1 goes all the way to silence */
+  const depth = byAmount(amount, 0.3, 1)
+
+  return {
+    tailSeconds: 0,
+    connect(context, input, output) {
+      /* Swings between 1 and 1 - depth */
+      const pulse = createGain(context, 1 - depth / 2)
+      wobble(context, pulse.gain, byAmount(amount, 4, 7), depth / 2)
+      input.connect(pulse).connect(output)
+    },
+  }
+}
+
+/*
+ * Flanger, the "jet plane" whoosh: the voice plus a copy a few ms late, the
+ * gap slowly sweeping, so the notches where the two cancel sweep with it.
+ * Some of the copy is fed back in to make the notches sharper.
+ */
+function flangerGraph(amount: number): EffectGraph {
+  /* A delay in a feedback loop can't be shorter than one render quantum,
+   * 128 samples (2.7 ms at 48 kHz), so the sweep stays between 3 and 7 ms */
+  const delaySeconds = 0.005
+  const depthSeconds = 0.002
+  /* One sweep every 4 seconds */
+  const sweepHz = 0.25
+  const feedback = byAmount(amount, 0.3, 0.7)
+
+  return {
+    tailSeconds: 0.05,
+    connect(context, input, output) {
+      const delay = context.createDelay(0.05)
+      delay.delayTime.value = delaySeconds
+      wobble(context, delay.delayTime, sweepHz, depthSeconds)
+      input.connect(createGain(context, 0.7)).connect(output)
+      input.connect(delay)
+      delay.connect(createGain(context, feedback)).connect(delay)
+      delay.connect(createGain(context, 0.7)).connect(output)
+    },
+  }
+}
+
+/* A shouted announcement: a narrow honk through a horn, buzzing hard. */
+function megaphoneGraph(amount: number): EffectGraph {
+  return {
+    tailSeconds: 0,
+    connect(context, input, output) {
+      /* A horn's small speaker plays nothing below about 500 Hz or above
+       * 4 kHz, and rings around 1.8 kHz */
+      const lowCut = createFilter(context, 'highpass', 500, { q: 0.7 })
+      const horn = createFilter(context, 'peaking', 1800, { gain: 8, q: 2 })
+      const highCut = createFilter(context, 'lowpass', 4000, { q: 0.7 })
+      const clip = context.createWaveShaper()
+      clip.curve = createHardClipCurve(byAmount(amount, 4, 15))
+      clip.oversample = '2x'
+      /* The horn's ring and the clip add about 6 dB: turned back down so
+       * the effect isn't just louder */
+      const level = createGain(context, byAmount(amount, 0.4, 0.25))
+      input
+        .connect(lowCut)
+        .connect(horn)
+        .connect(highCut)
+        .connect(clip)
+        .connect(level)
+        .connect(output)
+    },
+  }
+}
+
+/* A rock singer through an overdriven amp. */
+function distortionGraph(amount: number): EffectGraph {
+  return {
+    tailSeconds: 0,
+    connect(context, input, output) {
+      /* Lows below 120 Hz turn to mud when driven this hard */
+      const lowCut = createFilter(context, 'highpass', 120, { q: 0.7 })
+      const drive = context.createWaveShaper()
+      drive.curve = createSoftClipCurve(byAmount(amount, 5, 30))
+      drive.oversample = '4x'
+      /* Takes the fizz off the top, as a guitar speaker does */
+      const speaker = createFilter(context, 'lowpass', 5000, { q: 0.7 })
+      /* The drive pushes quiet parts far up: turned back down so the effect
+       * isn't just louder */
+      const level = createGain(context, byAmount(amount, 0.35, 0.2))
+      input
+        .connect(lowCut)
+        .connect(drive)
+        .connect(speaker)
+        .connect(level)
+        .connect(output)
+    },
+  }
+}
+
+/* A second of white noise, the same every render, played on a loop */
+function createNoiseSource(context: BaseAudioContext): AudioBufferSourceNode {
+  const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate)
+  const random = createRandom(2)
+  buffer.copyToChannel(
+    Float32Array.from({ length: buffer.length }, () => random() * 2 - 1),
+    0,
+  )
+  const noise = context.createBufferSource()
+  noise.buffer = buffer
+  noise.loop = true
+  noise.start(0)
+
+  return noise
+}
+
+/*
+ * An old record: thin and a bit worn, with the hiss of the groove under it
+ * and the slow pitch "wow" of a turntable that doesn't spin quite evenly.
+ */
+function lofiGraph(amount: number): EffectGraph {
+  const delaySeconds = 0.005
+  /* 0.6 Hz swing of up to 1.2 ms: about 8 cents of wow at full */
+  const wowDepthSeconds = byAmount(amount, 0.0004, 0.0012)
+
+  return {
+    tailSeconds: delaySeconds + wowDepthSeconds,
+    connect(context, input, output) {
+      const lowCut = createFilter(context, 'highpass', 300, { q: 0.7 })
+      const highCut = createFilter(
+        context,
+        'lowpass',
+        byAmount(amount, 3500, 2200),
+        {
+          q: 0.7,
+        },
+      )
+      const warmth = context.createWaveShaper()
+      warmth.curve = createSoftClipCurve(2)
+      const wow = context.createDelay(0.05)
+      wow.delayTime.value = delaySeconds
+      wobble(context, wow.delayTime, 0.6, wowDepthSeconds)
+      input
+        .connect(lowCut)
+        .connect(highCut)
+        .connect(warmth)
+        /* The soft clip lifts quiet parts about 2×: back to the voice's level */
+        .connect(createGain(context, 0.5))
+        .connect(wow)
+        .connect(output)
+      /* Hiss at about -50 to -38 dBFS, kept thin like the voice */
+      createNoiseSource(context)
+        .connect(createFilter(context, 'bandpass', 2500, { q: 0.5 }))
+        .connect(createGain(context, byAmount(amount, 0.003, 0.012)))
+        .connect(output)
+    },
+  }
 }
 
 /* An old phone line: only the middle of the voice, a little crunchy. */
@@ -209,17 +472,32 @@ function underwaterGraph(amount: number): EffectGraph {
 function createGraph(
   effect: Exclude<VoiceEffect, 'original'>,
   amount: number,
-  sampleRate: number,
 ): EffectGraph {
   switch (effect) {
     case 'echo':
       return echoGraph(amount)
     case 'hall':
-      return hallGraph(amount, sampleRate)
+      return hallGraph(amount)
+    case 'shower':
+      return showerGraph(amount)
+    case 'studio':
+      return studioGraph(amount)
     case 'choir':
       return choirGraph(amount)
+    case 'vibrato':
+      return vibratoGraph(amount)
+    case 'tremolo':
+      return tremoloGraph(amount)
+    case 'flanger':
+      return flangerGraph(amount)
     case 'telephone':
       return telephoneGraph(amount)
+    case 'megaphone':
+      return megaphoneGraph(amount)
+    case 'lofi':
+      return lofiGraph(amount)
+    case 'distortion':
+      return distortionGraph(amount)
     case 'robot':
       return robotGraph(amount)
     case 'underwater':
@@ -263,7 +541,7 @@ export async function renderEffect(
 ): Promise<Float32Array> {
   if (effect === 'original') return source.samples
 
-  const graph = createGraph(effect, amount, source.sampleRate)
+  const graph = createGraph(effect, amount)
 
   return limitPeak(await renderGraph(source, graph))
 }
