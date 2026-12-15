@@ -758,17 +758,8 @@ function formatClock(ms: number): string {
               <span>{{ t('voiceEffects.transposeLower') }}</span>
               <span>{{ t('voiceEffects.transposeHigher') }}</span>
             </span>
-            <!-- Kept in place when hidden, so the slider below doesn't jump -->
-            <p
-              class="col-start-2 text-xs text-(--p-text-muted-color) max-xs:order-2"
-              :class="{ invisible: !isOwnVoiceStretched }"
-              data-testid="effect-transpose-hint"
-              :data-shown="isOwnVoiceStretched"
-            >
-              {{ ownVoiceHint }}
-            </p>
-            <!-- Last on a phone too, under the readout -->
-            <div class="col-start-2 flex flex-wrap gap-2 max-xs:order-3">
+            <!-- Under the readout on a phone too -->
+            <div class="col-start-2 flex flex-wrap gap-2 max-xs:order-2">
               <PrimeButton
                 v-for="preset in KEY_PRESETS"
                 :key="preset.name"
@@ -780,6 +771,17 @@ function formatClock(ms: number): string {
                 @click="applyKeyPreset(preset)"
               />
             </div>
+            <!-- Kept in place when hidden, so the slider below doesn't jump.
+                 Last, so its empty space reads as the box's bottom edge
+                 rather than a gap above the buttons. -->
+            <p
+              class="col-start-2 text-xs text-(--p-text-muted-color) max-xs:order-3"
+              :class="{ invisible: !isOwnVoiceStretched }"
+              data-testid="effect-transpose-hint"
+              :data-shown="isOwnVoiceStretched"
+            >
+              {{ ownVoiceHint }}
+            </p>
           </div>
         </div>
 
