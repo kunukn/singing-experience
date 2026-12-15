@@ -411,16 +411,31 @@ describe('VoiceEffectsDisplay - notes map', () => {
     expect(wrapper.emitted('update:isNotesMapOpen')).toEqual([[true]])
   })
 
-  test('should show where autotune moves the voice only with autotune on', async () => {
+  test('should show how far off each note was with autotune on or off', async () => {
     const map = await mountWithNotesMap(false)
 
-    expect(map.props('notes')).toEqual([])
-    expect(map.props('targetLine')).toBeNull()
+    expect(map.props('notes')).toEqual(AUTOTUNE_MAP.autotuneNotes)
 
     await wrapper.setProps({ isAutotuneOn: true })
 
     expect(map.props('notes')).toEqual(AUTOTUNE_MAP.autotuneNotes)
+  })
+
+  test('should show where autotune moves the voice only with autotune on', async () => {
+    const map = await mountWithNotesMap(false)
+
+    expect(map.props('targetLine')).toBeNull()
+
+    await wrapper.setProps({ isAutotuneOn: true })
+
     expect(map.props('targetLine')).toBe(AUTOTUNE_MAP.targetMidi)
+  })
+
+  test('should label a note with only what was sung with autotune off', async () => {
+    const map = await mountWithNotesMap(false)
+    const describeNote = map.props('noteLabel')!
+
+    expect(describeNote(AUTOTUNE_MAP.autotuneNotes[0])).toBe('You sang C4 -20¢')
   })
 
   test('should label a note with what was sung and what autotune makes of it', async () => {

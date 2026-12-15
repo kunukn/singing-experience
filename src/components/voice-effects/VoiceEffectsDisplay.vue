@@ -388,25 +388,22 @@ function handleRecord() {
   emit('record')
 }
 
-const NO_NOTES: MapNote[] = []
-/* The blocks and the straight line are autotune's, so they come and go with
- * it; the wavy line is always what was sung. */
-const notesMapNotes = computed(() =>
-  isAutotuneOn.value && props.notesMap
-    ? props.notesMap.autotuneNotes
-    : NO_NOTES,
-)
+/* The blocks always show how far off each note was sung, so their colours
+ * stay put when autotune is toggled; only the straight line it makes of the
+ * voice comes and goes with it. The wavy line is always what was sung. */
 const notesMapTargetLine = computed(() =>
   isAutotuneOn.value && props.notesMap ? props.notesMap.targetMidi : null,
 )
-/* Both sides of autotune: what was sung under the note, and the note heard */
-function describeAutotuneNote(note: MapNote): string {
+/* What was sung under the note, and with autotune on, the note heard */
+function describeNote(note: MapNote): string {
   const sung = findSungNote(note)
+  const sungLine = t('voiceEffects.notesMap.sungNote', {
+    note: noteWithCentsLabel(sung.midi, sung.cents),
+  })
+  if (!isAutotuneOn.value) return sungLine
 
   return [
-    t('voiceEffects.notesMap.sungNote', {
-      note: noteWithCentsLabel(sung.midi, sung.cents),
-    }),
+    sungLine,
     t('voiceEffects.notesMap.autotuneNote', {
       note: midiToNoteLabel(note.midi).label,
     }),
@@ -841,8 +838,8 @@ function formatClock(ms: number): string {
               :track="notesMap.track"
               :pitchLine="notesMap.sungMidi"
               :targetLine="notesMapTargetLine"
-              :noteLabel="describeAutotuneNote"
-              :notes="notesMapNotes"
+              :noteLabel="describeNote"
+              :notes="notesMap.autotuneNotes"
               :playheadMs="notesMapPlayheadMs"
               :ariaLabel="t('voiceEffects.notesMap.ariaLabel')"
               :keepWindow="trim"
