@@ -510,7 +510,7 @@ const hint = computed(() =>
     t('songAnalyser.upload.hint', { minutes: maxUploadMinutes }),
     t(
       isSaveRecordingsEnabled.value
-        ? 'voiceEffects.saved'
+        ? 'songAnalyser.storage.saved'
         : 'songAnalyser.storage.memoryOnly',
     ),
   ].join('\n'),

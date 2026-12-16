@@ -44,10 +44,11 @@ const previewNote = computed(() =>
 )
 
 /*
- * Recording again replaces the take without asking: most takes are quick tries
- * that nobody means to keep. The old take stays until the new one arrives, so
- * a misclick can be taken back with Keep old take, and a mic that fails to
- * open or an empty take loses nothing.
+ * Recording again replaces the take in the picked spot without asking: most
+ * takes are quick tries that nobody means to keep. The old take stays until the
+ * new one arrives, so a misclick can be taken back with Keep old take, and a mic
+ * that fails to open or an empty take loses nothing. After that, Keep both can
+ * bring it back, while a spot is free.
  *
  * On iOS the preview's mic closes before the recorder's opens. Closing it while
  * the recorder's is still pending would leave no live stream, which moves iOS to
@@ -75,8 +76,10 @@ async function handleRecord() {
 }
 
 /* A file that can't be used leaves the current take alone. A recording started
- * while the file was checked wins. */
+ * while the file was checked wins. The spot is the one picked as the file was:
+ * the singer may leave and come back while it is checked. */
 async function handleUpload(file: File) {
+  const spot = takeStore.selectedSpot
   uploadErrorKey.value = null
   isOpeningFile.value = true
   const result = await createUploadedTake(file)
@@ -88,12 +91,18 @@ async function handleUpload(file: File) {
     return
   }
 
-  if (recorder.status.value === 'idle') takeStore.setTake(result.take)
+  if (recorder.status.value === 'idle') {
+    takeStore.setTake(result.take, spot)
+  }
 }
 </script>
 
 <template>
   <SongAnalyserDisplay
+    v-model:selectedSpot="takeStore.selectedSpot"
+    :filledSpots="takeStore.filledSpots"
+    :spotLevels="takeStore.spotLevels"
+    :canKeepBoth="takeStore.canKeepBoth"
     :status="recorder.status.value"
     :elapsedMs="recorder.elapsedMs.value"
     :take="takeStore.take"
@@ -107,6 +116,7 @@ async function handleUpload(file: File) {
     @cancel="recorder.cancel()"
     @upload="handleUpload"
     @clear="takeStore.clear()"
+    @keepBoth="takeStore.keepBoth()"
     @analyzed="takeStore.setAnalysis($event)"
   />
 </template>

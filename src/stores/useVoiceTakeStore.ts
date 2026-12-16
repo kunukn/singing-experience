@@ -1,3 +1,5 @@
+import { useLocalStorage } from '@vueuse/core'
+
 import type { TakeAnalysis } from '@/components/song-analyser/analyzeTake'
 import {
   deleteSavedTake,
@@ -6,62 +8,65 @@ import {
 } from '@/components/song-analyser/takePersistence'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 
-/*
- * The Song Analyser's one take. It lives here in memory so it survives
- * navigating around the app, and a copy is saved in the background to survive
- * reloads where the browser allows it and the singer's Save recordings setting
- * is on. Saving is never awaited: memory stays the
- * source of truth, so a storage failure can't reach the singer.
- * Shallow because a Blob and typed arrays have nothing to gain from deep proxies.
- */
+type AnalysedTake = {
+  take: Take
+  /* null until the singer asks for it. In memory only: a saved one would go
+   * stale whenever the scoring changes. */
+  analysis: TakeAnalysis | null
+}
+
+/* The Song Analyser's takes, each with its analysis (see useTakeSpots). */
 export const useVoiceTakeStore = defineStore('voiceTake', () => {
-  const take = shallowRef<Take | null>(null)
-  const analysis = shallowRef<TakeAnalysis | null>(null)
-  const { isSaveRecordingsEnabled } = useSettings()
+  const selectedSpot = useLocalStorage('syng.songAnalyserSpot', 0, {
+    listenToStorageChanges: false,
+  })
+  const {
+    spots,
+    selected,
+    take,
+    filledSpots,
+    canKeepBoth,
+    updateSelected,
+    setTake,
+    keepBoth,
+    clear,
+    restore,
+  } = useTakeSpots<AnalysedTake>({
+    selectedSpot,
+    fromNewTake: (newTake) => ({ take: newTake, analysis: null }),
+    save: (spot, { take: savedTake }) => void saveTake(spot, savedTake),
+    load: async (spot) => {
+      const savedTake = await loadTake(spot)
 
-  /* Bumped on every change, so a slow restore can't overwrite a newer decision. */
-  let changeCount = 0
-  let hasRestored = false
-
-  function setTake(newTake: Take) {
-    changeCount++
-    take.value = newTake
-    analysis.value = null
-    if (isSaveRecordingsEnabled.value) void saveTake(0, newTake)
-  }
-
-  function setAnalysis(newAnalysis: TakeAnalysis) {
-    analysis.value = newAnalysis
-  }
-
-  function clear() {
-    changeCount++
-    take.value = null
-    analysis.value = null
-    void deleteSavedTake(0)
-  }
-
-  /* Once per page load: later visits already have the take in memory. */
-  async function restore() {
-    if (hasRestored) return
-
-    hasRestored = true
-
-    /* Off: any saved copy is deleted by useSavedRecordingsCleanup */
-    if (!isSaveRecordingsEnabled.value) return
-
-    const changeCountAtStart = changeCount
-    const saved = await loadTake(0)
-
-    if (saved && changeCount === changeCountAtStart) take.value = saved
-  }
-
-  /* Switching on saves the take already on screen. Switching off leaves it in
-   * memory; useSavedRecordingsCleanup deletes the saved copy for every
-   * program, opened or not. */
-  watch(isSaveRecordingsEnabled, (isEnabled) => {
-    if (isEnabled && take.value) void saveTake(0, take.value)
+      return savedTake && { take: savedTake, analysis: null }
+    },
+    remove: (spot) => void deleteSavedTake(spot),
   })
 
-  return { take, analysis, setTake, setAnalysis, clear, restore }
+  const analysis = computed(() => selected.value?.analysis ?? null)
+  /* How each take did, for the picker; null until it is analysed, or when it
+   * has too little singing to rate */
+  const spotLevels = computed(() =>
+    spots.value.map((content) => content?.analysis?.rating?.level ?? null),
+  )
+
+  /* Switching takes stops a running analysis, so one that finishes is always
+   * the picked take's. */
+  function setAnalysis(newAnalysis: TakeAnalysis) {
+    updateSelected({ analysis: newAnalysis })
+  }
+
+  return {
+    take,
+    analysis,
+    filledSpots,
+    spotLevels,
+    selectedSpot,
+    canKeepBoth,
+    setTake,
+    setAnalysis,
+    keepBoth,
+    clear,
+    restore,
+  }
 })

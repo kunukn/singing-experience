@@ -858,7 +858,8 @@
     "songAnalyser": {
       "step1": "Tryk på Optag, og syng. Den bevægelige streg viser, at mikrofonen kan høre dig.",
       "step2": "Tryk på Stop, og afspil så din optagelse, eller hent den.",
-      "step3": "Tryk på \"Se, hvad du sang\" for at analysere din optagelse. Du ser dine toner, hvordan det lyder, og hvor stabilt du sang, med tips til at blive bedre."
+      "step3": "Tryk på \"Se, hvad du sang\" for at analysere din optagelse. Du ser dine toner, hvordan det lyder, og hvor stabilt du sang, med tips til at blive bedre.",
+      "step4": "Behold op til 3 optagelser: Vælg et +, før du optager igen, eller tryk på Behold begge bagefter."
     },
     "voiceEffects": {
       "step1": "Tryk på Optag og syng, eller åbn en optagelse.",
@@ -1032,7 +1033,7 @@
   "songAnalyser": {
     "hint": "Syng en sang uden baggrundsmusik i {minSeconds} til {seconds} sekunder, så analyserer vi den.",
     "storage": {
-      "saved": "Din optagelse bliver på denne enhed, indtil du rydder den eller optager igen.",
+      "saved": "Dine optagelser bliver på denne enhed, indtil du rydder dem eller optager oven i dem.",
       "memoryOnly": "Din optagelse gemmes kun, indtil du forlader eller genindlæser siden."
     },
     "record": "Optag",
@@ -1153,7 +1154,6 @@
   },
   "voiceEffects": {
     "hint": "Optag en sang på op til {seconds} sekunder, og vælg så en sjov effekt for at høre den.",
-    "saved": "Dine optagelser bliver på denne enhed, indtil du rydder dem eller optager oven i dem.",
     "pickEffect": "Vælg en effekt",
     "effects": {
       "original": "Original",

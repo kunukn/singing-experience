@@ -858,7 +858,8 @@
     "songAnalyser": {
       "step1": "Press Record and sing. The moving line shows the mic can hear you.",
       "step2": "Press Stop, then play your recording or download it.",
-      "step3": "Tap \"See what you sang\" to analyse your recording. You'll see your notes, how it sounds and how steady you sang, with tips to improve."
+      "step3": "Tap \"See what you sang\" to analyse your recording. You'll see your notes, how it sounds and how steady you sang, with tips to improve.",
+      "step4": "Keep up to 3 recordings: pick a + before you record again, or tap Keep both after."
     },
     "voiceEffects": {
       "step1": "Press Record and sing, or open a recording.",
@@ -1032,7 +1033,7 @@
   "songAnalyser": {
     "hint": "Sing a song without backing music for {minSeconds} to {seconds} seconds, and we'll analyse it.",
     "storage": {
-      "saved": "Your recording stays on this device until you clear it or record again.",
+      "saved": "Your recordings stay on this device until you clear them or record over them.",
       "memoryOnly": "Your recording is kept only until you leave or reload the page."
     },
     "record": "Record",
@@ -1153,7 +1154,6 @@
   },
   "voiceEffects": {
     "hint": "Record a song, up to {seconds} seconds, then pick a fun effect to hear it.",
-    "saved": "Your recordings stay on this device until you clear them or record over them.",
     "pickEffect": "Pick an effect",
     "effects": {
       "original": "Original",

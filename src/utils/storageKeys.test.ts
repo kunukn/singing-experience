@@ -84,6 +84,7 @@ const STORAGE_KEYS = [
   'syng.melodyWriterInput',
   'syng.melodyWriterPianoExpanded',
   'syng.melodyWriterToneLabelMode',
+  'syng.songAnalyserSpot',
   'syng.startOffset',
   'syng.toneMode',
   'syng.tunerReferencePitch',

@@ -858,7 +858,8 @@
     "songAnalyser": {
       "step1": "Bonyeza Rekodi na uimbe. Mstari unaosogea unaonyesha kwamba maikrofoni inakusikia.",
       "step2": "Bonyeza Simamisha, kisha cheza rekodi yako au uipakue.",
-      "step3": "Gusa \"Tazama ulichoimba\" kuchambua rekodi yako. Utaona noti zako, inavyosikika na jinsi ulivyoimba kwa uthabiti, pamoja na vidokezo vya kuboresha."
+      "step3": "Gusa \"Tazama ulichoimba\" kuchambua rekodi yako. Utaona noti zako, inavyosikika na jinsi ulivyoimba kwa uthabiti, pamoja na vidokezo vya kuboresha.",
+      "step4": "Weka hadi rekodi 3: chagua + kabla ya kurekodi tena, au gusa Weka zote mbili baadaye."
     },
     "voiceEffects": {
       "step1": "Bonyeza Rekodi na uimbe, au fungua rekodi.",
@@ -1032,7 +1033,7 @@
   "songAnalyser": {
     "hint": "Imba wimbo bila muziki wa nyuma kwa sekunde {minSeconds} hadi {seconds}, nasi tutauchambua.",
     "storage": {
-      "saved": "Rekodi yako inabaki kwenye kifaa hiki hadi uifute au urekodi tena.",
+      "saved": "Rekodi zako zinabaki kwenye kifaa hiki hadi uzifute au urekodi juu yake.",
       "memoryOnly": "Rekodi yako inabaki tu hadi utoke au upakie upya ukurasa."
     },
     "record": "Rekodi",
@@ -1153,7 +1154,6 @@
   },
   "voiceEffects": {
     "hint": "Rekodi wimbo wa hadi sekunde {seconds}, kisha chagua doido la kufurahisha ili uusikilize.",
-    "saved": "Rekodi zako zinabaki kwenye kifaa hiki hadi uzifute au urekodi juu yake.",
     "pickEffect": "Chagua doido",
     "effects": {
       "original": "Sauti asili",

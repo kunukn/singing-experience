@@ -223,6 +223,19 @@ describe('SongAnalyserPage - opening a file', () => {
     ).toBeNull()
   })
 
+  /* Checking a file takes seconds: the singer may leave and come back */
+  test('should open a file in the spot picked as it was chosen', async () => {
+    mocks.createUploadedTake.mockImplementation(async () => {
+      useVoiceTakeStore().selectedSpot = 2
+
+      return { take: UPLOADED }
+    })
+
+    await openFile()
+
+    expect(useVoiceTakeStore().filledSpots).toEqual([true, false, false])
+  })
+
   test('should not replace a recording started while the file was checked', async () => {
     mocks.createUploadedTake.mockImplementation(async () => {
       ;(mocks.status as Ref<RecorderStatus>).value = 'recording'

@@ -81,7 +81,7 @@ afterEach(() => {
 
 describe('VoiceEffectsDisplay - hint', () => {
   test.each([
-    { isSaving: true, shown: en.voiceEffects.saved },
+    { isSaving: true, shown: en.songAnalyser.storage.saved },
     { isSaving: false, shown: en.songAnalyser.storage.memoryOnly },
   ])(
     'should say how long the recording is kept when saving is $isSaving',

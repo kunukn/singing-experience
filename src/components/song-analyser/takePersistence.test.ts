@@ -97,8 +97,9 @@ describe('takePersistence', () => {
         ),
     )
 
-    void saveTake(0, slowTake)
+    const saving = saveTake(0, slowTake)
     await deleteSavedTake(0)
+    await saving
 
     expect(await loadTake(0)).toBeNull()
   })

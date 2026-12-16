@@ -32,10 +32,17 @@ const analysis = { durationMs: 1000 } as TakeAnalysis
 
 const { isSaveRecordingsEnabled } = useSettings()
 
+/* Only the first spot has a saved take */
+const saveInFirstSpot = (saved: Take) =>
+  vi
+    .mocked(loadTake)
+    .mockImplementation(async (spot) => (spot === 0 ? saved : null))
+
 /* The setting is a module-level ref every store watches, so each test's store
  * is disposed afterwards: a store left over from an earlier test must not
  * react to the switch and make a later test pass. */
 beforeEach(() => {
+  localStorage.clear()
   isSaveRecordingsEnabled.value = DEFAULT_SAVE_RECORDINGS
 })
 
@@ -87,7 +94,7 @@ describe('useVoiceTakeStore', () => {
 
   test('should restore a saved take', async () => {
     const saved = createTake()
-    vi.mocked(loadTake).mockResolvedValue(saved)
+    saveInFirstSpot(saved)
     const store = useVoiceTakeStore()
 
     await store.restore()
@@ -99,17 +106,20 @@ describe('useVoiceTakeStore', () => {
     const store = useVoiceTakeStore()
 
     await store.restore()
+    const loadCount = vi.mocked(loadTake).mock.calls.length
     await store.restore()
 
-    expect(loadTake).toHaveBeenCalledTimes(1)
+    expect(loadTake).toHaveBeenCalledTimes(loadCount)
   })
 
   test('should not let a slow restore overwrite a new take', async () => {
     let finishLoading: (take: Take) => void = () => {}
-    vi.mocked(loadTake).mockReturnValue(
-      new Promise((resolve) => {
-        finishLoading = resolve
-      }),
+    vi.mocked(loadTake).mockImplementation((spot) =>
+      spot === 0
+        ? new Promise((resolve) => {
+            finishLoading = resolve
+          })
+        : Promise.resolve(null),
     )
     const store = useVoiceTakeStore()
     const newTake = createTake()
@@ -124,10 +134,12 @@ describe('useVoiceTakeStore', () => {
 
   test('should not let a slow restore bring back a cleared take', async () => {
     let finishLoading: (take: Take) => void = () => {}
-    vi.mocked(loadTake).mockReturnValue(
-      new Promise((resolve) => {
-        finishLoading = resolve
-      }),
+    vi.mocked(loadTake).mockImplementation((spot) =>
+      spot === 0
+        ? new Promise((resolve) => {
+            finishLoading = resolve
+          })
+        : Promise.resolve(null),
     )
     const store = useVoiceTakeStore()
 
@@ -137,6 +149,63 @@ describe('useVoiceTakeStore', () => {
     await restoring
 
     expect(store.take).toBeNull()
+  })
+})
+
+describe('useVoiceTakeStore - spots', () => {
+  const rated = (level: string) =>
+    ({ durationMs: 1000, rating: { level } }) as TakeAnalysis
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.mocked(saveTake).mockReset().mockResolvedValue()
+    vi.mocked(deleteSavedTake).mockReset().mockResolvedValue()
+    vi.mocked(loadTake).mockReset().mockResolvedValue(null)
+  })
+
+  test('should keep each take with its own analysis', () => {
+    const store = useVoiceTakeStore()
+    store.setTake(createTake())
+    store.setAnalysis(rated('leadSinger'))
+
+    store.selectedSpot = 1
+    store.setTake(createTake())
+    expect(store.analysis).toBeNull()
+    /* Too little singing to rate */
+    store.setAnalysis({ durationMs: 500, rating: null } as TakeAnalysis)
+
+    expect(store.spotLevels).toEqual(['leadSinger', null, null])
+    store.selectedSpot = 0
+    expect(store.analysis).toEqual(rated('leadSinger'))
+  })
+
+  test('should bring the old take back with its analysis when both are kept', () => {
+    const store = useVoiceTakeStore()
+    const oldTake = createTake()
+    const newTake = createTake()
+    store.setTake(oldTake)
+    store.setAnalysis(rated('warmingUp'))
+    store.setTake(newTake)
+    store.setAnalysis(rated('pitchPerfect'))
+
+    store.keepBoth()
+
+    expect(store.take).toBe(newTake)
+    expect(store.spotLevels).toEqual(['warmingUp', 'pitchPerfect', null])
+    expect(saveTake).toHaveBeenCalledWith(1, newTake)
+    expect(saveTake).toHaveBeenLastCalledWith(0, oldTake)
+  })
+
+  test('should restore the takes in every spot', async () => {
+    const saved = [createTake(), createTake(), createTake()]
+    vi.mocked(loadTake).mockImplementation(async (spot) => saved[spot])
+    localStorage.setItem('syng.songAnalyserSpot', '2')
+    const store = useVoiceTakeStore()
+
+    await store.restore()
+
+    expect(store.filledSpots).toEqual([true, true, true])
+    expect(store.take).toBe(saved[2])
   })
 })
 

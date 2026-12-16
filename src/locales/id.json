@@ -858,7 +858,8 @@
     "songAnalyser": {
       "step1": "Tekan Rekam dan bernyanyilah. Garis yang bergerak menunjukkan mikrofon bisa mendengarmu.",
       "step2": "Tekan Berhenti, lalu putar rekamanmu atau unduh.",
-      "step3": "Ketuk \"Lihat apa yang kamu nyanyikan\" untuk menganalisis rekamanmu. Kamu akan melihat nadamu, seperti apa kedengarannya, dan seberapa stabil kamu bernyanyi, beserta tips supaya makin bagus."
+      "step3": "Ketuk \"Lihat apa yang kamu nyanyikan\" untuk menganalisis rekamanmu. Kamu akan melihat nadamu, seperti apa kedengarannya, dan seberapa stabil kamu bernyanyi, beserta tips supaya makin bagus.",
+      "step4": "Simpan sampai 3 rekaman: pilih + sebelum merekam lagi, atau ketuk Simpan keduanya setelahnya."
     },
     "voiceEffects": {
       "step1": "Tekan Rekam lalu bernyanyi, atau buka rekaman.",
@@ -1032,7 +1033,7 @@
   "songAnalyser": {
     "hint": "Nyanyikan lagu tanpa musik latar selama {minSeconds} sampai {seconds} detik, lalu kami analisis.",
     "storage": {
-      "saved": "Rekamanmu tetap di perangkat ini sampai kamu menghapusnya atau merekam lagi.",
+      "saved": "Rekamanmu tetap di perangkat ini sampai kamu menghapusnya atau menimpanya.",
       "memoryOnly": "Rekamanmu hanya disimpan sampai kamu meninggalkan atau memuat ulang halaman."
     },
     "record": "Rekam",
@@ -1153,7 +1154,6 @@
   },
   "voiceEffects": {
     "hint": "Rekam lagu sampai {seconds} detik, lalu pilih efek seru untuk mendengarnya.",
-    "saved": "Rekamanmu tetap di perangkat ini sampai kamu menghapusnya atau menimpanya.",
     "pickEffect": "Pilih efek",
     "effects": {
       "original": "Asli",

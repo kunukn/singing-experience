@@ -99,7 +99,8 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
     controls: ['seeMyVoice', 'beat', 'keyHints'],
   },
   songAnalyser: {
-    stepCount: 3,
+    /* Step 4 names how many recordings fit: MAX_TAKES */
+    stepCount: 4,
     terms: [
       'yourMelody',
       'note',

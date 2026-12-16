@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useFileDialog } from '@vueuse/core'
 
+import type { FocusLevel } from '@/components/pitch-detector/focusLevel'
 import type { NoteInfo } from '@/utils/noteUtils'
 
 import type { TakeAnalysis } from './analyzeTake'
@@ -12,6 +13,7 @@ import { useShowLiveNotes } from './liveNotesSetting'
 import { megabytesPerMinute, useRecordingBitDepth } from './recordingQuality'
 import TakeAnalysisPanel from './TakeAnalysisPanel.vue'
 import TakePlayer from './TakePlayer.vue'
+import TakeSpotPicker from './TakeSpotPicker.vue'
 import { MIN_RATED_VOICED_MS } from './takeRating'
 import { useRecordStopFocus } from './useRecordStopFocus'
 import {
@@ -40,9 +42,15 @@ type Props = {
   savedAnalysis?: TakeAnalysis | null
   /* The note heard by "See my voice" before recording. */
   previewNote?: NoteInfo | null
+  /* One per spot for a take: whether there is one in it, and how it did once
+   * analysed. Left out on the test page, which keeps one take. */
+  filledSpots?: readonly boolean[]
+  spotLevels?: readonly (FocusLevel | null)[]
+  /* The last take was recorded over another, and there is room for both */
+  canKeepBoth?: boolean
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), { filledSpots: () => [] })
 
 const emit = defineEmits<{
   record: []
@@ -52,7 +60,11 @@ const emit = defineEmits<{
   clear: []
   upload: [file: File]
   analyzed: [analysis: TakeAnalysis]
+  keepBoth: []
 }>()
+
+/* Where the take on screen is, and where the next one goes */
+const selectedSpot = defineModel<number>('selectedSpot', { default: 0 })
 
 const { t } = useI18n()
 const { isPreviewEnabled, isSaveRecordingsEnabled } = useSettings()
@@ -273,6 +285,18 @@ function handleRecord() {
         @click="emit('clear')"
       />
     </div>
+
+    <!-- Below the buttons, so they stay put when the first take brings this
+         in. Closer to them than the page's gap: it says where they act. -->
+    <TakeSpotPicker
+      v-model:selectedSpot="selectedSpot"
+      class="-mt-4"
+      :filledSpots="filledSpots"
+      :levels="spotLevels"
+      :canKeepBoth="canKeepBoth"
+      :isLocked="status !== 'idle' || isOpeningFile"
+      @keepBoth="emit('keepBoth')"
+    />
 
     <LiveNoteReadout
       v-if="canPreview && isPreviewEnabled"

@@ -180,8 +180,9 @@ describe('effectsTakePersistence', () => {
         ),
     )
 
-    void saveEffectsTake(0, slowTake)
+    const saving = saveEffectsTake(0, slowTake)
     await deleteSavedEffectsTake(0)
+    await saving
 
     expect(await loadEffectsTake(0)).toBeNull()
   })

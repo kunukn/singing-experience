@@ -858,7 +858,8 @@
     "songAnalyser": {
       "step1": "Pulsa Grabar y canta. La línea que se mueve muestra que el micrófono te oye.",
       "step2": "Pulsa Detener y luego reproduce tu grabación o descárgala.",
-      "step3": "Toca \"Mira lo que cantaste\" para analizar tu grabación. Verás tus notas, cómo suena y qué tan estable cantaste, con consejos para mejorar."
+      "step3": "Toca \"Mira lo que cantaste\" para analizar tu grabación. Verás tus notas, cómo suena y qué tan estable cantaste, con consejos para mejorar.",
+      "step4": "Guarda hasta 3 grabaciones: elige un + antes de grabar otra vez, o pulsa Quedarte con las dos después."
     },
     "voiceEffects": {
       "step1": "Pulsa Grabar y canta, o abre una grabación.",
@@ -1032,7 +1033,7 @@
   "songAnalyser": {
     "hint": "Canta una canción sin música de fondo, entre {minSeconds} y {seconds} segundos, y la analizamos.",
     "storage": {
-      "saved": "Tu grabación se queda en este dispositivo hasta que la borres o grabes otra vez.",
+      "saved": "Tus grabaciones se quedan en este dispositivo hasta que las borres o grabes encima.",
       "memoryOnly": "Tu grabación solo se guarda hasta que salgas de la página o la recargues."
     },
     "record": "Grabar",
@@ -1153,7 +1154,6 @@
   },
   "voiceEffects": {
     "hint": "Graba una canción de hasta {seconds} segundos y luego elige un efecto divertido para oírla.",
-    "saved": "Tus grabaciones se quedan en este dispositivo hasta que las borres o grabes encima.",
     "pickEffect": "Elige un efecto",
     "effects": {
       "original": "Sin efecto",

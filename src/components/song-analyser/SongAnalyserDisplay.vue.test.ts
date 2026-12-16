@@ -292,3 +292,36 @@ describe('SongAnalyserDisplay - keyboard', () => {
     wrapper.unmount()
   })
 })
+
+describe('SongAnalyserDisplay - spots', () => {
+  const spotButtons = (wrapper: ReturnType<typeof mountDisplay>) =>
+    wrapper.get('[data-testid="take-spots"]').findAll('button')
+
+  test('should show how each analysed take did', async () => {
+    const wrapper = mountDisplay({ take: TAKE })
+    await wrapper.setProps({
+      filledSpots: [true, true, false],
+      spotLevels: ['leadSinger', null, null],
+    })
+
+    const [first, second, third] = spotButtons(wrapper)
+    expect(first.text()).toContain(
+      `Recording 1, ${en.pitchDetector.focus.levels.leadSinger}`,
+    )
+    expect(first.find('[data-icon="leadSinger"]').exists()).toBe(true)
+    expect(second.find('[data-icon]').exists()).toBe(false)
+    expect(third.text()).toContain('Empty spot 3')
+  })
+
+  test('should lock the pick while a take is on its way', async () => {
+    const wrapper = mountDisplay({ take: TAKE, status: 'recording' })
+    await wrapper.setProps({ filledSpots: [true, false, false] })
+    expect(spotButtons(wrapper)[1].attributes('disabled')).toBeDefined()
+
+    await wrapper.setProps({ status: 'idle' })
+    expect(spotButtons(wrapper)[1].attributes('disabled')).toBeUndefined()
+
+    await wrapper.setProps({ isOpeningFile: true })
+    expect(spotButtons(wrapper)[1].attributes('disabled')).toBeDefined()
+  })
+})
