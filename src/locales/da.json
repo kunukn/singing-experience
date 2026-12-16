@@ -1055,6 +1055,7 @@
       "tooBig": "Filen er for stor. Vælg en under {megabytes} MB."
     },
     "smallFile": "Lille fil",
+    "download": "Hent",
     "downloadWithSize": "Hent · {size}",
     "smallFileWithSize": "Lille fil · {size}",
     "smallFileEstimate": "Lille fil · ~{size}",

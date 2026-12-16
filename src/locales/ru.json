@@ -1055,6 +1055,7 @@
       "tooBig": "Этот файл слишком большой. Выбери файл меньше {megabytes} МБ."
     },
     "smallFile": "Маленький файл",
+    "download": "Скачать",
     "downloadWithSize": "Скачать · {size}",
     "smallFileWithSize": "Маленький файл · {size}",
     "smallFileEstimate": "Маленький файл · ~{size}",

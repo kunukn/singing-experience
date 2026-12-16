@@ -1055,6 +1055,7 @@
       "tooBig": "File ini terlalu besar. Pilih yang di bawah {megabytes} MB."
     },
     "smallFile": "File kecil",
+    "download": "Unduh",
     "downloadWithSize": "Unduh · {size}",
     "smallFileWithSize": "File kecil · {size}",
     "smallFileEstimate": "File kecil · ~{size}",

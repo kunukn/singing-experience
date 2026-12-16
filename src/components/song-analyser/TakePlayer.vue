@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { useObjectUrl } from '@vueuse/core'
+import { useMediaQuery, useObjectUrl } from '@vueuse/core'
+import type { MenuItem } from 'primevue/menuitem'
 
+import { PHONE_MEDIA_QUERY } from '@/constants/breakpoints'
 import {
   compressTake,
   estimateSmallFileBytes,
@@ -50,6 +52,11 @@ const smallFileUrl = useObjectUrl(smallFile)
 const isMakingSmallFile = ref(false)
 const hasSmallFileFailed = ref(false)
 
+/* On a phone the two downloads wrap to a row of their own, for something
+ * rarely used: one Download that asks which file instead. */
+const isPhone = useMediaQuery(PHONE_MEDIA_QUERY)
+const downloadMenu = useTemplateRef('downloadMenu')
+
 const {
   isPlaying,
   isWaiting,
@@ -89,6 +96,20 @@ const smallFileLabel = computed(() => {
 
   return t('songAnalyser.smallFile')
 })
+
+const downloadMenuItems = computed<MenuItem[]>(() => [
+  {
+    label: downloadLabel.value,
+    command: () => {
+      if (audioUrl.value) saveFile(audioUrl.value, fileName.value)
+    },
+  },
+  {
+    label: smallFileLabel.value,
+    visible: canMakeSmallFile.value,
+    command: downloadSmallFile,
+  },
+])
 
 watch(
   () => props.blob,
@@ -265,28 +286,50 @@ defineExpose({ seekTo, pause })
         class="flex flex-wrap items-center gap-3 whitespace-nowrap"
         data-testid="take-downloads"
       >
-        <PrimeButton
-          as="a"
-          :href="audioUrl"
-          :download="fileName"
-          :label="downloadLabel"
-          icon="pi pi-download"
-          size="small"
-          severity="secondary"
-          rounded
-          data-testid="take-download"
-        />
-        <PrimeButton
-          v-if="canMakeSmallFile"
-          :label="smallFileLabel"
-          icon="pi pi-download"
-          size="small"
-          severity="secondary"
-          rounded
-          :loading="isMakingSmallFile"
-          data-testid="take-download-small"
-          @click="downloadSmallFile"
-        />
+        <template v-if="isPhone">
+          <!-- The menu closes on a pick, so the small file's wait shows here -->
+          <PrimeButton
+            :label="t('songAnalyser.download')"
+            icon="pi pi-download"
+            size="small"
+            severity="secondary"
+            rounded
+            :loading="isMakingSmallFile"
+            aria-haspopup="menu"
+            data-testid="take-download-menu-button"
+            @click="downloadMenu?.toggle($event)"
+          />
+          <PrimeMenu
+            ref="downloadMenu"
+            :model="downloadMenuItems"
+            popup
+            data-testid="take-download-menu"
+          />
+        </template>
+        <template v-else>
+          <PrimeButton
+            as="a"
+            :href="audioUrl"
+            :download="fileName"
+            :label="downloadLabel"
+            icon="pi pi-download"
+            size="small"
+            severity="secondary"
+            rounded
+            data-testid="take-download"
+          />
+          <PrimeButton
+            v-if="canMakeSmallFile"
+            :label="smallFileLabel"
+            icon="pi pi-download"
+            size="small"
+            severity="secondary"
+            rounded
+            :loading="isMakingSmallFile"
+            data-testid="take-download-small"
+            @click="downloadSmallFile"
+          />
+        </template>
       </div>
       <p
         v-if="hasSmallFileFailed"

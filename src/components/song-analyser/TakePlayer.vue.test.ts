@@ -183,3 +183,86 @@ describe('TakePlayer - position', () => {
     expect(wrapper.emitted('playheadChange')).toEqual([[1000]])
   })
 })
+
+describe('TakePlayer - phone download menu', () => {
+  const MENU_BUTTON = '[data-testid="take-download-menu-button"]'
+
+  beforeEach(() => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: query.includes('width <'),
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    )
+  })
+
+  async function openMenu() {
+    const wrapper = mount(TakePlayer, {
+      props: {
+        blob: wavTake(),
+        mimeType: 'audio/wav',
+        recordedAt: RECORDED_AT,
+      },
+      attachTo: document.body,
+      global: {
+        plugins: [
+          createI18n({ legacy: false, locale: 'en', messages: { en } }),
+          PrimeVue,
+        ],
+      },
+    })
+    await flushPromises()
+    await wrapper.get(MENU_BUTTON).trigger('click')
+    await flushPromises()
+
+    return wrapper
+  }
+
+  /* The popup menu is teleported to the body. Its item listens on the
+   * content, not the link, whose click the file spy above swallows. */
+  function pick(label: string) {
+    const item = [
+      ...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ].find((menuItem) => menuItem.textContent?.startsWith(label))
+    item
+      ?.querySelector('[data-pc-section="itemcontent"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
+  test('should show one Download button instead of the two', async () => {
+    const wrapper = await openMenu()
+
+    expect(wrapper.get(MENU_BUTTON).text()).toBe('Download')
+    expect(wrapper.find(DOWNLOAD_BUTTON).exists()).toBe(false)
+    expect(wrapper.find(SMALL_BUTTON).exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  test('should save the full take from the menu', async () => {
+    const wrapper = await openMenu()
+
+    pick('Download ·')
+    await flushPromises()
+
+    expect(savedFiles).toEqual(['voice-recording-2026-11-05-2130.wav'])
+    wrapper.unmount()
+  })
+
+  test('should save the small file from the menu', async () => {
+    const wrapper = await openMenu()
+
+    pick('Small file')
+    await flushPromises()
+
+    expect(compressTake).toHaveBeenCalledTimes(1)
+    expect(savedFiles).toEqual(['voice-recording-2026-11-05-2130.m4a'])
+    wrapper.unmount()
+  })
+})

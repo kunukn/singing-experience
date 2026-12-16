@@ -1055,6 +1055,7 @@
       "tooBig": "ফাইলটা খুব বড়। {megabytes} MB-এর চেয়ে ছোট একটা বেছে নাও।"
     },
     "smallFile": "ছোট ফাইল",
+    "download": "ডাউনলোড করো",
     "downloadWithSize": "ডাউনলোড করো · {size}",
     "smallFileWithSize": "ছোট ফাইল · {size}",
     "smallFileEstimate": "ছোট ফাইল · ~{size}",

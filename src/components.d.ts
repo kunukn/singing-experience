@@ -144,6 +144,7 @@ declare module 'vue' {
     PrimeDialog: typeof import('primevue/dialog')['default']
     PrimeFileUpload: typeof import('primevue/fileupload')['default']
     PrimeInputText: typeof import('primevue/inputtext')['default']
+    PrimeMenu: typeof import('primevue/menu')['default']
     PrimeMessage: typeof import('primevue/message')['default']
     PrimePopover: typeof import('primevue/popover')['default']
     PrimeProgressBar: typeof import('primevue/progressbar')['default']

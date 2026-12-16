@@ -1055,6 +1055,7 @@
       "tooBig": "Ce fichier est trop gros. Choisis-en un de moins de {megabytes} Mo."
     },
     "smallFile": "Petit fichier",
+    "download": "Télécharger",
     "downloadWithSize": "Télécharger · {size}",
     "smallFileWithSize": "Petit fichier · {size}",
     "smallFileEstimate": "Petit fichier · ~{size}",

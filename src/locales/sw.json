@@ -1055,6 +1055,7 @@
       "tooBig": "Faili hii ni kubwa mno. Chagua iliyo chini ya MB {megabytes}."
     },
     "smallFile": "Faili ndogo",
+    "download": "Pakua",
     "downloadWithSize": "Pakua · {size}",
     "smallFileWithSize": "Faili ndogo · {size}",
     "smallFileEstimate": "Faili ndogo · ~{size}",

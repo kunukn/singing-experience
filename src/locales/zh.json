@@ -1055,6 +1055,7 @@
       "tooBig": "这个文件太大了。选一个小于 {megabytes} MB 的。"
     },
     "smallFile": "小文件",
+    "download": "下载",
     "downloadWithSize": "下载 · {size}",
     "smallFileWithSize": "小文件 · {size}",
     "smallFileEstimate": "小文件 · ~{size}",

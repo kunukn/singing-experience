@@ -1055,6 +1055,7 @@
       "tooBig": "यह फ़ाइल बहुत बड़ी है। {megabytes} MB से छोटी फ़ाइल चुनो।"
     },
     "smallFile": "छोटी फ़ाइल",
+    "download": "डाउनलोड करो",
     "downloadWithSize": "डाउनलोड करो · {size}",
     "smallFileWithSize": "छोटी फ़ाइल · {size}",
     "smallFileEstimate": "छोटी फ़ाइल · ~{size}",
