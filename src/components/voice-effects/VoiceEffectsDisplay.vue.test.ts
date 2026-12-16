@@ -638,6 +638,17 @@ describe('VoiceEffectsDisplay - notes map', () => {
     )
   })
 
+  test('should name the notes in the key the take is moved to', async () => {
+    const map = await mountWithNotesMap(true)
+
+    await wrapper.setProps({ transpose: 2 })
+
+    expect(map.props('labelShift')).toBe(2)
+    expect(map.props('noteLabel')!(AUTOTUNE_MAP.autotuneNotes[0])).toBe(
+      'You sang C4 -20¢\nAutotune: D4',
+    )
+  })
+
   test('should place the playhead in the whole take, from the start of the part kept', async () => {
     const map = await mountWithNotesMap(true)
 

@@ -474,7 +474,8 @@ function handleRecord() {
 const notesMapTargetLine = computed(() =>
   isAutotuneOn.value && props.notesMap ? props.notesMap.targetMidi : null,
 )
-/* What was sung under the note, and with autotune on, the note heard */
+/* What was sung under the note, and with autotune on, the note heard: in the
+ * key the sliders set, like the note names down the map's side */
 function describeNote(note: MapNote): string {
   const sung = findSungNote(note)
   const sungLine = t('voiceEffects.notesMap.sungNote', {
@@ -485,7 +486,7 @@ function describeNote(note: MapNote): string {
   return [
     sungLine,
     t('voiceEffects.notesMap.autotuneNote', {
-      note: midiToNoteLabel(note.midi).label,
+      note: midiToNoteLabel(note.midi + draftTranspose.value).label,
     }),
   ].join('\n')
 }
@@ -1043,6 +1044,7 @@ function handleNotesMapSeek(timeMs: number) {
               :pitchLine="notesMap.sungMidi"
               :targetLine="notesMapTargetLine"
               :noteLabel="describeNote"
+              :labelShift="draftTranspose"
               :notes="notesMap.autotuneNotes"
               :playheadMs="notesMapPlayheadMs"
               :ariaLabel="t('voiceEffects.notesMap.ariaLabel')"

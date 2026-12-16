@@ -75,6 +75,10 @@ type Props = {
   /* The label for a note under the pointer; one line per \n. Defaults to the
    * note and its cents, "G♯3 +7¢". */
   noteLabel?: (note: MapNote) => string
+  /* Semitones added to the note names down the side, for a take played in
+   * another key: the notes stay where they were sung, the names say what is
+   * heard. */
+  labelShift?: number
 }
 
 const props = defineProps<Props>()
@@ -220,7 +224,7 @@ function drawNoteLabels(context: CanvasRenderingContext2D, width: number) {
     )
     context.fillStyle = labelColor
     context.fillText(
-      midiToNoteLabel(midi).label,
+      midiToNoteLabel(midi + (props.labelShift ?? 0)).label,
       labelLeft + NOTE_LABEL_WIDTH_PX / 2,
       y,
     )
@@ -680,6 +684,7 @@ watch(
     () => props.targetLine,
     () => props.notes,
     () => props.keepWindow,
+    () => props.labelShift,
     isRtl,
     isDark,
   ],
