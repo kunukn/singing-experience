@@ -18,6 +18,12 @@ type Props = {
   recordedAt: Date
   /* Added to the download names, for a version of the take. */
   fileNameSuffix?: string
+  /*
+   * Where the downloads go instead of beside the player, so a page can pin
+   * the player alone. A Teleport, not a second component: the downloads
+   * need the player's state, its duration for the small-file estimate.
+   */
+  downloadsTarget?: HTMLElement | null
 }
 
 const props = defineProps<Props>()
@@ -235,43 +241,45 @@ defineExpose({ seekTo, pause })
       @ended="playheadLoop.pause()"
       @seeked="emitPlayhead"
     />
-    <!-- One wrap unit: the two downloads move to the next line together, and
-      on a narrow screen the second drops below whole instead of its label
-      breaking over two lines -->
-    <div
-      class="flex flex-wrap items-center gap-3 whitespace-nowrap"
-      data-testid="take-downloads"
-    >
-      <PrimeButton
-        as="a"
-        :href="audioUrl"
-        :download="fileName"
-        :label="downloadLabel"
-        icon="pi pi-download"
-        size="small"
-        severity="secondary"
-        rounded
-        data-testid="take-download"
-      />
-      <PrimeButton
-        v-if="canMakeSmallFile"
-        :label="smallFileLabel"
-        icon="pi pi-download"
-        size="small"
-        severity="secondary"
-        rounded
-        :loading="isMakingSmallFile"
-        data-testid="take-download-small"
-        @click="downloadSmallFile"
-      />
-    </div>
-    <p
-      v-if="hasSmallFileFailed"
-      role="alert"
-      class="basis-full text-sm text-(--p-red-400)"
-      data-testid="take-download-small-error"
-    >
-      {{ t('songAnalyser.smallFileFailed') }}
-    </p>
+    <Teleport :to="downloadsTarget" :disabled="!downloadsTarget">
+      <!-- One wrap unit: the two downloads move to the next line together,
+        and on a narrow screen the second drops below whole instead of its
+        label breaking over two lines -->
+      <div
+        class="flex flex-wrap items-center gap-3 whitespace-nowrap"
+        data-testid="take-downloads"
+      >
+        <PrimeButton
+          as="a"
+          :href="audioUrl"
+          :download="fileName"
+          :label="downloadLabel"
+          icon="pi pi-download"
+          size="small"
+          severity="secondary"
+          rounded
+          data-testid="take-download"
+        />
+        <PrimeButton
+          v-if="canMakeSmallFile"
+          :label="smallFileLabel"
+          icon="pi pi-download"
+          size="small"
+          severity="secondary"
+          rounded
+          :loading="isMakingSmallFile"
+          data-testid="take-download-small"
+          @click="downloadSmallFile"
+        />
+      </div>
+      <p
+        v-if="hasSmallFileFailed"
+        role="alert"
+        class="basis-full text-sm text-(--p-red-400)"
+        data-testid="take-download-small-error"
+      >
+        {{ t('songAnalyser.smallFileFailed') }}
+      </p>
+    </Teleport>
   </div>
 </template>

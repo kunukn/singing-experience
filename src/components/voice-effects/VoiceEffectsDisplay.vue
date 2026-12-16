@@ -567,6 +567,8 @@ const notesMapProgressPercent = computed(() =>
 )
 
 const takePlayer = useTemplateRef<InstanceType<typeof TakePlayer>>('takePlayer')
+/* Below the pinned bar, so it holds the player alone */
+const takeDownloads = useTemplateRef<HTMLElement>('takeDownloads')
 /* Where the player is in the take it plays, which starts at the trim */
 const playerMs = ref(0)
 watch(
@@ -759,11 +761,11 @@ function handleNotesMapSeek(timeMs: number) {
            means reaching back up past Record again. Native sticky over the
            document scroller; the fade lets what scrolls under dissolve. The
            negative margins cancel the padding, so the spacing is unchanged.
-           Not on phones: the downloads wrap there, and the pinned block
-           would take a fifth of the screen -->
+           Only the player: the downloads sit in the row below, as on a phone
+           they wrap under it and would pin a fifth of the screen -->
       <div
         v-if="rendered"
-        class="-mx-4 -my-2 bg-(--p-content-background) px-4 py-2 xs:sticky xs:top-0 xs:z-10 xs:after:pointer-events-none xs:after:absolute xs:after:inset-x-0 xs:after:top-full xs:after:h-4 xs:after:bg-linear-to-b xs:after:from-(--p-content-background) xs:after:to-transparent"
+        class="sticky top-0 z-10 -mx-4 -my-2 bg-(--p-content-background) px-4 py-2 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-(--p-content-background) after:to-transparent"
         data-testid="effects-player-bar"
       >
         <TakePlayer
@@ -772,12 +774,22 @@ function handleNotesMapSeek(timeMs: number) {
           :mimeType="rendered.mimeType"
           :recordedAt="take.recordedAt"
           :fileNameSuffix="rendered.fileNameSuffix"
+          :downloadsTarget="takeDownloads"
           class="transition-opacity"
           :class="{ 'opacity-50': isRendering }"
           :aria-busy="isRendering"
           @playheadChange="playerMs = $event"
         />
       </div>
+
+      <!-- Half the page's gap: as tall as the bar's fade, so it clears the
+           buttons -->
+      <div
+        v-show="rendered"
+        ref="takeDownloads"
+        class="-mt-4 flex flex-wrap items-center gap-3"
+        data-testid="effects-take-downloads"
+      />
 
       <!-- Greyed out, not hidden, when there is nothing to undo, so the
            picker below never jumps. Half the page's gap either side: a
