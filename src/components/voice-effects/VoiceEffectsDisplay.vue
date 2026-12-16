@@ -767,10 +767,11 @@ function handleNotesMapSeek(timeMs: number) {
 
       <!-- One grid for all sliders, so they start and end together: label,
            slider, then the readout (under the slider on a phone). The boxes
-           are subgrids of it, so they share its columns; the last column
-           takes the spare width, so the boxes span the page like the picker -->
+           are subgrids of it, so they share its columns. The slider takes the
+           spare width, so a slider with many stops (Key) has room for each;
+           the readout is as wide as its widest value, via its sizers -->
       <div
-        class="grid grid-cols-[auto_minmax(0,20rem)_1fr] items-center gap-x-4 gap-y-8"
+        class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-8"
       >
         <!-- Box: what changes the sound -->
         <div
