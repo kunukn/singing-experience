@@ -1213,6 +1213,10 @@
     "treble": "Sauti za juu",
     "toneLess": "Kidogo",
     "toneMore": "Zaidi",
+    "speed": "Kasi",
+    "speedSlower": "Polepole zaidi",
+    "speedFaster": "Haraka zaidi",
+    "speedValue": "{speed}×",
     "toneNormal": "Kawaida",
     "cartoon": "Sauti ya katuni",
     "keyPresets": {

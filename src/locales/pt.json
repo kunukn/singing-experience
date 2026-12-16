@@ -1213,6 +1213,10 @@
     "treble": "Agudos",
     "toneLess": "Menos",
     "toneMore": "Mais",
+    "speed": "Velocidade",
+    "speedSlower": "Mais devagar",
+    "speedFaster": "Mais rápido",
+    "speedValue": "{speed}×",
     "toneNormal": "Normal",
     "cartoon": "Voz de desenho",
     "keyPresets": {

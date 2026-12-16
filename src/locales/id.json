@@ -1213,6 +1213,10 @@
     "treble": "Treble",
     "toneLess": "Kurang",
     "toneMore": "Lebih",
+    "speed": "Kecepatan",
+    "speedSlower": "Lebih lambat",
+    "speedFaster": "Lebih cepat",
+    "speedValue": "{speed}×",
     "toneNormal": "Normal",
     "cartoon": "Suara kartun",
     "keyPresets": {

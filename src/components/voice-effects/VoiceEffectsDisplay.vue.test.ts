@@ -20,6 +20,7 @@ import {
   DEFAULT_AMOUNT,
   MIN_TRIM_MS,
   OWN_VOICE_TRANSPOSE_LIMIT,
+  SPEED_AS_SUNG,
   TRIM_STEP_MS,
 } from './voiceEffects'
 import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
@@ -51,6 +52,7 @@ function mountDisplay() {
       voiceColour: 0,
       bass: 0,
       treble: 0,
+      speed: SPEED_AS_SUNG,
       durationMs: null,
       trim: null,
     },
@@ -583,6 +585,7 @@ describe('VoiceEffectsDisplay - back to original', () => {
     { room: 'echo' },
     { isAutotuneOn: true },
     { transpose: -2 },
+    { speed: 150 },
   ])('should be ready once $0 changes the sound', async (change) => {
     await mountWithTake(null)
     await wrapper.setProps({ ...AS_SUNG, ...change })
@@ -603,6 +606,7 @@ describe('VoiceEffectsDisplay - back to original', () => {
       voiceColour: -2,
       bass: 6,
       treble: 3,
+      speed: 75,
     })
 
     await backButton().trigger('click')
@@ -619,6 +623,7 @@ describe('VoiceEffectsDisplay - back to original', () => {
     expect(wrapper.emitted('update:voiceColour')?.at(-1)).toEqual([0])
     expect(wrapper.emitted('update:bass')?.at(-1)).toEqual([0])
     expect(wrapper.emitted('update:treble')?.at(-1)).toEqual([0])
+    expect(wrapper.emitted('update:speed')?.at(-1)).toEqual([SPEED_AS_SUNG])
     expect(wrapper.emitted('update:trim')).toBeUndefined()
   })
 
@@ -899,5 +904,57 @@ describe('VoiceEffectsDisplay - notes map', () => {
     await wrapper.vm.$nextTick()
 
     expect(map.props('playheadMs')).toBe(3000)
+  })
+
+  /* A second of a version at half speed is half a second of the take */
+  test('should place the playhead by the speed of the version playing', async () => {
+    const map = await mountWithNotesMap(true)
+    await wrapper.setProps({
+      speed: 50,
+      rendered: {
+        blob: new Blob([], { type: 'audio/wav' }),
+        mimeType: 'audio/wav',
+        startMs: 2000,
+        speed: 0.5,
+      },
+    })
+
+    wrapper.getComponent(TakePlayer).vm.$emit('playheadChange', 1000)
+    await wrapper.vm.$nextTick()
+
+    expect(map.props('playheadMs')).toBe(2500)
+  })
+
+  /* 1 s into the part kept is 2 s into the version at half speed, which the
+   * playhead reads back as the same moment of the take */
+  test('should seek to the moment of the take picked in a version at half speed', async () => {
+    const map = await mountWithNotesMap(true)
+    await wrapper.setProps({
+      rendered: {
+        blob: new Blob([], { type: 'audio/wav' }),
+        mimeType: 'audio/wav',
+        startMs: 2000,
+        speed: 0.5,
+      },
+    })
+
+    map.vm.$emit('seek', 3000)
+    await wrapper.vm.$nextTick()
+
+    expect(map.props('playheadMs')).toBe(3000)
+  })
+})
+
+describe('VoiceEffectsDisplay - speed', () => {
+  const readout = () => wrapper.get('[data-testid="effect-speed-readout"]')
+
+  test('should read the speed as a multiple of the speed sung', async () => {
+    await mountWithTake(null)
+
+    expect(readout().text()).toBe('1×')
+
+    await wrapper.setProps({ speed: 75 })
+
+    expect(readout().text()).toBe('0.75×')
   })
 })

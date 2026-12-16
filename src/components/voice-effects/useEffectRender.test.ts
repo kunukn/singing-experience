@@ -10,11 +10,13 @@ import {
   findPitchTrackOffPage,
   retuneOffPage,
   shiftPitchOffPage,
+  stretchTimeOffPage,
 } from './pitchWorkerClient'
 import { renderEffect } from './renderEffect'
 import { MAX_CACHED_RENDERS, useEffectRender } from './useEffectRender'
 import {
   DEFAULT_AMOUNT,
+  SPEED_AS_SUNG,
   VOICE_EFFECTS,
   type EffectSettings,
   type TrimWindow,
@@ -29,6 +31,7 @@ vi.mock('./pitchWorkerClient', () => ({
   findPitchTrackOffPage: vi.fn(),
   retuneOffPage: vi.fn(),
   shiftPitchOffPage: vi.fn(),
+  stretchTimeOffPage: vi.fn(),
 }))
 
 vi.mock('./renderEffect', () => ({
@@ -39,6 +42,7 @@ vi.mock('./renderEffect', () => ({
 const SAMPLE_RATE = 8000
 const AUTOTUNED = new Float32Array(SAMPLE_RATE).fill(0.1)
 const CARTOON = new Float32Array(SAMPLE_RATE).fill(0.3)
+const STRETCHED = new Float32Array(SAMPLE_RATE * 2).fill(0.5)
 
 function createTake(): Take {
   return {
@@ -74,6 +78,7 @@ function setUp(
     voiceColour: 0,
     bass: 0,
     treble: 0,
+    speed: SPEED_AS_SUNG,
     trim: null,
   })
   scope = effectScope()
@@ -123,6 +128,7 @@ beforeEach(() => {
     .mockImplementation(async (source) =>
       CARTOON.subarray(0, source.samples.length),
     )
+  vi.mocked(stretchTimeOffPage).mockReset().mockResolvedValue(STRETCHED)
   vi.mocked(renderEffect)
     .mockReset()
     .mockImplementation(async (source) => source.samples)
@@ -412,6 +418,40 @@ describe('useEffectRender', () => {
     expect(findPitchTrackOffPage).not.toHaveBeenCalled()
     expect(rendered.value?.blob).not.toBe(take.value!.blob)
     expect(rendered.value?.fileNameSuffix).toBe('bassup6-trebledown3')
+  })
+
+  test('should stretch Original to a new speed, before the effect, with no pitch search', async () => {
+    const { take, settings, rendered } = setUp('original')
+    await settle()
+
+    settings.value = { ...settings.value, speed: 50 }
+    await nextTick()
+    await settle()
+
+    expect(stretchTimeOffPage).toHaveBeenCalledWith(expect.anything(), 0.5)
+    expect(vi.mocked(renderEffect).mock.lastCall![0].samples).toBe(STRETCHED)
+    expect(findPitchTrackOffPage).not.toHaveBeenCalled()
+    expect(rendered.value?.blob).not.toBe(take.value!.blob)
+    expect(rendered.value?.speed).toBe(0.5)
+    expect(rendered.value?.fileNameSuffix).toBe('speed50')
+  })
+
+  test('should not stretch at the speed sung', async () => {
+    const { settings, rendered } = setUp('robot')
+    await settle()
+
+    expect(stretchTimeOffPage).not.toHaveBeenCalled()
+    expect(rendered.value?.speed).toBeUndefined()
+
+    settings.value = { ...settings.value, speed: 150 }
+    await nextTick()
+    await settle()
+    settings.value = { ...settings.value, speed: SPEED_AS_SUNG }
+    await nextTick()
+    await settle()
+
+    expect(stretchTimeOffPage).toHaveBeenCalledTimes(1)
+    expect(rendered.value?.speed).toBeUndefined()
   })
 
   test('should find the pitch once while the key moves', async () => {

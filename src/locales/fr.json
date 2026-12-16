@@ -1213,6 +1213,10 @@
     "treble": "Aigus",
     "toneLess": "Moins",
     "toneMore": "Plus",
+    "speed": "Vitesse",
+    "speedSlower": "Plus lent",
+    "speedFaster": "Plus rapide",
+    "speedValue": "{speed}×",
     "toneNormal": "Normal",
     "cartoon": "Voix de dessin animé",
     "keyPresets": {

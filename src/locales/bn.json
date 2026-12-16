@@ -1213,6 +1213,10 @@
     "treble": "ট্রেবল",
     "toneLess": "কম",
     "toneMore": "বেশি",
+    "speed": "গতি",
+    "speedSlower": "ধীরে",
+    "speedFaster": "দ্রুত",
+    "speedValue": "{speed}×",
     "toneNormal": "স্বাভাবিক",
     "cartoon": "কার্টুন গলা",
     "keyPresets": {

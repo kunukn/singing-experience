@@ -15,6 +15,7 @@ import {
   findPitchTrackOffPage,
   retuneOffPage,
   shiftPitchOffPage,
+  stretchTimeOffPage,
 } from './pitchWorkerClient'
 import { limitPeak, renderEffect } from './renderEffect'
 import { trimSamples } from './trim'
@@ -27,6 +28,7 @@ import {
   isUnchanged,
   renderKey,
   retuneTranspose,
+  SPEED_AS_SUNG,
   type EffectSettings,
 } from './voiceEffects'
 
@@ -50,6 +52,9 @@ export type RenderedTake = {
   fileNameSuffix?: string
   /* Where the sound starts in the whole take; none when it is all kept */
   startMs?: number
+  /* How many ms of the take one ms of the file plays, 0.5 at half speed;
+   * none at the speed sung */
+  speed?: number
 }
 
 type DecodedTake = { source: TakeSource; bitDepth: WavBitDepth }
@@ -99,7 +104,9 @@ async function decodeForEffects(take: Take): Promise<DecodedTake> {
  * so trying effects on a retuned take doesn't retune again each time. The
  * pitch the retune follows is found once per take, so moving the Key slider
  * only retunes. A cartoon key change needs no pitch: it shifts the part kept,
- * just before the effect. Voice uses both passes (see cartoonShift). Renders run
+ * just before the effect. Voice uses both passes (see cartoonShift). A new
+ * speed stretches the part kept after that, and before the effect, so an
+ * echo or a tremolo keeps its own pace. Renders run
  * offline, much faster than the take plays, and are kept by their settings, so
  * going back to an effect already heard is instant, and so is going back to
  * another take. A render that finishes after the singer has picked something
@@ -243,7 +250,7 @@ export function useEffectRender(
       ? await retunedFor(currentTake, source, current)
       : source
     const kept = current.trim ? trimSamples(tuned, current.trim) : tuned
-    const base = isCartoonShift(current)
+    const shifted = isCartoonShift(current)
       ? {
           samples: limitPeak(
             await shiftPitchOffPage(
@@ -254,6 +261,14 @@ export function useEffectRender(
           sampleRate: kept.sampleRate,
         }
       : kept
+    const speed = current.speed / SPEED_AS_SUNG
+    const base =
+      speed === 1
+        ? shifted
+        : {
+            samples: await stretchTimeOffPage(shifted, speed),
+            sampleRate: shifted.sampleRate,
+          }
     const samples = await renderEffect(base, current, {
       bass: current.bass,
       treble: current.treble,
@@ -264,6 +279,7 @@ export function useEffectRender(
       mimeType: 'audio/wav',
       fileNameSuffix: fileNameSuffix(current),
       startMs: current.trim?.startMs,
+      speed: speed === 1 ? undefined : speed,
     }
   }
 

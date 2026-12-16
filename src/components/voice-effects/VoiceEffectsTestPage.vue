@@ -12,6 +12,7 @@ import { useEffectRender } from './useEffectRender'
 import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 import {
   DEFAULT_AMOUNT,
+  SPEED_AS_SUNG,
   type EffectSettings,
   type Room,
   type TrimWindow,
@@ -31,6 +32,7 @@ const isCartoonOn = ref(false)
 const voiceColour = ref(0)
 const bass = ref(0)
 const treble = ref(0)
+const speed = ref(SPEED_AS_SUNG)
 const trim = shallowRef<TrimWindow | null>(null)
 const settings = computed<EffectSettings>(() => ({
   effect: effect.value,
@@ -43,6 +45,7 @@ const settings = computed<EffectSettings>(() => ({
   voiceColour: voiceColour.value,
   bass: bass.value,
   treble: treble.value,
+  speed: speed.value,
   trim: trim.value,
 }))
 const { rendered, isRendering, hasFailed, durationMs, waveform } =
@@ -113,6 +116,7 @@ watch(presetName, loadPreset, { immediate: true })
       v-model:voiceColour="voiceColour"
       v-model:bass="bass"
       v-model:treble="treble"
+      v-model:speed="speed"
       v-model:trim="trim"
       v-model:isNotesMapOpen="isNotesMapOpen"
       status="idle"

@@ -1213,6 +1213,10 @@
     "treble": "ट्रेबल",
     "toneLess": "कम",
     "toneMore": "ज़्यादा",
+    "speed": "रफ़्तार",
+    "speedSlower": "धीमा",
+    "speedFaster": "तेज़",
+    "speedValue": "{speed}×",
     "toneNormal": "सामान्य",
     "cartoon": "कार्टून आवाज़",
     "keyPresets": {

@@ -15,6 +15,10 @@ import {
   type EffectSettings,
   type Room,
   ROOMS,
+  SPEED_AS_SUNG,
+  SPEED_MAX,
+  SPEED_MIN,
+  SPEED_STEP,
   TONE_MAX,
   TONE_MIN,
   TONE_STEP,
@@ -63,12 +67,21 @@ function isTone(value: number) {
   )
 }
 
+function isSpeed(value: number) {
+  return (
+    Number.isInteger(value) &&
+    value >= SPEED_MIN &&
+    value <= SPEED_MAX &&
+    value % SPEED_STEP === 0
+  )
+}
+
 /*
  * Voice Effects' takes, each with its trim (see useTakeSpots), and the effect
  * on them.
  *
  * The effect, its amount, the room and its amount, autotune, the key and its Cartoon voice, Voice,
- * bass and treble, and "See your notes" are the singer's
+ * bass and treble, speed, and "See your notes" are the singer's
  * choices, kept across takes, so they are stored as settings instead: a
  * reload keeps them whatever Save recordings says, and "Reset to defaults"
  * clears them.
@@ -113,6 +126,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   const voiceColour = useLocalStorage('syng.voiceEffectsVoiceColour', 0)
   const bass = useLocalStorage('syng.voiceEffectsBass', 0)
   const treble = useLocalStorage('syng.voiceEffectsTreble', 0)
+  const speed = useLocalStorage('syng.voiceEffectsSpeed', SPEED_AS_SUNG)
   /* "See your notes" stays as the singer left it, across takes */
   const isNotesMapOpen = useLocalStorage('syng.voiceEffectsNotesMap', false)
   const { isSaveRecordingsEnabled } = useSettings()
@@ -140,6 +154,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   if (!isVoiceColour(voiceColour.value)) voiceColour.value = 0
   if (!isTone(bass.value)) bass.value = 0
   if (!isTone(treble.value)) treble.value = 0
+  if (!isSpeed(speed.value)) speed.value = SPEED_AS_SUNG
 
   /* Belongs to one take: a new take starts whole. The handles write it
    * straight through v-model, so it is saved from here. */
@@ -166,6 +181,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     voiceColour: voiceColour.value,
     bass: bass.value,
     treble: treble.value,
+    speed: speed.value,
     trim: trim.value,
   }))
 
@@ -184,6 +200,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     voiceColour,
     bass,
     treble,
+    speed,
     trim,
     isNotesMapOpen,
     settings,

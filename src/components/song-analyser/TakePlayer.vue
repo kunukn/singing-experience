@@ -24,6 +24,9 @@ type Props = {
   isPending?: boolean
   /* Where the file starts in the whole take, for a trimmed version. */
   startMs?: number
+  /* Seconds of the take one second of the file plays, for a version at
+   * another speed: 0.5 is half speed. */
+  speed?: number
   /*
    * Where the downloads go instead of beside the player, so a page can pin
    * the player alone. A Teleport, not a second component: the downloads
@@ -32,7 +35,7 @@ type Props = {
   downloadsTarget?: HTMLElement | null
 }
 
-const props = withDefaults(defineProps<Props>(), { startMs: 0 })
+const props = withDefaults(defineProps<Props>(), { startMs: 0, speed: 1 })
 
 const emit = defineEmits<{
   playheadChange: [playheadMs: number]
@@ -70,6 +73,7 @@ const {
   blob: props.blob,
   isPending: props.isPending,
   startMs: props.startMs,
+  speed: props.speed,
 }))
 
 const downloadLabel = computed(() =>

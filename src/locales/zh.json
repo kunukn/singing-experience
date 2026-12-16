@@ -1213,6 +1213,10 @@
     "treble": "高音",
     "toneLess": "少",
     "toneMore": "多",
+    "speed": "速度",
+    "speedSlower": "更慢",
+    "speedFaster": "更快",
+    "speedValue": "{speed}×",
     "toneNormal": "正常",
     "cartoon": "卡通声音",
     "keyPresets": {

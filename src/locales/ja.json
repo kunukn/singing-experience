@@ -1213,6 +1213,10 @@
     "treble": "高音",
     "toneLess": "少なく",
     "toneMore": "多く",
+    "speed": "速さ",
+    "speedSlower": "ゆっくり",
+    "speedFaster": "はやく",
+    "speedValue": "{speed}×",
     "toneNormal": "ふつう",
     "cartoon": "アニメ声",
     "keyPresets": {

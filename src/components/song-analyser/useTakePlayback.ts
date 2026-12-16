@@ -16,9 +16,17 @@ type PlaybackSource = {
   isPending: boolean
   /* Where the file starts in the whole take, for a trimmed version */
   startMs: number
+  /* Seconds of the take one second of the file plays, 0.5 for a version at
+   * half speed; 1 when left out */
+  speed?: number
 }
 
-type LoadedSound = { blob: Blob; buffer: AudioBuffer; startSeconds: number }
+type LoadedSound = {
+  blob: Blob
+  buffer: AudioBuffer
+  startSeconds: number
+  speed: number
+}
 
 type Voice = {
   node: AudioBufferSourceNode
@@ -177,11 +185,13 @@ export function useTakePlayback(source: () => PlaybackSource) {
     if (voice) soundFrom(target)
   }
 
-  /* The same moment of the take in the new version; its start, if that moment
-   * has been trimmed away */
+  /* The same moment of the take in the new version, at its own speed; its
+   * start, if that moment has been trimmed away */
   function carryOver(next: LoadedSound) {
-    const trimmedBy = next.startSeconds - (sound.value?.startSeconds ?? 0)
-    const position = readPosition() - trimmedBy
+    const previous = sound.value
+    const takeSeconds =
+      (previous?.startSeconds ?? 0) + readPosition() * (previous?.speed ?? 1)
+    const position = (takeSeconds - next.startSeconds) / next.speed
     const isInside = position >= 0 && position < next.buffer.duration
     const target = isInside ? position : 0
     sound.value = next
@@ -189,7 +199,7 @@ export function useTakePlayback(source: () => PlaybackSource) {
     else positionSeconds.value = target
   }
 
-  async function load(blob: Blob, startMs: number) {
+  async function load(blob: Blob, startMs: number, speed: number) {
     if (sound.value?.blob === blob) return
 
     try {
@@ -197,7 +207,7 @@ export function useTakePlayback(source: () => PlaybackSource) {
       /* A newer version arrived while this one was read */
       if (source().blob !== blob) return
 
-      carryOver({ blob, buffer, startSeconds: startMs / 1000 })
+      carryOver({ blob, buffer, startSeconds: startMs / 1000, speed })
     } catch {
       if (source().blob !== blob) return
 
@@ -208,7 +218,10 @@ export function useTakePlayback(source: () => PlaybackSource) {
 
   watch(
     () => source().blob,
-    (blob) => void load(blob, source().startMs),
+    (blob) => {
+      const { startMs, speed = 1 } = source()
+      void load(blob, startMs, speed)
+    },
     { immediate: true },
   )
   watch(isReady, startWhenReady)

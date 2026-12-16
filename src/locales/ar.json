@@ -1213,6 +1213,10 @@
     "treble": "حاد",
     "toneLess": "أقل",
     "toneMore": "أكثر",
+    "speed": "السرعة",
+    "speedSlower": "أبطأ",
+    "speedFaster": "أسرع",
+    "speedValue": "{speed}×",
     "toneNormal": "عادي",
     "cartoon": "صوت كرتوني",
     "keyPresets": {

@@ -100,6 +100,18 @@ export function shiftPitchOffPage(
   }) as Promise<Float32Array>
 }
 
+/* `speed` as a fraction: 0.5 is half speed */
+export function stretchTimeOffPage(
+  source: TakeSource,
+  speed: number,
+): Promise<Float32Array> {
+  return runPitchJobOffPage({
+    kind: 'stretch',
+    source,
+    speed,
+  }) as Promise<Float32Array>
+}
+
 export function findPitchTrackOffPage(
   trackSource: TakeSource,
 ): Promise<PitchTrack> {

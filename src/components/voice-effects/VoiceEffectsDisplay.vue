@@ -53,6 +53,11 @@ import {
   retuneTranspose,
   ROOMS,
   SOUND_AS_SUNG,
+  SPEED_AS_SUNG,
+  SPEED_LANDMARKS,
+  SPEED_MAX,
+  SPEED_MIN,
+  SPEED_STEP,
   TRIM_STEP_MS,
   VOICE_COLOUR_MAX,
   VOICE_COLOUR_MIN,
@@ -126,6 +131,7 @@ const isCartoonOn = defineModel<boolean>('isCartoonOn', { required: true })
 const voiceColour = defineModel<number>('voiceColour', { required: true })
 const bass = defineModel<number>('bass', { required: true })
 const treble = defineModel<number>('treble', { required: true })
+const speed = defineModel<number>('speed', { required: true })
 const trim = defineModel<TrimWindow | null>('trim', { required: true })
 const isNotesMapOpen = defineModel<boolean>('isNotesMapOpen', {
   default: false,
@@ -177,6 +183,7 @@ const draftTranspose = useSettledDraft(transpose)
 const draftVoiceColour = useSettledDraft(voiceColour)
 const draftBass = useSettledDraft(bass)
 const draftTreble = useSettledDraft(treble)
+const draftSpeed = useSettledDraft(speed)
 
 /* The amount as a level, 1 to 10, not a percentage: the lowest step is the
  * effect's lightest setting, which still sounds. */
@@ -280,6 +287,31 @@ const transposeSliderPt = computed(() => ({
   },
 }))
 
+/* 0.75×, 1.5×: the speed as a multiple of the speed sung, as players show it */
+const speedFormat = computed(
+  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }),
+)
+
+function formatSpeed(percent: number) {
+  return t('voiceEffects.speedValue', {
+    speed: speedFormat.value.format(percent / SPEED_AS_SUNG),
+  })
+}
+
+const speedTick = (value: number) => ({ value, label: formatSpeed(value) })
+const speedLandmarks = computed(() => SPEED_LANDMARKS.map(speedTick))
+const speedCurrent = computed(() => speedTick(draftSpeed.value))
+const speedReadout = computed(() => formatSpeed(draftSpeed.value))
+/* Every width the readout can take, stacked, so it never changes width */
+const speedReadoutSizers = computed(() =>
+  Array.from({ length: (SPEED_MAX - SPEED_MIN) / SPEED_STEP + 1 }, (_, index) =>
+    formatSpeed(SPEED_MIN + index * SPEED_STEP),
+  ),
+)
+const speedSliderPt = computed(() => ({
+  handle: { 'aria-valuetext': speedReadout.value },
+}))
+
 /* Follows the sliders at once, like the readout: a hint, nothing is held
  * back. The retune is what turns rough, and Voice adds to it. */
 const isOwnVoiceStretched = computed(
@@ -320,6 +352,7 @@ const isSoundAsSung = computed(() =>
     voiceColour: draftVoiceColour.value,
     bass: draftBass.value,
     treble: draftTreble.value,
+    speed: draftSpeed.value,
     trim: null,
   }),
 )
@@ -341,6 +374,7 @@ function resetSound() {
   voiceColour.value = draftVoiceColour.value = SOUND_AS_SUNG.voiceColour
   bass.value = draftBass.value = SOUND_AS_SUNG.bass
   treble.value = draftTreble.value = SOUND_AS_SUNG.treble
+  speed.value = draftSpeed.value = SOUND_AS_SUNG.speed
 }
 
 /* The trim handles, [start, end] in ms. Like the amount, the take is cut only
@@ -590,8 +624,11 @@ const notesMapProgressPercent = computed(() =>
 const takePlayer = useTemplateRef<InstanceType<typeof TakePlayer>>('takePlayer')
 /* Below the pinned bar, so it holds the player alone */
 const takeDownloads = useTemplateRef<HTMLElement>('takeDownloads')
-/* Where the player is in the take it plays, which starts at the trim */
+/* Where the player is in the take it plays, which starts at the trim and
+ * may run at another speed */
 const playerMs = ref(0)
+/* Of the version playing, not the slider: it holds until its render is in */
+const playerSpeed = computed(() => props.rendered?.speed ?? 1)
 watch(
   () => props.take,
   () => {
@@ -608,13 +645,17 @@ const keptPart = computed(() => ({
 /* The map shows the whole take. An echo rings on past the kept part, so the
  * playhead waits at its end. */
 const notesMapPlayheadMs = computed(() =>
-  Math.min(keptPart.value.endMs, keptPart.value.startMs + playerMs.value),
+  Math.min(
+    keptPart.value.endMs,
+    keptPart.value.startMs + playerMs.value * playerSpeed.value,
+  ),
 )
 
 function handleNotesMapSeek(timeMs: number) {
   const { startMs, endMs } = keptPart.value
+  const takeMs = Math.min(endMs, Math.max(startMs, timeMs))
 
-  takePlayer.value?.seekTo(Math.min(endMs, Math.max(startMs, timeMs)) - startMs)
+  takePlayer.value?.seekTo((takeMs - startMs) / playerSpeed.value)
 }
 </script>
 
@@ -810,6 +851,7 @@ function handleNotesMapSeek(timeMs: number) {
           :fileNameSuffix="rendered.fileNameSuffix"
           :isPending="isRendering"
           :startMs="rendered.startMs"
+          :speed="rendered.speed"
           :downloadsTarget="takeDownloads"
           class="transition-opacity"
           :class="{ 'opacity-50 delay-500': isRendering }"
@@ -1190,6 +1232,62 @@ function handleNotesMapSeek(timeMs: number) {
             :highLabel="t('voiceEffects.toneMore')"
             data-testid="effect-treble"
           />
+        </div>
+
+        <!-- Box: the speed. Keeps the pitch, so it stacks on anything. Its
+             own box: the Key box above moves the pitch, not the time -->
+        <div
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2 rounded-lg border border-(--p-content-border-color) p-4 pt-7.5 max-xs:pt-4"
+          data-testid="effect-speed"
+        >
+          <span
+            id="voice-effect-speed"
+            class="text-sm max-xs:col-span-3 max-xs:mb-6"
+          >
+            {{ t('voiceEffects.speed') }}
+          </span>
+          <div class="relative col-start-2">
+            <SliderTicks
+              :min="SPEED_MIN"
+              :max="SPEED_MAX"
+              :step="SPEED_STEP"
+              :landmarks="speedLandmarks"
+              :current="speedCurrent"
+            />
+            <SteppedSlider
+              v-model="draftSpeed"
+              :min="SPEED_MIN"
+              :max="SPEED_MAX"
+              :step="SPEED_STEP"
+              ariaLabelledby="voice-effect-speed"
+              :pt="speedSliderPt"
+            />
+          </div>
+          <span
+            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+          >
+            <span
+              v-for="sizer in speedReadoutSizers"
+              :key="sizer"
+              class="invisible col-start-1 row-start-1"
+              aria-hidden="true"
+            >
+              {{ sizer }}
+            </span>
+            <span
+              class="col-start-1 row-start-1"
+              data-testid="effect-speed-readout"
+            >
+              {{ speedReadout }}
+            </span>
+          </span>
+          <span
+            class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
+            aria-hidden="true"
+          >
+            <span>{{ t('voiceEffects.speedSlower') }}</span>
+            <span>{{ t('voiceEffects.speedFaster') }}</span>
+          </span>
         </div>
 
         <!-- Box: the part to keep. Kept in place until the take's length is

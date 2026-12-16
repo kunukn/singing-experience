@@ -1213,6 +1213,10 @@
     "treble": "Высокие",
     "toneLess": "Меньше",
     "toneMore": "Больше",
+    "speed": "Скорость",
+    "speedSlower": "Медленнее",
+    "speedFaster": "Быстрее",
+    "speedValue": "{speed}×",
     "toneNormal": "Обычно",
     "cartoon": "Мультяшный голос",
     "keyPresets": {

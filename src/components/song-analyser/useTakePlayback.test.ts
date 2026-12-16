@@ -79,7 +79,7 @@ const version = (name: string, seconds = 5) => new Blob([`${name}:${seconds}`])
 let scope: EffectScope
 
 async function setUp({ isPending = false, blob = version('plain') } = {}) {
-  const source = reactive({ blob, isPending, startMs: 0 })
+  const source = reactive({ blob, isPending, startMs: 0, speed: 1 })
   scope = effectScope()
   const playback = scope.run(() => useTakePlayback(() => ({ ...source })))!
   await flushPromises()
@@ -225,6 +225,41 @@ describe('useTakePlayback - new version', () => {
       expect(playback.positionSeconds.value).toBe(expected)
     },
   )
+
+  /* 3 s into the take is 6 s into a version at half speed, and 4 s into one
+   * at half speed that starts 1 s in */
+  test.each([
+    { speed: 0.5, trimmedMs: 0, expected: 6 },
+    { speed: 2, trimmedMs: 0, expected: 1.5 },
+    { speed: 0.5, trimmedMs: 1000, expected: 4 },
+  ])(
+    'should keep the moment of the take at speed $speed, trimmed by $trimmedMs ms',
+    async ({ speed, trimmedMs, expected }) => {
+      const { source, playback } = await setUp({ blob: version('plain', 10) })
+      playback.seekTo(3)
+
+      source.blob = version('stretched', 10)
+      source.startMs = trimmedMs
+      source.speed = speed
+      await flushPromises()
+
+      expect(playback.positionSeconds.value).toBe(expected)
+    },
+  )
+
+  test('should go back to the moment of the take from a stretched version', async () => {
+    const { source, playback } = await setUp({ blob: version('slow', 10) })
+    source.speed = 0.5
+    source.blob = version('slower', 10)
+    await flushPromises()
+    playback.seekTo(6)
+
+    source.speed = 1
+    source.blob = version('plain', 10)
+    await flushPromises()
+
+    expect(playback.positionSeconds.value).toBe(3)
+  })
 
   test('should keep the newest version when an older one is read last', async () => {
     const { source, playback } = await setUp()

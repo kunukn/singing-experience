@@ -14,6 +14,7 @@ import {
 import {
   DEFAULT_AMOUNT,
   isUnchanged,
+  SPEED_AS_SUNG,
 } from '@/components/voice-effects/voiceEffects'
 import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
 
@@ -449,6 +450,8 @@ describe('useVoiceEffectsStore - effect settings', () => {
     { key: 'syng.voiceEffectsTranspose', stored: '1.5' },
     { key: 'syng.voiceEffectsRoom', stored: 'canyon' },
     { key: 'syng.voiceEffectsRoomAmount', stored: '55' },
+    { key: 'syng.voiceEffectsSpeed', stored: '110' },
+    { key: 'syng.voiceEffectsSpeed', stored: '400' },
   ])(
     'should fall back to the default for a stored $key of $stored',
     ({ key, stored }) => {
@@ -465,6 +468,7 @@ describe('useVoiceEffectsStore - effect settings', () => {
       expect(store.room).toBe(defaults.room)
       expect(store.roomAmount).toBe(DEFAULT_AMOUNT)
       expect(store.transpose).toBe(0)
+      expect(store.speed).toBe(SPEED_AS_SUNG)
     },
   )
 

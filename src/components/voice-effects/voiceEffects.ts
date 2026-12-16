@@ -93,6 +93,18 @@ export const TONE_STEP = 3
 export const VOICE_COLOUR_MIN = -4
 export const VOICE_COLOUR_MAX = 4
 
+/* How fast the take plays, in percent of as sung, keeping the pitch: half
+ * speed to learn a run, double to hear a long take through. Whole percents in
+ * quarter steps, so a cache key never holds a float and a render is reused
+ * when the slider comes back. Past these ends the stretch's grains repeat or
+ * skip so much the voice turns phasey. */
+export const SPEED_MIN = 50
+export const SPEED_MAX = 200
+export const SPEED_STEP = 25
+export const SPEED_AS_SUNG = 100
+/* Marked on the Speed slider: half, as sung and double */
+export const SPEED_LANDMARKS = [SPEED_MIN, SPEED_AS_SUNG, SPEED_MAX] as const
+
 /* The part of the take to keep, in ms from its start. */
 export type TrimWindow = { startMs: number; endMs: number }
 
@@ -119,6 +131,8 @@ export type EffectSettings = {
   /* dB, 0 leaves it as sung */
   bass: number
   treble: number
+  /* Percent of the speed sung, the pitch kept; 100 plays it as sung */
+  speed: number
   /* null keeps the whole take */
   trim: TrimWindow | null
 }
@@ -139,6 +153,7 @@ export const SOUND_AS_SUNG = {
   voiceColour: 0,
   bass: 0,
   treble: 0,
+  speed: SPEED_AS_SUNG,
 } as const satisfies Omit<EffectSettings, 'trim'>
 
 /* The raw take as it was sung: nothing to render. */
@@ -150,6 +165,7 @@ export function isUnchanged({
   voiceColour,
   bass,
   treble,
+  speed,
   trim,
 }: EffectSettings): boolean {
   return (
@@ -160,6 +176,7 @@ export function isUnchanged({
     voiceColour === 0 &&
     bass === 0 &&
     treble === 0 &&
+    speed === SPEED_AS_SUNG &&
     trim === null
   )
 }
@@ -231,6 +248,7 @@ export function renderKey(settings: EffectSettings): string {
     settings.voiceColour,
     settings.bass,
     settings.treble,
+    settings.speed,
     settings.effect,
     amount,
     settings.room,
@@ -249,7 +267,7 @@ function voiceColourName(voiceColour: number): string | null {
 }
 
 /* For download names:
- * voice-recording-…-autotune-cartoon-up8-lighter2-bassup6-choir-hall.wav */
+ * voice-recording-…-autotune-cartoon-up8-lighter2-bassup6-speed75-choir-hall.wav */
 export function fileNameSuffix(settings: EffectSettings): string | undefined {
   const parts = [
     settings.isAutotuneOn ? 'autotune' : null,
@@ -258,6 +276,7 @@ export function fileNameSuffix(settings: EffectSettings): string | undefined {
     voiceColourName(settings.voiceColour),
     stepName(settings.bass, 'bass'),
     stepName(settings.treble, 'treble'),
+    settings.speed === SPEED_AS_SUNG ? null : `speed${settings.speed}`,
     settings.effect === 'original' ? null : settings.effect,
     settings.room === 'none' ? null : settings.room,
   ].filter((part) => part !== null)

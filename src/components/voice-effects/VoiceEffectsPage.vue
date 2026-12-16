@@ -27,6 +27,7 @@ const {
   voiceColour,
   bass,
   treble,
+  speed,
   trim,
   isNotesMapOpen,
   settings,
@@ -130,6 +131,7 @@ async function handleUpload(file: File) {
     v-model:voiceColour="voiceColour"
     v-model:bass="bass"
     v-model:treble="treble"
+    v-model:speed="speed"
     v-model:trim="trim"
     v-model:isNotesMapOpen="isNotesMapOpen"
     v-model:selectedSpot="selectedSpot"

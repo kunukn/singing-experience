@@ -39,6 +39,8 @@ const LANGUAGE_NEUTRAL_KEYS = new Set([
   'songAnalyser.recordingTime',
   /* Only punctuation: Japanese, Chinese and Arabic bring their own comma */
   'voiceEffects.transposeWithInterval',
+  /* A number and the × players show a speed with */
+  'voiceEffects.speedValue',
 ])
 const LANGUAGE_NEUTRAL_PREFIXES = ['singTheKeys.songs.']
 

@@ -10,6 +10,7 @@ import {
   isUnchanged,
   renderKey,
   retuneTranspose,
+  SPEED_AS_SUNG,
   type EffectSettings,
 } from './voiceEffects'
 
@@ -24,6 +25,7 @@ const AS_SUNG: EffectSettings = {
   voiceColour: 0,
   bass: 0,
   treble: 0,
+  speed: SPEED_AS_SUNG,
   trim: null,
 }
 
@@ -67,6 +69,26 @@ describe('tone', () => {
     expect(
       fileNameSuffix({ ...AS_SUNG, effect: 'choir', bass: 6, treble: -3 }),
     ).toBe('bassup6-trebledown3-choir')
+  })
+})
+
+describe('speed', () => {
+  test('should leave the take as sung only at the speed sung', () => {
+    expect(isUnchanged({ ...AS_SUNG, speed: 75 })).toBe(false)
+  })
+
+  test('should keep a render for each speed apart', () => {
+    expect(renderKey({ ...AS_SUNG, speed: 75 })).not.toBe(renderKey(AS_SUNG))
+    expect(renderKey({ ...AS_SUNG, speed: 75 })).not.toBe(
+      renderKey({ ...AS_SUNG, speed: 150 }),
+    )
+  })
+
+  test('should name a changed speed in the download, after the tone', () => {
+    expect(
+      fileNameSuffix({ ...AS_SUNG, effect: 'choir', bass: 6, speed: 150 }),
+    ).toBe('bassup6-speed150-choir')
+    expect(fileNameSuffix({ ...AS_SUNG, effect: 'choir' })).toBe('choir')
   })
 })
 

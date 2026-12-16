@@ -1213,6 +1213,10 @@
     "treble": "Diskant",
     "toneLess": "Mindre",
     "toneMore": "Mere",
+    "speed": "Tempo",
+    "speedSlower": "Langsommere",
+    "speedFaster": "Hurtigere",
+    "speedValue": "{speed}×",
     "toneNormal": "Normal",
     "cartoon": "Tegnefilmsstemme",
     "keyPresets": {
