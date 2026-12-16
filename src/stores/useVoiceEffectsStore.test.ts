@@ -11,7 +11,10 @@ import {
   saveEffectsTrim,
   type SavedEffectsTake,
 } from '@/components/voice-effects/effectsTakePersistence'
-import { DEFAULT_AMOUNT } from '@/components/voice-effects/voiceEffects'
+import {
+  DEFAULT_AMOUNT,
+  isUnchanged,
+} from '@/components/voice-effects/voiceEffects'
 import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
 
 import { useVoiceEffectsStore } from './useVoiceEffectsStore'
@@ -195,6 +198,15 @@ describe('useVoiceEffectsStore - Save recordings off', () => {
 })
 
 describe('useVoiceEffectsStore - effect settings', () => {
+  /* Original with no room: the singer picks what to add */
+  test('should start a new singer on the take as sung', () => {
+    const store = useVoiceEffectsStore()
+
+    expect(store.effect).toBe('original')
+    expect(store.room).toBe('none')
+    expect(isUnchanged(store.settings)).toBe(true)
+  })
+
   test('should keep the effect, amount, autotune, key, cartoon voice and notes map for the next page load', async () => {
     const store = useVoiceEffectsStore()
     store.effect = 'robot'

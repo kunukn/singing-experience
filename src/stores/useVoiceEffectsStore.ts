@@ -27,9 +27,9 @@ import {
   type VoiceEffect,
 } from '@/components/voice-effects/voiceEffects'
 
-/* A first take sounds like a karaoke room: no effect, with an echo */
+/* A first take plays as sung: the singer picks what to add */
 const DEFAULT_EFFECT: VoiceEffect = 'original'
-const DEFAULT_ROOM: Room = 'echo'
+const DEFAULT_ROOM: Room = 'none'
 
 function isAmount(value: number) {
   return (
