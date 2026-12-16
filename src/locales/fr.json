@@ -1193,11 +1193,11 @@
     "renderFailed": "Impossible d’ajouter l’effet. Essaie un autre effet ou un autre enregistrement.",
     "notesMap": {
       "title": "Voir tes notes",
-      "ariaLabel": "Carte des notes que tu as chantées, et où l’Autotune les déplace",
+      "ariaLabel": "Carte des notes de ton enregistrement, et où l’Autotune les déplace",
       "tracking": "On cherche tes notes…",
       "failed": "Impossible de trouver tes notes. Essaie un autre enregistrement.",
-      "hint": "La ligne ondulée, c’est ce que tu as chanté. Active l’Autotune pour voir la ligne violette qu’il en fait, bien droite sur chaque note. Les blocs montrent de combien tu étais loin : vert juste, du jaune au rouge trop haut, bleu trop bas. Touche la carte pour aller à ce moment.",
-      "sungNote": "Tu as chanté {note}",
+      "hint": "La ligne ondulée, c’est la voix de ton enregistrement. Active l’Autotune pour voir la ligne violette qu’il en fait, bien droite sur chaque note. Les blocs montrent de combien chaque note était loin : vert juste, du jaune au rouge trop haut, bleu trop bas. Touche la carte pour aller à ce moment.",
+      "sungNote": "Note : {note}",
       "autotuneNote": "Autotune : {note}"
     }
   },

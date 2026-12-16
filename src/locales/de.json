@@ -1193,11 +1193,11 @@
     "renderFailed": "Der Effekt konnte nicht hinzugefügt werden. Probier einen anderen oder eine andere Aufnahme.",
     "notesMap": {
       "title": "Deine Töne ansehen",
-      "ariaLabel": "Karte der Töne, die du gesungen hast, und wohin Autotune sie schiebt",
+      "ariaLabel": "Karte der Töne in deiner Aufnahme, und wohin Autotune sie schiebt",
       "tracking": "Wir suchen deine Töne …",
       "failed": "Deine Töne wurden nicht gefunden. Probier eine andere Aufnahme.",
-      "hint": "Die wellige Linie ist das, was du gesungen hast. Schalte Autotune ein, um die lila Linie zu sehen, die es daraus macht, gerade auf jedem Ton. Die Blöcke zeigen, wie weit du daneben lagst: grün sauber, gelb bis rot zu hoch, blau zu tief. Tippe auf die Karte, um zu dieser Stelle zu springen.",
-      "sungNote": "Du hast {note} gesungen",
+      "hint": "Die wellige Linie ist die Stimme in deiner Aufnahme. Schalte Autotune ein, um die lila Linie zu sehen, die es daraus macht, gerade auf jedem Ton. Die Blöcke zeigen, wie weit jeder Ton daneben lag: grün sauber, gelb bis rot zu hoch, blau zu tief. Tippe auf die Karte, um zu dieser Stelle zu springen.",
+      "sungNote": "Ton: {note}",
       "autotuneNote": "Autotune: {note}"
     }
   },

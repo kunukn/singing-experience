@@ -1193,11 +1193,11 @@
     "renderFailed": "No se pudo poner el efecto. Prueba otro o una grabación distinta.",
     "notesMap": {
       "title": "Ver tus notas",
-      "ariaLabel": "Mapa de las notas que cantaste y adónde las lleva la autoafinación",
+      "ariaLabel": "Mapa de las notas de tu grabación y adónde las lleva la autoafinación",
       "tracking": "Buscando tus notas…",
       "failed": "No se encontraron tus notas. Prueba una grabación distinta.",
-      "hint": "La línea ondulada es lo que cantaste. Activa la autoafinación para ver la línea morada que hace con ella, recta en cada nota. Los bloques muestran cuánto te desviaste: verde afinado, de amarillo a rojo alto, azul bajo. Toca el mapa para saltar a ese momento.",
-      "sungNote": "Cantaste {note}",
+      "hint": "La línea ondulada es la voz de tu grabación. Activa la autoafinación para ver la línea morada que hace con ella, recta en cada nota. Los bloques muestran cuánto se desvió cada nota: verde afinado, de amarillo a rojo alto, azul bajo. Toca el mapa para saltar a ese momento.",
+      "sungNote": "Nota: {note}",
       "autotuneNote": "Autoafinación: {note}"
     }
   },

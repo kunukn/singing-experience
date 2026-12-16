@@ -1193,11 +1193,11 @@
     "renderFailed": "Imeshindwa kuongeza doido. Jaribu jingine au rekodi nyingine.",
     "notesMap": {
       "title": "Ona noti zako",
-      "ariaLabel": "Ramani ya noti ulizoimba, na Autotune inazipeleka wapi",
+      "ariaLabel": "Ramani ya noti katika rekodi yako, na Autotune inazipeleka wapi",
       "tracking": "Tunatafuta noti zako…",
       "failed": "Imeshindwa kupata noti zako. Jaribu rekodi nyingine.",
-      "hint": "Mstari wa mawimbi ni ulichoimba. Washa Autotune uone mstari wa zambarau unaoutengeneza, ulionyooka kwenye kila noti. Vitalu vinaonyesha ulikosea kiasi gani: kijani sawa, njano hadi nyekundu juu, buluu chini. Gusa ramani kuruka hadi wakati huo.",
-      "sungNote": "Uliimba {note}",
+      "hint": "Mstari wa mawimbi ni sauti katika rekodi yako. Washa Autotune uone mstari wa zambarau unaoutengeneza, ulionyooka kwenye kila noti. Vitalu vinaonyesha kila noti ilikosea kiasi gani: kijani sawa, njano hadi nyekundu juu, buluu chini. Gusa ramani kuruka hadi wakati huo.",
+      "sungNote": "Noti: {note}",
       "autotuneNote": "Autotune: {note}"
     }
   },

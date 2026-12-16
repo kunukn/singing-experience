@@ -628,13 +628,13 @@ describe('VoiceEffectsDisplay - notes map', () => {
     const map = await mountWithNotesMap(false)
 
     expect(map.props('noteLabel')!(AUTOTUNE_MAP.autotuneNotes[0])).toBe(
-      'You sang C4 -20¢',
+      'Note: C4 -20¢',
     )
 
     await wrapper.setProps({ isAutotuneOn: true })
 
     expect(map.props('noteLabel')!(AUTOTUNE_MAP.autotuneNotes[0])).toBe(
-      'You sang C4 -20¢\nAutotune: C4',
+      'Note: C4 -20¢\nAutotune: C4',
     )
   })
 
@@ -645,7 +645,7 @@ describe('VoiceEffectsDisplay - notes map', () => {
 
     expect(map.props('labelShift')).toBe(2)
     expect(map.props('noteLabel')!(AUTOTUNE_MAP.autotuneNotes[0])).toBe(
-      'You sang C4 -20¢\nAutotune: D4',
+      'Note: D4 -20¢\nAutotune: D4',
     )
   })
 

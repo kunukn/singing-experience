@@ -474,17 +474,19 @@ function handleRecord() {
 const notesMapTargetLine = computed(() =>
   isAutotuneOn.value && props.notesMap ? props.notesMap.targetMidi : null,
 )
-/* What was sung under the note, and with autotune on, the note heard: in the
- * key the sliders set, like the note names down the map's side */
+/* The take's note, and with autotune on, the note it is moved to. Both in the
+ * key the sliders set, like the note names down the map's side, so a note
+ * reads the same as the line it sits on. "Note", not "you sang": the key may
+ * be moved, and an uploaded take may not be the singer's. */
 function describeNote(note: MapNote): string {
   const sung = findSungNote(note)
-  const sungLine = t('voiceEffects.notesMap.sungNote', {
-    note: noteWithCentsLabel(sung.midi, sung.cents),
+  const noteLine = t('voiceEffects.notesMap.sungNote', {
+    note: noteWithCentsLabel(sung.midi + draftTranspose.value, sung.cents),
   })
-  if (!isAutotuneOn.value) return sungLine
+  if (!isAutotuneOn.value) return noteLine
 
   return [
-    sungLine,
+    noteLine,
     t('voiceEffects.notesMap.autotuneNote', {
       note: midiToNoteLabel(note.midi + draftTranspose.value).label,
     }),
