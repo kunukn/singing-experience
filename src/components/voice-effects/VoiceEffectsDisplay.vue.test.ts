@@ -524,6 +524,8 @@ describe('VoiceEffectsDisplay - transpose', () => {
     wrapper.get('[data-testid="effect-transpose"] [role="slider"]')
   const transposeSteps = () =>
     wrapper.get('[data-testid="effect-transpose-steps"]').text()
+  const transposeInterval = () =>
+    wrapper.get('[data-testid="effect-transpose-interval"]').text()
 
   beforeEach(() => {
     vi.useFakeTimers()
@@ -533,19 +535,43 @@ describe('VoiceEffectsDisplay - transpose', () => {
     vi.useRealTimers()
   })
 
-  /* Signed, so up and down can't be mixed up, and singular for one step */
+  /* Signed, so up and down can't be mixed up, and singular for one step;
+   * the interval under it, named the same either way */
   test.each([
-    { transpose: 0, shown: 'Same key' },
-    { transpose: 1, shown: '+1 semitone' },
-    { transpose: -2, shown: '-2 semitones' },
+    { transpose: 0, steps: 'Same key', interval: '', spoken: 'Same key' },
+    {
+      transpose: 1,
+      steps: '+1 semitone',
+      interval: 'Minor second',
+      spoken: '+1 semitone, Minor second',
+    },
+    {
+      transpose: -2,
+      steps: '-2 semitones',
+      interval: 'Major second',
+      spoken: '-2 semitones, Major second',
+    },
+    {
+      transpose: 7,
+      steps: '+7 semitones',
+      interval: 'Fifth',
+      spoken: '+7 semitones, Fifth',
+    },
+    {
+      transpose: -12,
+      steps: '-12 semitones',
+      interval: 'Octave',
+      spoken: '-12 semitones, Octave',
+    },
   ])(
-    'should show a transpose of $transpose as $shown',
-    async ({ transpose, shown }) => {
+    'should show a transpose of $transpose as $steps, $interval',
+    async ({ transpose, steps, interval, spoken }) => {
       await mountWithTake(null)
       await wrapper.setProps({ transpose })
 
-      expect(transposeSteps()).toBe(shown)
-      expect(transposeHandle().attributes('aria-valuetext')).toBe(shown)
+      expect(transposeSteps()).toBe(steps)
+      expect(transposeInterval()).toBe(interval)
+      expect(transposeHandle().attributes('aria-valuetext')).toBe(spoken)
     },
   )
 

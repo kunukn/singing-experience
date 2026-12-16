@@ -214,10 +214,37 @@ function formatTranspose(semitones: number) {
   )
 }
 
+/* The interval each count of semitones makes, an octave at most: the name a
+ * singer knows a move by. The sign already says up or down. */
+const INTERVAL_KEYS = [
+  'minorSecond',
+  'majorSecond',
+  'minorThird',
+  'majorThird',
+  'fourth',
+  'tritone',
+  'fifth',
+  'minorSixth',
+  'majorSixth',
+  'minorSeventh',
+  'majorSeventh',
+  'octave',
+] as const
+
+function formatInterval(semitones: number) {
+  const key = INTERVAL_KEYS[Math.abs(semitones) - 1]
+  return key ? t(`voiceEffects.intervals.${key}`) : ''
+}
+
 const transposeReadout = computed(() => formatTranspose(draftTranspose.value))
-/* Every width the readout can take, stacked, so it never changes width */
+const transposeInterval = computed(() => formatInterval(draftTranspose.value))
+/* Every width each line can take, stacked, so the readout never changes
+ * width */
 const transposeReadoutSizers = computed(() =>
   [0, TRANSPOSE_MIN, TRANSPOSE_MAX].map(formatTranspose),
+)
+const transposeIntervalSizers = computed(() =>
+  INTERVAL_KEYS.map((_, index) => formatInterval(index + 1)),
 )
 /* -12, -7, 0, +7, +12: signed, as the readout is */
 const transposeLandmarks = computed(() =>
@@ -232,7 +259,14 @@ const transposeCurrent = computed(() => ({
   label: signedFormat.value.format(draftTranspose.value),
 }))
 const transposeSliderPt = computed(() => ({
-  handle: { 'aria-valuetext': transposeReadout.value },
+  handle: {
+    'aria-valuetext': transposeInterval.value
+      ? t('voiceEffects.transposeWithInterval', {
+          steps: transposeReadout.value,
+          interval: transposeInterval.value,
+        })
+      : transposeReadout.value,
+  },
 }))
 
 /* Follows the sliders at once, like the readout: a hint, nothing is held
@@ -919,6 +953,21 @@ function handleNotesMapSeek(timeMs: number) {
                 data-testid="effect-transpose-steps"
               >
                 {{ transposeReadout }}
+              </span>
+              <!-- Its own row, kept at Same key too, so nothing below moves -->
+              <span
+                v-for="sizer in transposeIntervalSizers"
+                :key="sizer"
+                class="invisible col-start-1 row-start-2 text-xs"
+                aria-hidden="true"
+              >
+                {{ sizer }}
+              </span>
+              <span
+                class="col-start-1 row-start-2 text-xs"
+                data-testid="effect-transpose-interval"
+              >
+                {{ transposeInterval }}
               </span>
             </span>
             <span

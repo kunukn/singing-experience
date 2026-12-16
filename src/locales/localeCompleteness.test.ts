@@ -37,6 +37,8 @@ const LANGUAGE_NEUTRAL_KEYS = new Set([
   'glossary.bpm.name',
   'glossary.solfege.name',
   'songAnalyser.recordingTime',
+  /* Only punctuation: Japanese, Chinese and Arabic bring their own comma */
+  'voiceEffects.transposeWithInterval',
 ])
 const LANGUAGE_NEUTRAL_PREFIXES = ['singTheKeys.songs.']
 
@@ -130,6 +132,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
   ],
   fr: [
     'voiceEffects.autotune',
+    'voiceEffects.intervals.octave',
     'voiceEffects.effects.robot',
     'voiceEffects.effects.studio',
     'voiceEffects.effects.vibrato',
