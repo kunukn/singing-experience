@@ -427,6 +427,23 @@ describe('VoiceEffectsDisplay - slider ticks', () => {
       expect(overHandle().text()).toBe(String(level + 1))
     },
   )
+
+  /* The count of steps over the handle, as the readout counts them */
+  test.each(['effect-voice-colour', 'effect-bass', 'effect-treble'])(
+    'should count the steps over the handle of $0 as it moves',
+    async (slider) => {
+      const handle = () =>
+        wrapper.get(`[data-testid="${slider}"] [role="slider"]`)
+      const overHandle = () =>
+        wrapper.get(`[data-testid="${slider}"] [data-testid="slider-current"]`)
+      await mountWithTake(null)
+      expect(overHandle().text()).toBe('0')
+
+      await handle().trigger('keydown', { code: 'ArrowRight' })
+
+      expect(overHandle().text()).toBe('+1')
+    },
+  )
 })
 
 describe('VoiceEffectsDisplay - back to original', () => {

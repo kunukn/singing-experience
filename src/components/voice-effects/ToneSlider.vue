@@ -3,7 +3,8 @@
  * One row of the Tone box: label, slider, readout and the names of its ends,
  * laid on the sliders' shared grid (it is a subgrid of it). Flat in the
  * middle; the readout counts steps from there, +2 or -1, so it reads the
- * same for decibels and semitones.
+ * same for decibels and semitones. The count rides over the handle too, as
+ * the other sliders' values do.
  */
 import SliderTicks from './SliderTicks.vue'
 
@@ -34,6 +35,11 @@ function formatSteps(sliderValue: number) {
 }
 
 const readout = computed(() => formatSteps(value.value))
+/* Over the handle: the count alone, 0 in the middle as on the Key */
+const current = computed(() => ({
+  value: value.value,
+  label: signedFormat.value.format(value.value / props.step),
+}))
 /* Every width the readout can take, stacked, so it never changes width */
 const readoutSizers = computed(() => [0, props.min, props.max].map(formatSteps))
 const sliderPt = computed(() => ({
@@ -43,11 +49,11 @@ const sliderPt = computed(() => ({
 
 <template>
   <div class="col-span-3 grid grid-cols-subgrid items-center gap-y-2">
-    <span :id="id" class="text-sm max-xs:col-span-3 max-xs:mb-2">{{
+    <span :id="id" class="text-sm max-xs:col-span-3 max-xs:mb-6">{{
       label
     }}</span>
     <div class="relative col-start-2">
-      <SliderTicks :min="min" :max="max" :step="step" />
+      <SliderTicks :min="min" :max="max" :step="step" :current="current" />
       <SteppedSlider
         v-model="value"
         :min="min"
