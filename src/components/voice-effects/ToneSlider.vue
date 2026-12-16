@@ -43,8 +43,10 @@ const sliderPt = computed(() => ({
 
 <template>
   <div class="col-span-3 grid grid-cols-subgrid items-center gap-y-2">
-    <span :id="id" class="text-sm">{{ label }}</span>
-    <div class="relative">
+    <span :id="id" class="text-sm max-xs:col-span-3 max-xs:mb-2">{{
+      label
+    }}</span>
+    <div class="relative col-start-2">
       <SliderTicks :min="min" :max="max" :step="step" />
       <SteppedSlider
         v-model="value"

@@ -799,9 +799,12 @@ function handleNotesMapSeek(timeMs: number) {
            slider, then the readout (under the slider on a phone). The boxes
            are subgrids of it, so they share its columns. The slider takes the
            spare width, so a slider with many stops (Key) has room for each;
-           the readout is as wide as its widest value, via its sizers -->
+           the readout is as wide as its widest value, via its sizers. On a
+           phone the label goes above the slider too, so both side columns
+           are empty and the slider takes the box's full width (the widest
+           label would otherwise squeeze every slider) -->
       <div
-        class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-8"
+        class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-8 max-xs:gap-x-0"
       >
         <!-- Box: the effect, with its own How much under the choices, so the
              slider reads as the effect's and not as Autotune's. A div, as
@@ -841,10 +844,13 @@ function handleNotesMapSeek(timeMs: number) {
             :class="{ invisible: effect === 'original' }"
             data-testid="effect-amount"
           >
-            <span id="voice-effect-amount" class="text-sm">
+            <span
+              id="voice-effect-amount"
+              class="text-sm max-xs:col-span-3 max-xs:mb-6"
+            >
               {{ t('voiceEffects.amount') }}
             </span>
-            <div class="relative">
+            <div class="relative col-start-2">
               <SliderTicks
                 :min="AMOUNT_MIN"
                 :max="AMOUNT_MAX"
@@ -917,10 +923,13 @@ function handleNotesMapSeek(timeMs: number) {
             class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
             data-testid="effect-transpose"
           >
-            <span id="voice-effect-transpose" class="text-sm">
+            <span
+              id="voice-effect-transpose"
+              class="text-sm max-xs:col-span-3 max-xs:mb-6"
+            >
               {{ t('voiceEffects.transpose') }}
             </span>
-            <div class="relative">
+            <div class="relative col-start-2">
               <SliderTicks
                 :min="TRANSPOSE_MIN"
                 :max="TRANSPOSE_MAX"
@@ -1041,10 +1050,13 @@ function handleNotesMapSeek(timeMs: number) {
             :class="{ invisible: room === 'none' }"
             data-testid="room-amount"
           >
-            <span id="voice-room-amount" class="text-sm">
+            <span
+              id="voice-room-amount"
+              class="text-sm max-xs:col-span-3 max-xs:mb-6"
+            >
               {{ t('voiceEffects.amount') }}
             </span>
-            <div class="relative">
+            <div class="relative col-start-2">
               <SliderTicks
                 :min="AMOUNT_MIN"
                 :max="AMOUNT_MAX"
@@ -1136,13 +1148,15 @@ function handleNotesMapSeek(timeMs: number) {
           :class="{ invisible: durationMs === null }"
           data-testid="effect-trim"
         >
-          <span class="text-sm">{{ t('voiceEffects.trim') }}</span>
+          <span class="text-sm max-xs:col-span-3">{{
+            t('voiceEffects.trim')
+          }}</span>
           <!-- A trim bar, not a plain slider: the take drawn inside, the cut
                parts greyed and [ ] handles, so it reads as cutting the sound.
                The padding leaves room for the half of each handle that
                reaches past its end. -->
           <div
-            class="relative px-1.5"
+            class="relative col-start-2 px-1.5"
             @click.capture="noteTrimTap"
             @click="endTrimTap"
           >
