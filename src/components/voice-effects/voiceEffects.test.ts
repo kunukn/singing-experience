@@ -16,6 +16,8 @@ import {
 const AS_SUNG: EffectSettings = {
   effect: 'original',
   amount: DEFAULT_AMOUNT,
+  room: 'none',
+  roomAmount: DEFAULT_AMOUNT,
   isAutotuneOn: false,
   transpose: 0,
   isCartoonOn: false,
@@ -63,8 +65,35 @@ describe('tone', () => {
 
   test('should name the bass and treble in the download', () => {
     expect(
-      fileNameSuffix({ ...AS_SUNG, effect: 'echo', bass: 6, treble: -3 }),
-    ).toBe('bassup6-trebledown3-echo')
+      fileNameSuffix({ ...AS_SUNG, effect: 'choir', bass: 6, treble: -3 }),
+    ).toBe('bassup6-trebledown3-choir')
+  })
+})
+
+describe('room', () => {
+  test('should change the sound with a room on Original', () => {
+    expect(isUnchanged({ ...AS_SUNG, room: 'echo' })).toBe(false)
+  })
+
+  test('should keep a render for each room and its amount, but not for the amount of no room', () => {
+    const louder = DEFAULT_AMOUNT + 10
+
+    expect(renderKey({ ...AS_SUNG, room: 'hall' })).not.toBe(
+      renderKey({ ...AS_SUNG, room: 'shower' }),
+    )
+    expect(renderKey({ ...AS_SUNG, room: 'hall' })).not.toBe(
+      renderKey({ ...AS_SUNG, room: 'hall', roomAmount: louder }),
+    )
+    expect(renderKey({ ...AS_SUNG, roomAmount: louder })).toBe(
+      renderKey(AS_SUNG),
+    )
+  })
+
+  test('should name the room after the effect in the download', () => {
+    expect(fileNameSuffix({ ...AS_SUNG, effect: 'choir', room: 'hall' })).toBe(
+      'choir-hall',
+    )
+    expect(fileNameSuffix({ ...AS_SUNG, room: 'echo' })).toBe('echo')
   })
 })
 
@@ -113,7 +142,7 @@ test('should give settings that share a render the same download name', () => {
         for (const isAutotuneOn of [false, true]) {
           const settings = {
             ...AS_SUNG,
-            effect: 'echo' as const,
+            effect: 'choir' as const,
             isCartoonOn,
             transpose,
             voiceColour,

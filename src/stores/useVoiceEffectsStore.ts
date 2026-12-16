@@ -13,6 +13,8 @@ import {
   AMOUNT_STEP,
   DEFAULT_AMOUNT,
   type EffectSettings,
+  type Room,
+  ROOMS,
   TONE_MAX,
   TONE_MIN,
   TONE_STEP,
@@ -25,7 +27,9 @@ import {
   type VoiceEffect,
 } from '@/components/voice-effects/voiceEffects'
 
-const DEFAULT_EFFECT: VoiceEffect = 'echo'
+/* A first take sounds like a karaoke room: no effect, with an echo */
+const DEFAULT_EFFECT: VoiceEffect = 'original'
+const DEFAULT_ROOM: Room = 'echo'
 
 function isAmount(value: number) {
   return (
@@ -66,7 +70,7 @@ function isTone(value: number) {
  * singer's Save recordings setting is on, as in useVoiceTakeStore. Saving is
  * never awaited: memory stays the source of truth.
  *
- * The effect, its amount, autotune, the key and its Cartoon voice, Voice,
+ * The effect, its amount, the room and its amount, autotune, the key and its Cartoon voice, Voice,
  * bass and treble, and "See your notes" are the singer's
  * choices, kept across takes, so they are stored as settings instead: a
  * reload keeps them whatever Save recordings says, and "Reset to defaults"
@@ -81,6 +85,11 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     DEFAULT_EFFECT,
   )
   const amount = useLocalStorage('syng.voiceEffectsAmount', DEFAULT_AMOUNT)
+  const room = useLocalStorage<Room>('syng.voiceEffectsRoom', DEFAULT_ROOM)
+  const roomAmount = useLocalStorage(
+    'syng.voiceEffectsRoomAmount',
+    DEFAULT_AMOUNT,
+  )
   const isAutotuneOn = useLocalStorage('syng.voiceEffectsAutotune', false)
   const transpose = useLocalStorage('syng.voiceEffectsTranspose', 0)
   const isCartoonOn = useLocalStorage('syng.voiceEffectsCartoon', false)
@@ -93,9 +102,25 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   const isNotesMapOpen = useLocalStorage('syng.voiceEffectsNotesMap', false)
   const { isSaveRecordingsEnabled } = useSettings()
 
+  /* Echo, Big hall and Shower were effects before they became rooms: an
+   * older build's pick moves over with its amount. A room's name is never
+   * stored as the effect now, so this runs once. */
+  const storedEffect: string = effect.value
+  const savedRoom = ROOMS.find(
+    (name) => name !== 'none' && name === storedEffect,
+  )
+  if (savedRoom) {
+    room.value = savedRoom
+    roomAmount.value = amount.value
+    effect.value = DEFAULT_EFFECT
+    amount.value = DEFAULT_AMOUNT
+  }
+
   /* Heal a value persisted by an older or hand-edited build. */
   if (!VOICE_EFFECTS.includes(effect.value)) effect.value = DEFAULT_EFFECT
   if (!isAmount(amount.value)) amount.value = DEFAULT_AMOUNT
+  if (!ROOMS.includes(room.value)) room.value = DEFAULT_ROOM
+  if (!isAmount(roomAmount.value)) roomAmount.value = DEFAULT_AMOUNT
   if (!isTranspose(transpose.value)) transpose.value = 0
   if (!isVoiceColour(voiceColour.value)) voiceColour.value = 0
   if (!isTone(bass.value)) bass.value = 0
@@ -109,6 +134,8 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   const settings = computed<EffectSettings>(() => ({
     effect: effect.value,
     amount: amount.value,
+    room: room.value,
+    roomAmount: roomAmount.value,
     isAutotuneOn: isAutotuneOn.value,
     transpose: transpose.value,
     isCartoonOn: isCartoonOn.value,
@@ -172,6 +199,8 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     take,
     effect,
     amount,
+    room,
+    roomAmount,
     isAutotuneOn,
     transpose,
     isCartoonOn,

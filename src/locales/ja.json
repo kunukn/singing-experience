@@ -1146,9 +1146,6 @@
     "pickEffect": "エフェクトを選ぼう",
     "effects": {
       "original": "そのまま",
-      "echo": "エコー",
-      "hall": "大きなホール",
-      "shower": "シャワー",
       "studio": "スタジオ",
       "choir": "合唱",
       "vibrato": "ビブラート",
@@ -1160,6 +1157,13 @@
       "distortion": "ロック",
       "robot": "ロボット",
       "underwater": "水の中"
+    },
+    "pickRoom": "エコーや部屋の響きを足そう",
+    "rooms": {
+      "none": "なし",
+      "echo": "エコー",
+      "hall": "大きなホール",
+      "shower": "シャワー"
     },
     "amount": "強さ",
     "amountLight": "弱い",

@@ -1146,9 +1146,6 @@
     "pickEffect": "कोई इफ़ेक्ट चुनो",
     "effects": {
       "original": "असली आवाज़",
-      "echo": "गूँज",
-      "hall": "बड़ा हॉल",
-      "shower": "शॉवर",
       "studio": "स्टूडियो",
       "choir": "कोरस",
       "vibrato": "वाइब्रेटो",
@@ -1160,6 +1157,13 @@
       "distortion": "रॉक",
       "robot": "रोबोट",
       "underwater": "पानी के अंदर"
+    },
+    "pickRoom": "गूँज या कोई कमरा जोड़ो",
+    "rooms": {
+      "none": "कुछ नहीं",
+      "echo": "गूँज",
+      "hall": "बड़ा हॉल",
+      "shower": "शॉवर"
     },
     "amount": "कितना",
     "amountLight": "हल्का",

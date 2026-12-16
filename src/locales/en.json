@@ -1146,9 +1146,6 @@
     "pickEffect": "Pick an effect",
     "effects": {
       "original": "Original",
-      "echo": "Echo",
-      "hall": "Big hall",
-      "shower": "Shower",
       "studio": "Studio",
       "choir": "Choir",
       "vibrato": "Vibrato",
@@ -1160,6 +1157,13 @@
       "distortion": "Rock",
       "robot": "Robot",
       "underwater": "Underwater"
+    },
+    "pickRoom": "Add echo or a room",
+    "rooms": {
+      "none": "None",
+      "echo": "Echo",
+      "hall": "Big hall",
+      "shower": "Shower"
     },
     "amount": "How much",
     "amountLight": "Light",

@@ -1146,9 +1146,6 @@
     "pickEffect": "Wähl einen Effekt",
     "effects": {
       "original": "Original",
-      "echo": "Echo",
-      "hall": "Großer Saal",
-      "shower": "Dusche",
       "studio": "Tonstudio",
       "choir": "Chor",
       "vibrato": "Vibrato",
@@ -1160,6 +1157,13 @@
       "distortion": "Rock",
       "robot": "Roboter",
       "underwater": "Unter Wasser"
+    },
+    "pickRoom": "Füg Echo oder einen Raum hinzu",
+    "rooms": {
+      "none": "Keiner",
+      "echo": "Echo",
+      "hall": "Großer Saal",
+      "shower": "Dusche"
     },
     "amount": "Wie viel",
     "amountLight": "Leicht",

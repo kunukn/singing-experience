@@ -13,6 +13,7 @@ import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 import {
   DEFAULT_AMOUNT,
   type EffectSettings,
+  type Room,
   type TrimWindow,
   type VoiceEffect,
 } from './voiceEffects'
@@ -20,8 +21,10 @@ import {
 const presetOptions = [...SYNTHETIC_PRESET_NAMES]
 const presetName = ref<SyntheticPresetName>('steadyScale')
 const take = shallowRef<Take | null>(null)
-const effect = ref<VoiceEffect>('echo')
+const effect = ref<VoiceEffect>('original')
 const amount = ref(DEFAULT_AMOUNT)
+const room = ref<Room>('echo')
+const roomAmount = ref(DEFAULT_AMOUNT)
 const isAutotuneOn = ref(false)
 const transpose = ref(0)
 const isCartoonOn = ref(false)
@@ -32,6 +35,8 @@ const trim = shallowRef<TrimWindow | null>(null)
 const settings = computed<EffectSettings>(() => ({
   effect: effect.value,
   amount: amount.value,
+  room: room.value,
+  roomAmount: roomAmount.value,
   isAutotuneOn: isAutotuneOn.value,
   transpose: transpose.value,
   isCartoonOn: isCartoonOn.value,
@@ -100,6 +105,8 @@ watch(presetName, loadPreset, { immediate: true })
     <VoiceEffectsDisplay
       v-model:effect="effect"
       v-model:amount="amount"
+      v-model:room="room"
+      v-model:roomAmount="roomAmount"
       v-model:isAutotuneOn="isAutotuneOn"
       v-model:transpose="transpose"
       v-model:isCartoonOn="isCartoonOn"

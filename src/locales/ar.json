@@ -1146,9 +1146,6 @@
     "pickEffect": "اختر مؤثرًا",
     "effects": {
       "original": "الصوت الأصلي",
-      "echo": "صدى",
-      "hall": "قاعة كبيرة",
-      "shower": "تحت الدش",
       "studio": "استوديو",
       "choir": "جوقة",
       "vibrato": "فيبراتو",
@@ -1160,6 +1157,13 @@
       "distortion": "روك",
       "robot": "روبوت",
       "underwater": "تحت الماء"
+    },
+    "pickRoom": "أضف صدى أو قاعة",
+    "rooms": {
+      "none": "بدون",
+      "echo": "صدى",
+      "hall": "قاعة كبيرة",
+      "shower": "تحت الدش"
     },
     "amount": "كم",
     "amountLight": "خفيف",

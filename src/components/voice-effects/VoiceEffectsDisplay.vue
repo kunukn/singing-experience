@@ -48,11 +48,13 @@ import {
   TRANSPOSE_MAX,
   TRANSPOSE_MIN,
   retuneTranspose,
+  ROOMS,
   SOUND_AS_SUNG,
   TRIM_STEP_MS,
   VOICE_COLOUR_MAX,
   VOICE_COLOUR_MIN,
   VOICE_EFFECTS,
+  type Room,
   type TrimWindow,
   type VoiceEffect,
 } from './voiceEffects'
@@ -106,6 +108,8 @@ const emit = defineEmits<{
 
 const effect = defineModel<VoiceEffect>('effect', { required: true })
 const amount = defineModel<number>('amount', { required: true })
+const room = defineModel<Room>('room', { required: true })
+const roomAmount = defineModel<number>('roomAmount', { required: true })
 const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
 const transpose = defineModel<number>('transpose', { required: true })
 const isCartoonOn = defineModel<boolean>('isCartoonOn', { required: true })
@@ -155,6 +159,7 @@ function useSettledDraft(model: Ref<number>) {
 }
 
 const draftAmount = useSettledDraft(amount)
+const draftRoomAmount = useSettledDraft(roomAmount)
 const draftTranspose = useSettledDraft(transpose)
 const draftVoiceColour = useSettledDraft(voiceColour)
 const draftBass = useSettledDraft(bass)
@@ -177,6 +182,10 @@ const amountReadout = computed(() => formatLevel(draftAmount.value))
 const amountReadoutSizer = computed(() => formatLevel(AMOUNT_MAX))
 const amountSliderPt = computed(() => ({
   handle: { 'aria-valuetext': amountReadout.value },
+}))
+const roomAmountReadout = computed(() => formatLevel(draftRoomAmount.value))
+const roomAmountSliderPt = computed(() => ({
+  handle: { 'aria-valuetext': roomAmountReadout.value },
 }))
 
 /* +3 semitones, -2 semitones; the key sung has its own words */
@@ -229,12 +238,14 @@ function applyKeyPreset(preset: (typeof KEY_PRESETS)[number]) {
 }
 
 /* Read from the sliders, so the button follows them at once. Only what can
- * be heard counts: the trim is left out, and amount on Original or Cartoon
- * voice in the key sung change nothing. */
+ * be heard counts: the trim is left out, and amount on Original, room amount
+ * with no room or Cartoon voice in the key sung change nothing. */
 const isSoundAsSung = computed(() =>
   isUnchanged({
     effect: effect.value,
     amount: draftAmount.value,
+    room: room.value,
+    roomAmount: draftRoomAmount.value,
     isAutotuneOn: isAutotuneOn.value,
     transpose: draftTranspose.value,
     isCartoonOn: isCartoonOn.value,
@@ -254,6 +265,8 @@ const isSoundAsSung = computed(() =>
 function resetSound() {
   effect.value = SOUND_AS_SUNG.effect
   amount.value = draftAmount.value = SOUND_AS_SUNG.amount
+  room.value = SOUND_AS_SUNG.room
+  roomAmount.value = draftRoomAmount.value = SOUND_AS_SUNG.roomAmount
   isAutotuneOn.value = SOUND_AS_SUNG.isAutotuneOn
   transpose.value = draftTranspose.value = SOUND_AS_SUNG.transpose
   isCartoonOn.value = SOUND_AS_SUNG.isCartoonOn
@@ -904,6 +917,87 @@ function handleNotesMapSeek(timeMs: number) {
             >
               {{ ownVoiceHint }}
             </p>
+          </div>
+        </div>
+
+        <!-- Box: the room. Stacks on any effect, Original included, as
+             rooms are the one thing that adds to every effect -->
+        <div
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4"
+          data-testid="effect-room"
+        >
+          <fieldset class="col-span-3 flex flex-col gap-3">
+            <legend id="voice-room-legend" class="mb-3 text-sm">
+              {{ t('voiceEffects.pickRoom') }}
+            </legend>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+              <div
+                v-for="option in ROOMS"
+                :key="option"
+                class="flex items-center gap-2"
+              >
+                <PrimeRadioButton
+                  v-model="room"
+                  :inputId="`voice-room-${option}`"
+                  name="voice-room"
+                  :value="option"
+                  :data-testid="`room-${option}`"
+                />
+                <label :for="`voice-room-${option}`" class="cursor-pointer">
+                  {{ t(`voiceEffects.rooms.${option}`) }}
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Kept in place with no room, so the boxes below don't jump -->
+          <div
+            class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+            :class="{ invisible: room === 'none' }"
+            data-testid="room-amount"
+          >
+            <span id="voice-room-amount" class="text-sm">
+              {{ t('voiceEffects.amount') }}
+            </span>
+            <div class="relative">
+              <SliderTicks
+                :min="AMOUNT_MIN"
+                :max="AMOUNT_MAX"
+                :step="AMOUNT_STEP"
+              />
+              <!-- Named with the room's legend: the effect has a How much too -->
+              <PrimeSlider
+                v-model="draftRoomAmount"
+                :min="AMOUNT_MIN"
+                :max="AMOUNT_MAX"
+                :step="AMOUNT_STEP"
+                ariaLabelledby="voice-room-legend voice-room-amount"
+                :pt="roomAmountSliderPt"
+              />
+            </div>
+            <span
+              class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+            >
+              <span
+                class="invisible col-start-1 row-start-1"
+                aria-hidden="true"
+              >
+                {{ amountReadoutSizer }}
+              </span>
+              <span
+                class="col-start-1 row-start-1"
+                data-testid="room-amount-level"
+              >
+                {{ roomAmountReadout }}
+              </span>
+            </span>
+            <span
+              class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
+              aria-hidden="true"
+            >
+              <span>{{ t('voiceEffects.amountLight') }}</span>
+              <span>{{ t('voiceEffects.amountStrong') }}</span>
+            </span>
           </div>
         </div>
 

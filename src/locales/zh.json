@@ -1146,9 +1146,6 @@
     "pickEffect": "选一个特效",
     "effects": {
       "original": "原声",
-      "echo": "回声",
-      "hall": "大礼堂",
-      "shower": "浴室",
       "studio": "录音室",
       "choir": "合唱",
       "vibrato": "颤音",
@@ -1160,6 +1157,13 @@
       "distortion": "摇滚",
       "robot": "机器人",
       "underwater": "水下"
+    },
+    "pickRoom": "加上回声或房间效果",
+    "rooms": {
+      "none": "无",
+      "echo": "回声",
+      "hall": "大礼堂",
+      "shower": "浴室"
     },
     "amount": "强度",
     "amountLight": "轻",

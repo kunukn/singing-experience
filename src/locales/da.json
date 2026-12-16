@@ -1146,9 +1146,6 @@
     "pickEffect": "Vælg en effekt",
     "effects": {
       "original": "Original",
-      "echo": "Ekko",
-      "hall": "Stor sal",
-      "shower": "Brusebad",
       "studio": "Lydstudie",
       "choir": "Kor",
       "vibrato": "Vibrato",
@@ -1160,6 +1157,13 @@
       "distortion": "Rock",
       "robot": "Robot",
       "underwater": "Under vandet"
+    },
+    "pickRoom": "Tilføj ekko eller et rum",
+    "rooms": {
+      "none": "Ingen",
+      "echo": "Ekko",
+      "hall": "Stor sal",
+      "shower": "Brusebad"
     },
     "amount": "Hvor meget",
     "amountLight": "Let",

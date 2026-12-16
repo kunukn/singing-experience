@@ -1146,9 +1146,6 @@
     "pickEffect": "Escolha um efeito",
     "effects": {
       "original": "Sem efeito",
-      "echo": "Eco",
-      "hall": "Salão grande",
-      "shower": "Chuveiro",
       "studio": "Estúdio",
       "choir": "Coral",
       "vibrato": "Vibrato",
@@ -1160,6 +1157,13 @@
       "distortion": "Rock",
       "robot": "Robô",
       "underwater": "Debaixo d’água"
+    },
+    "pickRoom": "Adicione eco ou uma sala",
+    "rooms": {
+      "none": "Nenhum",
+      "echo": "Eco",
+      "hall": "Salão grande",
+      "shower": "Chuveiro"
     },
     "amount": "Quanto",
     "amountLight": "Leve",

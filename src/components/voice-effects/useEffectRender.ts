@@ -229,7 +229,7 @@ export function useEffectRender(
           sampleRate: kept.sampleRate,
         }
       : kept
-    const samples = await renderEffect(base, current.effect, current.amount, {
+    const samples = await renderEffect(base, current, {
       bass: current.bass,
       treble: current.treble,
     })

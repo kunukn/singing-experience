@@ -6,7 +6,14 @@ import {
   RECORD_TURN_SECONDS,
   skipGroove,
 } from './recordSurface'
-import { byAmount, type Tone, type VoiceEffect } from './voiceEffects'
+import {
+  byAmount,
+  type EffectSettings,
+  LISTENER_SIDE_EFFECTS,
+  type Room,
+  type Tone,
+  type VoiceEffect,
+} from './voiceEffects'
 
 /* -1 dBFS: a render louder than this is turned down so it can't clip. Quieter
  * ones are left alone: the singer's own level is part of the take. */
@@ -478,17 +485,25 @@ function underwaterGraph(amount: number): EffectGraph {
   }
 }
 
-function createGraph(
-  effect: Exclude<VoiceEffect, 'original'>,
+function createRoomGraph(
+  room: Exclude<Room, 'none'>,
   amount: number,
 ): EffectGraph {
-  switch (effect) {
+  switch (room) {
     case 'echo':
       return echoGraph(amount)
     case 'hall':
       return hallGraph(amount)
     case 'shower':
       return showerGraph(amount)
+  }
+}
+
+function createEffectGraph(
+  effect: Exclude<VoiceEffect, 'original'>,
+  amount: number,
+): EffectGraph {
+  switch (effect) {
     case 'studio':
       return studioGraph(amount)
     case 'choir':
@@ -520,6 +535,43 @@ const PLAIN_GRAPH: EffectGraph = {
   connect(_context, input, output) {
     input.connect(output)
   },
+}
+
+/* `first` feeds `second`. Each graph caps its own tail, so they add up: a
+ * room rings on after the effect's own tail is over. */
+function chainGraphs(first: EffectGraph, second: EffectGraph): EffectGraph {
+  return {
+    tailSeconds: first.tailSeconds + second.tailSeconds,
+    connect(context, input, output) {
+      /* A gain of 1 passes the sound on unchanged: a node to join them at */
+      const between = createGain(context, 1)
+      first.connect(context, input, between)
+      second.connect(context, between, output)
+    },
+  }
+}
+
+type EffectChoice = Pick<
+  EffectSettings,
+  'effect' | 'amount' | 'room' | 'roomAmount'
+>
+
+/* The effect and the room as one graph, in the order a listener hears them */
+function createGraph({
+  effect,
+  amount,
+  room,
+  roomAmount,
+}: EffectChoice): EffectGraph {
+  const effectGraph =
+    effect === 'original' ? PLAIN_GRAPH : createEffectGraph(effect, amount)
+  if (room === 'none') return effectGraph
+
+  const roomGraph = createRoomGraph(room, roomAmount)
+
+  return LISTENER_SIDE_EFFECTS.includes(effect)
+    ? chainGraphs(roomGraph, effectGraph)
+    : chainGraphs(effectGraph, roomGraph)
 }
 
 /*
@@ -556,7 +608,8 @@ async function renderGraph(
   buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
   const source = context.createBufferSource()
   source.buffer = buffer
-  /* Before the effect, so an echo or hall repeats the voice as shaped */
+  /* Before the effect and room, so an echo or hall repeats the voice as
+   * shaped */
   graph.connect(
     context,
     connectTone(context, source, tone),
@@ -579,20 +632,20 @@ export function limitPeak(samples: Float32Array): Float32Array {
   return samples.map((sample) => sample * scale)
 }
 
-/* The take with one effect and the tone on it, at the take's own sample
- * rate. A boost that would clip is caught by limitPeak. */
+/* The take with the effect, the room and the tone on it, at the take's own
+ * sample rate. A boost that would clip is caught by limitPeak. */
 export async function renderEffect(
   source: TakeSource,
-  effect: VoiceEffect,
-  amount: number,
+  choice: EffectChoice,
   tone: Tone,
 ): Promise<Float32Array> {
   const isFlat = tone.bass === 0 && tone.treble === 0
-  if (effect === 'original' && isFlat) return source.samples
+  if (choice.effect === 'original' && choice.room === 'none' && isFlat) {
+    return source.samples
+  }
 
-  const graph =
-    effect === 'original' ? PLAIN_GRAPH : createGraph(effect, amount)
-  const played = effect === 'lofi' ? skipGroove(source, amount) : source
+  const played =
+    choice.effect === 'lofi' ? skipGroove(source, choice.amount) : source
 
-  return limitPeak(await renderGraph(played, graph, tone))
+  return limitPeak(await renderGraph(played, createGraph(choice), tone))
 }

@@ -199,6 +199,8 @@ describe('useVoiceEffectsStore - effect settings', () => {
     const store = useVoiceEffectsStore()
     store.effect = 'robot'
     store.amount = 70
+    store.room = 'shower'
+    store.roomAmount = 40
     store.isAutotuneOn = true
     store.transpose = -3
     store.isCartoonOn = true
@@ -211,6 +213,8 @@ describe('useVoiceEffectsStore - effect settings', () => {
 
     expect(reloaded.effect).toBe('robot')
     expect(reloaded.amount).toBe(70)
+    expect(reloaded.room).toBe('shower')
+    expect(reloaded.roomAmount).toBe(40)
     expect(reloaded.isAutotuneOn).toBe(true)
     expect(reloaded.transpose).toBe(-3)
     expect(reloaded.isCartoonOn).toBe(true)
@@ -239,11 +243,13 @@ describe('useVoiceEffectsStore - effect settings', () => {
     { key: 'syng.voiceEffectsAmount', stored: '500' },
     { key: 'syng.voiceEffectsTranspose', stored: '13' },
     { key: 'syng.voiceEffectsTranspose', stored: '1.5' },
+    { key: 'syng.voiceEffectsRoom', stored: 'canyon' },
+    { key: 'syng.voiceEffectsRoomAmount', stored: '55' },
   ])(
     'should fall back to the default for a stored $key of $stored',
     ({ key, stored }) => {
       const fresh = useVoiceEffectsStore()
-      const defaults = { effect: fresh.effect, amount: fresh.amount }
+      const defaults = { effect: fresh.effect, room: fresh.room }
       fresh.$dispose()
       localStorage.setItem(key, stored)
 
@@ -252,7 +258,25 @@ describe('useVoiceEffectsStore - effect settings', () => {
 
       expect(store.effect).toBe(defaults.effect)
       expect(store.amount).toBe(DEFAULT_AMOUNT)
+      expect(store.room).toBe(defaults.room)
+      expect(store.roomAmount).toBe(DEFAULT_AMOUNT)
       expect(store.transpose).toBe(0)
+    },
+  )
+
+  /* Echo, Big hall and Shower were effects before they became rooms */
+  test.each(['echo', 'hall', 'shower'])(
+    'should move a stored effect of %s over to the room, with its amount',
+    (stored) => {
+      localStorage.setItem('syng.voiceEffectsEffect', stored)
+      localStorage.setItem('syng.voiceEffectsAmount', '70')
+
+      const store = useVoiceEffectsStore()
+
+      expect(store.room).toBe(stored)
+      expect(store.roomAmount).toBe(70)
+      expect(store.effect).toBe('original')
+      expect(store.amount).toBe(DEFAULT_AMOUNT)
     },
   )
 })

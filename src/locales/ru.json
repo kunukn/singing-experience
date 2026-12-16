@@ -1146,9 +1146,6 @@
     "pickEffect": "Выбери эффект",
     "effects": {
       "original": "Без эффекта",
-      "echo": "Эхо",
-      "hall": "Большой зал",
-      "shower": "Душ",
       "studio": "Студия",
       "choir": "Хор",
       "vibrato": "Вибрато",
@@ -1160,6 +1157,13 @@
       "distortion": "Рок",
       "robot": "Робот",
       "underwater": "Под водой"
+    },
+    "pickRoom": "Добавь эхо или зал",
+    "rooms": {
+      "none": "Нет",
+      "echo": "Эхо",
+      "hall": "Большой зал",
+      "shower": "Душ"
     },
     "amount": "Сколько",
     "amountLight": "Слабо",

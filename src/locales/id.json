@@ -1146,9 +1146,6 @@
     "pickEffect": "Pilih efek",
     "effects": {
       "original": "Asli",
-      "echo": "Gema",
-      "hall": "Aula besar",
-      "shower": "Kamar mandi",
       "studio": "Studio",
       "choir": "Paduan suara",
       "vibrato": "Vibrato",
@@ -1160,6 +1157,13 @@
       "distortion": "Rock",
       "robot": "Robot",
       "underwater": "Di bawah air"
+    },
+    "pickRoom": "Tambahkan gema atau ruangan",
+    "rooms": {
+      "none": "Tidak ada",
+      "echo": "Gema",
+      "hall": "Aula besar",
+      "shower": "Kamar mandi"
     },
     "amount": "Seberapa banyak",
     "amountLight": "Ringan",

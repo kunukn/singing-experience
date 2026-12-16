@@ -16,6 +16,8 @@ const {
   take,
   effect,
   amount,
+  room,
+  roomAmount,
   isAutotuneOn,
   transpose,
   isCartoonOn,
@@ -110,6 +112,8 @@ async function handleUpload(file: File) {
   <VoiceEffectsDisplay
     v-model:effect="effect"
     v-model:amount="amount"
+    v-model:room="room"
+    v-model:roomAmount="roomAmount"
     v-model:isAutotuneOn="isAutotuneOn"
     v-model:transpose="transpose"
     v-model:isCartoonOn="isCartoonOn"

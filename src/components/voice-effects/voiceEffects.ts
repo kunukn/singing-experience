@@ -1,9 +1,9 @@
-/* The effects a singer can pick, one at a time, in the order they're shown */
+/* The effects a singer can pick, one at a time, in the order they're shown.
+ * Two of them at once mostly clash: both narrow or clip the voice, or both
+ * move it. A room is the one thing that adds to any of them, so it has its
+ * own pick (ROOMS). */
 export const VOICE_EFFECTS = [
   'original',
-  'echo',
-  'hall',
-  'shower',
   'studio',
   'choir',
   'vibrato',
@@ -18,6 +18,22 @@ export const VOICE_EFFECTS = [
 ] as const
 
 export type VoiceEffect = (typeof VOICE_EFFECTS)[number]
+
+/* Where the voice rings on, picked on top of the effect: choir in a big
+ * hall, rock with an echo. One at a time, as two rooms only blur together. */
+export const ROOMS = ['none', 'echo', 'hall', 'shower'] as const
+
+export type Room = (typeof ROOMS)[number]
+
+/* Effects that are how the listener hears the voice, not how it is sung: the
+ * room goes before them, as a phone call or an old record carries the room
+ * the singer was in. Elsewhere the room comes last, so a megaphone rings
+ * through a hall. */
+export const LISTENER_SIDE_EFFECTS: readonly VoiceEffect[] = [
+  'telephone',
+  'lofi',
+  'underwater',
+]
 
 /* How strong the effect is, 10–100, shown as a level from 1 to 10. There is
  * no 0: the lowest step is the effect's lightest setting, which still sounds,
@@ -73,6 +89,9 @@ export const MIN_TRIM_MS = 500
 export type EffectSettings = {
   effect: VoiceEffect
   amount: number
+  room: Room
+  /* How strong the room is, on the same scale as amount */
+  roomAmount: number
   isAutotuneOn: boolean
   /* Semitones up (positive) or down (negative); 0 keeps the key sung */
   transpose: number
@@ -97,6 +116,8 @@ export type Tone = Pick<EffectSettings, 'bass' | 'treble'>
 export const SOUND_AS_SUNG = {
   effect: 'original',
   amount: DEFAULT_AMOUNT,
+  room: 'none',
+  roomAmount: DEFAULT_AMOUNT,
   isAutotuneOn: false,
   transpose: 0,
   isCartoonOn: false,
@@ -108,6 +129,7 @@ export const SOUND_AS_SUNG = {
 /* The raw take as it was sung: nothing to render. */
 export function isUnchanged({
   effect,
+  room,
   isAutotuneOn,
   transpose,
   voiceColour,
@@ -117,6 +139,7 @@ export function isUnchanged({
 }: EffectSettings): boolean {
   return (
     effect === 'original' &&
+    room === 'none' &&
     !isAutotuneOn &&
     transpose === 0 &&
     voiceColour === 0 &&
@@ -174,12 +197,14 @@ function stepName(steps: number, prefix = ''): string | null {
   return steps > 0 ? `${prefix}up${steps}` : `${prefix}down${-steps}`
 }
 
-/* One cache entry per distinct sound. Amount means nothing to Original, and
- * Cartoon voice nothing to the key sung: the retune, the cartoon key shift
- * and Voice say all the pitch passes do. A cached render keeps its download
- * name, so two settings may share a key only if they share a name too. */
+/* One cache entry per distinct sound. Amount means nothing to Original, nor
+ * room amount to no room, and Cartoon voice nothing to the key sung: the
+ * retune, the cartoon key shift and Voice say all the pitch passes do. A
+ * cached render keeps its download name, so two settings may share a key
+ * only if they share a name too. */
 export function renderKey(settings: EffectSettings): string {
   const amount = settings.effect === 'original' ? 0 : settings.amount
+  const roomAmount = settings.room === 'none' ? 0 : settings.roomAmount
   const trim = settings.trim
     ? `${settings.trim.startMs}-${settings.trim.endMs}`
     : 'whole'
@@ -193,6 +218,8 @@ export function renderKey(settings: EffectSettings): string {
     settings.treble,
     settings.effect,
     amount,
+    settings.room,
+    roomAmount,
     trim,
   ]
     .map(String)
@@ -207,7 +234,7 @@ function voiceColourName(voiceColour: number): string | null {
 }
 
 /* For download names:
- * voice-recording-…-autotune-cartoon-up8-lighter2-bassup6-echo.wav */
+ * voice-recording-…-autotune-cartoon-up8-lighter2-bassup6-choir-hall.wav */
 export function fileNameSuffix(settings: EffectSettings): string | undefined {
   const parts = [
     settings.isAutotuneOn ? 'autotune' : null,
@@ -217,6 +244,7 @@ export function fileNameSuffix(settings: EffectSettings): string | undefined {
     stepName(settings.bass, 'bass'),
     stepName(settings.treble, 'treble'),
     settings.effect === 'original' ? null : settings.effect,
+    settings.room === 'none' ? null : settings.room,
   ].filter((part) => part !== null)
 
   return parts.length > 0 ? parts.join('-') : undefined

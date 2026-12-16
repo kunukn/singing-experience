@@ -40,8 +40,10 @@ function mountDisplay() {
       rendered: null,
       isRendering: false,
       hasRenderFailed: false,
-      effect: 'echo',
+      effect: 'studio',
       amount: DEFAULT_AMOUNT,
+      room: 'none',
+      roomAmount: DEFAULT_AMOUNT,
       isAutotuneOn: false,
       transpose: 0,
       isCartoonOn: false,
@@ -299,6 +301,32 @@ describe('VoiceEffectsDisplay - amount', () => {
   })
 })
 
+describe('VoiceEffectsDisplay - room', () => {
+  const roomAmount = () => wrapper.get('[data-testid="room-amount"]')
+
+  test('should pick a room on top of the effect', async () => {
+    await mountWithTake(null)
+
+    await wrapper.get('[data-testid="room-hall"] input').setValue(true)
+
+    expect(wrapper.emitted('update:room')?.at(-1)).toEqual(['hall'])
+    expect(wrapper.emitted('update:effect')).toBeUndefined()
+  })
+
+  /* Its own level, apart from the effect's */
+  test('should show the room amount as a level of its own', async () => {
+    await mountWithTake(null)
+    await wrapper.setProps({ room: 'echo', amount: 10, roomAmount: 70 })
+
+    expect(wrapper.get('[data-testid="room-amount-level"]').text()).toBe(
+      '7 of 10',
+    )
+    expect(
+      roomAmount().get('[role="slider"]').attributes('aria-valuetext'),
+    ).toBe('7 of 10')
+  })
+})
+
 describe('VoiceEffectsDisplay - tone', () => {
   const bassHandle = () =>
     wrapper.get('[data-testid="effect-bass"] [role="slider"]')
@@ -366,7 +394,7 @@ describe('VoiceEffectsDisplay - slider ticks', () => {
 describe('VoiceEffectsDisplay - back to original', () => {
   const BACK = '[data-testid="effects-back-to-original"]'
   const backButton = () => wrapper.get(BACK)
-  const AS_SUNG = { effect: 'original' } as const
+  const AS_SUNG = { effect: 'original', room: 'none' } as const
 
   beforeEach(() => {
     vi.useFakeTimers()
@@ -385,21 +413,25 @@ describe('VoiceEffectsDisplay - back to original', () => {
     expect(backButton().attributes('disabled')).toBeDefined()
   })
 
-  test.each([{ effect: 'echo' }, { isAutotuneOn: true }, { transpose: -2 }])(
-    'should be ready once $0 changes the sound',
-    async (change) => {
-      await mountWithTake(null)
-      await wrapper.setProps({ ...AS_SUNG, ...change })
+  test.each([
+    { effect: 'choir' },
+    { room: 'echo' },
+    { isAutotuneOn: true },
+    { transpose: -2 },
+  ])('should be ready once $0 changes the sound', async (change) => {
+    await mountWithTake(null)
+    await wrapper.setProps({ ...AS_SUNG, ...change })
 
-      expect(backButton().attributes('disabled')).toBeUndefined()
-    },
-  )
+    expect(backButton().attributes('disabled')).toBeUndefined()
+  })
 
   test('should put every sound setting back and keep the trim', async () => {
     await mountWithTake({ startMs: 1000, endMs: 5000 })
     await wrapper.setProps({
       effect: 'distortion',
       amount: 80,
+      room: 'hall',
+      roomAmount: 90,
       isAutotuneOn: true,
       transpose: 3,
       isCartoonOn: true,
@@ -412,6 +444,10 @@ describe('VoiceEffectsDisplay - back to original', () => {
 
     expect(wrapper.emitted('update:effect')?.at(-1)).toEqual(['original'])
     expect(wrapper.emitted('update:amount')?.at(-1)).toEqual([DEFAULT_AMOUNT])
+    expect(wrapper.emitted('update:room')?.at(-1)).toEqual(['none'])
+    expect(wrapper.emitted('update:roomAmount')?.at(-1)).toEqual([
+      DEFAULT_AMOUNT,
+    ])
     expect(wrapper.emitted('update:isAutotuneOn')?.at(-1)).toEqual([false])
     expect(wrapper.emitted('update:transpose')?.at(-1)).toEqual([0])
     expect(wrapper.emitted('update:isCartoonOn')?.at(-1)).toEqual([false])

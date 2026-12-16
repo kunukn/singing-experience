@@ -57,7 +57,7 @@ let scope: EffectScope
 const settle = () => vi.runAllTimersAsync()
 
 function setUp(
-  effect: VoiceEffect = 'echo',
+  effect: VoiceEffect = 'studio',
   isAutotuneOn = false,
   transpose = 0,
   isCartoonOn = false,
@@ -66,6 +66,8 @@ function setUp(
   const settings = ref<EffectSettings>({
     effect,
     amount: DEFAULT_AMOUNT,
+    room: 'none',
+    roomAmount: DEFAULT_AMOUNT,
     isAutotuneOn,
     transpose,
     isCartoonOn,
@@ -141,15 +143,15 @@ describe('useEffectRender', () => {
   })
 
   test('should reuse a render when going back to an effect', async () => {
-    const { settings, rendered } = setUp('echo')
+    const { settings, rendered } = setUp('studio')
     await settle()
-    const echo = rendered.value
+    const studio = rendered.value
 
-    await pick(settings, 'hall')
-    await pick(settings, 'echo')
+    await pick(settings, 'robot')
+    await pick(settings, 'studio')
 
     expect(renderEffect).toHaveBeenCalledTimes(2)
-    expect(rendered.value).toBe(echo)
+    expect(rendered.value).toBe(studio)
   })
 
   test('should forget the effect heard longest ago', async () => {
@@ -166,28 +168,28 @@ describe('useEffectRender', () => {
   })
 
   test('should show only the latest pick when an older render finishes last', async () => {
-    let finishEcho: () => void = () => {}
-    vi.mocked(renderEffect).mockImplementation((source, effect) =>
-      effect === 'echo'
+    let finishStudio: () => void = () => {}
+    vi.mocked(renderEffect).mockImplementation((source, choice) =>
+      choice.effect === 'studio'
         ? new Promise((resolve) => {
-            finishEcho = () => resolve(source.samples)
+            finishStudio = () => resolve(source.samples)
           })
         : Promise.resolve(source.samples),
     )
-    const { settings, rendered, isRendering } = setUp('echo')
+    const { settings, rendered, isRendering } = setUp('studio')
     await settle()
     expect(isRendering.value).toBe(true)
 
-    await pick(settings, 'hall')
-    finishEcho()
+    await pick(settings, 'robot')
+    finishStudio()
     await settle()
 
-    expect(rendered.value?.fileNameSuffix).toBe('hall')
+    expect(rendered.value?.fileNameSuffix).toBe('robot')
     expect(isRendering.value).toBe(false)
   })
 
   test('should autotune once and put each effect on the autotuned take', async () => {
-    const { settings, rendered } = setUp('echo', true)
+    const { settings, rendered } = setUp('studio', true)
     await settle()
 
     await pick(settings, 'robot')
@@ -222,7 +224,7 @@ describe('useEffectRender', () => {
     const takeB = createTake()
     levels.set(takeA.blob, 0.1).set(takeB.blob, 0.2)
 
-    const { take } = setUp('echo', true)
+    const { take } = setUp('studio', true)
     take.value = takeA
     await nextTick()
     await settle()
@@ -239,7 +241,7 @@ describe('useEffectRender', () => {
   })
 
   test('should render again for a new take', async () => {
-    const { take } = setUp('echo')
+    const { take } = setUp('studio')
     await settle()
 
     take.value = createTake()
@@ -270,7 +272,7 @@ describe('useEffectRender', () => {
   })
 
   test('should put the effect on the trimmed part only', async () => {
-    const { settings } = setUp('echo')
+    const { settings } = setUp('studio')
     await settle()
 
     await trimTo(settings, { startMs: 250, endMs: 750 })
@@ -290,7 +292,7 @@ describe('useEffectRender', () => {
   })
 
   test('should trim the autotuned take without autotuning again', async () => {
-    const { settings } = setUp('echo', true)
+    const { settings } = setUp('studio', true)
     await settle()
 
     await trimTo(settings, { startMs: 250, endMs: 750 })
@@ -314,6 +316,24 @@ describe('useEffectRender', () => {
     expect(rendered.value?.fileNameSuffix).toBe('up3')
   })
 
+  test('should put a room on Original, with no pitch search', async () => {
+    const { take, settings, rendered } = setUp('original')
+    await settle()
+
+    settings.value = { ...settings.value, room: 'hall' }
+    await nextTick()
+    await settle()
+
+    expect(renderEffect).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ effect: 'original', room: 'hall' }),
+      { bass: 0, treble: 0 },
+    )
+    expect(findPitchTrackOffPage).not.toHaveBeenCalled()
+    expect(rendered.value?.blob).not.toBe(take.value!.blob)
+    expect(rendered.value?.fileNameSuffix).toBe('hall')
+  })
+
   test('should put the bass and treble on Original too, with no pitch search', async () => {
     const { take, settings, rendered } = setUp('original')
     await settle()
@@ -324,8 +344,7 @@ describe('useEffectRender', () => {
 
     expect(renderEffect).toHaveBeenCalledWith(
       expect.anything(),
-      'original',
-      expect.anything(),
+      expect.objectContaining({ effect: 'original', room: 'none' }),
       { bass: 6, treble: -3 },
     )
     expect(findPitchTrackOffPage).not.toHaveBeenCalled()
@@ -379,7 +398,7 @@ describe('useEffectRender', () => {
   })
 
   test('should change the key the cartoon way with no pitch search', async () => {
-    const { rendered } = setUp('echo', false, 8, true)
+    const { rendered } = setUp('studio', false, 8, true)
     await settle()
 
     expect(findPitchTrackOffPage).not.toHaveBeenCalled()
@@ -388,11 +407,11 @@ describe('useEffectRender', () => {
     expect(vi.mocked(renderEffect).mock.lastCall![0].samples[0]).toBeCloseTo(
       CARTOON[0],
     )
-    expect(rendered.value?.fileNameSuffix).toBe('cartoon-up8-echo')
+    expect(rendered.value?.fileNameSuffix).toBe('cartoon-up8-studio')
   })
 
   test('should autotune first, then cartoon-shift only the part kept', async () => {
-    const { settings } = setUp('echo', true, -8, true)
+    const { settings } = setUp('studio', true, -8, true)
     await settle()
 
     await trimTo(settings, { startMs: 250, endMs: 750 })
@@ -420,7 +439,7 @@ describe('useEffectRender', () => {
 
   test('should report a take that cannot be decoded', async () => {
     vi.mocked(decodeTake).mockRejectedValue(new Error('not audio'))
-    const { hasFailed, isRendering } = setUp('echo')
+    const { hasFailed, isRendering } = setUp('studio')
     await settle()
 
     expect(hasFailed.value).toBe(true)

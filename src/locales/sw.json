@@ -1146,9 +1146,6 @@
     "pickEffect": "Chagua doido",
     "effects": {
       "original": "Sauti asili",
-      "echo": "Mwangwi",
-      "hall": "Ukumbi mkubwa",
-      "shower": "Bafuni",
       "studio": "Studio",
       "choir": "Kwaya",
       "vibrato": "Vibrato",
@@ -1160,6 +1157,13 @@
       "distortion": "Rock",
       "robot": "Roboti",
       "underwater": "Chini ya maji"
+    },
+    "pickRoom": "Ongeza mwangwi au chumba",
+    "rooms": {
+      "none": "Hakuna",
+      "echo": "Mwangwi",
+      "hall": "Ukumbi mkubwa",
+      "shower": "Bafuni"
     },
     "amount": "Kiasi gani",
     "amountLight": "Hafifu",

@@ -77,7 +77,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceEffects.autotune',
     'voiceEffects.notesMap.autotuneNote',
     'voiceEffects.effects.original',
-    'voiceEffects.effects.echo',
+    'voiceEffects.rooms.echo',
     'voiceEffects.keyPresets.monster',
     'voiceEffects.effects.vibrato',
     'voiceEffects.effects.tremolo',
