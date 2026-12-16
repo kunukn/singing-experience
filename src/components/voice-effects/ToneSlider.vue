@@ -6,6 +6,7 @@
  * same for decibels and semitones.
  */
 import SliderTicks from './SliderTicks.vue'
+import SteppedSlider from './SteppedSlider.vue'
 
 type Props = {
   /* Ties the label to the slider */
@@ -46,7 +47,7 @@ const sliderPt = computed(() => ({
     <span :id="id" class="text-sm">{{ label }}</span>
     <div class="relative">
       <SliderTicks :min="min" :max="max" :step="step" />
-      <PrimeSlider
+      <SteppedSlider
         v-model="value"
         :min="min"
         :max="max"

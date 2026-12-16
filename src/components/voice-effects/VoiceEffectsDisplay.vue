@@ -31,6 +31,7 @@ import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
 import { findSungNote } from './autotuneNotes'
 import SliderTicks from './SliderTicks.vue'
+import SteppedSlider from './SteppedSlider.vue'
 import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
@@ -819,7 +820,7 @@ function handleNotesMapSeek(timeMs: number) {
                 :current="amountCurrent"
               />
               <!-- Named with the effect's legend: the room has a How much too -->
-              <PrimeSlider
+              <SteppedSlider
                 v-model="draftAmount"
                 :min="AMOUNT_MIN"
                 :max="AMOUNT_MAX"
@@ -894,7 +895,7 @@ function handleNotesMapSeek(timeMs: number) {
                 :landmarks="transposeLandmarks"
                 :current="transposeCurrent"
               />
-              <PrimeSlider
+              <SteppedSlider
                 v-model="draftTranspose"
                 :min="TRANSPOSE_MIN"
                 :max="TRANSPOSE_MAX"
@@ -1004,7 +1005,7 @@ function handleNotesMapSeek(timeMs: number) {
                 :current="roomAmountCurrent"
               />
               <!-- Named with the room's legend: the effect has a How much too -->
-              <PrimeSlider
+              <SteppedSlider
                 v-model="draftRoomAmount"
                 :min="AMOUNT_MIN"
                 :max="AMOUNT_MAX"
