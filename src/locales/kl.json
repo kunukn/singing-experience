@@ -887,11 +887,7 @@
     "clearConfirm": "Clear all best scores?"
   },
   "songAnalyser": {
-    "liveNotes": "Show notes"
-  },
-  "voiceEffects": {
-    "hint": "Record a song, up to {seconds} seconds, then pick a fun effect to hear it.",
-    "saved": "Your recordings stay on this device until you clear them or record over them.",
+    "liveNotes": "Show notes",
     "spots": {
       "label": "Your recordings",
       "recording": "Recording {number}",
@@ -899,7 +895,11 @@
       "keepBoth": "Keep both",
       "hint": "To keep a recording, pick a + before you record again.",
       "hintFull": "All spots are full. Record again replaces the one you picked."
-    },
+    }
+  },
+  "voiceEffects": {
+    "hint": "Record a song, up to {seconds} seconds, then pick a fun effect to hear it.",
+    "saved": "Your recordings stay on this device until you clear them or record over them.",
     "pickEffect": "Pick an effect",
     "effects": {
       "original": "Original",

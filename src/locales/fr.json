@@ -1038,6 +1038,14 @@
     "record": "Enregistrer",
     "recordAgain": "Enregistrer encore",
     "keepOldTake": "Garder l'ancien enregistrement",
+    "spots": {
+      "label": "Tes enregistrements",
+      "recording": "Enregistrement {number}",
+      "empty": "Place libre {number}",
+      "keepBoth": "Garder les deux",
+      "hint": "Pour garder un enregistrement, choisis un + avant d’enregistrer encore.",
+      "hintFull": "Toutes les places sont prises. Enregistrer encore remplace celui que tu as choisi."
+    },
     "upload": {
       "choose": "Ouvrir un enregistrement",
       "hint": "Ou ouvre un enregistrement de ton chant, jusqu'à {minutes} minutes.",
@@ -1146,14 +1154,6 @@
   "voiceEffects": {
     "hint": "Enregistre une chanson de {seconds} secondes maximum, puis choisis un effet rigolo pour l’écouter.",
     "saved": "Tes enregistrements restent sur cet appareil jusqu’à ce que tu les effaces ou que tu les remplaces.",
-    "spots": {
-      "label": "Tes enregistrements",
-      "recording": "Enregistrement {number}",
-      "empty": "Place libre {number}",
-      "keepBoth": "Garder les deux",
-      "hint": "Pour garder un enregistrement, choisis un + avant d’enregistrer encore.",
-      "hintFull": "Toutes les places sont prises. Enregistrer encore remplace celui que tu as choisi."
-    },
     "pickEffect": "Choisis un effet",
     "effects": {
       "original": "Sans effet",

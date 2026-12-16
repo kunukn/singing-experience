@@ -1038,6 +1038,14 @@
     "record": "Aufnehmen",
     "recordAgain": "Nochmal aufnehmen",
     "keepOldTake": "Alte Aufnahme behalten",
+    "spots": {
+      "label": "Deine Aufnahmen",
+      "recording": "Aufnahme {number}",
+      "empty": "Freier Platz {number}",
+      "keepBoth": "Beide behalten",
+      "hint": "Willst du eine Aufnahme behalten, wähl ein +, bevor du nochmal aufnimmst.",
+      "hintFull": "Alle Plätze sind voll. „Nochmal aufnehmen“ ersetzt die ausgewählte Aufnahme."
+    },
     "upload": {
       "choose": "Aufnahme öffnen",
       "hint": "Oder öffne eine Aufnahme von deinem Gesang, bis zu {minutes} Minuten.",
@@ -1146,14 +1154,6 @@
   "voiceEffects": {
     "hint": "Nimm ein Lied auf, bis zu {seconds} Sekunden, und wähl dann einen lustigen Effekt, um es zu hören.",
     "saved": "Deine Aufnahmen bleiben auf diesem Gerät, bis du sie löschst oder überspielst.",
-    "spots": {
-      "label": "Deine Aufnahmen",
-      "recording": "Aufnahme {number}",
-      "empty": "Freier Platz {number}",
-      "keepBoth": "Beide behalten",
-      "hint": "Willst du eine Aufnahme behalten, wähl ein +, bevor du nochmal aufnimmst.",
-      "hintFull": "Alle Plätze sind voll. „Nochmal aufnehmen“ ersetzt die ausgewählte Aufnahme."
-    },
     "pickEffect": "Wähl einen Effekt",
     "effects": {
       "original": "Original",

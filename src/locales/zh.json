@@ -1038,6 +1038,14 @@
     "record": "录音",
     "recordAgain": "再录一次",
     "keepOldTake": "保留上一段录音",
+    "spots": {
+      "label": "你的录音",
+      "recording": "录音 {number}",
+      "empty": "空位 {number}",
+      "keepBoth": "两个都保留",
+      "hint": "想保留录音，就在再录一次之前选一个“+”。",
+      "hintFull": "位置都满了。再录一次会替换你选中的录音。"
+    },
     "upload": {
       "choose": "打开录音",
       "hint": "也可以打开一段你唱歌的录音，最长{minutes}分钟。",
@@ -1146,14 +1154,6 @@
   "voiceEffects": {
     "hint": "录一首歌，最长 {seconds} 秒，然后选一个有趣的特效来听听。",
     "saved": "录音会一直保存在这台设备上，直到你清除或重新录制来替换它们。",
-    "spots": {
-      "label": "你的录音",
-      "recording": "录音 {number}",
-      "empty": "空位 {number}",
-      "keepBoth": "两个都保留",
-      "hint": "想保留录音，就在再录一次之前选一个“+”。",
-      "hintFull": "位置都满了。再录一次会替换你选中的录音。"
-    },
     "pickEffect": "选一个特效",
     "effects": {
       "original": "原声",

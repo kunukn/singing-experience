@@ -1038,6 +1038,14 @@
     "record": "Optag",
     "recordAgain": "Optag igen",
     "keepOldTake": "Behold den gamle optagelse",
+    "spots": {
+      "label": "Dine optagelser",
+      "recording": "Optagelse {number}",
+      "empty": "Tom plads {number}",
+      "keepBoth": "Behold begge",
+      "hint": "Vil du beholde en optagelse, så vælg et +, før du optager igen.",
+      "hintFull": "Alle pladser er fyldt. Optag igen erstatter den, du har valgt."
+    },
     "upload": {
       "choose": "Åbn en optagelse",
       "hint": "Eller åbn en optagelse af din sang, op til {minutes} minutter.",
@@ -1146,14 +1154,6 @@
   "voiceEffects": {
     "hint": "Optag en sang på op til {seconds} sekunder, og vælg så en sjov effekt for at høre den.",
     "saved": "Dine optagelser bliver på denne enhed, indtil du rydder dem eller optager oven i dem.",
-    "spots": {
-      "label": "Dine optagelser",
-      "recording": "Optagelse {number}",
-      "empty": "Tom plads {number}",
-      "keepBoth": "Behold begge",
-      "hint": "Vil du beholde en optagelse, så vælg et +, før du optager igen.",
-      "hintFull": "Alle pladser er fyldt. Optag igen erstatter den, du har valgt."
-    },
     "pickEffect": "Vælg en effekt",
     "effects": {
       "original": "Original",

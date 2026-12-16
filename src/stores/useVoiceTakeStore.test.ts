@@ -67,7 +67,7 @@ describe('useVoiceTakeStore', () => {
 
     store.setTake(take)
     store.setAnalysis(analysis)
-    expect(saveTake).toHaveBeenCalledWith(take)
+    expect(saveTake).toHaveBeenCalledWith(0, take)
 
     store.clear()
     expect(deleteSavedTake).toHaveBeenCalledTimes(1)
@@ -190,6 +190,6 @@ describe('useVoiceTakeStore - Save recordings off', () => {
     isSaveRecordingsEnabled.value = true
     await nextTick()
 
-    expect(saveTake).toHaveBeenCalledExactlyOnceWith(take)
+    expect(saveTake).toHaveBeenCalledExactlyOnceWith(0, take)
   })
 })

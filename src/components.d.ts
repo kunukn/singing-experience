@@ -250,7 +250,7 @@ declare module 'vue' {
     TakePlayer: typeof import('./components/song-analyser/TakePlayer.vue')['default']
     TakeRatingCard: typeof import('./components/song-analyser/TakeRatingCard.vue')['default']
     TakeReadout: typeof import('./components/song-analyser/TakeReadout.vue')['default']
-    TakeSpotPicker: typeof import('./components/voice-effects/TakeSpotPicker.vue')['default']
+    TakeSpotPicker: typeof import('./components/song-analyser/TakeSpotPicker.vue')['default']
     ToggleIconButton: typeof import('./components/generic/ToggleIconButton.vue')['default']
     ToneDetectorDisplay: typeof import('./components/tone-detector/ToneDetectorDisplay.vue')['default']
     ToneDetectorPage: typeof import('./components/tone-detector/ToneDetectorPage.vue')['default']

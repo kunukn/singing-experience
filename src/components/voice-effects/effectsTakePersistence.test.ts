@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { del, delMany, get, set } from 'idb-keyval'
 
+import { MAX_TAKES } from '@/components/song-analyser/takeStorage'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 
 import {
   deleteAllSavedEffectsTakes,
   deleteSavedEffectsTake,
   loadEffectsTake,
-  MAX_TAKES,
   saveEffectsTake,
   saveEffectsTrim,
 } from './effectsTakePersistence'

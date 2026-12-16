@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { del, get, set } from 'idb-keyval'
+import { delMany, get, set } from 'idb-keyval'
 
 import { deleteSavedTake, loadTake, saveTake } from './takePersistence'
 import type { Take } from './useVoiceRecorder'
@@ -11,7 +11,7 @@ vi.mock('idb-keyval', () => ({
   createStore: vi.fn(() => 'store'),
   get: vi.fn(),
   set: vi.fn(),
-  del: vi.fn(),
+  delMany: vi.fn(),
 }))
 
 const createTake = (overrides: Partial<Take> = {}): Take => ({
@@ -34,10 +34,10 @@ beforeEach(() => {
     .mockImplementation(async (key, value) => {
       database.set(key as string, value)
     })
-  vi.mocked(del)
+  vi.mocked(delMany)
     .mockReset()
-    .mockImplementation(async (key) => {
-      database.delete(key as string)
+    .mockImplementation(async (keys) => {
+      for (const key of keys) database.delete(key as string)
     })
 })
 
@@ -45,8 +45,8 @@ describe('takePersistence', () => {
   test('should bring back a saved take', async () => {
     const take = createTake()
 
-    await saveTake(take)
-    const loaded = await loadTake()
+    await saveTake(0, take)
+    const loaded = await loadTake(0)
 
     expect(loaded?.mimeType).toBe('audio/webm')
     expect(loaded?.recordedAt).toEqual(take.recordedAt)
@@ -55,15 +55,15 @@ describe('takePersistence', () => {
   })
 
   test('should not repeat why the take stopped when it is reopened', async () => {
-    await saveTake(createTake({ stopReason: 'interrupted' }))
+    await saveTake(0, createTake({ stopReason: 'interrupted' }))
 
-    expect((await loadTake())?.stopReason).toBe('user')
+    expect((await loadTake(0))?.stopReason).toBe('user')
   })
 
   test('should remember that a take was uploaded', async () => {
-    await saveTake(createTake({ source: 'uploaded' }))
+    await saveTake(0, createTake({ source: 'uploaded' }))
 
-    expect((await loadTake())?.source).toBe('uploaded')
+    expect((await loadTake(0))?.source).toBe('uploaded')
   })
 
   test('should treat a take saved before uploads existed as recorded', async () => {
@@ -74,18 +74,18 @@ describe('takePersistence', () => {
       hasAutoGain: false,
     })
 
-    expect((await loadTake())?.source).toBe('recorded')
+    expect((await loadTake(0))?.source).toBe('recorded')
   })
 
   test('should return null when nothing is saved', async () => {
-    expect(await loadTake()).toBeNull()
+    expect(await loadTake(0)).toBeNull()
   })
 
   test('should forget a deleted take', async () => {
-    await saveTake(createTake())
-    await deleteSavedTake()
+    await saveTake(0, createTake())
+    await deleteSavedTake(0)
 
-    expect(await loadTake()).toBeNull()
+    expect(await loadTake(0)).toBeNull()
   })
 
   test('should not let a slow save undo a delete made right after it', async () => {
@@ -97,16 +97,16 @@ describe('takePersistence', () => {
         ),
     )
 
-    void saveTake(slowTake)
-    await deleteSavedTake()
+    void saveTake(0, slowTake)
+    await deleteSavedTake(0)
 
-    expect(await loadTake()).toBeNull()
+    expect(await loadTake(0)).toBeNull()
   })
 
   test('should throw out a saved record it does not recognise', async () => {
     database.set('current', { bytes: 'not audio' })
 
-    expect(await loadTake()).toBeNull()
+    expect(await loadTake(0)).toBeNull()
     expect(database.has('current')).toBe(false)
   })
 
@@ -116,19 +116,19 @@ describe('takePersistence', () => {
     test('should not throw when saving fails', async () => {
       vi.mocked(set).mockRejectedValue(failure)
 
-      await expect(saveTake(createTake())).resolves.toBeUndefined()
+      await expect(saveTake(0, createTake())).resolves.toBeUndefined()
     })
 
     test('should report no take when loading fails', async () => {
       vi.mocked(get).mockRejectedValue(failure)
 
-      await expect(loadTake()).resolves.toBeNull()
+      await expect(loadTake(0)).resolves.toBeNull()
     })
 
     test('should not throw when deleting fails', async () => {
-      vi.mocked(del).mockRejectedValue(failure)
+      vi.mocked(delMany).mockRejectedValue(failure)
 
-      await expect(deleteSavedTake()).resolves.toBeUndefined()
+      await expect(deleteSavedTake(0)).resolves.toBeUndefined()
     })
 
     test('should handle a browser whose storage calls throw straight away', async () => {
@@ -139,17 +139,17 @@ describe('takePersistence', () => {
         throw new ReferenceError('indexedDB is not defined')
       })
 
-      await expect(saveTake(createTake())).resolves.toBeUndefined()
-      await expect(loadTake()).resolves.toBeNull()
+      await expect(saveTake(0, createTake())).resolves.toBeUndefined()
+      await expect(loadTake(0)).resolves.toBeNull()
     })
 
     test('should keep working after an earlier failure', async () => {
       vi.mocked(set).mockRejectedValueOnce(failure)
 
-      await saveTake(createTake())
-      await saveTake(createTake())
+      await saveTake(0, createTake())
+      await saveTake(0, createTake())
 
-      expect((await loadTake())?.blob.size).toBe(3)
+      expect((await loadTake(0))?.blob.size).toBe(3)
     })
 
     test('should keep the take when the browser refuses to persist', async () => {
@@ -160,11 +160,11 @@ describe('takePersistence', () => {
       vi.resetModules()
       const freshPage = await import('./takePersistence')
 
-      await freshPage.saveTake(createTake())
+      await freshPage.saveTake(0, createTake())
       vi.unstubAllGlobals()
 
       expect(persist).toHaveBeenCalledOnce()
-      expect((await freshPage.loadTake())?.blob.size).toBe(3)
+      expect((await freshPage.loadTake(0))?.blob.size).toBe(3)
     })
   })
 })

@@ -164,6 +164,7 @@ declare global {
   const useSimulatedSingers: typeof import('./composables/useSimulatedSingers').useSimulatedSingers
   const useSlots: typeof import('vue').useSlots
   const useStablePitch: typeof import('./composables/useStablePitch').useStablePitch
+  const useTakeSpots: typeof import('./composables/useTakeSpots').useTakeSpots
   const useTemplateRef: typeof import('vue').useTemplateRef
   const useToneLabelMode: typeof import('./composables/toneLabelMode').useToneLabelMode
   const useToneLabelModeOptions: typeof import('./composables/toneLabelMode').useToneLabelModeOptions
@@ -378,6 +379,7 @@ declare module 'vue' {
     readonly useSimulatedSingers: UnwrapRef<typeof import('./composables/useSimulatedSingers')['useSimulatedSingers']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useStablePitch: UnwrapRef<typeof import('./composables/useStablePitch')['useStablePitch']>
+    readonly useTakeSpots: UnwrapRef<typeof import('./composables/useTakeSpots')['useTakeSpots']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
     readonly useToneLabelMode: UnwrapRef<typeof import('./composables/toneLabelMode')['useToneLabelMode']>
     readonly useToneLabelModeOptions: UnwrapRef<typeof import('./composables/toneLabelMode')['useToneLabelModeOptions']>

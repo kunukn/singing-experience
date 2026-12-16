@@ -27,7 +27,7 @@ export const useVoiceTakeStore = defineStore('voiceTake', () => {
     changeCount++
     take.value = newTake
     analysis.value = null
-    if (isSaveRecordingsEnabled.value) void saveTake(newTake)
+    if (isSaveRecordingsEnabled.value) void saveTake(0, newTake)
   }
 
   function setAnalysis(newAnalysis: TakeAnalysis) {
@@ -38,7 +38,7 @@ export const useVoiceTakeStore = defineStore('voiceTake', () => {
     changeCount++
     take.value = null
     analysis.value = null
-    void deleteSavedTake()
+    void deleteSavedTake(0)
   }
 
   /* Once per page load: later visits already have the take in memory. */
@@ -51,7 +51,7 @@ export const useVoiceTakeStore = defineStore('voiceTake', () => {
     if (!isSaveRecordingsEnabled.value) return
 
     const changeCountAtStart = changeCount
-    const saved = await loadTake()
+    const saved = await loadTake(0)
 
     if (saved && changeCount === changeCountAtStart) take.value = saved
   }
@@ -60,7 +60,7 @@ export const useVoiceTakeStore = defineStore('voiceTake', () => {
    * memory; useSavedRecordingsCleanup deletes the saved copy for every
    * program, opened or not. */
   watch(isSaveRecordingsEnabled, (isEnabled) => {
-    if (isEnabled && take.value) void saveTake(take.value)
+    if (isEnabled && take.value) void saveTake(0, take.value)
   })
 
   return { take, analysis, setTake, setAnalysis, clear, restore }

@@ -1038,6 +1038,14 @@
     "record": "Rekodi",
     "recordAgain": "Rekodi tena",
     "keepOldTake": "Rudi kwenye rekodi ya zamani",
+    "spots": {
+      "label": "Rekodi zako",
+      "recording": "Rekodi ya {number}",
+      "empty": "Nafasi tupu ya {number}",
+      "keepBoth": "Weka zote mbili",
+      "hint": "Ili kubaki na rekodi, chagua + kabla ya kurekodi tena.",
+      "hintFull": "Nafasi zote zimejaa. Rekodi tena itabadilisha ile uliyochagua."
+    },
     "upload": {
       "choose": "Fungua rekodi",
       "hint": "Au fungua rekodi ya uimbaji wako, hadi dakika {minutes}.",
@@ -1146,14 +1154,6 @@
   "voiceEffects": {
     "hint": "Rekodi wimbo wa hadi sekunde {seconds}, kisha chagua doido la kufurahisha ili uusikilize.",
     "saved": "Rekodi zako zinabaki kwenye kifaa hiki hadi uzifute au urekodi juu yake.",
-    "spots": {
-      "label": "Rekodi zako",
-      "recording": "Rekodi ya {number}",
-      "empty": "Nafasi tupu ya {number}",
-      "keepBoth": "Weka zote mbili",
-      "hint": "Ili kubaki na rekodi, chagua + kabla ya kurekodi tena.",
-      "hintFull": "Nafasi zote zimejaa. Rekodi tena itabadilisha ile uliyochagua."
-    },
     "pickEffect": "Chagua doido",
     "effects": {
       "original": "Sauti asili",

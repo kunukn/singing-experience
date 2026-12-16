@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { effectScope, nextTick, type EffectScope } from 'vue'
 
 import { deleteSavedPitchTake } from '@/components/pitch-detector/pitchTakePersistence'
-import { deleteSavedTake } from '@/components/song-analyser/takePersistence'
+import { deleteAllSavedTakes } from '@/components/song-analyser/takePersistence'
 import { deleteAllSavedEffectsTakes } from '@/components/voice-effects/effectsTakePersistence'
 
 import { DEFAULT_SAVE_RECORDINGS, useSettings } from './useSettings'
 import { useSavedRecordingsCleanup } from './useSavedRecordingsCleanup'
 
 vi.mock('@/components/song-analyser/takePersistence', () => ({
-  deleteSavedTake: vi.fn(),
+  deleteAllSavedTakes: vi.fn(),
 }))
 vi.mock('@/components/pitch-detector/pitchTakePersistence', () => ({
   deleteSavedPitchTake: vi.fn(),
@@ -31,7 +31,7 @@ function startApp() {
 
 beforeEach(() => {
   isSaveRecordingsEnabled.value = DEFAULT_SAVE_RECORDINGS
-  vi.mocked(deleteSavedTake).mockReset().mockResolvedValue()
+  vi.mocked(deleteAllSavedTakes).mockReset().mockResolvedValue()
   vi.mocked(deleteSavedPitchTake).mockReset().mockResolvedValue()
   vi.mocked(deleteAllSavedEffectsTakes).mockReset().mockResolvedValue()
 })
@@ -46,7 +46,7 @@ describe('useSavedRecordingsCleanup', () => {
     startApp()
     await nextTick()
 
-    expect(deleteSavedTake).not.toHaveBeenCalled()
+    expect(deleteAllSavedTakes).not.toHaveBeenCalled()
     expect(deleteSavedPitchTake).not.toHaveBeenCalled()
     expect(deleteAllSavedEffectsTakes).not.toHaveBeenCalled()
   })
@@ -56,7 +56,7 @@ describe('useSavedRecordingsCleanup', () => {
 
     startApp()
 
-    expect(deleteSavedTake).toHaveBeenCalledOnce()
+    expect(deleteAllSavedTakes).toHaveBeenCalledOnce()
     expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
     expect(deleteAllSavedEffectsTakes).toHaveBeenCalledOnce()
   })
@@ -67,7 +67,7 @@ describe('useSavedRecordingsCleanup', () => {
     isSaveRecordingsEnabled.value = false
     await nextTick()
 
-    expect(deleteSavedTake).toHaveBeenCalledOnce()
+    expect(deleteAllSavedTakes).toHaveBeenCalledOnce()
     expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
     expect(deleteAllSavedEffectsTakes).toHaveBeenCalledOnce()
   })

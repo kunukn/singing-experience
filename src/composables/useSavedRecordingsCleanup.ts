@@ -1,5 +1,5 @@
 import { deleteSavedPitchTake } from '@/components/pitch-detector/pitchTakePersistence'
-import { deleteSavedTake } from '@/components/song-analyser/takePersistence'
+import { deleteAllSavedTakes } from '@/components/song-analyser/takePersistence'
 import { deleteAllSavedEffectsTakes } from '@/components/voice-effects/effectsTakePersistence'
 
 /*
@@ -17,7 +17,7 @@ export function useSavedRecordingsCleanup() {
     (isEnabled) => {
       if (isEnabled) return
 
-      void deleteSavedTake()
+      void deleteAllSavedTakes()
       void deleteSavedPitchTake()
       void deleteAllSavedEffectsTakes()
     },

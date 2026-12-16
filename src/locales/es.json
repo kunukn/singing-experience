@@ -1038,6 +1038,14 @@
     "record": "Grabar",
     "recordAgain": "Grabar otra vez",
     "keepOldTake": "Quedarte con la anterior",
+    "spots": {
+      "label": "Tus grabaciones",
+      "recording": "Grabación {number}",
+      "empty": "Hueco libre {number}",
+      "keepBoth": "Quedarte con las dos",
+      "hint": "Para guardar una grabación, elige un + antes de grabar otra vez.",
+      "hintFull": "No quedan huecos. Grabar otra vez cambia la que has elegido."
+    },
     "upload": {
       "choose": "Abrir una grabación",
       "hint": "O abre una grabación de tu canto, de hasta {minutes} minutos.",
@@ -1146,14 +1154,6 @@
   "voiceEffects": {
     "hint": "Graba una canción de hasta {seconds} segundos y luego elige un efecto divertido para oírla.",
     "saved": "Tus grabaciones se quedan en este dispositivo hasta que las borres o grabes encima.",
-    "spots": {
-      "label": "Tus grabaciones",
-      "recording": "Grabación {number}",
-      "empty": "Hueco libre {number}",
-      "keepBoth": "Quedarte con las dos",
-      "hint": "Para guardar una grabación, elige un + antes de grabar otra vez.",
-      "hintFull": "No quedan huecos. Grabar otra vez cambia la que has elegido."
-    },
     "pickEffect": "Elige un efecto",
     "effects": {
       "original": "Sin efecto",

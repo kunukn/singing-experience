@@ -1038,6 +1038,14 @@
     "record": "Gravar",
     "recordAgain": "Gravar de novo",
     "keepOldTake": "Ficar com a gravação anterior",
+    "spots": {
+      "label": "Suas gravações",
+      "recording": "Gravação {number}",
+      "empty": "Espaço livre {number}",
+      "keepBoth": "Ficar com as duas",
+      "hint": "Para guardar uma gravação, escolha um + antes de gravar de novo.",
+      "hintFull": "Não há mais espaço livre. Gravar de novo troca a que você escolheu."
+    },
     "upload": {
       "choose": "Abrir uma gravação",
       "hint": "Ou abra uma gravação do seu canto, de até {minutes} minutos.",
@@ -1146,14 +1154,6 @@
   "voiceEffects": {
     "hint": "Grave uma música de até {seconds} segundos e depois escolha um efeito divertido para ouvir.",
     "saved": "Suas gravações ficam neste aparelho até você limpar ou gravar por cima.",
-    "spots": {
-      "label": "Suas gravações",
-      "recording": "Gravação {number}",
-      "empty": "Espaço livre {number}",
-      "keepBoth": "Ficar com as duas",
-      "hint": "Para guardar uma gravação, escolha um + antes de gravar de novo.",
-      "hintFull": "Não há mais espaço livre. Gravar de novo troca a que você escolheu."
-    },
     "pickEffect": "Escolha um efeito",
     "effects": {
       "original": "Sem efeito",

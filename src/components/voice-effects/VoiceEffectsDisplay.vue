@@ -15,6 +15,7 @@ import {
   useRecordingBitDepth,
 } from '@/components/song-analyser/recordingQuality'
 import TakePlayer from '@/components/song-analyser/TakePlayer.vue'
+import TakeSpotPicker from '@/components/song-analyser/TakeSpotPicker.vue'
 import { useRecordStopFocus } from '@/components/song-analyser/useRecordStopFocus'
 import {
   MAX_UPLOAD_BYTES,
@@ -31,7 +32,6 @@ import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
 import { findSungNote } from './autotuneNotes'
 import SliderTicks from './SliderTicks.vue'
-import TakeSpotPicker from './TakeSpotPicker.vue'
 import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
@@ -530,13 +530,6 @@ fileDialog.onChange((files) => {
 const isBusy = computed(() => props.status === 'starting')
 const isRecording = computed(() => props.status === 'recording')
 const showTake = computed(() => props.status === 'idle' && props.take !== null)
-/* Nothing to pick between until there is a take */
-const hasAnyTake = computed(() => props.filledSpots.includes(true))
-const hasFreeSpot = computed(() => props.filledSpots.includes(false))
-/* A take on its way goes to the picked spot, so the pick stays put till then */
-const isSpotLocked = computed(
-  () => props.status !== 'idle' || props.isOpeningFile,
-)
 const canPreview = computed(
   () => !props.isSimulated && props.status === 'idle' && props.take === null,
 )
@@ -560,16 +553,6 @@ const { noteRecordPress } = useRecordStopFocus(
   stopButton,
   keepOldTakeButton,
 )
-
-const spotPicker =
-  useTemplateRef<InstanceType<typeof TakeSpotPicker>>('spotPicker')
-
-/* The button goes once pressed: focus moves to where the take went */
-async function handleKeepBoth() {
-  emit('keepBoth')
-  await nextTick()
-  spotPicker.value?.focusSelected()
-}
 
 function handleRecord() {
   noteRecordPress()
@@ -749,44 +732,14 @@ function handleNotesMapSeek(timeMs: number) {
 
     <!-- Below the buttons, so they stay put when the first take brings this
          in. Closer to them than the page's gap: it says where they act. -->
-    <div
-      v-if="hasAnyTake"
-      class="-mt-4 flex flex-col gap-2"
-      data-testid="effects-spots-row"
-    >
-      <div class="flex flex-wrap items-center gap-3">
-        <TakeSpotPicker
-          ref="spotPicker"
-          v-model="selectedSpot"
-          :filledSpots="filledSpots"
-          :disabled="isSpotLocked"
-        />
-        <PrimeButton
-          v-if="canKeepBoth && !isSpotLocked"
-          :label="t('voiceEffects.spots.keepBoth')"
-          icon="pi pi-clone"
-          size="small"
-          severity="secondary"
-          rounded
-          data-testid="effects-keep-both"
-          @click="handleKeepBoth"
-        />
-      </div>
-      <!-- Kept in place while recording, when there is nothing to pick -->
-      <p
-        class="text-xs text-(--p-text-muted-color)"
-        :class="{ invisible: isSpotLocked }"
-        data-testid="effects-spots-hint"
-      >
-        {{
-          t(
-            hasFreeSpot
-              ? 'voiceEffects.spots.hint'
-              : 'voiceEffects.spots.hintFull',
-          )
-        }}
-      </p>
-    </div>
+    <TakeSpotPicker
+      v-model:selectedSpot="selectedSpot"
+      class="-mt-4"
+      :filledSpots="filledSpots"
+      :canKeepBoth="canKeepBoth"
+      :isLocked="status !== 'idle' || isOpeningFile"
+      @keepBoth="emit('keepBoth')"
+    />
 
     <LiveNoteReadout
       v-if="canPreview && isPreviewEnabled"

@@ -20,7 +20,6 @@ import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
 import { useVoiceEffectsStore } from './useVoiceEffectsStore'
 
 vi.mock('@/components/voice-effects/effectsTakePersistence', () => ({
-  MAX_TAKES: 3,
   saveEffectsTake: vi.fn(),
   saveEffectsTrim: vi.fn(),
   loadEffectsTake: vi.fn(),

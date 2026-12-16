@@ -1038,6 +1038,14 @@
     "record": "録音",
     "recordAgain": "もう一度録音",
     "keepOldTake": "前の録音に戻す",
+    "spots": {
+      "label": "きみの録音",
+      "recording": "録音{number}",
+      "empty": "空き{number}",
+      "keepBoth": "両方残す",
+      "hint": "録音を残したいときは、もう一度録音する前に「+」を選ぼう。",
+      "hintFull": "空きがないよ。もう一度録音すると、選んでいる録音と入れ替わるよ。"
+    },
     "upload": {
       "choose": "録音ファイルを開く",
       "hint": "自分の歌の録音を開くこともできるよ（最大{minutes}分）。",
@@ -1146,14 +1154,6 @@
   "voiceEffects": {
     "hint": "{seconds}秒まで歌を録音して、楽しいエフェクトを選んで聞いてみよう。",
     "saved": "録音は、消すか上から録音するまでこの端末に残るよ。",
-    "spots": {
-      "label": "きみの録音",
-      "recording": "録音{number}",
-      "empty": "空き{number}",
-      "keepBoth": "両方残す",
-      "hint": "録音を残したいときは、もう一度録音する前に「+」を選ぼう。",
-      "hintFull": "空きがないよ。もう一度録音すると、選んでいる録音と入れ替わるよ。"
-    },
     "pickEffect": "エフェクトを選ぼう",
     "effects": {
       "original": "そのまま",

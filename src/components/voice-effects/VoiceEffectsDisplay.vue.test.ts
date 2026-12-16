@@ -152,8 +152,8 @@ describe('VoiceEffectsDisplay - keyboard', () => {
 const KEEP_OLD_TAKE = '[data-testid="effects-keep-old-take"]'
 
 describe('VoiceEffectsDisplay - spots', () => {
-  const SPOTS = '[data-testid="effects-spots"]'
-  const KEEP_BOTH = '[data-testid="effects-keep-both"]'
+  const SPOTS = '[data-testid="take-spots"]'
+  const KEEP_BOTH = '[data-testid="take-keep-both"]'
   const spotButtons = () => wrapper.get(SPOTS).findAll('button')
 
   test('should offer no spots until there is a take', async () => {
@@ -218,13 +218,13 @@ describe('VoiceEffectsDisplay - spots', () => {
   })
 
   test('should say what Record again does once every spot is full', async () => {
-    const hint = () => wrapper.get('[data-testid="effects-spots-hint"]').text()
+    const hint = () => wrapper.get('[data-testid="take-spots-hint"]').text()
     mountDisplay()
     await wrapper.setProps({ filledSpots: [true, true, false] })
-    expect(hint()).toBe(en.voiceEffects.spots.hint)
+    expect(hint()).toBe(en.songAnalyser.spots.hint)
 
     await wrapper.setProps({ filledSpots: [true, true, true] })
-    expect(hint()).toBe(en.voiceEffects.spots.hintFull)
+    expect(hint()).toBe(en.songAnalyser.spots.hintFull)
   })
 })
 

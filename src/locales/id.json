@@ -1038,6 +1038,14 @@
     "record": "Rekam",
     "recordAgain": "Rekam lagi",
     "keepOldTake": "Kembali ke rekaman lama",
+    "spots": {
+      "label": "Rekamanmu",
+      "recording": "Rekaman {number}",
+      "empty": "Tempat kosong {number}",
+      "keepBoth": "Simpan keduanya",
+      "hint": "Mau menyimpan rekaman? Pilih + sebelum merekam lagi.",
+      "hintFull": "Semua tempat sudah penuh. Rekam lagi akan mengganti rekaman yang kamu pilih."
+    },
     "upload": {
       "choose": "Buka rekaman",
       "hint": "Atau buka rekaman nyanyianmu, sampai {minutes} menit.",
@@ -1146,14 +1154,6 @@
   "voiceEffects": {
     "hint": "Rekam lagu sampai {seconds} detik, lalu pilih efek seru untuk mendengarnya.",
     "saved": "Rekamanmu tetap di perangkat ini sampai kamu menghapusnya atau menimpanya.",
-    "spots": {
-      "label": "Rekamanmu",
-      "recording": "Rekaman {number}",
-      "empty": "Tempat kosong {number}",
-      "keepBoth": "Simpan keduanya",
-      "hint": "Mau menyimpan rekaman? Pilih + sebelum merekam lagi.",
-      "hintFull": "Semua tempat sudah penuh. Rekam lagi akan mengganti rekaman yang kamu pilih."
-    },
     "pickEffect": "Pilih efek",
     "effects": {
       "original": "Asli",
