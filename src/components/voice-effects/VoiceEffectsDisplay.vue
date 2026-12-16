@@ -761,33 +761,6 @@ function handleNotesMapSeek(timeMs: number) {
         />
       </div>
 
-      <fieldset
-        class="flex flex-col gap-3 rounded-lg border border-(--p-content-border-color) px-4 pt-1 pb-4"
-        data-testid="effect-picker"
-      >
-        <legend class="-ms-1 mb-2 w-fit px-1 font-semibold">
-          {{ t('voiceEffects.pickEffect') }}
-        </legend>
-        <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-          <div
-            v-for="option in VOICE_EFFECTS"
-            :key="option"
-            class="flex items-center gap-2"
-          >
-            <PrimeRadioButton
-              v-model="effect"
-              :inputId="`voice-effect-${option}`"
-              name="voice-effect"
-              :value="option"
-              :data-testid="`effect-${option}`"
-            />
-            <label :for="`voice-effect-${option}`" class="cursor-pointer">
-              {{ t(`voiceEffects.effects.${option}`) }}
-            </label>
-          </div>
-        </div>
-      </fieldset>
-
       <!-- One grid for all sliders, so they start and end together: label,
            slider, then the readout (under the slider on a phone). The boxes
            are subgrids of it, so they share its columns. The slider takes the
@@ -796,30 +769,41 @@ function handleNotesMapSeek(timeMs: number) {
       <div
         class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-8"
       >
-        <!-- Box: what changes the sound -->
+        <!-- Box: the effect, with its own How much under the choices, so the
+             slider reads as the effect's and not as Autotune's. A div, as
+             the room's box is: a fieldset's content can't be a subgrid. -->
         <div
           class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4"
-          data-testid="effect-sound"
+          data-testid="effect-picker"
         >
-          <!-- Stack on any effect, Original included -->
-          <div class="col-span-3 flex flex-wrap gap-2">
-            <ToggleIconButton
-              v-model="isAutotuneOn"
-              control="autotune"
-              labelFrom="always"
-              data-testid="effects-autotune"
-            />
-            <ToggleIconButton
-              v-model="isCartoonOn"
-              control="cartoon"
-              labelFrom="always"
-              data-testid="effects-cartoon"
-            />
-          </div>
+          <fieldset class="col-span-3 flex flex-col gap-3">
+            <legend id="voice-effect-legend" class="mb-3 font-semibold">
+              {{ t('voiceEffects.pickEffect') }}
+            </legend>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+              <div
+                v-for="option in VOICE_EFFECTS"
+                :key="option"
+                class="flex items-center gap-2"
+              >
+                <PrimeRadioButton
+                  v-model="effect"
+                  :inputId="`voice-effect-${option}`"
+                  name="voice-effect"
+                  :value="option"
+                  :data-testid="`effect-${option}`"
+                />
+                <label :for="`voice-effect-${option}`" class="cursor-pointer">
+                  {{ t(`voiceEffects.effects.${option}`) }}
+                </label>
+              </div>
+            </div>
+          </fieldset>
 
-          <!-- Kept in place for Original, so the sliders below don't jump -->
+          <!-- Kept in place for Original, so the boxes below don't jump.
+               Padded so the levels over the track clear the choices. -->
           <div
-            class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+            class="col-span-3 grid grid-cols-subgrid items-center gap-y-2 pt-2"
             :class="{ invisible: effect === 'original' }"
             data-testid="effect-amount"
           >
@@ -834,12 +818,13 @@ function handleNotesMapSeek(timeMs: number) {
                 :landmarks="amountLandmarks"
                 :current="amountCurrent"
               />
+              <!-- Named with the effect's legend: the room has a How much too -->
               <PrimeSlider
                 v-model="draftAmount"
                 :min="AMOUNT_MIN"
                 :max="AMOUNT_MAX"
                 :step="AMOUNT_STEP"
-                ariaLabelledby="voice-effect-amount"
+                ariaLabelledby="voice-effect-legend voice-effect-amount"
                 :pt="amountSliderPt"
               />
             </div>
@@ -868,6 +853,28 @@ function handleNotesMapSeek(timeMs: number) {
               <span>{{ t('voiceEffects.amountLight') }}</span>
               <span>{{ t('voiceEffects.amountStrong') }}</span>
             </span>
+          </div>
+        </div>
+
+        <!-- Box: what changes the sound -->
+        <div
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4"
+          data-testid="effect-sound"
+        >
+          <!-- Stack on any effect, Original included -->
+          <div class="col-span-3 flex flex-wrap gap-2">
+            <ToggleIconButton
+              v-model="isAutotuneOn"
+              control="autotune"
+              labelFrom="always"
+              data-testid="effects-autotune"
+            />
+            <ToggleIconButton
+              v-model="isCartoonOn"
+              control="cartoon"
+              labelFrom="always"
+              data-testid="effects-cartoon"
+            />
           </div>
 
           <!-- Stacks on any effect, like Autotune. The quick buttons only set
