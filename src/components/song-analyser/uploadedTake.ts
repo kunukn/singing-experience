@@ -1,12 +1,13 @@
 import type { Take } from './useVoiceRecorder'
 
-/* Long enough for a whole song. Decoded for analysis that is about 25 MB, and a
- * phone works through it in well under a minute. */
-export const MAX_UPLOAD_MS = 5 * 60 * 1000
+/* Long enough for a verse and a chorus. The player holds the whole sound in
+ * memory, about 46 MB for two minutes of stereo, which a phone can spare. */
+export const MAX_UPLOAD_MS = 2 * 60 * 1000
 /* The whole file is read into memory before decoding, so this catches files
  * that would run a phone out of memory before their length could be checked.
- * Five minutes of 24-bit 48 kHz stereo WAV is about 86 MB. Decimal, like the
- * sizes shown on the download buttons. */
+ * Far above two minutes of sound (35 MB as 24-bit 48 kHz stereo WAV), as a
+ * short video is accepted too. Decimal, like the sizes shown on the download
+ * buttons. */
 export const MAX_UPLOAD_BYTES = 100_000_000
 /* Some files make a browser go quiet instead of reporting an error. */
 const METADATA_TIMEOUT_MS = 10_000
