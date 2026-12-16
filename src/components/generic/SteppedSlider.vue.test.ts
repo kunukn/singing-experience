@@ -84,4 +84,61 @@ describe('SteppedSlider', () => {
       wrapper.get('[data-pc-section="handle"]').element,
     )
   })
+
+  describe('drag', () => {
+    const handle = () => wrapper.get('[data-pc-section="handle"]')
+    const pointer = (type: string, clientX: number) =>
+      handle().trigger(type, { pointerId: 1, button: 0, clientX })
+
+    /* PrimeVue alone keeps 30 until the pointer reaches the next tick */
+    test.each([
+      { clientX: TRACK_LEFT + 260, expected: 40 },
+      { clientX: TRACK_LEFT + 140, expected: 20 },
+      { clientX: TRACK_LEFT + 1200, expected: 100 },
+    ])(
+      'should take the nearest step for a drag to $clientX',
+      async ({ clientX, expected }) => {
+        mountSlider(30)
+
+        await pointer('pointerdown', TRACK_LEFT + 200)
+        await pointer('pointermove', clientX)
+
+        expect(lastValue()).toBe(expected)
+      },
+    )
+
+    test('should stop following the pointer once it is let go', async () => {
+      mountSlider(30)
+
+      await pointer('pointerdown', TRACK_LEFT + 200)
+      await pointer('pointermove', TRACK_LEFT + 460)
+      await pointer('pointerup', TRACK_LEFT + 460)
+      await pointer('pointermove', TRACK_LEFT + 800)
+
+      expect(wrapper.emitted('update:modelValue')).toEqual([[60]])
+    })
+
+    test('should not follow a pointer pressed on the track', async () => {
+      mountSlider(30)
+
+      await wrapper
+        .get('[data-pc-name="slider"]')
+        .trigger('pointerdown', { pointerId: 1, button: 0, clientX: 600 })
+      await pointer('pointermove', TRACK_LEFT + 800)
+
+      expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    })
+
+    test("should keep PrimeVue's own touch drag from starting", async () => {
+      mountSlider(30)
+
+      await handle().trigger('touchstart', {
+        touches: [{ pageX: TRACK_LEFT + 800, pageY: 0 }],
+      })
+
+      expect(
+        wrapper.get('[data-pc-name="slider"]').attributes('data-p-sliding'),
+      ).toBe('false')
+    })
+  })
 })
