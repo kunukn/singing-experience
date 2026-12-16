@@ -98,7 +98,7 @@ This is about behaviour, not which element to render: for controls, the PrimeVue
 **Examples:**
 
 - **Scrolling, momentum, overscroll** — use a real `overflow: auto` scroller, not wheel or pointer maths. It can be invisible and drive state from `scrollTop`: see the scroller in [SingTheKeysLane.vue](src/components/sing-the-keys/SingTheKeysLane.vue), which replaced a custom drag handler that felt laggy on iPad.
-- **Touch gestures** — let the browser decide who owns a gesture (nested scrollers, `touch-action`). A custom pointer handler loses to iOS's gesture arbitration: the browser fires `pointercancel` and the drag dies.
+- **Touch gestures** — let the browser decide who owns a gesture (nested scrollers, `touch-action`). A custom pointer handler loses to iOS's gesture arbitration: the browser fires `pointercancel` and the drag dies. A drag that scrolls nothing ends, on iOS, in a synthetic click where it began: cancel its `touchend` or capture the pointer, see [ios-drag-ends-in-tap](docs/research/ios-drag-ends-in-tap-2026-12-16.md).
 - **CSS before JS** — `position: sticky`, `scroll-snap`, transitions and animations, `:focus-visible`, `prefers-reduced-motion`.
 - **Formatting** — `Intl.*` for numbers, dates and lists before hand-rolled formatting.
 
@@ -480,4 +480,5 @@ If `.temp/` does not exist, create it first.
 - ✅ E2E specs (`e2e/*.spec.ts`) drive sung flows through the `/_debug/` routes — run `npm run e2e` when you change a flow they cover
 - ✅ Test pages (`*TestPage` / `/_debug/` routes) must simulate all voice input — never the real microphone (see "Test Pages")
 - ✅ Never open or close an echo-cancelled mic (`softRawAudio`, the idle preview's) while sound plays or another mic is scored: it stalls the audio output and the mic input with it. Keep it open and ignore it instead — see [echo-cancelled-mic-stalls-audio](docs/research/echo-cancelled-mic-stalls-audio-2026-12-08.md)
+- ✅ A custom touch drag (a slider handle, a draggable bar) must stop the click iOS sends where the drag began, or the dragged thing jumps back on release: cancel the drag's `touchend`, or `setPointerCapture` as `SteppedSlider` does — see [ios-drag-ends-in-tap](docs/research/ios-drag-ends-in-tap-2026-12-16.md)
 - ✅ Never cut a sounding voice to silence in one step (dispose, `oscillator.stop()`, `volume.value = -Infinity`): it clicks. Fade it over a few ms on `Tone.immediate()` — not `now()`, which is 100 ms ahead — and stop it after the fade — see [audio-stop-clicks](docs/research/audio-stop-clicks-2026-12-09.md)

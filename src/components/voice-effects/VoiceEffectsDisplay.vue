@@ -363,7 +363,7 @@ function endTrimTap() {
 /* iOS ends a touch drag that scrolled nothing with a tap where the drag
  * began. The handle has moved off that point, so PrimeVue takes the tap for
  * one on the bar and sends the handle back. Cancelling the handle's touchend
- * cancels the tap. */
+ * cancels the tap: docs/research/ios-drag-ends-in-tap-2026-12-16.md */
 function endHandleTouch(event: TouchEvent) {
   if ((event.target as Element).closest('[role="slider"]')) {
     event.preventDefault()
