@@ -392,7 +392,7 @@ describe('VoiceEffectsDisplay - slider ticks', () => {
 
   /* Taller ticks, named above the track, so a stop needs no counting */
   test.each([
-    { slider: 'effect-transpose', labels: ['-12', '-5', '0', '+5', '+12'] },
+    { slider: 'effect-transpose', labels: ['-12', '-7', '0', '+7', '+12'] },
     { slider: 'effect-amount', labels: ['1', '5', '10'] },
     { slider: 'room-amount', labels: ['1', '5', '10'] },
     { slider: 'effect-voice-colour', labels: [] },

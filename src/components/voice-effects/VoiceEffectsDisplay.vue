@@ -219,7 +219,7 @@ const transposeReadout = computed(() => formatTranspose(draftTranspose.value))
 const transposeReadoutSizers = computed(() =>
   [0, TRANSPOSE_MIN, TRANSPOSE_MAX].map(formatTranspose),
 )
-/* -12, -5, 0, +5, +12: signed, as the readout is */
+/* -12, -7, 0, +7, +12: signed, as the readout is */
 const transposeLandmarks = computed(() =>
   TRANSPOSE_LANDMARKS.map((value) => ({
     value,

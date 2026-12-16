@@ -59,13 +59,16 @@ export const TRANSPOSE_MAX = 12
 /* Past this many semitones either way, keeping the singer's own voice starts
  * to sound buzzy or metallic, and the singer is pointed to Cartoon voice */
 export const OWN_VOICE_TRANSPOSE_LIMIT = 7
-/* Marked on the Key slider, so the key as sung, a step a fourth either way
- * and the ends can be found without counting ticks */
+/* Marked on the Key slider, so the key as sung, a fifth either way and the
+ * ends, an octave, can be found without counting ticks. The fifth is also as
+ * far as the singer's own voice goes before it is pointed to Cartoon voice.
+ * No fourth: two semitones from the fifth, the labels run together on a
+ * phone. */
 export const TRANSPOSE_LANDMARKS = [
   TRANSPOSE_MIN,
-  -5,
+  -OWN_VOICE_TRANSPOSE_LIMIT,
   0,
-  5,
+  OWN_VOICE_TRANSPOSE_LIMIT,
   TRANSPOSE_MAX,
 ] as const
 
