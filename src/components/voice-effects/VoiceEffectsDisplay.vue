@@ -360,6 +360,16 @@ function endTrimTap() {
   isBarTap = false
 }
 
+/* iOS ends a touch drag that scrolled nothing with a tap where the drag
+ * began. The handle has moved off that point, so PrimeVue takes the tap for
+ * one on the bar and sends the handle back. Cancelling the handle's touchend
+ * cancels the tap. */
+function endHandleTouch(event: TouchEvent) {
+  if ((event.target as Element).closest('[role="slider"]')) {
+    event.preventDefault()
+  }
+}
+
 /* PrimeVue lets the handles pass each other: the one being moved stops
  * MIN_TRIM_MS short of the other. */
 function handleTrimSlide(value: number | number[]) {
@@ -1174,6 +1184,7 @@ function handleNotesMapSeek(timeMs: number) {
             class="relative col-start-2 px-1.5"
             @click.capture="noteTrimTap"
             @click="endTrimTap"
+            @touchend="endHandleTouch"
           >
             <div
               v-if="waveform"
