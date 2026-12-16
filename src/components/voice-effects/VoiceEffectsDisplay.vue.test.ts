@@ -390,22 +390,43 @@ describe('VoiceEffectsDisplay - slider ticks', () => {
     },
   )
 
-  /* Taller ticks, named above the track, so a fourth away needs no counting */
-  test('should mark the ends, -5, 0 and +5 on the key slider', async () => {
+  /* Taller ticks, named above the track, so a stop needs no counting */
+  test.each([
+    { slider: 'effect-transpose', labels: ['-12', '-5', '0', '+5', '+12'] },
+    { slider: 'effect-amount', labels: ['1', '5', '10'] },
+    { slider: 'room-amount', labels: ['1', '5', '10'] },
+    { slider: 'effect-voice-colour', labels: [] },
+  ])('should mark $labels on $slider', async ({ slider, labels }) => {
     await mountWithTake(null)
 
     expect(
-      ticks('effect-transpose').filter(
+      ticks(slider).filter(
         (tick) => tick.attributes('data-landmark') === 'true',
       ),
-    ).toHaveLength(5)
-    /* Only the key slider has any */
+    ).toHaveLength(labels.length)
     expect(
       wrapper
-        .findAll('[data-testid="slider-landmark"]')
+        .findAll(`[data-testid="${slider}"] [data-testid="slider-landmark"]`)
         .map((label) => label.text()),
-    ).toEqual(['-12', '-5', '0', '+5', '+12'])
+    ).toEqual(labels)
   })
+
+  /* The level alone over the handle: the readout carries the "of 10" */
+  test.each(['effect-amount', 'room-amount'])(
+    'should name the level over the handle of $0 as it moves',
+    async (slider) => {
+      const handle = () =>
+        wrapper.get(`[data-testid="${slider}"] [role="slider"]`)
+      const overHandle = () =>
+        wrapper.get(`[data-testid="${slider}"] [data-testid="slider-current"]`)
+      await mountWithTake(null)
+      const level = Number(overHandle().text())
+
+      await handle().trigger('keydown', { code: 'ArrowRight' })
+
+      expect(overHandle().text()).toBe(String(level + 1))
+    },
+  )
 })
 
 describe('VoiceEffectsDisplay - back to original', () => {

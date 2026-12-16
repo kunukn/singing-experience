@@ -35,6 +35,7 @@ import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
 import {
+  AMOUNT_LANDMARKS,
   AMOUNT_MAX,
   AMOUNT_MIN,
   AMOUNT_STEP,
@@ -177,6 +178,15 @@ function formatLevel(amountValue: number) {
     max: levelFormat.value.format(MAX_LEVEL),
   })
 }
+
+/* A tick's label: the level alone, the readout carries the "of 10" */
+const levelTick = (amountValue: number) => ({
+  value: amountValue,
+  label: levelFormat.value.format(amountValue / AMOUNT_STEP),
+})
+const amountLandmarks = computed(() => AMOUNT_LANDMARKS.map(levelTick))
+const amountCurrent = computed(() => levelTick(draftAmount.value))
+const roomAmountCurrent = computed(() => levelTick(draftRoomAmount.value))
 
 const amountReadout = computed(() => formatLevel(draftAmount.value))
 /* The widest the readout gets, so it never changes width */
@@ -821,6 +831,8 @@ function handleNotesMapSeek(timeMs: number) {
                 :min="AMOUNT_MIN"
                 :max="AMOUNT_MAX"
                 :step="AMOUNT_STEP"
+                :landmarks="amountLandmarks"
+                :current="amountCurrent"
               />
               <PrimeSlider
                 v-model="draftAmount"
@@ -966,9 +978,10 @@ function handleNotesMapSeek(timeMs: number) {
             </div>
           </fieldset>
 
-          <!-- Kept in place with no room, so the boxes below don't jump -->
+          <!-- Kept in place with no room, so the boxes below don't jump.
+               Padded so the levels over the track clear the choices. -->
           <div
-            class="col-span-3 grid grid-cols-subgrid items-center gap-y-2"
+            class="col-span-3 grid grid-cols-subgrid items-center gap-y-2 pt-2"
             :class="{ invisible: room === 'none' }"
             data-testid="room-amount"
           >
@@ -980,6 +993,8 @@ function handleNotesMapSeek(timeMs: number) {
                 :min="AMOUNT_MIN"
                 :max="AMOUNT_MAX"
                 :step="AMOUNT_STEP"
+                :landmarks="amountLandmarks"
+                :current="roomAmountCurrent"
               />
               <!-- Named with the room's legend: the effect has a How much too -->
               <PrimeSlider

@@ -42,6 +42,9 @@ export const LISTENER_SIDE_EFFECTS: readonly VoiceEffect[] = [
 export const AMOUNT_MIN = 10
 export const AMOUNT_MAX = 100
 export const AMOUNT_STEP = 10
+/* Marked on the How much sliders: the ends and about halfway, as levels 1, 5
+ * and 10. Ten levels have no middle stop, so 5 stands in for it. */
+export const AMOUNT_LANDMARKS = [AMOUNT_MIN, 50, AMOUNT_MAX] as const
 /* One step above the lightest: a first echo should sound like a karaoke room,
  * not a canyon. Singers slide up for more. */
 export const DEFAULT_AMOUNT = AMOUNT_MIN + AMOUNT_STEP
