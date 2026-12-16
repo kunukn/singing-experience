@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
+import SteppedSlider from '@/components/generic/SteppedSlider.vue'
 import { compressTake } from './compressTake'
 import TakePlayer from './TakePlayer.vue'
 
@@ -23,15 +25,24 @@ function mountPlayer(blob: Blob = wavTake(), mimeType = 'audio/wav') {
   return mount(TakePlayer, {
     props: { blob, mimeType, recordedAt: RECORDED_AT },
     global: {
-      plugins: [createI18n({ legacy: false, locale: 'en', messages: { en } })],
+      plugins: [
+        createI18n({ legacy: false, locale: 'en', messages: { en } }),
+        PrimeVue,
+      ],
     },
   })
 }
 
 let savedFiles: string[] = []
 
+/* happy-dom has no Web Audio: every take reads as three seconds long */
+class FakeOfflineAudioContext {
+  decodeAudioData = async () => ({ duration: 3 })
+}
+
 beforeEach(() => {
   savedFiles = []
+  vi.stubGlobal('OfflineAudioContext', FakeOfflineAudioContext)
   vi.mocked(compressTake)
     .mockReset()
     .mockResolvedValue(new Blob(['m4a'], { type: 'audio/mp4' }))
@@ -44,6 +55,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 describe('TakePlayer - small file', () => {
@@ -119,9 +131,7 @@ describe('TakePlayer - file sizes', () => {
     const wrapper = mountPlayer()
     expect(wrapper.get(SMALL_BUTTON).text()).toBe('Small file')
 
-    const audio = wrapper.get('audio')
-    Object.defineProperty(audio.element, 'duration', { value: 3 })
-    await audio.trigger('durationchange')
+    await flushPromises()
 
     expect(wrapper.get(SMALL_BUTTON).text()).toBe('Small file · ~48 kB')
   })
@@ -134,5 +144,42 @@ describe('TakePlayer - file sizes', () => {
     await flushPromises()
 
     expect(wrapper.get(SMALL_BUTTON).text()).toBe('Small file · 51 kB')
+  })
+})
+
+describe('TakePlayer - position', () => {
+  const SLIDER = '[data-testid="take-position"]'
+  const TIME = '[data-testid="take-time"]'
+
+  async function mountReady() {
+    const wrapper = mountPlayer()
+    await flushPromises()
+
+    return { wrapper, slider: wrapper.getComponent(SteppedSlider) }
+  }
+
+  test('should jump once, on release, when the handle is dragged', async () => {
+    const { wrapper, slider } = await mountReady()
+    const handle = wrapper.get(`${SLIDER} [role="slider"]`)
+
+    await handle.trigger('pointerdown')
+    slider.vm.$emit('update:modelValue', 1)
+    slider.vm.$emit('update:modelValue', 2)
+    await flushPromises()
+    expect(wrapper.get(TIME).text()).toBe('0:02 / 0:03')
+    expect(wrapper.emitted('playheadChange')).toBeUndefined()
+
+    await handle.trigger('pointerup')
+
+    expect(wrapper.emitted('playheadChange')).toEqual([[2000]])
+  })
+
+  test('should jump at once from the keyboard', async () => {
+    const { wrapper, slider } = await mountReady()
+
+    slider.vm.$emit('update:modelValue', 1)
+    await flushPromises()
+
+    expect(wrapper.emitted('playheadChange')).toEqual([[1000]])
   })
 })

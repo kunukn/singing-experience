@@ -54,3 +54,12 @@ export function formatFileSize(bytes: number, locale: string): string {
    * locales (fr) already use one. */
   return size.replaceAll(' ', ' ')
 }
+
+/* Floors, so a take counts up 0:00, 0:01 … and reads 1:00 only at the limit */
+export function formatClock(ms: number): string {
+  const totalSeconds = Math.floor(ms / 1000)
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = String(totalSeconds % 60).padStart(2, '0')
+
+  return `${minutes}:${seconds}`
+}

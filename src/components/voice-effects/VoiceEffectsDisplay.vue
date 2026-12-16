@@ -582,7 +582,7 @@ const takeDownloads = useTemplateRef<HTMLElement>('takeDownloads')
 /* Where the player is in the take it plays, which starts at the trim */
 const playerMs = ref(0)
 watch(
-  () => props.rendered,
+  () => props.take,
   () => {
     playerMs.value = 0
   },
@@ -748,7 +748,8 @@ function handleNotesMapSeek(timeMs: number) {
       </p>
 
       <!-- Said, not shown: the player dims instead, so the spacing matches
-           the Song Analyser. Always in the DOM, so the live region speaks. -->
+           the Song Analyser. Only after half a second: most renders are
+           quicker, and a dim for each one reads as a flicker. Always in the DOM, so the live region speaks. -->
       <p
         class="sr-only"
         aria-live="polite"
@@ -780,13 +781,16 @@ function handleNotesMapSeek(timeMs: number) {
       >
         <TakePlayer
           ref="takePlayer"
+          :key="take.recordedAt.getTime()"
           :blob="rendered.blob"
           :mimeType="rendered.mimeType"
           :recordedAt="take.recordedAt"
           :fileNameSuffix="rendered.fileNameSuffix"
+          :isPending="isRendering"
+          :startMs="rendered.startMs"
           :downloadsTarget="takeDownloads"
           class="transition-opacity"
-          :class="{ 'opacity-50': isRendering }"
+          :class="{ 'opacity-50 delay-500': isRendering }"
           :aria-busy="isRendering"
           @playheadChange="playerMs = $event"
         />

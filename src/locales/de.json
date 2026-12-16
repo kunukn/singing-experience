@@ -1059,7 +1059,7 @@
     "analysis": {
       "analyse": "Sieh dir an, was du gesungen hast",
       "analyzing": "Wir hören uns deine Aufnahme an …",
-      "failed": "Die Aufnahme konnte nicht gelesen werden. Du kannst sie trotzdem abspielen und herunterladen.",
+      "failed": "Die Aufnahme konnte nicht gelesen werden. Du kannst sie trotzdem herunterladen.",
       "empty": "Wir konnten in dieser Aufnahme keine klaren Töne hören.",
       "warnings": {
         "tooQuiet": "Diese Aufnahme ist sehr leise. Geh näher ans Mikro.",
@@ -1139,6 +1139,7 @@
       "detail": "{bits} Bit, etwa {megabytes} MB pro Minute"
     },
     "waveformLabel": "Live-Ton von deinem Mikro",
+    "playbackPosition": "Stelle in der Aufnahme",
     "noSoundYet": "Wir hören dich noch nicht. Prüf dein Mikro und sing ein bisschen."
   },
   "voiceEffects": {

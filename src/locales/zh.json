@@ -1059,7 +1059,7 @@
     "analysis": {
       "analyse": "看看你唱了什么",
       "analyzing": "正在听你的录音…",
-      "failed": "读取录音失败。你还是可以播放和下载它。",
+      "failed": "读取录音失败。你还是可以下载它。",
       "empty": "这段录音里没听到清楚的音。",
       "warnings": {
         "tooQuiet": "这段录音很小声。靠近麦克风一点。",
@@ -1139,6 +1139,7 @@
       "detail": "{bits} 位，每分钟约 {megabytes} MB"
     },
     "waveformLabel": "麦克风的实时声音",
+    "playbackPosition": "录音中的位置",
     "noSoundYet": "还听不到你的声音。检查一下麦克风，再唱几句。"
   },
   "voiceEffects": {

@@ -1059,7 +1059,7 @@
     "analysis": {
       "analyse": "歌った内容を見る",
       "analyzing": "録音を聴いているよ…",
-      "failed": "録音を読み込めなかったよ。再生とダウンロードはできるよ。",
+      "failed": "録音を読み込めなかったよ。ダウンロードはできるよ。",
       "empty": "この録音でははっきりした音が聞き取れなかったよ。",
       "warnings": {
         "tooQuiet": "この録音はとても小さいよ。マイクに近づいてね。",
@@ -1139,6 +1139,7 @@
       "detail": "{bits}ビット、1分で約{megabytes}MB"
     },
     "waveformLabel": "マイクからのライブ音声",
+    "playbackPosition": "録音の再生位置",
     "noSoundYet": "まだ声が聞こえないよ。マイクを確認して、少し歌ってみてね。"
   },
   "voiceEffects": {

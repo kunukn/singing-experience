@@ -1059,7 +1059,7 @@
     "analysis": {
       "analyse": "See what you sang",
       "analyzing": "Listening to your recording…",
-      "failed": "Failed to read the recording. You can still play and download it.",
+      "failed": "Failed to read the recording. You can still download it.",
       "empty": "We couldn't hear any clear notes in this recording.",
       "warnings": {
         "tooQuiet": "This recording is very quiet. Move closer to the mic.",
@@ -1139,6 +1139,7 @@
       "detail": "{bits}-bit, about {megabytes} MB a minute"
     },
     "waveformLabel": "Live sound from your mic",
+    "playbackPosition": "Place in the recording",
     "noSoundYet": "We can't hear you yet. Check your mic and sing a little."
   },
   "voiceEffects": {

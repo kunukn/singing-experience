@@ -281,6 +281,16 @@ describe('useEffectRender', () => {
     expect(lastBase.samples.length).toBe(SAMPLE_RATE / 2)
   })
 
+  /* The player needs it to find the same moment in a trimmed version */
+  test('should say where in the take a trimmed version starts', async () => {
+    const { settings, rendered } = setUp()
+    await settle()
+
+    await trimTo(settings, { startMs: 250, endMs: 750 })
+
+    expect(rendered.value?.startMs).toBe(250)
+  })
+
   test('should cut Original too when trimmed, instead of playing the raw take', async () => {
     const { take, settings, rendered } = setUp('original')
     await settle()

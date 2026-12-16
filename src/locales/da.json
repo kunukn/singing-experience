@@ -1059,7 +1059,7 @@
     "analysis": {
       "analyse": "Se, hvad du sang",
       "analyzing": "Lytter til din optagelse …",
-      "failed": "Optagelsen kunne ikke læses. Du kan stadig afspille og hente den.",
+      "failed": "Optagelsen kunne ikke læses. Du kan stadig hente den.",
       "empty": "Vi kunne ikke høre nogen tydelige toner i denne optagelse.",
       "warnings": {
         "tooQuiet": "Optagelsen er meget svag. Gå tættere på mikrofonen.",
@@ -1139,6 +1139,7 @@
       "detail": "{bits}-bit, cirka {megabytes} MB i minuttet"
     },
     "waveformLabel": "Lyd fra din mikrofon lige nu",
+    "playbackPosition": "Sted i optagelsen",
     "noSoundYet": "Vi kan ikke høre dig endnu. Tjek din mikrofon, og syng lidt."
   },
   "voiceEffects": {

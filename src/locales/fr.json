@@ -1059,7 +1059,7 @@
     "analysis": {
       "analyse": "Regarde ce que tu as chanté",
       "analyzing": "On écoute ton enregistrement…",
-      "failed": "Impossible de lire l'enregistrement. Tu peux quand même l'écouter et le télécharger.",
+      "failed": "Impossible de lire l'enregistrement. Tu peux quand même le télécharger.",
       "empty": "On n'a pas entendu de notes claires dans cet enregistrement.",
       "warnings": {
         "tooQuiet": "Cet enregistrement est très faible. Rapproche-toi du micro.",
@@ -1139,6 +1139,7 @@
       "detail": "{bits} bits, environ {megabytes} Mo par minute"
     },
     "waveformLabel": "Le son de ton micro en direct",
+    "playbackPosition": "Position dans l'enregistrement",
     "noSoundYet": "On ne t'entend pas encore. Vérifie ton micro et chante un peu."
   },
   "voiceEffects": {

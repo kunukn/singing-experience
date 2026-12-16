@@ -45,7 +45,7 @@ Plain Web Audio follows the same pattern. [usePitchReplay.ts](../../src/componen
 | Tuner guitar and ukulele, Guitar fretboard                                            | sample bank `stop()`              | Fixed, see below           |
 | Piano, Tuner single notes                                                             | `releaseAll()` → envelope release | No tick: release is smooth |
 | Tone Detector simulation                                                              | oscillators to an analyser only   | Not audible                |
-| Song Analyser playback                                                                | `<audio>` pause                   | Handled by the browser     |
+| Song Analyser and Voice Effects playback                                              | `useTakePlayback`, buffer source  | Faded the same way         |
 
 ### The guitar and ukulele samplers
 

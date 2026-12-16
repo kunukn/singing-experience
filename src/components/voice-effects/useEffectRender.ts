@@ -48,6 +48,8 @@ export type RenderedTake = {
   blob: Blob
   mimeType: string
   fileNameSuffix?: string
+  /* Where the sound starts in the whole take; none when it is all kept */
+  startMs?: number
 }
 
 type DecodedTake = { source: TakeSource; bitDepth: WavBitDepth }
@@ -238,6 +240,7 @@ export function useEffectRender(
       blob: encodeWav(samples, source.sampleRate, bitDepth),
       mimeType: 'audio/wav',
       fileNameSuffix: fileNameSuffix(current),
+      startMs: current.trim?.startMs,
     }
   }
 

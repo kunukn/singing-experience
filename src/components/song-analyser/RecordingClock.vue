@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { MAX_RECORDING_MS } from '@/components/song-analyser/useVoiceRecorder'
 
+import { formatClock } from './recorderFormat'
+
 /* From here on the clock turns orange, so the stop at the limit is no surprise */
 const WARN_FROM_MS = MAX_RECORDING_MS - 10_000
 
@@ -20,15 +22,6 @@ const label = computed(() =>
     max: formatClock(MAX_RECORDING_MS),
   }),
 )
-
-/* Floors, so a take counts up 0:00, 0:01 … and reads 1:00 only at the limit */
-function formatClock(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000)
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = String(totalSeconds % 60).padStart(2, '0')
-
-  return `${minutes}:${seconds}`
-}
 </script>
 
 <template>

@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { useObjectUrl, useRafFn } from '@vueuse/core'
-import { preferPlaybackAudioSession } from '@/utils/microphoneStream'
+import { useObjectUrl } from '@vueuse/core'
 
 import {
   compressTake,
   estimateSmallFileBytes,
   SMALL_FILE_MIME_TYPE,
 } from './compressTake'
-import { formatFileSize, takeFileName } from './recorderFormat'
+import { formatClock, formatFileSize, takeFileName } from './recorderFormat'
+import { useTakePlayback } from './useTakePlayback'
 
-/* Past any real recording, so the browser has to work out where the end is. */
-const SEEK_PAST_END_SECONDS = 1e101
+/* The finest the slider moves, for a short take */
+const MIN_SEEK_STEP_SECONDS = 0.1
 
 type Props = {
   blob: Blob
@@ -18,6 +18,10 @@ type Props = {
   recordedAt: Date
   /* Added to the download names, for a version of the take. */
   fileNameSuffix?: string
+  /* A new version of the take is being made: Play waits for it. */
+  isPending?: boolean
+  /* Where the file starts in the whole take, for a trimmed version. */
+  startMs?: number
   /*
    * Where the downloads go instead of beside the player, so a page can pin
    * the player alone. A Teleport, not a second component: the downloads
@@ -26,7 +30,7 @@ type Props = {
   downloadsTarget?: HTMLElement | null
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), { startMs: 0 })
 
 const emit = defineEmits<{
   playheadChange: [playheadMs: number]
@@ -34,7 +38,6 @@ const emit = defineEmits<{
 
 const { t, locale } = useI18n()
 
-const audioElement = useTemplateRef<HTMLAudioElement>('audioElement')
 const audioUrl = useObjectUrl(() => props.blob)
 const fileName = computed(() =>
   takeFileName(props.mimeType, props.recordedAt, props.fileNameSuffix),
@@ -46,8 +49,21 @@ const smallFile = shallowRef<Blob | null>(null)
 const smallFileUrl = useObjectUrl(smallFile)
 const isMakingSmallFile = ref(false)
 const hasSmallFileFailed = ref(false)
-/* Known once the browser has read the file, for the small-file estimate. */
-const durationSeconds = ref<number | null>(null)
+
+const {
+  isPlaying,
+  isWaiting,
+  hasFailed,
+  positionSeconds,
+  durationSeconds,
+  play,
+  pause,
+  seekTo: seekToSeconds,
+} = useTakePlayback(() => ({
+  blob: props.blob,
+  isPending: props.isPending,
+  startMs: props.startMs,
+}))
 
 const downloadLabel = computed(() =>
   t('songAnalyser.downloadWithSize', {
@@ -79,7 +95,6 @@ watch(
   () => {
     smallFile.value = null
     hasSmallFileFailed.value = false
-    durationSeconds.value = null
   },
 )
 
@@ -127,97 +142,56 @@ async function downloadSmallFile() {
   }
 }
 
-let isFindingDuration = false
+watch(positionSeconds, (seconds) => emit('playheadChange', seconds * 1000))
 
-/*
- * MediaRecorder WebM files carry no duration header, so Chromium reports
- * Infinity and the native scrubber can't seek. Seeking past the end makes the
- * browser scan the file and report the real length, then we rewind.
- */
-function handleLoadedMetadata() {
-  const audio = audioElement.value
-  if (!audio || Number.isFinite(audio.duration)) return
+/* Where the slider's handle is held, null when nothing drags it: the sound
+ * jumps once, on release, not at every step along the way. */
+const heldSeconds = ref<number | null>(null)
+let isHoldingSlider = false
 
-  isFindingDuration = true
-  audio.currentTime = SEEK_PAST_END_SECONDS
-}
+const shownSeconds = computed(() => heldSeconds.value ?? positionSeconds.value)
+/* A hundredth of the take, in tenths of a second */
+const seekStep = computed(() =>
+  Math.max(
+    MIN_SEEK_STEP_SECONDS,
+    Math.round((durationSeconds.value ?? 0) / 10) / 10,
+  ),
+)
+const timeLabel = computed(() =>
+  t('songAnalyser.recordingTime', {
+    elapsed: formatClock(shownSeconds.value * 1000),
+    max: formatClock((durationSeconds.value ?? 0) * 1000),
+  }),
+)
+const seekSliderPt = computed(() => ({
+  handle: { 'aria-valuetext': timeLabel.value },
+}))
+const playIcon = computed(() => {
+  if (isWaiting.value) return 'pi pi-spinner pi-spin'
 
-function handleDurationChange() {
-  const audio = audioElement.value
-  if (!audio || !Number.isFinite(audio.duration)) return
-
-  durationSeconds.value = audio.duration
-  if (!isFindingDuration) return
-
-  isFindingDuration = false
-  audio.currentTime = 0
-}
-
-function emitPlayhead() {
-  const audio = audioElement.value
-  if (audio && !isFindingDuration) {
-    emit('playheadChange', audio.currentTime * 1000)
-  }
-}
-
-/* timeupdate only fires about 4 times a second: too coarse for a playhead. */
-const playheadLoop = useRafFn(emitPlayhead, { immediate: false })
-
-/*
- * The take plays through Web Audio so the Sound volume setting reaches it: iOS
- * ignores an <audio> element's own volume. The element joins the graph only
- * once its context runs. Joined to a suspended one it would play silently, and
- * a context only starts in a tap or key press, so the player's own events wake
- * it (pointerdown counts for a mouse, pointerup for touch). Until then, or
- * where Web Audio is missing, the element plays at full volume as before.
- */
-let takeContext: AudioContext | null = null
-let stopFollowingVolume: (() => void) | null = null
-
-function routeThroughPlaybackVolume() {
-  const audio = audioElement.value
-  if (stopFollowingVolume || !audio || takeContext?.state !== 'running') return
-
-  const volume = createPlaybackVolumeNode(takeContext)
-  takeContext.createMediaElementSource(audio).connect(volume.input)
-  stopFollowingVolume = volume.stop
-}
-
-function wakeTakeAudio() {
-  if (typeof AudioContext === 'undefined') return
-
-  takeContext ??= new AudioContext()
-  if (takeContext.state === 'running') {
-    routeThroughPlaybackVolume()
-
-    return
-  }
-  /* Also after the route exists: iOS suspends the context after a call, and
-   * a routed take would then play silently. */
-  takeContext.resume().then(routeThroughPlaybackVolume, () => {})
-}
-
-function handlePlay() {
-  preferPlaybackAudioSession()
-  wakeTakeAudio()
-  playheadLoop.resume()
-}
-
-onBeforeUnmount(() => {
-  stopFollowingVolume?.()
-  void takeContext?.close()
+  return isPlaying.value ? 'pi pi-pause' : 'pi pi-play'
 })
 
-function seekTo(playheadMs: number) {
-  const audio = audioElement.value
-  if (!audio) return
-
-  audio.currentTime = playheadMs / 1000
-  emitPlayhead()
+/* A drag holds the place until release; a click or a key jumps at once */
+function handleSlide(seconds: number) {
+  if (isHoldingSlider) heldSeconds.value = seconds
+  else seekToSeconds(seconds)
 }
 
-function pause() {
-  audioElement.value?.pause()
+function holdSlider() {
+  isHoldingSlider = true
+}
+
+function releaseSlider() {
+  isHoldingSlider = false
+  if (heldSeconds.value === null) return
+
+  seekToSeconds(heldSeconds.value)
+  heldSeconds.value = null
+}
+
+function seekTo(playheadMs: number) {
+  seekToSeconds(playheadMs / 1000)
 }
 
 defineExpose({ seekTo, pause })
@@ -225,22 +199,59 @@ defineExpose({ seekTo, pause })
 
 <template>
   <div class="flex flex-wrap items-center gap-3" data-testid="take-player">
-    <audio
-      ref="audioElement"
-      :src="audioUrl"
-      controls
-      preload="metadata"
-      class="min-w-0 flex-1 basis-64"
-      @loadedmetadata="handleLoadedMetadata"
-      @durationchange="handleDurationChange"
-      @pointerdown="wakeTakeAudio"
-      @pointerup="wakeTakeAudio"
-      @keydown="wakeTakeAudio"
-      @play="handlePlay"
-      @pause="playheadLoop.pause()"
-      @ended="playheadLoop.pause()"
-      @seeked="emitPlayhead"
-    />
+    <div
+      class="flex min-w-0 flex-1 basis-64 items-center gap-3 rounded-full border border-(--p-content-border-color) py-1 ps-1 pe-4"
+    >
+      <!-- Not PrimeVue's loading: that disables the button, and a tap while
+           the sound is on its way should still take the first one back -->
+      <PrimeButton
+        :icon="playIcon"
+        :aria-label="t(isPlaying ? 'generic.pause' : 'generic.play')"
+        :aria-busy="isWaiting"
+        :disabled="hasFailed"
+        size="small"
+        severity="secondary"
+        variant="text"
+        rounded
+        data-testid="take-play"
+        :data-playing="isPlaying"
+        :data-waiting="isWaiting"
+        @click="isPlaying ? pause() : play()"
+      />
+      <div
+        class="min-w-0 flex-1"
+        @pointerdown="holdSlider"
+        @pointerup="releaseSlider"
+        @pointercancel="releaseSlider"
+        @lostpointercapture="releaseSlider"
+      >
+        <SteppedSlider
+          :modelValue="shownSeconds"
+          :min="0"
+          :max="durationSeconds ?? 1"
+          :step="seekStep"
+          :disabled="durationSeconds === null"
+          :ariaLabel="t('songAnalyser.playbackPosition')"
+          :pt="seekSliderPt"
+          data-testid="take-position"
+          @update:modelValue="handleSlide"
+        />
+      </div>
+      <span
+        class="text-sm whitespace-nowrap text-(--p-text-muted-color) tabular-nums"
+        data-testid="take-time"
+      >
+        {{ timeLabel }}
+      </span>
+    </div>
+    <p
+      v-if="hasFailed"
+      role="alert"
+      class="basis-full text-sm text-(--p-red-400)"
+      data-testid="take-play-error"
+    >
+      {{ t('songAnalyser.analysis.failed') }}
+    </p>
     <Teleport :to="downloadsTarget" :disabled="!downloadsTarget">
       <!-- One wrap unit: the two downloads move to the next line together,
         and on a narrow screen the second drops below whole instead of its

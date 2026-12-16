@@ -1059,7 +1059,7 @@
     "analysis": {
       "analyse": "Tazama ulichoimba",
       "analyzing": "Tunasikiliza rekodi yako…",
-      "failed": "Imeshindikana kusoma rekodi. Bado unaweza kuicheza na kuipakua.",
+      "failed": "Imeshindikana kusoma rekodi. Bado unaweza kuipakua.",
       "empty": "Hatukusikia noti zilizo wazi kwenye rekodi hii.",
       "warnings": {
         "tooQuiet": "Rekodi hii ina sauti ndogo sana. Sogea karibu na maikrofoni.",
@@ -1139,6 +1139,7 @@
       "detail": "biti {bits}, takriban MB {megabytes} kwa dakika"
     },
     "waveformLabel": "Sauti ya moja kwa moja kutoka kwenye maikrofoni yako",
+    "playbackPosition": "Mahali kwenye rekodi",
     "noSoundYet": "Bado hatukusikii. Angalia maikrofoni yako na uimbe kidogo."
   },
   "voiceEffects": {

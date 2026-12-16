@@ -1059,7 +1059,7 @@
     "analysis": {
       "analyse": "Lihat apa yang kamu nyanyikan",
       "analyzing": "Mendengarkan rekamanmu…",
-      "failed": "Rekaman tidak bisa dibaca. Kamu tetap bisa memutar dan mengunduhnya.",
+      "failed": "Rekaman tidak bisa dibaca. Kamu tetap bisa mengunduhnya.",
       "empty": "Kami tidak mendengar nada yang jelas di rekaman ini.",
       "warnings": {
         "tooQuiet": "Rekaman ini sangat pelan. Mendekatlah ke mikrofon.",
@@ -1139,6 +1139,7 @@
       "detail": "{bits}-bit, sekitar {megabytes} MB per menit"
     },
     "waveformLabel": "Suara langsung dari mikrofonmu",
+    "playbackPosition": "Posisi dalam rekaman",
     "noSoundYet": "Kami belum mendengarmu. Periksa mikrofonmu dan bernyanyilah sedikit."
   },
   "voiceEffects": {

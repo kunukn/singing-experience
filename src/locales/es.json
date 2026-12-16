@@ -1059,7 +1059,7 @@
     "analysis": {
       "analyse": "Mira lo que cantaste",
       "analyzing": "Escuchando tu grabación…",
-      "failed": "No se pudo leer la grabación. Aún puedes reproducirla y descargarla.",
+      "failed": "No se pudo leer la grabación. Aún puedes descargarla.",
       "empty": "No pudimos oír notas claras en esta grabación.",
       "warnings": {
         "tooQuiet": "Esta grabación suena muy bajo. Acércate al micrófono.",
@@ -1139,6 +1139,7 @@
       "detail": "{bits} bits, unos {megabytes} MB por minuto"
     },
     "waveformLabel": "Sonido en directo de tu micrófono",
+    "playbackPosition": "Punto de la grabación",
     "noSoundYet": "Aún no te oímos. Revisa tu micrófono y canta un poco."
   },
   "voiceEffects": {
