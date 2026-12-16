@@ -171,6 +171,11 @@ const playIcon = computed(() => {
 
   return isPlaying.value ? 'pi pi-pause' : 'pi pi-play'
 })
+/* The triangle's weight sits left of its box: 1px right looks centred.
+ * Physical, not logical: the icon points right in RTL too. */
+const playIconClass = computed(() =>
+  playIcon.value === 'pi pi-play' ? 'translate-x-px' : undefined,
+)
 
 /* A drag holds the place until release; a click or a key jumps at once */
 function handleSlide(seconds: number) {
@@ -206,6 +211,7 @@ defineExpose({ seekTo, pause })
            the sound is on its way should still take the first one back -->
       <PrimeButton
         :icon="playIcon"
+        :iconClass="playIconClass"
         :aria-label="t(isPlaying ? 'generic.pause' : 'generic.play')"
         :aria-busy="isWaiting"
         :disabled="hasFailed"
