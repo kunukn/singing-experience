@@ -136,6 +136,7 @@
         var errors = []
         var isStarted = false
         var screen = null
+        var status = null
 
         function describe(reason) {
           if (reason instanceof Error) {
@@ -161,6 +162,14 @@
         }
 
         async function resetApp() {
+          /* The reset drops the offline copy, so offline it would leave the
+             installed app unable to open at all */
+          if (!navigator.onLine) {
+            status.textContent =
+              "You're offline. Connect to the internet, then try Reset app."
+            return
+          }
+
           try {
             var registrations = await navigator.serviceWorker.getRegistrations()
             await Promise.all(
@@ -234,6 +243,9 @@
           }
           buttons.append(reload, reset, close)
           screen.appendChild(buttons)
+          status = element('p', '', 'margin:0 0 16px;font-weight:600')
+          status.setAttribute('aria-live', 'polite')
+          screen.appendChild(status)
 
           var details = [
             'Build: ' + (document.documentElement.dataset.build || 'unknown'),
@@ -272,6 +284,11 @@
           show: show,
           started: function () {
             isStarted = true
+            /* A slow load can pass the timeout and still start fine */
+            if (screen && !errors.length) {
+              screen.remove()
+              screen = null
+            }
           },
         }
       })()

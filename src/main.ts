@@ -79,23 +79,30 @@ if (import.meta.hot) {
 }
 
 /*
- * A page still on an old build can ask for a lazy chunk the new build has
+ * A page still on an old build can ask for a route chunk the new build has
  * deleted, and Vercel's catch-all rewrite answers it with index.html, so
- * the import fails. Reload once to pick up the new build; the timestamp
- * stops a chunk that is really broken from looping.
+ * the import fails. Load the route afresh once to pick up the new build;
+ * the timestamp stops a chunk that is really broken from looping. Only
+ * route loads: a feature's own lazy import (e.g. the AAC encoder) keeps
+ * its rejection for its caller to handle. The messages are Safari's (a
+ * failed fetch, then HTML served as a script), Chrome's and Firefox's,
+ * plus Vite's for a route's CSS.
  */
-const PRELOAD_RELOAD_KEY = 'preload-error-reload-at'
-window.addEventListener('vite:preloadError', (event) => {
-  const lastReload = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY))
-  if (Date.now() - lastReload < 10 * 1000) return
+const CHUNK_LOAD_ERROR =
+  /Importing a module script failed|not a valid JavaScript MIME type|dynamically imported module|Unable to preload CSS/i
+const STALE_RELOAD_KEY = 'stale-chunk-reload-at'
 
-  event.preventDefault()
-  sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()))
-  location.reload()
-})
+/* A route that fails to load leaves the page empty under the top bar */
+router.onError((error, to) => {
+  const lastReload = Number(sessionStorage.getItem(STALE_RELOAD_KEY))
+  const isChunkLoadError = CHUNK_LOAD_ERROR.test(String(error?.message))
+  if (isChunkLoadError && Date.now() - lastReload > 10 * 1000) {
+    sessionStorage.setItem(STALE_RELOAD_KEY, String(Date.now()))
+    location.assign(router.resolve(to.fullPath).href)
 
-/* A route chunk that fails to load leaves the page empty under the top bar */
-router.onError((error) => {
+    return
+  }
+
   self.app.bootGuard?.report(error)
   self.app.bootGuard?.show("This page didn't load")
 })
@@ -128,7 +135,17 @@ app
   })
   .mount('#app')
 
-self.app.bootGuard?.started()
+/*
+ * Started once the first page has rendered, not at mount: the page is a
+ * lazy route that renders after the initial navigation, and a crash in its
+ * setup is the usual blank page. A failed navigation never calls started;
+ * router.onError shows that one.
+ */
+router
+  .isReady()
+  .then(() => nextTick())
+  .then(() => self.app.bootGuard?.started())
+  .catch(() => {})
 
 if (useHistory) {
   const { inject } = await import('@vercel/analytics')
