@@ -863,9 +863,10 @@
     },
     "voiceEffects": {
       "step1": "Pulsa Grabar y canta, o abre una grabación.",
-      "step2": "Pulsa Detener y elige un efecto. Mueve el control para tener más o menos. Con Voz, Graves y Agudos cambias cómo suenas, con cualquier efecto.",
-      "step3": "Reprodúcela para oír cómo suena y descarga las que te gusten.",
-      "step4": "Guarda hasta 3 grabaciones: elige un + antes de grabar otra vez, o pulsa Quedarte con las dos después."
+      "step2": "Pulsa Detener y elige un efecto. Mueve el control para tener más o menos. Añade eco o una sala encima.",
+      "step3": "Tono, Voz, Graves, Agudos y Velocidad funcionan con cualquier efecto. Velocidad la reproduce más lenta o más rápida, con las mismas notas.",
+      "step4": "Mueve los extremos de Parte que guardas para cortar lo que no necesitas. Reprodúcela para oír cómo suena y descarga las que te gusten.",
+      "step5": "Guarda hasta 3 grabaciones: elige un + antes de grabar otra vez, o pulsa Quedarte con las dos después."
     }
   },
   "glossary": {

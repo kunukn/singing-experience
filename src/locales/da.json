@@ -863,9 +863,10 @@
     },
     "voiceEffects": {
       "step1": "Tryk på Optag og syng, eller åbn en optagelse.",
-      "step2": "Tryk på Stop, og vælg en effekt. Flyt skyderen for mere eller mindre af den. Stemme, Bas og Diskant ændrer, hvordan du lyder, med enhver effekt.",
-      "step3": "Afspil den for at høre, hvordan den lyder, og hent dem, du kan lide.",
-      "step4": "Behold op til 3 optagelser: Vælg et +, før du optager igen, eller tryk på Behold begge bagefter."
+      "step2": "Tryk på Stop, og vælg en effekt. Flyt skyderen for mere eller mindre af den. Tilføj ekko eller et rum ovenpå.",
+      "step3": "Toneart, Stemme, Bas, Diskant og Tempo virker med enhver effekt. Tempo afspiller den langsommere eller hurtigere, med de samme toner.",
+      "step4": "Flyt enderne af Del du beholder for at klippe det væk, du ikke skal bruge. Afspil den for at høre, hvordan den lyder, og hent dem, du kan lide.",
+      "step5": "Behold op til 3 optagelser: Vælg et +, før du optager igen, eller tryk på Behold begge bagefter."
     }
   },
   "glossary": {

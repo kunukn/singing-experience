@@ -863,9 +863,10 @@
     },
     "voiceEffects": {
       "step1": "Appuie sur Enregistrer et chante, ou ouvre un enregistrement.",
-      "step2": "Appuie sur Arrêter, puis choisis un effet. Bouge le curseur pour en mettre plus ou moins. Voix, Graves et Aigus changent ta façon de sonner, avec n’importe quel effet.",
-      "step3": "Écoute-le pour entendre le résultat, et télécharge ceux que tu aimes.",
-      "step4": "Garde jusqu’à 3 enregistrements : choisis un + avant d’enregistrer encore, ou appuie sur Garder les deux après."
+      "step2": "Appuie sur Arrêter, puis choisis un effet. Bouge le curseur pour en mettre plus ou moins. Ajoute de l’écho ou une salle par-dessus.",
+      "step3": "Tonalité, Voix, Graves, Aigus et Vitesse marchent avec n’importe quel effet. Vitesse le joue plus lentement ou plus vite, sur les mêmes notes.",
+      "step4": "Déplace les bords de Partie à garder pour couper ce dont tu n’as pas besoin. Écoute-le pour entendre le résultat, et télécharge ceux que tu aimes.",
+      "step5": "Garde jusqu’à 3 enregistrements : choisis un + avant d’enregistrer encore, ou appuie sur Garder les deux après."
     }
   },
   "glossary": {

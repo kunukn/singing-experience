@@ -116,8 +116,8 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
     controls: ['seeMyVoice', 'liveNotes'],
   },
   voiceEffects: {
-    /* Step 4 names how many recordings fit: MAX_TAKES */
-    stepCount: 4,
+    /* Step 5 names how many recordings fit: MAX_TAKES */
+    stepCount: 5,
     terms: ['recordingQuality', 'smallFile'],
     controls: ['seeMyVoice', 'liveNotes', 'autotune', 'cartoon'],
   },
