@@ -56,6 +56,15 @@ export const TRANSPOSE_MAX = 12
 /* Past this many semitones either way, keeping the singer's own voice starts
  * to sound buzzy or metallic, and the singer is pointed to Cartoon voice */
 export const OWN_VOICE_TRANSPOSE_LIMIT = 7
+/* Marked on the Key slider, so the key as sung, a step a fourth either way
+ * and the ends can be found without counting ticks */
+export const TRANSPOSE_LANDMARKS = [
+  TRANSPOSE_MIN,
+  -5,
+  0,
+  5,
+  TRANSPOSE_MAX,
+] as const
 
 /* One tap to a cartoon voice: each sets the key and turns Cartoon voice on,
  * and is forgotten after, so moving the slider on is no conflict. Far enough

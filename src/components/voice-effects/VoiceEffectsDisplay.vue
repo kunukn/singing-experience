@@ -45,6 +45,7 @@ import {
   TONE_MAX,
   TONE_MIN,
   TONE_STEP,
+  TRANSPOSE_LANDMARKS,
   TRANSPOSE_MAX,
   TRANSPOSE_MIN,
   retuneTranspose,
@@ -208,6 +209,18 @@ const transposeReadout = computed(() => formatTranspose(draftTranspose.value))
 const transposeReadoutSizers = computed(() =>
   [0, TRANSPOSE_MIN, TRANSPOSE_MAX].map(formatTranspose),
 )
+/* -12, -5, 0, +5, +12: signed, as the readout is */
+const transposeLandmarks = computed(() =>
+  TRANSPOSE_LANDMARKS.map((value) => ({
+    value,
+    label: signedFormat.value.format(value),
+  })),
+)
+/* Over the handle: the number only, the readout carries the unit */
+const transposeCurrent = computed(() => ({
+  value: draftTranspose.value,
+  label: signedFormat.value.format(draftTranspose.value),
+}))
 const transposeSliderPt = computed(() => ({
   handle: { 'aria-valuetext': transposeReadout.value },
 }))
@@ -859,6 +872,8 @@ function handleNotesMapSeek(timeMs: number) {
                 :min="TRANSPOSE_MIN"
                 :max="TRANSPOSE_MAX"
                 :step="1"
+                :landmarks="transposeLandmarks"
+                :current="transposeCurrent"
               />
               <PrimeSlider
                 v-model="draftTranspose"

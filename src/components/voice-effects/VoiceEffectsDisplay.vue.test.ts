@@ -389,6 +389,23 @@ describe('VoiceEffectsDisplay - slider ticks', () => {
       ).toHaveLength(zeroTicks)
     },
   )
+
+  /* Taller ticks, named above the track, so a fourth away needs no counting */
+  test('should mark the ends, -5, 0 and +5 on the key slider', async () => {
+    await mountWithTake(null)
+
+    expect(
+      ticks('effect-transpose').filter(
+        (tick) => tick.attributes('data-landmark') === 'true',
+      ),
+    ).toHaveLength(5)
+    /* Only the key slider has any */
+    expect(
+      wrapper
+        .findAll('[data-testid="slider-landmark"]')
+        .map((label) => label.text()),
+    ).toEqual(['-12', '-5', '0', '+5', '+12'])
+  })
 })
 
 describe('VoiceEffectsDisplay - back to original', () => {
@@ -521,6 +538,22 @@ describe('VoiceEffectsDisplay - transpose', () => {
     await vi.runAllTimersAsync()
 
     expect(wrapper.emitted('update:transpose')).toEqual([[-2]])
+  })
+
+  /* Over the handle, so the eye that follows it needn't look to the readout;
+   * it follows the slide, not the rest, as the readout does */
+  test('should name the key over the handle as the slider moves', async () => {
+    const overHandle = () =>
+      wrapper.get(
+        '[data-testid="effect-transpose"] [data-testid="slider-current"]',
+      )
+    await mountWithTake(null)
+    expect(overHandle().text()).toBe('0')
+
+    await transposeHandle().trigger('keydown', { code: 'ArrowLeft' })
+    await transposeHandle().trigger('keydown', { code: 'ArrowLeft' })
+
+    expect(overHandle().text()).toBe('-2')
   })
 
   /* Past the limit the singer's own voice starts to sound rough; the cartoon
