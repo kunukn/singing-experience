@@ -122,6 +122,160 @@
     <div id="status-bar-fill" aria-hidden="true"></div>
     <noscript>This application requires JavaScript to run.</noscript>
     <div id="app"></div>
+    <!-- Boot guard: shows what went wrong instead of a blank page. A plain
+         inline script, so it still runs when the app's own bundle fails to
+         load or parse. main.ts reports the mount and Vue errors through
+         window.app.bootGuard; if the app hasn't mounted after 15s, or an
+         error lands before it has, the guard draws a native-styled screen
+         with the error, Reload, and Reset app (drops the service worker and
+         its caches, keeps scores, settings and recordings). English only:
+         the translations may be what failed to load. -->
+    <script>
+      ;(function () {
+        var START_TIMEOUT_MS = 15000
+        var errors = []
+        var isStarted = false
+        var screen = null
+
+        function describe(reason) {
+          if (reason instanceof Error) {
+            return (
+              reason.name +
+              ': ' +
+              reason.message +
+              (reason.stack ? '\n' + reason.stack : '')
+            )
+          }
+          try {
+            return typeof reason === 'string' ? reason : JSON.stringify(reason)
+          } catch (_) {
+            return String(reason)
+          }
+        }
+
+        function element(tag, text, style) {
+          var node = document.createElement(tag)
+          if (text) node.textContent = text
+          if (style) node.setAttribute('style', style)
+          return node
+        }
+
+        async function resetApp() {
+          try {
+            var registrations = await navigator.serviceWorker.getRegistrations()
+            await Promise.all(
+              registrations.map(function (r) {
+                return r.unregister()
+              }),
+            )
+          } catch (_) {}
+          try {
+            var keys = await caches.keys()
+            await Promise.all(
+              keys.map(function (key) {
+                return caches.delete(key)
+              }),
+            )
+          } catch (_) {}
+          location.reload()
+        }
+
+        function show(title) {
+          if (!document.body) return
+
+          if (!screen) {
+            screen = element(
+              'div',
+              '',
+              'position:fixed;inset:0;z-index:2147483646;overflow:auto;padding:max(24px,env(safe-area-inset-top)) 24px 24px;background:Canvas;color:CanvasText;color-scheme:light dark;font:16px/1.5 system-ui,sans-serif',
+            )
+            screen.setAttribute('role', 'alert')
+            document.body.appendChild(screen)
+          }
+          screen.textContent = ''
+          screen.appendChild(
+            element('h1', title, 'font-size:22px;margin:0 0 8px'),
+          )
+          screen.appendChild(
+            element(
+              'p',
+              'Try Reload first. If it keeps happening, Reset app fetches a fresh copy. Your scores, settings and recordings stay.',
+              'margin:0 0 16px',
+            ),
+          )
+
+          var buttons = element(
+            'div',
+            '',
+            'display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px',
+          )
+          var reload = element(
+            'button',
+            'Reload',
+            'font:inherit;padding:8px 16px;border:1px solid currentColor;border-radius:8px',
+          )
+          reload.onclick = function () {
+            location.reload()
+          }
+          var reset = element(
+            'button',
+            'Reset app',
+            'font:inherit;padding:8px 16px;border:1px solid currentColor;border-radius:8px',
+          )
+          reset.onclick = resetApp
+          var close = element(
+            'button',
+            'Close',
+            'font:inherit;padding:8px 16px;border:1px solid currentColor;border-radius:8px',
+          )
+          close.onclick = function () {
+            screen.remove()
+            screen = null
+          }
+          buttons.append(reload, reset, close)
+          screen.appendChild(buttons)
+
+          var details = [
+            'Build: ' + (document.documentElement.dataset.build || 'unknown'),
+            'URL: ' + location.href,
+            'Browser: ' + navigator.userAgent,
+            '',
+          ].concat(errors.length ? errors : ['No error was reported.'])
+          screen.appendChild(
+            element(
+              'pre',
+              details.join('\n'),
+              'white-space:pre-wrap;word-break:break-word;font-size:12px;opacity:.8;user-select:text;-webkit-user-select:text',
+            ),
+          )
+        }
+
+        function report(reason) {
+          errors.push(describe(reason))
+          if (!isStarted || screen) show('Something went wrong')
+        }
+
+        window.addEventListener('error', function (event) {
+          report(event.error || event.message)
+        })
+        window.addEventListener('unhandledrejection', function (event) {
+          report(event.reason)
+        })
+
+        setTimeout(function () {
+          if (!isStarted) show("The app didn't start")
+        }, START_TIMEOUT_MS)
+
+        window.app = window.app || {}
+        window.app.bootGuard = {
+          report: report,
+          show: show,
+          started: function () {
+            isStarted = true
+          },
+        }
+      })()
+    </script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -78,7 +78,39 @@ if (import.meta.hot) {
   handleHotUpdate(router)
 }
 
+/*
+ * A page still on an old build can ask for a lazy chunk the new build has
+ * deleted, and Vercel's catch-all rewrite answers it with index.html, so
+ * the import fails. Reload once to pick up the new build; the timestamp
+ * stops a chunk that is really broken from looping.
+ */
+const PRELOAD_RELOAD_KEY = 'preload-error-reload-at'
+window.addEventListener('vite:preloadError', (event) => {
+  const lastReload = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY))
+  if (Date.now() - lastReload < 10 * 1000) return
+
+  event.preventDefault()
+  sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()))
+  location.reload()
+})
+
+/* A route chunk that fails to load leaves the page empty under the top bar */
+router.onError((error) => {
+  self.app.bootGuard?.report(error)
+  self.app.bootGuard?.show("This page didn't load")
+})
+
 const app = createApp(App)
+
+/*
+ * Vue logs setup and render errors instead of throwing them, so a crash
+ * while mounting never reaches window.onerror. Hand it to the boot guard
+ * in index.html, which shows it if the app hasn't started yet.
+ */
+app.config.errorHandler = (error, _instance, info) => {
+  console.error(error, info)
+  self.app.bootGuard?.report(error)
+}
 
 app
   .use(createHead())
@@ -95,6 +127,8 @@ app
     },
   })
   .mount('#app')
+
+self.app.bootGuard?.started()
 
 if (useHistory) {
   const { inject } = await import('@vercel/analytics')
