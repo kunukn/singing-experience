@@ -1,12 +1,15 @@
 <script setup lang="ts">
 /*
- * PrimeVue's Slider, with a click that lands where it is aimed. PrimeVue's
- * click shares the drag's rounding: it moves toward the current value only
- * once a whole step is passed, so a click just past a tick does nothing.
- * Here a click on the track takes the nearest step, as a native range input
- * does; dragging and keys stay PrimeVue's. The track is only a few pixels
- * tall, so a band as tall as the handle takes clicks too: the root's own
- * ::before, so the click is still the root's and lands in its box.
+ * The app's slider for one value: PrimeVue's Slider, with a click that lands
+ * where it is aimed. PrimeVue's click shares the drag's rounding: it moves
+ * toward the current value only once a whole step is passed, so a click just
+ * short of the next step does nothing, which shows on a slider with few
+ * steps. Here a click on the track takes the nearest step, as a native range
+ * input does; dragging and keys stay PrimeVue's. The track is only a few
+ * pixels tall, so a band as tall as the handle takes clicks too: the root's
+ * own ::before, so the click is still the root's and lands in its box.
+ * Attributes (aria, pt, class) go on to the PrimeVue Slider. Two handles
+ * stay a plain PrimeSlider with `range`.
  */
 type Props = {
   min: number

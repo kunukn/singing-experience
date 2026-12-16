@@ -51,7 +51,7 @@ Use **PrimeVue** components (prefixed with `Prime`) for UI elements instead of r
 - Use `<PrimeSelect />` instead of `<select />`
 - Use `<PrimeInputText />` instead of `<input type="text" />`
 - Use `<PrimeDialog />` for modals and overlays
-- Use `<PrimeSlider />` for range inputs
+- Use `<SteppedSlider />` for a slider with one value: a click takes the nearest step and the track is easier to hit. Use `<PrimeSlider range />` only for two handles, which it doesn't cover
 
 **Exception: a bare button where PrimeVue fights the design.** When the design wants a control with little or no button chrome — a tappable note name in a list, a chart axis label, the top bar's arrow-and-text Back — use a plain `<button type="button">`. Tailwind's reset already makes it bare, while a `PrimeButton` would need its height, padding, border, font and colour all overridden back. Keep the PrimeVue rule for every control that looks like a button. A bare button is often smaller than a tap: grow the target with padding cancelled by an equal negative margin, which moves nothing on screen. Examples: [NotesUsedChart.vue](src/components/song-analyser/NotesUsedChart.vue), [PitchHistoryChart.vue](src/components/pitch-detector/PitchHistoryChart.vue), [TopBar.vue](src/components/generic/TopBar.vue).
 

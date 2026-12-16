@@ -6,7 +6,6 @@
  * same for decibels and semitones.
  */
 import SliderTicks from './SliderTicks.vue'
-import SteppedSlider from './SteppedSlider.vue'
 
 type Props = {
   /* Ties the label to the slider */

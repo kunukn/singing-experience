@@ -190,7 +190,7 @@ const formattedEstimate = computed(() =>
           />
         </div>
 
-        <PrimeSlider
+        <SteppedSlider
           v-model="sliderValue"
           :min="MIN_REFERENCE_PITCH"
           :max="MAX_REFERENCE_PITCH"

@@ -244,7 +244,7 @@ declare module 'vue' {
     SongRangeSelect: typeof import('./components/sing-the-keys/SongRangeSelect.vue')['default']
     SongSelect: typeof import('./components/sing-the-keys/SongSelect.vue')['default']
     StartToneSelect: typeof import('./components/generic/StartToneSelect.vue')['default']
-    SteppedSlider: typeof import('./components/voice-effects/SteppedSlider.vue')['default']
+    SteppedSlider: typeof import('./components/generic/SteppedSlider.vue')['default']
     TakeAnalysisPanel: typeof import('./components/song-analyser/TakeAnalysisPanel.vue')['default']
     TakeKeyScale: typeof import('./components/song-analyser/TakeKeyScale.vue')['default']
     TakePlayer: typeof import('./components/song-analyser/TakePlayer.vue')['default']

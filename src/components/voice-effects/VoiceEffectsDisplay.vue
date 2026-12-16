@@ -31,7 +31,6 @@ import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
 import { findSungNote } from './autotuneNotes'
 import SliderTicks from './SliderTicks.vue'
-import SteppedSlider from './SteppedSlider.vue'
 import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'

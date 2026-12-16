@@ -263,7 +263,7 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
         <p class="text-sm text-(--p-text-muted-color)">
           {{ t('settings.playbackVolume.description') }}
         </p>
-        <PrimeSlider
+        <SteppedSlider
           v-model="playbackVolume"
           :min="MIN_PLAYBACK_VOLUME"
           :max="MAX_PLAYBACK_VOLUME"
@@ -296,7 +296,7 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
         <p class="text-sm text-(--p-text-muted-color)">
           {{ t('settings.micSensitivity.description') }}
         </p>
-        <PrimeSlider
+        <SteppedSlider
           v-model="clarityThreshold"
           :min="MIN_CLARITY_THRESHOLD"
           :max="MAX_CLARITY_THRESHOLD"
