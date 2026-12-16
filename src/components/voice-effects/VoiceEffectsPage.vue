@@ -14,6 +14,9 @@ import VoiceEffectsDisplay from './VoiceEffectsDisplay.vue'
 const store = useVoiceEffectsStore()
 const {
   take,
+  filledSpots,
+  selectedSpot,
+  canKeepBoth,
   effect,
   amount,
   room,
@@ -28,7 +31,9 @@ const {
   isNotesMapOpen,
   settings,
 } = storeToRefs(store)
-const recorder = useVoiceRecorder({ onTake: store.setTake })
+const recorder = useVoiceRecorder({
+  onTake: (newTake) => store.setTake(newTake),
+})
 const { rendered, isRendering, hasFailed, durationMs, waveform } =
   useEffectRender(take, settings)
 const notesMap = useAutotuneMap(take, isNotesMapOpen)
@@ -70,9 +75,10 @@ const previewNote = computed(() =>
 )
 
 /*
- * Recording again replaces the take without asking, as in the Song Analyser:
- * most takes are quick tries. The old take, with its trim, stays until the new
- * one arrives, so Keep old take can bring it back.
+ * Recording again replaces the take in the picked spot without asking, as in
+ * the Song Analyser: most takes are quick tries. The old take, with its trim,
+ * stays until the new one arrives, so Keep old take can bring it back. After
+ * that, Keep both can, while a spot is free.
  *
  * The preview's mic is handed over the same way as there (see
  * SongAnalyserPage.handleRecord): on iOS it closes before the recorder's
@@ -91,8 +97,10 @@ async function handleRecord() {
 }
 
 /* A file that can't be used leaves the current take alone. A recording
- * started while the file was checked wins. */
+ * started while the file was checked wins. The spot is the one picked as the
+ * file was: the singer may leave and come back while it is checked. */
 async function handleUpload(file: File) {
+  const spot = selectedSpot.value
   uploadErrorKey.value = null
   isOpeningFile.value = true
   const result = await createUploadedTake(file)
@@ -104,7 +112,9 @@ async function handleUpload(file: File) {
     return
   }
 
-  if (recorder.status.value === 'idle') store.setTake(result.take)
+  if (recorder.status.value === 'idle') {
+    store.setTake(result.take, spot)
+  }
 }
 </script>
 
@@ -122,6 +132,9 @@ async function handleUpload(file: File) {
     v-model:treble="treble"
     v-model:trim="trim"
     v-model:isNotesMapOpen="isNotesMapOpen"
+    v-model:selectedSpot="selectedSpot"
+    :filledSpots="filledSpots"
+    :canKeepBoth="canKeepBoth"
     :status="recorder.status.value"
     :elapsedMs="recorder.elapsedMs.value"
     :take="take"
@@ -142,5 +155,6 @@ async function handleUpload(file: File) {
     @cancel="recorder.cancel()"
     @upload="handleUpload"
     @clear="store.clear()"
+    @keepBoth="store.keepBoth()"
   />
 </template>

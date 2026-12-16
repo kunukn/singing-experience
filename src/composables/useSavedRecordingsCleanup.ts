@@ -1,6 +1,6 @@
 import { deleteSavedPitchTake } from '@/components/pitch-detector/pitchTakePersistence'
 import { deleteSavedTake } from '@/components/song-analyser/takePersistence'
-import { deleteSavedEffectsTake } from '@/components/voice-effects/effectsTakePersistence'
+import { deleteAllSavedEffectsTakes } from '@/components/voice-effects/effectsTakePersistence'
 
 /*
  * With Save recordings off, no recording may stay on the device, including
@@ -19,7 +19,7 @@ export function useSavedRecordingsCleanup() {
 
       void deleteSavedTake()
       void deleteSavedPitchTake()
-      void deleteSavedEffectsTake()
+      void deleteAllSavedEffectsTakes()
     },
     { immediate: true },
   )

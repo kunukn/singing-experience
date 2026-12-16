@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
+import { nextTick } from 'vue'
 
 import MelodyMap from '@/components/song-analyser/MelodyMap.vue'
 import { createPitchTrack } from '@/components/song-analyser/pitchTrack'
@@ -80,7 +81,7 @@ afterEach(() => {
 
 describe('VoiceEffectsDisplay - hint', () => {
   test.each([
-    { isSaving: true, shown: en.songAnalyser.storage.saved },
+    { isSaving: true, shown: en.voiceEffects.saved },
     { isSaving: false, shown: en.songAnalyser.storage.memoryOnly },
   ])(
     'should say how long the recording is kept when saving is $isSaving',
@@ -149,6 +150,83 @@ describe('VoiceEffectsDisplay - keyboard', () => {
 })
 
 const KEEP_OLD_TAKE = '[data-testid="effects-keep-old-take"]'
+
+describe('VoiceEffectsDisplay - spots', () => {
+  const SPOTS = '[data-testid="effects-spots"]'
+  const KEEP_BOTH = '[data-testid="effects-keep-both"]'
+  const spotButtons = () => wrapper.get(SPOTS).findAll('button')
+
+  test('should offer no spots until there is a take', async () => {
+    mountDisplay()
+    await wrapper.setProps({ filledSpots: [false, false, false] })
+    expect(wrapper.find(SPOTS).exists()).toBe(false)
+
+    await wrapper.setProps({ filledSpots: [true, false, false] })
+    expect(wrapper.find(SPOTS).exists()).toBe(true)
+  })
+
+  test('should name each spot and pick the one pressed', async () => {
+    mountDisplay()
+    await wrapper.setProps({ filledSpots: [true, false, false] })
+
+    expect(spotButtons()[0].text()).toContain('Recording 1')
+    expect(spotButtons()[1].text()).toContain('Empty spot 2')
+    await spotButtons()[1].trigger('click')
+
+    expect(wrapper.emitted('update:selectedSpot')).toEqual([[1]])
+  })
+
+  test('should lock the pick while a take is on its way', async () => {
+    mountDisplay()
+    await wrapper.setProps({
+      filledSpots: [true, false, false],
+      canKeepBoth: true,
+    })
+    expect(spotButtons()[1].attributes('disabled')).toBeUndefined()
+    expect(wrapper.find(KEEP_BOTH).exists()).toBe(true)
+
+    for (const props of [
+      { status: 'starting' as const },
+      { status: 'recording' as const },
+      { status: 'idle' as const, isOpeningFile: true },
+    ]) {
+      await wrapper.setProps(props)
+      expect(spotButtons()[1].attributes('disabled')).toBeDefined()
+      expect(wrapper.find(KEEP_BOTH).exists()).toBe(false)
+    }
+  })
+
+  test('should ask to keep both and move focus to the picked spot', async () => {
+    mountDisplay()
+    await wrapper.setProps({
+      filledSpots: [true, false, false],
+      canKeepBoth: true,
+      /* What the page does: the new take moves to the second spot */
+      onKeepBoth: () =>
+        wrapper.setProps({
+          filledSpots: [true, true, false],
+          selectedSpot: 1,
+          canKeepBoth: false,
+        }),
+    })
+
+    await wrapper.get(KEEP_BOTH).trigger('click')
+    await nextTick()
+
+    expect(wrapper.find(KEEP_BOTH).exists()).toBe(false)
+    expect(document.activeElement).toBe(spotButtons()[1].element)
+  })
+
+  test('should say what Record again does once every spot is full', async () => {
+    const hint = () => wrapper.get('[data-testid="effects-spots-hint"]').text()
+    mountDisplay()
+    await wrapper.setProps({ filledSpots: [true, true, false] })
+    expect(hint()).toBe(en.voiceEffects.spots.hint)
+
+    await wrapper.setProps({ filledSpots: [true, true, true] })
+    expect(hint()).toBe(en.voiceEffects.spots.hintFull)
+  })
+})
 
 describe('VoiceEffectsDisplay - keep old take', () => {
   test('should offer Keep old take only while recording over a take', async () => {

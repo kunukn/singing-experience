@@ -863,7 +863,8 @@
     "voiceEffects": {
       "step1": "Tryk på Optag og syng, eller åbn en optagelse.",
       "step2": "Tryk på Stop, og vælg en effekt. Flyt skyderen for mere eller mindre af den. Stemme, Bas og Diskant ændrer, hvordan du lyder, med enhver effekt.",
-      "step3": "Afspil den for at høre, hvordan den lyder, og hent dem, du kan lide."
+      "step3": "Afspil den for at høre, hvordan den lyder, og hent dem, du kan lide.",
+      "step4": "Behold op til 3 optagelser: Vælg et +, før du optager igen, eller tryk på Behold begge bagefter."
     }
   },
   "glossary": {
@@ -1144,6 +1145,15 @@
   },
   "voiceEffects": {
     "hint": "Optag en sang på op til {seconds} sekunder, og vælg så en sjov effekt for at høre den.",
+    "saved": "Dine optagelser bliver på denne enhed, indtil du rydder dem eller optager oven i dem.",
+    "spots": {
+      "label": "Dine optagelser",
+      "recording": "Optagelse {number}",
+      "empty": "Tom plads {number}",
+      "keepBoth": "Behold begge",
+      "hint": "Vil du beholde en optagelse, så vælg et +, før du optager igen.",
+      "hintFull": "Alle pladser er fyldt. Optag igen erstatter den, du har valgt."
+    },
     "pickEffect": "Vælg en effekt",
     "effects": {
       "original": "Original",

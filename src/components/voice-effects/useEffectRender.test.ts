@@ -252,6 +252,58 @@ describe('useEffectRender', () => {
     expect(decodeTake).toHaveBeenCalledTimes(2)
   })
 
+  /* The player names its downloads after the take picked */
+  test('should show the take just picked as sung while its effect renders', async () => {
+    const { take, rendered, isRendering } = setUp('studio')
+    await settle()
+    const otherTake = createTake()
+
+    take.value = otherTake
+    await nextTick()
+
+    expect(isRendering.value).toBe(true)
+    expect(rendered.value?.blob).toBe(otherTake.blob)
+    expect(rendered.value?.fileNameSuffix).toBeUndefined()
+
+    await settle()
+    expect(rendered.value?.blob).not.toBe(otherTake.blob)
+    expect(rendered.value?.fileNameSuffix).toBe('studio')
+  })
+
+  test('should reuse each take’s own render when going back and forth', async () => {
+    const { take, rendered } = setUp('studio')
+    const firstTake = take.value
+    await settle()
+    const firstRender = rendered.value
+    take.value = createTake()
+    await nextTick()
+    await settle()
+    const secondRender = rendered.value
+
+    take.value = firstTake
+    await nextTick()
+
+    expect(secondRender).not.toBe(firstRender)
+    expect(rendered.value).toBe(firstRender)
+    expect(renderEffect).toHaveBeenCalledTimes(2)
+  })
+
+  test('should not find the pitch again when going back to a take', async () => {
+    const { take, settings } = setUp('studio', true)
+    const firstTake = take.value
+    await settle()
+    take.value = createTake()
+    await nextTick()
+    await settle()
+
+    take.value = firstTake
+    await nextTick()
+    await pick(settings, 'robot')
+
+    /* Once for each take */
+    expect(findPitchTrackOffPage).toHaveBeenCalledTimes(2)
+  })
+
   test('should know the take length on Original before any render, and measure each new take again', async () => {
     const { take, durationMs } = setUp('original')
     await settle()

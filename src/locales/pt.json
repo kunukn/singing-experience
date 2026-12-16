@@ -863,7 +863,8 @@
     "voiceEffects": {
       "step1": "Aperte Gravar e cante, ou abra uma gravação.",
       "step2": "Aperte Parar e escolha um efeito. Mexa o controle para ter mais ou menos. Com Voz, Graves e Agudos você muda como sua voz soa, com qualquer efeito.",
-      "step3": "Ouça para saber como ficou e baixe os que você gostar."
+      "step3": "Ouça para saber como ficou e baixe os que você gostar.",
+      "step4": "Guarde até 3 gravações: escolha um + antes de gravar de novo, ou toque em Ficar com as duas depois."
     }
   },
   "glossary": {
@@ -1144,6 +1145,15 @@
   },
   "voiceEffects": {
     "hint": "Grave uma música de até {seconds} segundos e depois escolha um efeito divertido para ouvir.",
+    "saved": "Suas gravações ficam neste aparelho até você limpar ou gravar por cima.",
+    "spots": {
+      "label": "Suas gravações",
+      "recording": "Gravação {number}",
+      "empty": "Espaço livre {number}",
+      "keepBoth": "Ficar com as duas",
+      "hint": "Para guardar uma gravação, escolha um + antes de gravar de novo.",
+      "hintFull": "Não há mais espaço livre. Gravar de novo troca a que você escolheu."
+    },
     "pickEffect": "Escolha um efeito",
     "effects": {
       "original": "Sem efeito",

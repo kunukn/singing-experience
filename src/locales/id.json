@@ -863,7 +863,8 @@
     "voiceEffects": {
       "step1": "Tekan Rekam lalu bernyanyi, atau buka rekaman.",
       "step2": "Tekan Berhenti, lalu pilih efek. Geser penggeser untuk menambah atau mengurangi efeknya. Suara, Bas, dan Treble mengubah bunyi suaramu, dengan efek apa pun.",
-      "step3": "Putar untuk mendengar hasilnya, lalu unduh yang kamu suka."
+      "step3": "Putar untuk mendengar hasilnya, lalu unduh yang kamu suka.",
+      "step4": "Simpan sampai 3 rekaman: pilih + sebelum merekam lagi, atau ketuk Simpan keduanya setelahnya."
     }
   },
   "glossary": {
@@ -1144,6 +1145,15 @@
   },
   "voiceEffects": {
     "hint": "Rekam lagu sampai {seconds} detik, lalu pilih efek seru untuk mendengarnya.",
+    "saved": "Rekamanmu tetap di perangkat ini sampai kamu menghapusnya atau menimpanya.",
+    "spots": {
+      "label": "Rekamanmu",
+      "recording": "Rekaman {number}",
+      "empty": "Tempat kosong {number}",
+      "keepBoth": "Simpan keduanya",
+      "hint": "Mau menyimpan rekaman? Pilih + sebelum merekam lagi.",
+      "hintFull": "Semua tempat sudah penuh. Rekam lagi akan mengganti rekaman yang kamu pilih."
+    },
     "pickEffect": "Pilih efek",
     "effects": {
       "original": "Asli",

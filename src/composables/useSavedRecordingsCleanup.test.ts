@@ -4,7 +4,7 @@ import { effectScope, nextTick, type EffectScope } from 'vue'
 
 import { deleteSavedPitchTake } from '@/components/pitch-detector/pitchTakePersistence'
 import { deleteSavedTake } from '@/components/song-analyser/takePersistence'
-import { deleteSavedEffectsTake } from '@/components/voice-effects/effectsTakePersistence'
+import { deleteAllSavedEffectsTakes } from '@/components/voice-effects/effectsTakePersistence'
 
 import { DEFAULT_SAVE_RECORDINGS, useSettings } from './useSettings'
 import { useSavedRecordingsCleanup } from './useSavedRecordingsCleanup'
@@ -16,7 +16,7 @@ vi.mock('@/components/pitch-detector/pitchTakePersistence', () => ({
   deleteSavedPitchTake: vi.fn(),
 }))
 vi.mock('@/components/voice-effects/effectsTakePersistence', () => ({
-  deleteSavedEffectsTake: vi.fn(),
+  deleteAllSavedEffectsTakes: vi.fn(),
 }))
 
 const { isSaveRecordingsEnabled } = useSettings()
@@ -33,7 +33,7 @@ beforeEach(() => {
   isSaveRecordingsEnabled.value = DEFAULT_SAVE_RECORDINGS
   vi.mocked(deleteSavedTake).mockReset().mockResolvedValue()
   vi.mocked(deleteSavedPitchTake).mockReset().mockResolvedValue()
-  vi.mocked(deleteSavedEffectsTake).mockReset().mockResolvedValue()
+  vi.mocked(deleteAllSavedEffectsTakes).mockReset().mockResolvedValue()
 })
 
 afterEach(() => {
@@ -48,7 +48,7 @@ describe('useSavedRecordingsCleanup', () => {
 
     expect(deleteSavedTake).not.toHaveBeenCalled()
     expect(deleteSavedPitchTake).not.toHaveBeenCalled()
-    expect(deleteSavedEffectsTake).not.toHaveBeenCalled()
+    expect(deleteAllSavedEffectsTakes).not.toHaveBeenCalled()
   })
 
   test('should delete every saved recording when the app starts with saving off', () => {
@@ -58,7 +58,7 @@ describe('useSavedRecordingsCleanup', () => {
 
     expect(deleteSavedTake).toHaveBeenCalledOnce()
     expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
-    expect(deleteSavedEffectsTake).toHaveBeenCalledOnce()
+    expect(deleteAllSavedEffectsTakes).toHaveBeenCalledOnce()
   })
 
   test('should delete every saved recording when switched off, with no program open', async () => {
@@ -69,6 +69,6 @@ describe('useSavedRecordingsCleanup', () => {
 
     expect(deleteSavedTake).toHaveBeenCalledOnce()
     expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
-    expect(deleteSavedEffectsTake).toHaveBeenCalledOnce()
+    expect(deleteAllSavedEffectsTakes).toHaveBeenCalledOnce()
   })
 })

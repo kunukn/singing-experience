@@ -863,7 +863,8 @@
     "voiceEffects": {
       "step1": "Bonyeza Rekodi na uimbe, au fungua rekodi.",
       "step2": "Bonyeza Simamisha, kisha chagua doido. Sogeza kitelezi ili kuongeza au kupunguza. Tumia Sauti, Besi na Sauti za juu kubadilisha unavyosikika, kwa doido lolote.",
-      "step3": "Icheze usikie inavyosikika, na upakue zile unazopenda."
+      "step3": "Icheze usikie inavyosikika, na upakue zile unazopenda.",
+      "step4": "Weka hadi rekodi 3: chagua + kabla ya kurekodi tena, au gusa Weka zote mbili baadaye."
     }
   },
   "glossary": {
@@ -1144,6 +1145,15 @@
   },
   "voiceEffects": {
     "hint": "Rekodi wimbo wa hadi sekunde {seconds}, kisha chagua doido la kufurahisha ili uusikilize.",
+    "saved": "Rekodi zako zinabaki kwenye kifaa hiki hadi uzifute au urekodi juu yake.",
+    "spots": {
+      "label": "Rekodi zako",
+      "recording": "Rekodi ya {number}",
+      "empty": "Nafasi tupu ya {number}",
+      "keepBoth": "Weka zote mbili",
+      "hint": "Ili kubaki na rekodi, chagua + kabla ya kurekodi tena.",
+      "hintFull": "Nafasi zote zimejaa. Rekodi tena itabadilisha ile uliyochagua."
+    },
     "pickEffect": "Chagua doido",
     "effects": {
       "original": "Sauti asili",

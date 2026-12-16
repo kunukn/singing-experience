@@ -863,7 +863,8 @@
     "voiceEffects": {
       "step1": "Press Record and sing, or open a recording.",
       "step2": "Press Stop, then pick an effect. Move the slider for more or less of it. Voice, Bass and Treble change how you sound, with any effect.",
-      "step3": "Play it to hear how it sounds, and download the ones you like."
+      "step3": "Play it to hear how it sounds, and download the ones you like.",
+      "step4": "Keep up to 3 recordings: pick a + before you record again, or tap Keep both after."
     }
   },
   "glossary": {
@@ -1144,6 +1145,15 @@
   },
   "voiceEffects": {
     "hint": "Record a song, up to {seconds} seconds, then pick a fun effect to hear it.",
+    "saved": "Your recordings stay on this device until you clear them or record over them.",
+    "spots": {
+      "label": "Your recordings",
+      "recording": "Recording {number}",
+      "empty": "Empty spot {number}",
+      "keepBoth": "Keep both",
+      "hint": "To keep a recording, pick a + before you record again.",
+      "hintFull": "All spots are full. Record again replaces the one you picked."
+    },
     "pickEffect": "Pick an effect",
     "effects": {
       "original": "Original",

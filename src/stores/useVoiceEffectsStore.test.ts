@@ -20,6 +20,7 @@ import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
 import { useVoiceEffectsStore } from './useVoiceEffectsStore'
 
 vi.mock('@/components/voice-effects/effectsTakePersistence', () => ({
+  MAX_TAKES: 3,
   saveEffectsTake: vi.fn(),
   saveEffectsTrim: vi.fn(),
   loadEffectsTake: vi.fn(),
@@ -35,6 +36,10 @@ const createTake = (): Take => ({
   source: 'recorded',
 })
 const trim = { startMs: 200, endMs: 1400 }
+
+function mockSavedSpots(saved: (SavedEffectsTake | null)[]) {
+  vi.mocked(loadEffectsTake).mockImplementation(async (spot) => saved[spot])
+}
 
 const { isSaveRecordingsEnabled } = useSettings()
 
@@ -61,11 +66,11 @@ describe('useVoiceEffectsStore - take and trim', () => {
     const take = createTake()
 
     store.setTake(take)
-    expect(saveEffectsTake).toHaveBeenCalledWith(take)
+    expect(saveEffectsTake).toHaveBeenCalledWith(0, take)
 
     store.clear()
     expect(store.take).toBeNull()
-    expect(deleteSavedEffectsTake).toHaveBeenCalledOnce()
+    expect(deleteSavedEffectsTake).toHaveBeenCalledExactlyOnceWith(0)
   })
 
   test('should save the trim when the handles move', async () => {
@@ -77,7 +82,7 @@ describe('useVoiceEffectsStore - take and trim', () => {
     store.trim = trim
     await nextTick()
 
-    expect(saveEffectsTrim).toHaveBeenLastCalledWith(take, trim)
+    expect(saveEffectsTrim).toHaveBeenLastCalledWith(0, take, trim)
   })
 
   test('should start a new take whole and forget the old trim', async () => {
@@ -91,7 +96,7 @@ describe('useVoiceEffectsStore - take and trim', () => {
     await nextTick()
 
     expect(store.trim).toBeNull()
-    expect(saveEffectsTrim).toHaveBeenLastCalledWith(newTake, null)
+    expect(saveEffectsTrim).toHaveBeenLastCalledWith(0, newTake, null)
   })
 
   test('should keep the take in memory when saving never finishes', () => {
@@ -106,7 +111,7 @@ describe('useVoiceEffectsStore - take and trim', () => {
 
   test('should restore a saved take with its trim', async () => {
     const saved = { take: createTake(), trim }
-    vi.mocked(loadEffectsTake).mockResolvedValue(saved)
+    mockSavedSpots([saved, null, null])
     const store = useVoiceEffectsStore()
 
     await store.restore()
@@ -119,9 +124,10 @@ describe('useVoiceEffectsStore - take and trim', () => {
     const store = useVoiceEffectsStore()
 
     await store.restore()
+    const loadCount = vi.mocked(loadEffectsTake).mock.calls.length
     await store.restore()
 
-    expect(loadEffectsTake).toHaveBeenCalledOnce()
+    expect(loadEffectsTake).toHaveBeenCalledTimes(loadCount)
   })
 
   test.each([
@@ -136,10 +142,12 @@ describe('useVoiceEffectsStore - take and trim', () => {
     },
   ])('should not let a slow restore overwrite $name', async ({ act }) => {
     let finishLoading: (saved: SavedEffectsTake) => void = () => {}
-    vi.mocked(loadEffectsTake).mockReturnValue(
-      new Promise((resolve) => {
-        finishLoading = resolve
-      }),
+    vi.mocked(loadEffectsTake).mockImplementation((spot) =>
+      spot === 0
+        ? new Promise((resolve) => {
+            finishLoading = resolve
+          })
+        : Promise.resolve(null),
     )
     const store = useVoiceEffectsStore()
     const stale = createTake()
@@ -151,6 +159,173 @@ describe('useVoiceEffectsStore - take and trim', () => {
 
     expect(store.take).not.toBe(stale)
     expect(store.trim).toBeNull()
+  })
+})
+
+describe('useVoiceEffectsStore - spots', () => {
+  test('should keep one take only when recording again and again', () => {
+    const store = useVoiceEffectsStore()
+
+    store.setTake(createTake())
+    store.setTake(createTake())
+
+    expect(store.filledSpots).toEqual([true, false, false])
+    expect(deleteSavedEffectsTake).not.toHaveBeenCalled()
+    expect(
+      vi.mocked(saveEffectsTake).mock.calls.every(([spot]) => spot === 0),
+    ).toBe(true)
+  })
+
+  test('should put a new take in the picked spot and leave the others, trims and all', async () => {
+    const store = useVoiceEffectsStore()
+    const first = createTake()
+    const second = createTake()
+    store.setTake(first)
+    store.trim = trim
+
+    store.selectedSpot = 2
+    expect(store.take).toBeNull()
+    store.setTake(second)
+
+    expect(store.take).toBe(second)
+    expect(store.trim).toBeNull()
+    expect(store.filledSpots).toEqual([true, false, true])
+    store.selectedSpot = 0
+    expect(store.take).toBe(first)
+    expect(store.trim).toEqual(trim)
+  })
+
+  /* A file is checked while the singer may have moved on */
+  test('should put a take in the spot it was meant for', () => {
+    const store = useVoiceEffectsStore()
+    const take = createTake()
+    store.selectedSpot = 1
+
+    store.setTake(take, 0)
+
+    expect(store.filledSpots).toEqual([true, false, false])
+  })
+
+  test('should stay on a cleared spot, and go back to the first when none are left', () => {
+    const store = useVoiceEffectsStore()
+    store.setTake(createTake())
+    store.selectedSpot = 2
+    store.setTake(createTake())
+    store.selectedSpot = 0
+
+    store.clear()
+    expect(store.selectedSpot).toBe(0)
+    expect(store.filledSpots).toEqual([false, false, true])
+
+    store.selectedSpot = 2
+    store.clear()
+    expect(store.selectedSpot).toBe(0)
+  })
+
+  test('should restore every spot and open the one picked last', async () => {
+    const saved = [createTake(), createTake(), createTake()].map((take) => ({
+      take,
+      trim: null,
+    }))
+    mockSavedSpots(saved)
+    localStorage.setItem('syng.voiceEffectsSpot', '1')
+    const store = useVoiceEffectsStore()
+
+    await store.restore()
+
+    expect(store.filledSpots).toEqual([true, true, true])
+    expect(store.take).toBe(saved[1].take)
+  })
+
+  test('should open a saved take when the spot picked last is empty', async () => {
+    const saved = { take: createTake(), trim: null }
+    mockSavedSpots([null, saved, null])
+    const store = useVoiceEffectsStore()
+
+    await store.restore()
+
+    expect(store.take).toBe(saved.take)
+  })
+
+  test('should restore the other spots when a new take arrives first', async () => {
+    const other = { take: createTake(), trim: null }
+    mockSavedSpots([{ take: createTake(), trim }, other, null])
+    const store = useVoiceEffectsStore()
+    const newTake = createTake()
+
+    const restoring = store.restore()
+    store.setTake(newTake)
+    await restoring
+
+    expect(store.take).toBe(newTake)
+    expect(store.filledSpots).toEqual([true, true, false])
+  })
+
+  test.each(['-1', '3', '0.5', 'two'])(
+    'should pick the first spot for a stored spot of %s',
+    (stored) => {
+      localStorage.setItem('syng.voiceEffectsSpot', stored)
+
+      expect(useVoiceEffectsStore().selectedSpot).toBe(0)
+    },
+  )
+})
+
+describe('useVoiceEffectsStore - keep both', () => {
+  test('should bring back the old take with its trim and move the new one to a free spot', () => {
+    const store = useVoiceEffectsStore()
+    const oldTake = createTake()
+    const newTake = createTake()
+    const newTrim = { startMs: 0, endMs: 900 }
+    store.setTake(oldTake)
+    store.trim = trim
+    store.setTake(newTake)
+    store.trim = newTrim
+    expect(store.canKeepBoth).toBe(true)
+
+    store.keepBoth()
+
+    expect(store.canKeepBoth).toBe(false)
+    expect(store.selectedSpot).toBe(1)
+    expect(store.take).toBe(newTake)
+    expect(store.trim).toEqual(newTrim)
+    expect(saveEffectsTake).toHaveBeenCalledWith(1, newTake)
+    expect(saveEffectsTrim).toHaveBeenCalledWith(1, newTake, newTrim)
+    expect(saveEffectsTake).toHaveBeenLastCalledWith(0, oldTake)
+    expect(saveEffectsTrim).toHaveBeenLastCalledWith(0, oldTake, trim)
+    store.selectedSpot = 0
+    expect(store.take).toBe(oldTake)
+    expect(store.trim).toEqual(trim)
+  })
+
+  test('should not be offered for a first take, nor on another spot', () => {
+    const store = useVoiceEffectsStore()
+    store.setTake(createTake())
+    expect(store.canKeepBoth).toBe(false)
+
+    store.setTake(createTake())
+    store.selectedSpot = 1
+
+    expect(store.canKeepBoth).toBe(false)
+  })
+
+  test('should not be offered when every spot is full', () => {
+    const store = useVoiceEffectsStore()
+    for (const spot of [0, 1, 2]) store.setTake(createTake(), spot)
+
+    store.setTake(createTake())
+
+    expect(store.canKeepBoth).toBe(false)
+  })
+
+  test('should not bring a take back once its spot is cleared', () => {
+    const store = useVoiceEffectsStore()
+    store.setTake(createTake())
+    store.setTake(createTake())
+
+    store.clear()
+
+    expect(store.canKeepBoth).toBe(false)
   })
 })
 
@@ -173,7 +348,7 @@ describe('useVoiceEffectsStore - Save recordings off', () => {
   })
 
   test('should not bring back a saved take', async () => {
-    vi.mocked(loadEffectsTake).mockResolvedValue({ take: createTake(), trim })
+    mockSavedSpots([{ take: createTake(), trim }, null, null])
     const store = useVoiceEffectsStore()
 
     await store.restore()
@@ -192,8 +367,26 @@ describe('useVoiceEffectsStore - Save recordings off', () => {
     isSaveRecordingsEnabled.value = true
     await nextTick()
 
-    expect(saveEffectsTake).toHaveBeenCalledExactlyOnceWith(take)
-    expect(saveEffectsTrim).toHaveBeenCalledExactlyOnceWith(take, trim)
+    expect(saveEffectsTake).toHaveBeenCalledExactlyOnceWith(0, take)
+    expect(saveEffectsTrim).toHaveBeenCalledExactlyOnceWith(0, take, trim)
+  })
+})
+
+describe('useVoiceEffectsStore - Save recordings switched on', () => {
+  test('should save the takes in every spot', async () => {
+    isSaveRecordingsEnabled.value = false
+    const store = useVoiceEffectsStore()
+    const takes = [createTake(), createTake()]
+    store.setTake(takes[0], 0)
+    store.setTake(takes[1], 2)
+
+    isSaveRecordingsEnabled.value = true
+    await nextTick()
+
+    expect(vi.mocked(saveEffectsTake).mock.calls).toEqual([
+      [0, takes[0]],
+      [2, takes[1]],
+    ])
   })
 })
 

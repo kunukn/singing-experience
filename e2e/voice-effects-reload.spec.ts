@@ -35,7 +35,7 @@ function createToneWav(seconds: number): Buffer {
 }
 
 /* What the app saved for the take, straight from IndexedDB */
-function readSaved(page: Page, key: 'current' | 'trim') {
+function readSaved(page: Page, key: string) {
   return page.evaluate(
     (savedKey) =>
       new Promise<unknown>((resolve) => {
@@ -63,9 +63,8 @@ function readSaved(page: Page, key: 'current' | 'trim') {
   )
 }
 
-test('the take, its trim and the effect survive a reload', async ({ page }) => {
-  await page.goto('/voice-effects')
-
+/* Opening a file puts it in the picked spot, as recording does */
+async function openTone(page: Page, seconds: number) {
   const fileChooser = page.waitForEvent('filechooser')
   await page.getByTestId('effects-upload').click()
   await (
@@ -73,8 +72,14 @@ test('the take, its trim and the effect survive a reload', async ({ page }) => {
   ).setFiles({
     name: 'tone.wav',
     mimeType: 'audio/wav',
-    buffer: createToneWav(3),
+    buffer: createToneWav(seconds),
   })
+}
+
+test('the take, its trim and the effect survive a reload', async ({ page }) => {
+  await page.goto('/voice-effects')
+
+  await openTone(page, 3)
 
   const trimStart = page.getByRole('slider', {
     name: 'Start of the part to keep',
@@ -105,4 +110,63 @@ test('the take, its trim and the effect survive a reload', async ({ page }) => {
 
   await expect.poll(() => readSaved(page, 'current')).toBeUndefined()
   expect(await readSaved(page, 'trim')).toBeUndefined()
+})
+
+test('three takes are kept side by side, each with its own trim', async ({
+  page,
+}) => {
+  await page.goto('/voice-effects')
+
+  const spot = (number: number) =>
+    page.getByRole('button', { name: `Recording ${number}` })
+  const emptySpot = (number: number) =>
+    page.getByRole('button', { name: `Empty spot ${number}` })
+  const trimTime = page.getByTestId('effect-trim-time')
+  const recordButton = page.getByTestId('effects-record')
+
+  /* Each take has its own length, so the trim's time tells them apart */
+  await expect(recordButton).toBeVisible()
+  const recordBox = await recordButton.boundingBox()
+  await openTone(page, 2)
+  await expect(spot(1)).toHaveAttribute('aria-pressed', 'true')
+  expect(await recordButton.boundingBox()).toMatchObject({
+    x: recordBox!.x,
+    y: recordBox!.y,
+  })
+  await expect(trimTime).toContainText('0:02.0')
+
+  /* Opened over the first take, then both kept */
+  await openTone(page, 3)
+  await expect(trimTime).toContainText('0:03.0')
+  await expect(emptySpot(2)).toBeVisible()
+  await page.getByRole('button', { name: 'Keep both' }).click()
+  await expect(spot(2)).toHaveAttribute('aria-pressed', 'true')
+  await expect(trimTime).toContainText('0:03.0')
+
+  await emptySpot(3).click()
+  await expect(page.getByTestId('take-player')).toHaveCount(0)
+  await openTone(page, 4)
+  await expect(trimTime).toContainText('0:04.0')
+
+  await spot(2).click()
+  await expect(trimTime).toContainText('0:03.0')
+  await page.getByRole('slider', { name: 'End of the part to keep' }).focus()
+  for (let step = 0; step < 5; step++) await page.keyboard.press('ArrowLeft')
+  await expect.poll(() => readSaved(page, 'trim-2')).toBe(true)
+  await expect.poll(() => readSaved(page, 'current-3')).toBe(true)
+
+  await page.reload()
+
+  await expect(spot(2)).toHaveAttribute('aria-pressed', 'true')
+  await expect(trimTime).toContainText('0:02.5')
+  await spot(1).click()
+  await expect(trimTime).toContainText('0:02.0')
+  await spot(3).click()
+  await expect(trimTime).toContainText('0:04.0')
+
+  await page.getByTestId('effects-clear').click()
+  await expect(emptySpot(3)).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => readSaved(page, 'current-3')).toBeUndefined()
+  expect(await readSaved(page, 'current')).toBe(true)
+  expect(await readSaved(page, 'current-2')).toBe(true)
 })

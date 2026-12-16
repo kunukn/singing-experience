@@ -31,6 +31,7 @@ import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
 import { findSungNote } from './autotuneNotes'
 import SliderTicks from './SliderTicks.vue'
+import TakeSpotPicker from './TakeSpotPicker.vue'
 import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
@@ -91,12 +92,18 @@ type Props = {
   notesMap?: AutotuneMap | null
   notesMapStatus?: AutotuneMapStatus
   notesMapProgress?: number
+  /* One per spot for a take: whether there is one in it. Left out where only
+   * one take is kept, as on the test page. */
+  filledSpots?: readonly boolean[]
+  /* The last take was recorded over another, and there is room for both */
+  canKeepBoth?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   notesMap: null,
   notesMapStatus: 'idle',
   notesMapProgress: 0,
+  filledSpots: () => [],
 })
 
 const emit = defineEmits<{
@@ -106,6 +113,7 @@ const emit = defineEmits<{
   cancel: []
   clear: []
   upload: [file: File]
+  keepBoth: []
 }>()
 
 const effect = defineModel<VoiceEffect>('effect', { required: true })
@@ -122,6 +130,9 @@ const trim = defineModel<TrimWindow | null>('trim', { required: true })
 const isNotesMapOpen = defineModel<boolean>('isNotesMapOpen', {
   default: false,
 })
+
+/* Where the take on screen is, and where the next one goes */
+const selectedSpot = defineModel<number>('selectedSpot', { default: 0 })
 
 const { t, locale } = useI18n()
 
@@ -499,7 +510,7 @@ const hint = computed(() =>
     t('songAnalyser.upload.hint', { minutes: maxUploadMinutes }),
     t(
       isSaveRecordingsEnabled.value
-        ? 'songAnalyser.storage.saved'
+        ? 'voiceEffects.saved'
         : 'songAnalyser.storage.memoryOnly',
     ),
   ].join('\n'),
@@ -519,6 +530,13 @@ fileDialog.onChange((files) => {
 const isBusy = computed(() => props.status === 'starting')
 const isRecording = computed(() => props.status === 'recording')
 const showTake = computed(() => props.status === 'idle' && props.take !== null)
+/* Nothing to pick between until there is a take */
+const hasAnyTake = computed(() => props.filledSpots.includes(true))
+const hasFreeSpot = computed(() => props.filledSpots.includes(false))
+/* A take on its way goes to the picked spot, so the pick stays put till then */
+const isSpotLocked = computed(
+  () => props.status !== 'idle' || props.isOpeningFile,
+)
 const canPreview = computed(
   () => !props.isSimulated && props.status === 'idle' && props.take === null,
 )
@@ -542,6 +560,16 @@ const { noteRecordPress } = useRecordStopFocus(
   stopButton,
   keepOldTakeButton,
 )
+
+const spotPicker =
+  useTemplateRef<InstanceType<typeof TakeSpotPicker>>('spotPicker')
+
+/* The button goes once pressed: focus moves to where the take went */
+async function handleKeepBoth() {
+  emit('keepBoth')
+  await nextTick()
+  spotPicker.value?.focusSelected()
+}
 
 function handleRecord() {
   noteRecordPress()
@@ -717,6 +745,47 @@ function handleNotesMapSeek(timeMs: number) {
         data-testid="effects-clear"
         @click="emit('clear')"
       />
+    </div>
+
+    <!-- Below the buttons, so they stay put when the first take brings this
+         in. Closer to them than the page's gap: it says where they act. -->
+    <div
+      v-if="hasAnyTake"
+      class="-mt-4 flex flex-col gap-2"
+      data-testid="effects-spots-row"
+    >
+      <div class="flex flex-wrap items-center gap-3">
+        <TakeSpotPicker
+          ref="spotPicker"
+          v-model="selectedSpot"
+          :filledSpots="filledSpots"
+          :disabled="isSpotLocked"
+        />
+        <PrimeButton
+          v-if="canKeepBoth && !isSpotLocked"
+          :label="t('voiceEffects.spots.keepBoth')"
+          icon="pi pi-clone"
+          size="small"
+          severity="secondary"
+          rounded
+          data-testid="effects-keep-both"
+          @click="handleKeepBoth"
+        />
+      </div>
+      <!-- Kept in place while recording, when there is nothing to pick -->
+      <p
+        class="text-xs text-(--p-text-muted-color)"
+        :class="{ invisible: isSpotLocked }"
+        data-testid="effects-spots-hint"
+      >
+        {{
+          t(
+            hasFreeSpot
+              ? 'voiceEffects.spots.hint'
+              : 'voiceEffects.spots.hintFull',
+          )
+        }}
+      </p>
     </div>
 
     <LiveNoteReadout

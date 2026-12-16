@@ -5,8 +5,10 @@ import { del, delMany, get, set } from 'idb-keyval'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 
 import {
+  deleteAllSavedEffectsTakes,
   deleteSavedEffectsTake,
   loadEffectsTake,
+  MAX_TAKES,
   saveEffectsTake,
   saveEffectsTrim,
 } from './effectsTakePersistence'
@@ -63,8 +65,8 @@ describe('effectsTakePersistence', () => {
   test('should bring back a saved take, whole', async () => {
     const take = createTake({ source: 'uploaded' })
 
-    await saveEffectsTake(take)
-    const loaded = await loadEffectsTake()
+    await saveEffectsTake(0, take)
+    const loaded = await loadEffectsTake(0)
 
     expect(loaded?.take.blob.size).toBe(3)
     expect(loaded?.take.mimeType).toBe('audio/webm')
@@ -76,19 +78,19 @@ describe('effectsTakePersistence', () => {
   test('should bring back the trim handles with their take', async () => {
     const take = createTake()
 
-    await saveEffectsTake(take)
-    await saveEffectsTrim(take, trim)
+    await saveEffectsTake(0, take)
+    await saveEffectsTrim(0, take, trim)
 
-    expect((await loadEffectsTake())?.trim).toEqual(trim)
+    expect((await loadEffectsTake(0))?.trim).toEqual(trim)
   })
 
   test('should keep the raw take when trimmed, so the handles can open back out', async () => {
     const take = createTake()
 
-    await saveEffectsTake(take)
-    await saveEffectsTrim(take, trim)
-    await saveEffectsTrim(take, null)
-    const loaded = await loadEffectsTake()
+    await saveEffectsTake(0, take)
+    await saveEffectsTrim(0, take, trim)
+    await saveEffectsTrim(0, take, null)
+    const loaded = await loadEffectsTake(0)
 
     expect(loaded?.take.blob.size).toBe(3)
     expect(loaded?.trim).toBeNull()
@@ -98,27 +100,74 @@ describe('effectsTakePersistence', () => {
     const firstTake = createTake()
     const secondTake = createTake()
 
-    await saveEffectsTake(firstTake)
-    await saveEffectsTrim(firstTake, trim)
-    await saveEffectsTake(secondTake)
-    const loaded = await loadEffectsTake()
+    await saveEffectsTake(0, firstTake)
+    await saveEffectsTrim(0, firstTake, trim)
+    await saveEffectsTake(0, secondTake)
+    const loaded = await loadEffectsTake(0)
 
     expect(loaded?.take.recordedAt).toEqual(secondTake.recordedAt)
     expect(loaded?.trim).toBeNull()
   })
 
+  /* Saved before there were several spots, under these very keys */
+  test('should open a take saved by an older version in the first spot', async () => {
+    const recordedAtMs = Date.UTC(2026, 11, 1)
+    database.set('current', {
+      bytes: new ArrayBuffer(3),
+      mimeType: 'audio/wav',
+      recordedAtMs,
+      hasAutoGain: false,
+      source: 'recorded',
+    })
+    database.set('trim', { ...trim, recordedAtMs })
+
+    const loaded = await loadEffectsTake(0)
+
+    expect(loaded?.take.recordedAt.getTime()).toBe(recordedAtMs)
+    expect(loaded?.trim).toEqual(trim)
+  })
+
+  test('should keep each spot to itself, and leave the others when one is deleted', async () => {
+    const takes = Array.from({ length: MAX_TAKES }, () => createTake())
+    for (const [spot, take] of takes.entries()) {
+      await saveEffectsTake(spot, take)
+      await saveEffectsTrim(spot, take, { startMs: 0, endMs: 1000 + spot })
+    }
+
+    await deleteSavedEffectsTake(1)
+
+    expect(await loadEffectsTake(1)).toBeNull()
+    for (const spot of [0, 2]) {
+      const loaded = await loadEffectsTake(spot)
+      expect(loaded?.take.recordedAt).toEqual(takes[spot].recordedAt)
+      expect(loaded?.trim).toEqual({ startMs: 0, endMs: 1000 + spot })
+    }
+  })
+
+  test('should leave nothing behind when every take is deleted', async () => {
+    for (let spot = 0; spot < MAX_TAKES; spot++) {
+      const take = createTake()
+      await saveEffectsTake(spot, take)
+      await saveEffectsTrim(spot, take, trim)
+    }
+
+    await deleteAllSavedEffectsTakes()
+
+    expect(database.size).toBe(0)
+  })
+
   test('should return null when nothing is saved', async () => {
-    expect(await loadEffectsTake()).toBeNull()
+    expect(await loadEffectsTake(0)).toBeNull()
   })
 
   test('should forget a deleted take and its trim', async () => {
     const take = createTake()
-    await saveEffectsTake(take)
-    await saveEffectsTrim(take, trim)
+    await saveEffectsTake(0, take)
+    await saveEffectsTrim(0, take, trim)
 
-    await deleteSavedEffectsTake()
+    await deleteSavedEffectsTake(0)
 
-    expect(await loadEffectsTake()).toBeNull()
+    expect(await loadEffectsTake(0)).toBeNull()
     expect(database.size).toBe(0)
   })
 
@@ -131,18 +180,18 @@ describe('effectsTakePersistence', () => {
         ),
     )
 
-    void saveEffectsTake(slowTake)
-    await deleteSavedEffectsTake()
+    void saveEffectsTake(0, slowTake)
+    await deleteSavedEffectsTake(0)
 
-    expect(await loadEffectsTake()).toBeNull()
+    expect(await loadEffectsTake(0)).toBeNull()
   })
 
   test('should throw out a saved take it does not recognise, trim and all', async () => {
     const take = createTake()
-    await saveEffectsTrim(take, trim)
+    await saveEffectsTrim(0, take, trim)
     database.set('current', { bytes: 'not audio' })
 
-    expect(await loadEffectsTake()).toBeNull()
+    expect(await loadEffectsTake(0)).toBeNull()
     expect(database.size).toBe(0)
   })
 
@@ -157,7 +206,7 @@ describe('effectsTakePersistence', () => {
     'should open the take whole when the saved trim is $name',
     async ({ saved }) => {
       const take = createTake()
-      await saveEffectsTake(take)
+      await saveEffectsTake(0, take)
       database.set(
         'trim',
         typeof saved === 'object'
@@ -165,7 +214,7 @@ describe('effectsTakePersistence', () => {
           : saved,
       )
 
-      const loaded = await loadEffectsTake()
+      const loaded = await loadEffectsTake(0)
 
       expect(loaded?.take.blob.size).toBe(3)
       expect(loaded?.trim).toBeNull()
@@ -180,27 +229,27 @@ describe('effectsTakePersistence', () => {
       vi.mocked(set).mockRejectedValue(failure)
       const take = createTake()
 
-      await expect(saveEffectsTake(take)).resolves.toBeUndefined()
-      await expect(saveEffectsTrim(take, trim)).resolves.toBeUndefined()
+      await expect(saveEffectsTake(0, take)).resolves.toBeUndefined()
+      await expect(saveEffectsTrim(0, take, trim)).resolves.toBeUndefined()
     })
 
     test('should report no take when loading fails', async () => {
       vi.mocked(get).mockRejectedValue(failure)
 
-      await expect(loadEffectsTake()).resolves.toBeNull()
+      await expect(loadEffectsTake(0)).resolves.toBeNull()
     })
 
     test('should still open the take when only its trim cannot be read', async () => {
       const take = createTake()
-      await saveEffectsTake(take)
-      await saveEffectsTrim(take, trim)
+      await saveEffectsTake(0, take)
+      await saveEffectsTrim(0, take, trim)
       vi.mocked(get).mockImplementation(async (key) => {
         if (key === 'trim') throw failure
 
         return database.get(key as string) as never
       })
 
-      const loaded = await loadEffectsTake()
+      const loaded = await loadEffectsTake(0)
 
       expect(loaded?.take.blob.size).toBe(3)
       expect(loaded?.trim).toBeNull()
@@ -209,16 +258,16 @@ describe('effectsTakePersistence', () => {
     test('should not throw when deleting fails', async () => {
       vi.mocked(delMany).mockRejectedValue(failure)
 
-      await expect(deleteSavedEffectsTake()).resolves.toBeUndefined()
+      await expect(deleteSavedEffectsTake(0)).resolves.toBeUndefined()
     })
 
     test('should keep working after an earlier failure', async () => {
       vi.mocked(set).mockRejectedValueOnce(failure)
 
-      await saveEffectsTake(createTake())
-      await saveEffectsTake(createTake())
+      await saveEffectsTake(0, createTake())
+      await saveEffectsTake(0, createTake())
 
-      expect((await loadEffectsTake())?.take.blob.size).toBe(3)
+      expect((await loadEffectsTake(0))?.take.blob.size).toBe(3)
     })
   })
 })

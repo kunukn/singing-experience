@@ -863,7 +863,8 @@
     "voiceEffects": {
       "step1": "Appuie sur Enregistrer et chante, ou ouvre un enregistrement.",
       "step2": "Appuie sur Arrêter, puis choisis un effet. Bouge le curseur pour en mettre plus ou moins. Voix, Graves et Aigus changent ta façon de sonner, avec n’importe quel effet.",
-      "step3": "Écoute-le pour entendre le résultat, et télécharge ceux que tu aimes."
+      "step3": "Écoute-le pour entendre le résultat, et télécharge ceux que tu aimes.",
+      "step4": "Garde jusqu’à 3 enregistrements : choisis un + avant d’enregistrer encore, ou appuie sur Garder les deux après."
     }
   },
   "glossary": {
@@ -1144,6 +1145,15 @@
   },
   "voiceEffects": {
     "hint": "Enregistre une chanson de {seconds} secondes maximum, puis choisis un effet rigolo pour l’écouter.",
+    "saved": "Tes enregistrements restent sur cet appareil jusqu’à ce que tu les effaces ou que tu les remplaces.",
+    "spots": {
+      "label": "Tes enregistrements",
+      "recording": "Enregistrement {number}",
+      "empty": "Place libre {number}",
+      "keepBoth": "Garder les deux",
+      "hint": "Pour garder un enregistrement, choisis un + avant d’enregistrer encore.",
+      "hintFull": "Toutes les places sont prises. Enregistrer encore remplace celui que tu as choisi."
+    },
     "pickEffect": "Choisis un effet",
     "effects": {
       "original": "Sans effet",

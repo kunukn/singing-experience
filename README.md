@@ -72,7 +72,8 @@ English · 中文 · Español · हिन्दी · العربية · বা�
 
 - Your voice data is **never sent anywhere**
 - Most programs analyse your voice in real time and keep no audio
-- Song Analyser and Voice Effects save your recording on your device until you clear it or record again
+- Song Analyser saves your recording on your device until you clear it or record again
+- Voice Effects saves up to 3 recordings on your device until you clear them or record over them
 - Pitch Detector saves the pitch line of your last recording, without audio, on your device until you clear it or record again
 - All three follow **Save recordings** in App settings, on by default. Turn it off to keep recordings only until you leave or reload the page
 

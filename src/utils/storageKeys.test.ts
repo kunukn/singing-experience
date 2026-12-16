@@ -95,6 +95,7 @@ const STORAGE_KEYS = [
   'syng.voiceEffectsNotesMap',
   'syng.voiceEffectsRoom',
   'syng.voiceEffectsRoomAmount',
+  'syng.voiceEffectsSpot',
   'syng.voiceEffectsTranspose',
   'syng.voiceEffectsTreble',
   'syng.voiceEffectsVoiceColour',

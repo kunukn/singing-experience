@@ -30,7 +30,7 @@ import {
   type EffectSettings,
 } from './voiceEffects'
 
-/* Renders kept for flipping back and forth between effects. A minute of
+/* Renders kept for flipping back and forth between effects and takes. A minute of
  * 16-bit sound is about 6 MB, so four stay small even for long uploads. */
 export const MAX_CACHED_RENDERS = 4
 /* Most phone and laptop mics record at 48 kHz, so a recorded take decodes as
@@ -56,6 +56,8 @@ type DecodedTake = { source: TakeSource; bitDepth: WavBitDepth }
 
 /* Slow work done once per take, kept with the take it belongs to */
 type TakeWork = {
+  /* Tells takes apart in the render cache */
+  id: number
   decoded?: Promise<DecodedTake>
   track?: Promise<PitchTrack>
   /* The last retune only: a whole take per transpose step adds up fast while
@@ -73,6 +75,11 @@ async function readBitDepth(take: Take): Promise<WavBitDepth> {
   )
 
   return header.getUint16(WAV_BITS_PER_SAMPLE_OFFSET, true) === 24 ? 24 : 16
+}
+
+/* The take as it was sung, its own file untouched */
+function asSung(take: Take): RenderedTake {
+  return { blob: take.blob, mimeType: take.mimeType }
 }
 
 async function decodeForEffects(take: Take): Promise<DecodedTake> {
@@ -94,8 +101,12 @@ async function decodeForEffects(take: Take): Promise<DecodedTake> {
  * only retunes. A cartoon key change needs no pitch: it shifts the part kept,
  * just before the effect. Voice uses both passes (see cartoonShift). Renders run
  * offline, much faster than the take plays, and are kept by their settings, so
- * going back to an effect already heard is instant. A render that finishes
- * after the singer has picked something else is kept for later but not shown.
+ * going back to an effect already heard is instant, and so is going back to
+ * another take. A render that finishes after the singer has picked something
+ * else is kept for later but not shown.
+ *
+ * A take just picked shows as sung until its render is ready, never as the
+ * take before it: the player names its downloads after the take picked.
  */
 export function useEffectRender(
   take: Readonly<Ref<Take | null>>,
@@ -115,16 +126,28 @@ export function useEffectRender(
   /* Keyed by the take, not one shared slot: a render still running for an
    * earlier take must never fill in the new take's decode or autotune. */
   const workByTake = new WeakMap<Take, TakeWork>()
+  let takeCount = 0
   let requestCount = 0
 
   function workFor(currentTake: Take): TakeWork {
     let work = workByTake.get(currentTake)
     if (!work) {
-      work = {}
+      work = { id: takeCount++ }
       workByTake.set(currentTake, work)
     }
 
     return work
+  }
+
+  /* The samples run to many MB a take, and several takes stay in memory, so
+   * only the take on screen keeps its own. The pitch found is small and slow
+   * to find again: it stays. */
+  function dropSamples(otherTake: Take) {
+    const work = workByTake.get(otherTake)
+    if (!work) return
+
+    work.decoded = undefined
+    work.retuned = undefined
   }
 
   function decodedFor(currentTake: Take) {
@@ -258,15 +281,12 @@ export function useEffectRender(
     }
 
     if (isUnchanged(current)) {
-      rendered.value = {
-        blob: currentTake.blob,
-        mimeType: currentTake.mimeType,
-      }
+      rendered.value = asSung(currentTake)
 
       return
     }
 
-    const key = renderKey(current)
+    const key = `${workFor(currentTake).id}|${renderKey(current)}`
     const cached = cache.get(key)
     if (cached) {
       remember(key, cached)
@@ -278,9 +298,6 @@ export function useEffectRender(
     isRendering.value = true
     try {
       const result = await renderFor(currentTake, current)
-      /* A new take cleared the cache while this one rendered */
-      if (take.value !== currentTake) return
-
       remember(key, result)
       if (requestId === requestCount) rendered.value = result
     } catch {
@@ -289,14 +306,17 @@ export function useEffectRender(
       if (requestId === requestCount) hasFailed.value = true
     } finally {
       if (requestId === requestCount) isRendering.value = false
+      /* It may have decoded or retuned again after the singer left it */
+      if (take.value !== currentTake) dropSamples(currentTake)
     }
   }
 
   /* Registered first, so it runs before the render for the new take */
   watch(
     take,
-    (currentTake) => {
-      cache.clear()
+    (currentTake, previousTake) => {
+      if (previousTake) dropSamples(previousTake)
+      rendered.value = currentTake ? asSung(currentTake) : null
       durationMs.value = null
       waveform.value = null
       if (currentTake) void measureDuration(currentTake)

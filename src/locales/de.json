@@ -863,7 +863,8 @@
     "voiceEffects": {
       "step1": "Drück auf Aufnehmen und sing, oder öffne eine Aufnahme.",
       "step2": "Drück auf Stopp und wähl einen Effekt. Schieb den Regler für mehr oder weniger davon. Mit Stimme, Bass und Höhen änderst du, wie du klingst – mit jedem Effekt.",
-      "step3": "Spiel es ab, um zu hören, wie es klingt, und lade die herunter, die dir gefallen."
+      "step3": "Spiel es ab, um zu hören, wie es klingt, und lade die herunter, die dir gefallen.",
+      "step4": "Behalte bis zu 3 Aufnahmen: Wähl ein +, bevor du nochmal aufnimmst, oder tipp danach auf „Beide behalten“."
     }
   },
   "glossary": {
@@ -1144,6 +1145,15 @@
   },
   "voiceEffects": {
     "hint": "Nimm ein Lied auf, bis zu {seconds} Sekunden, und wähl dann einen lustigen Effekt, um es zu hören.",
+    "saved": "Deine Aufnahmen bleiben auf diesem Gerät, bis du sie löschst oder überspielst.",
+    "spots": {
+      "label": "Deine Aufnahmen",
+      "recording": "Aufnahme {number}",
+      "empty": "Freier Platz {number}",
+      "keepBoth": "Beide behalten",
+      "hint": "Willst du eine Aufnahme behalten, wähl ein +, bevor du nochmal aufnimmst.",
+      "hintFull": "Alle Plätze sind voll. „Nochmal aufnehmen“ ersetzt die ausgewählte Aufnahme."
+    },
     "pickEffect": "Wähl einen Effekt",
     "effects": {
       "original": "Original",

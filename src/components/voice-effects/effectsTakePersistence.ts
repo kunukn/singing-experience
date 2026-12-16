@@ -10,7 +10,7 @@ import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 import { MIN_TRIM_MS, type TrimWindow } from './voiceEffects'
 
 /*
- * Keeps Voice Effects' take and its trim across reloads, as a best-effort
+ * Keeps Voice Effects' takes and their trims across reloads, as a best-effort
  * extra, like the Song Analyser's (takePersistence.ts). Nothing here may throw
  * or be awaited by the UI: memory is what the page uses.
  *
@@ -24,9 +24,19 @@ import { MIN_TRIM_MS, type TrimWindow } from './voiceEffects'
 
 const DATABASE_NAME = 'syng-voice-effects'
 const STORE_NAME = 'takes'
-const CURRENT_TAKE_KEY = 'current'
-/* A key of its own: every handle move would otherwise rewrite the audio. */
-const TRIM_KEY = 'trim'
+/* How many takes a singer can keep, one in each spot */
+export const MAX_TAKES = 3
+
+/*
+ * The trim has a key of its own: every handle move would otherwise rewrite the
+ * audio. The first spot's keys have no number: they are from when there was
+ * only one take, so a take saved back then opens in the first spot.
+ */
+function keysFor(spot: number) {
+  const suffix = spot === 0 ? '' : `-${spot + 1}`
+
+  return { take: `current${suffix}`, trim: `trim${suffix}` }
+}
 
 /* Tagged with the take it was made on, so a trim left behind by an earlier
  * take is never laid over a new one. */
@@ -80,10 +90,11 @@ function isSavedTrim(value: unknown): value is SavedTrim {
   )
 }
 
-export function saveEffectsTake(take: Take): Promise<void> {
+/* Spots count from 0 here and in the store; the singer sees them from 1. */
+export function saveEffectsTake(spot: number, take: Take): Promise<void> {
   return enqueue(async () => {
     try {
-      await set(CURRENT_TAKE_KEY, await toSavedTake(take), takeStore)
+      await set(keysFor(spot).take, await toSavedTake(take), takeStore)
       await requestPersistence()
     } catch {
       /* No IndexedDB, private browsing or a full disk: memory still has it. */
@@ -92,13 +103,14 @@ export function saveEffectsTake(take: Take): Promise<void> {
 }
 
 export function saveEffectsTrim(
+  spot: number,
   take: Take,
   trim: TrimWindow | null,
 ): Promise<void> {
   return enqueue(async () => {
     try {
       if (trim === null) {
-        await del(TRIM_KEY, takeStore)
+        await del(keysFor(spot).trim, takeStore)
 
         return
       }
@@ -108,26 +120,32 @@ export function saveEffectsTrim(
         endMs: trim.endMs,
         recordedAtMs: take.recordedAt.getTime(),
       }
-      await set(TRIM_KEY, saved, takeStore)
+      await set(keysFor(spot).trim, saved, takeStore)
     } catch {
       /* The take still opens whole next time. */
     }
   })
 }
 
-export function loadEffectsTake(): Promise<SavedEffectsTake | null> {
+export function loadEffectsTake(
+  spot: number,
+): Promise<SavedEffectsTake | null> {
   return enqueue(async () => {
+    const keys = keysFor(spot)
     try {
-      const saved: unknown = await get(CURRENT_TAKE_KEY, takeStore)
+      const saved: unknown = await get(keys.take, takeStore)
       if (saved === undefined) return null
 
       if (!isSavedTake(saved)) {
-        await delMany([CURRENT_TAKE_KEY, TRIM_KEY], takeStore)
+        await delMany([keys.take, keys.trim], takeStore)
 
         return null
       }
 
-      return { take: fromSavedTake(saved), trim: await loadTrim(saved) }
+      return {
+        take: fromSavedTake(saved),
+        trim: await loadTrim(keys.trim, saved),
+      }
     } catch {
       return null
     }
@@ -135,13 +153,13 @@ export function loadEffectsTake(): Promise<SavedEffectsTake | null> {
 }
 
 /* A trim that can't be read only costs the handles: the take still opens. */
-async function loadTrim(take: { recordedAtMs: number }) {
+async function loadTrim(trimKey: string, take: { recordedAtMs: number }) {
   try {
-    const saved: unknown = await get(TRIM_KEY, takeStore)
+    const saved: unknown = await get(trimKey, takeStore)
     if (saved === undefined) return null
 
     if (!isSavedTrim(saved) || saved.recordedAtMs !== take.recordedAtMs) {
-      await del(TRIM_KEY, takeStore)
+      await del(trimKey, takeStore)
 
       return null
     }
@@ -152,12 +170,23 @@ async function loadTrim(take: { recordedAtMs: number }) {
   }
 }
 
-export function deleteSavedEffectsTake(): Promise<void> {
+function deleteSpots(spots: number[]): Promise<void> {
   return enqueue(async () => {
     try {
-      await delMany([CURRENT_TAKE_KEY, TRIM_KEY], takeStore)
+      await delMany(
+        spots.flatMap((spot) => Object.values(keysFor(spot))),
+        takeStore,
+      )
     } catch {
       /* Nothing could be saved in that case either. */
     }
   })
+}
+
+export function deleteSavedEffectsTake(spot: number): Promise<void> {
+  return deleteSpots([spot])
+}
+
+export function deleteAllSavedEffectsTakes(): Promise<void> {
+  return deleteSpots(Array.from({ length: MAX_TAKES }, (_, spot) => spot))
 }
