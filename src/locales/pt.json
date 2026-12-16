@@ -1152,6 +1152,7 @@
     },
     "waveformLabel": "Som ao vivo do seu microfone",
     "playbackPosition": "Ponto da gravação",
+    "playFromStart": "Tocar desde o início",
     "noSoundYet": "Ainda não ouvimos você. Confira seu microfone e cante um pouco."
   },
   "voiceEffects": {

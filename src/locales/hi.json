@@ -1152,6 +1152,7 @@
     },
     "waveformLabel": "तुम्हारे माइक की लाइव आवाज़",
     "playbackPosition": "रिकॉर्डिंग में जगह",
+    "playFromStart": "शुरू से चलाएँ",
     "noSoundYet": "अभी तुम्हारी आवाज़ नहीं आ रही। अपना माइक देखो और थोड़ा गाओ।"
   },
   "voiceEffects": {

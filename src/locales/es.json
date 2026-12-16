@@ -1152,6 +1152,7 @@
     },
     "waveformLabel": "Sonido en directo de tu micrófono",
     "playbackPosition": "Punto de la grabación",
+    "playFromStart": "Reproducir desde el principio",
     "noSoundYet": "Aún no te oímos. Revisa tu micrófono y canta un poco."
   },
   "voiceEffects": {

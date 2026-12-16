@@ -1152,6 +1152,7 @@
     },
     "waveformLabel": "الصوت المباشر من الميكروفون",
     "playbackPosition": "الموضع في التسجيل",
+    "playFromStart": "شغّل من البداية",
     "noSoundYet": "لا نسمعك بعد. تحقق من الميكروفون وغنِّ قليلًا."
   },
   "voiceEffects": {

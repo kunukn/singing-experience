@@ -1152,6 +1152,7 @@
     },
     "waveformLabel": "Lyd fra din mikrofon lige nu",
     "playbackPosition": "Sted i optagelsen",
+    "playFromStart": "Afspil fra starten",
     "noSoundYet": "Vi kan ikke høre dig endnu. Tjek din mikrofon, og syng lidt."
   },
   "voiceEffects": {

@@ -184,6 +184,63 @@ describe('TakePlayer - position', () => {
   })
 })
 
+describe('TakePlayer - play from the start', () => {
+  const PLAY = '[data-testid="take-play"]'
+  const FROM_START = '[data-testid="take-play-from-start"]'
+  /* Where each sound started in the take, in seconds */
+  let startOffsets: number[] = []
+
+  /* Just enough Web Audio to start a sound; the clock never moves */
+  class FakeAudioContext extends EventTarget {
+    state = 'running'
+    currentTime = 0
+    destination = {}
+    createGain = () => ({
+      gain: {
+        value: 1,
+        cancelScheduledValues: () => {},
+        setValueAtTime: () => {},
+        linearRampToValueAtTime: () => {},
+      },
+      connect: (next: unknown) => next,
+      disconnect: () => {},
+    })
+    createBufferSource = () =>
+      Object.assign(new EventTarget(), {
+        buffer: null,
+        connect: (next: unknown) => next,
+        start: (_when: number, offset: number) => startOffsets.push(offset),
+        stop: () => {},
+      })
+  }
+
+  beforeEach(() => {
+    startOffsets = []
+    vi.stubGlobal('AudioContext', FakeAudioContext)
+  })
+
+  test('should be off at the start of a still take', async () => {
+    const wrapper = mountPlayer()
+    await flushPromises()
+
+    expect(wrapper.get(FROM_START).attributes('disabled')).toBeDefined()
+  })
+
+  test('should play from the start after a pause partway', async () => {
+    const wrapper = mountPlayer()
+    await flushPromises()
+    wrapper.getComponent(SteppedSlider).vm.$emit('update:modelValue', 2)
+    await flushPromises()
+
+    await wrapper.get(FROM_START).trigger('click')
+    await flushPromises()
+
+    expect(startOffsets).toEqual([0])
+    expect(wrapper.get(PLAY).attributes('data-playing')).toBe('true')
+    expect(wrapper.emitted('playheadChange')?.at(-1)).toEqual([0])
+  })
+})
+
 describe('TakePlayer - phone download menu', () => {
   const MENU_BUTTON = '[data-testid="take-download-menu-button"]'
 

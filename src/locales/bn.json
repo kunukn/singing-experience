@@ -1152,6 +1152,7 @@
     },
     "waveformLabel": "তোমার মাইকের সরাসরি শব্দ",
     "playbackPosition": "রেকর্ডিংয়ের কোন জায়গায়",
+    "playFromStart": "শুরু থেকে চালান",
     "noSoundYet": "এখনও তোমাকে শোনা যাচ্ছে না। মাইক দেখে একটু গাও।"
   },
   "voiceEffects": {

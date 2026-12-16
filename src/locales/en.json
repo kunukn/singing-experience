@@ -1152,6 +1152,7 @@
     },
     "waveformLabel": "Live sound from your mic",
     "playbackPosition": "Place in the recording",
+    "playFromStart": "Play from the start",
     "noSoundYet": "We can't hear you yet. Check your mic and sing a little."
   },
   "voiceEffects": {

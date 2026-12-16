@@ -1152,6 +1152,7 @@
     },
     "waveformLabel": "Live-Ton von deinem Mikro",
     "playbackPosition": "Stelle in der Aufnahme",
+    "playFromStart": "Von vorne abspielen",
     "noSoundYet": "Wir hören dich noch nicht. Prüf dein Mikro und sing ein bisschen."
   },
   "voiceEffects": {

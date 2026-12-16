@@ -1152,6 +1152,7 @@
     },
     "waveformLabel": "Sauti ya moja kwa moja kutoka kwenye maikrofoni yako",
     "playbackPosition": "Mahali kwenye rekodi",
+    "playFromStart": "Cheza tangu mwanzo",
     "noSoundYet": "Bado hatukusikii. Angalia maikrofoni yako na uimbe kidogo."
   },
   "voiceEffects": {
