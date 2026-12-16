@@ -200,7 +200,7 @@ defineExpose({ seekTo, pause })
 <template>
   <div class="flex flex-wrap items-center gap-3" data-testid="take-player">
     <div
-      class="flex min-w-0 flex-1 basis-64 items-center gap-3 rounded-full border border-(--p-content-border-color) py-1 ps-1 pe-4"
+      class="flex min-w-0 flex-1 basis-64 items-center gap-4 rounded-full border border-(--p-content-border-color) py-1 ps-1 pe-4"
     >
       <!-- Not PrimeVue's loading: that disables the button, and a tap while
            the sound is on its way should still take the first one back -->
@@ -210,8 +210,7 @@ defineExpose({ seekTo, pause })
         :aria-busy="isWaiting"
         :disabled="hasFailed"
         size="small"
-        severity="secondary"
-        variant="text"
+        severity="success"
         rounded
         data-testid="take-play"
         :data-playing="isPlaying"
