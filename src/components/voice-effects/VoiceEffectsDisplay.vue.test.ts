@@ -269,6 +269,38 @@ describe('VoiceEffectsDisplay - trim', () => {
   })
 })
 
+/* Real timers: Vue drops an event that bubbles to a listener attached at
+ * the same Date.now(), and fake timers stop the clock */
+describe('VoiceEffectsDisplay - trim by touch', () => {
+  /* iOS ends a touch drag with a tap where it began, which PrimeVue would
+   * take for a tap on the bar and send the handle back. Only a cancelled
+   * touchend stops that tap, and only the browser skips it, so the cancel
+   * is what can be checked here. See
+   * docs/research/ios-drag-ends-in-tap-2026-12-16.md */
+  test.each([
+    { from: 'a handle', isCancelled: true },
+    { from: 'the bar', isCancelled: false },
+  ])(
+    'should cancel the end of a touch from $from: $isCancelled',
+    async ({ from, isCancelled }) => {
+      await mountWithTake(null)
+      const target =
+        from === 'a handle'
+          ? trimHandles().start.element
+          : wrapper.get('[data-testid="effect-trim"] [data-pc-name="slider"]')
+              .element
+      const touchEnd = new TouchEvent('touchend', {
+        bubbles: true,
+        cancelable: true,
+      })
+
+      target.dispatchEvent(touchEnd)
+
+      expect(touchEnd.defaultPrevented).toBe(isCancelled)
+    },
+  )
+})
+
 describe('VoiceEffectsDisplay - amount', () => {
   const amountHandle = () =>
     wrapper.get('[data-testid="effect-amount"] [role="slider"]')
