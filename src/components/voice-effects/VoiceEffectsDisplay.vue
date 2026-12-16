@@ -1113,9 +1113,12 @@ function handleNotesMapSeek(timeMs: number) {
         </div>
 
         <!-- Box: the voice's tone. Stacks on any effect, Original included.
-             Voice keeps the note and moves only the vowels -->
+             Voice keeps the note and moves only the vowels. Padded more on
+             top beside the labels: the value over the first handle stands as
+             far from the border as the last ends do from the bottom. A phone
+             puts the label first, which needs no more -->
         <div
-          class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4"
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4 pt-7.5 max-xs:pt-4"
           data-testid="effect-tone"
         >
           <ToneSlider
