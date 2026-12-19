@@ -51,6 +51,7 @@ const TAKE: Take = {
 const PREVIEW_TOGGLE = '[data-testid="recorder-preview"]'
 const NOTES_TOGGLE = '[data-testid="recorder-live-notes"]'
 const READOUT = '[data-testid="live-note"]'
+const VOLUME_BAR = '[data-testid="volume-bar"]'
 const QUALITY_TOGGLE = '[data-testid="recorder-quality"]'
 const UPLOAD_BUTTON = '[data-testid="recorder-upload"]'
 
@@ -78,6 +79,7 @@ function mountDisplay({
       elapsedMs: 0,
       errorKey: null,
       previewNote: frequencyToNote(155.56),
+      previewLevel: { rms: 0.05, peak: 0.2 },
     },
     global: {
       plugins: [i18n],
@@ -178,17 +180,22 @@ describe('SongAnalyserDisplay toggles', () => {
     },
   )
 
-  test('should show the previewed note when See my voice is on', () => {
+  test('should show the previewed note and its volume when See my voice is on', () => {
     const wrapper = mountDisplay()
 
     expect(wrapper.get('[data-testid="live-note-label"]').text()).toBe('D♯3')
+    expect(wrapper.find(VOLUME_BAR).exists()).toBe(true)
   })
 
-  test('should hide the readout when See my voice is off or a take is shown', () => {
-    expect(mountDisplay({ isPreviewOn: false }).find(READOUT).exists()).toBe(
-      false,
-    )
-    expect(mountDisplay({ take: TAKE }).find(READOUT).exists()).toBe(false)
+  test.each([
+    { state: 'See my voice is off', options: { isPreviewOn: false } },
+    { state: 'a take is shown', options: { take: TAKE } },
+    { state: 'on the test page', options: { isSimulated: true } },
+  ])('should hide the note and the volume when $state', ({ options }) => {
+    const wrapper = mountDisplay(options)
+
+    expect(wrapper.find(READOUT).exists()).toBe(false)
+    expect(wrapper.find(VOLUME_BAR).exists()).toBe(false)
   })
 
   test('should offer no preview, quality choice or file opening on the test page', () => {

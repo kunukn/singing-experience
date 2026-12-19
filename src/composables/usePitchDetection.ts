@@ -104,6 +104,8 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
    * frame, so a caller can tell sound with no clean pitch (breath, a croaky
    * note) from silence. */
   const level = ref(0)
+  /* The frame's loudest sample, 0–1: at 1 the mic has cut the sound off. */
+  const peakLevel = ref(0)
   const isListening = ref(false)
   const isClean = ref(false)
   const error = ref<string | null>(null)
@@ -152,9 +154,14 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
     clarity.value = Math.round(detectedClarity * 100) / 100 // round to 2 decimal places
 
     let sumOfSquares = 0
-    for (const sample of input) sumOfSquares += sample * sample
+    let peak = 0
+    for (const sample of input) {
+      sumOfSquares += sample * sample
+      peak = Math.max(peak, Math.abs(sample))
+    }
     /* 3 decimals, so a quiet room settles on one value instead of changing
-     * the ref every frame */
+     * the refs every frame */
+    peakLevel.value = Math.round(peak * 1000) / 1000
     level.value =
       Math.round(Math.sqrt(sumOfSquares / input.length) * 1000) / 1000
 
@@ -316,6 +323,7 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
     noteInfo.value = null
     clarity.value = 0
     level.value = 0
+    peakLevel.value = 0
     isClean.value = false
   }
 
@@ -324,6 +332,7 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
     noteInfo: readonly(noteInfo),
     clarity: readonly(clarity),
     level: readonly(level),
+    peakLevel: readonly(peakLevel),
     isListening: readonly(isListening),
     isClean: readonly(isClean),
     error: readonly(error),

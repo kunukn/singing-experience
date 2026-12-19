@@ -1153,7 +1153,12 @@
     "waveformLabel": "Le son de ton micro en direct",
     "playbackPosition": "Position dans l'enregistrement",
     "playFromStart": "Rejouer depuis le début",
-    "noSoundYet": "On ne t'entend pas encore. Vérifie ton micro et chante un peu."
+    "noSoundYet": "On ne t'entend pas encore. Vérifie ton micro et chante un peu.",
+    "volume": {
+      "label": "Volume de ta voix",
+      "tooQuiet": "Un peu plus fort",
+      "tooLoud": "Trop fort. Recule un peu."
+    }
   },
   "voiceEffects": {
     "hint": "Enregistre une chanson de {seconds} secondes maximum, puis choisis un effet rigolo pour l’écouter.",

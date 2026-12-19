@@ -1153,7 +1153,12 @@
     "waveformLabel": "Sonido en directo de tu micrófono",
     "playbackPosition": "Punto de la grabación",
     "playFromStart": "Reproducir desde el principio",
-    "noSoundYet": "Aún no te oímos. Revisa tu micrófono y canta un poco."
+    "noSoundYet": "Aún no te oímos. Revisa tu micrófono y canta un poco.",
+    "volume": {
+      "label": "Volumen de tu voz",
+      "tooQuiet": "Un poco más fuerte",
+      "tooLoud": "Demasiado fuerte. Aléjate un poco."
+    }
   },
   "voiceEffects": {
     "hint": "Graba una canción de hasta {seconds} segundos y luego elige un efecto divertido para oírla.",

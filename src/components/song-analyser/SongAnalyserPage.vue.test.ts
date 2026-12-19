@@ -31,6 +31,8 @@ vi.mock('@/composables/useIdlePreview', () => ({
     return {
       previewFrequency: computed(() => 155.56),
       previewMidi: computed(() => 51),
+      rawLevel: ref(0.05),
+      rawPeakLevel: ref(0.2),
     }
   },
 }))

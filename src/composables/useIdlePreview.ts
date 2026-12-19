@@ -127,5 +127,7 @@ export function useIdlePreview(options: IdlePreviewOptions) {
     rawIsClean: detection.isClean,
     rawFrequency: detection.frequency,
     rawClarity: detection.clarity,
+    rawLevel: detection.level,
+    rawPeakLevel: detection.peakLevel,
   }
 }

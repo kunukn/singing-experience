@@ -1153,7 +1153,12 @@
     "waveformLabel": "Suara langsung dari mikrofonmu",
     "playbackPosition": "Posisi dalam rekaman",
     "playFromStart": "Putar dari awal",
-    "noSoundYet": "Kami belum mendengarmu. Periksa mikrofonmu dan bernyanyilah sedikit."
+    "noSoundYet": "Kami belum mendengarmu. Periksa mikrofonmu dan bernyanyilah sedikit.",
+    "volume": {
+      "label": "Keras suaramu",
+      "tooQuiet": "Sedikit lebih keras",
+      "tooLoud": "Terlalu keras. Mundur sedikit."
+    }
   },
   "voiceEffects": {
     "hint": "Rekam lagu sampai {seconds} detik, lalu pilih efek seru untuk mendengarnya.",

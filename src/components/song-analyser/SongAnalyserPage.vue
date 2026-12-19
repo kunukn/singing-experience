@@ -25,23 +25,28 @@ void takeStore.restore().finally(() => {
 /* A shown take keeps the mic closed: on iOS an open mic plays it at quiet call
  * level, and the mic would hear the playback. Waiting for the restore stops the
  * mic opening for a moment before a saved take arrives. */
-const { previewFrequency, previewMidi } = useIdlePreview({
-  isGameActive: computed(() => {
-    if (!isTakeRestored.value || takeStore.take !== null) return true
+const { previewFrequency, previewMidi, rawLevel, rawPeakLevel } =
+  useIdlePreview({
+    isGameActive: computed(() => {
+      if (!isTakeRestored.value || takeStore.take !== null) return true
 
-    const isRecording =
-      isPreparingToRecord.value || recorder.status.value !== 'idle'
+      const isRecording =
+        isPreparingToRecord.value || recorder.status.value !== 'idle'
 
-    return isRecording && !isPreviewMicKeptThroughTake.value
-  }),
-  isEnabled: isPreviewEnabled,
-})
+      return isRecording && !isPreviewMicKeptThroughTake.value
+    }),
+    isEnabled: isPreviewEnabled,
+  })
 
 const previewNote = computed(() =>
   previewFrequency.value === null
     ? null
     : frequencyToNote(previewFrequency.value, previewMidi.value ?? undefined),
 )
+const previewLevel = computed(() => ({
+  rms: rawLevel.value,
+  peak: rawPeakLevel.value,
+}))
 
 /*
  * Recording again replaces the take in the picked spot without asking: most
@@ -111,6 +116,7 @@ async function handleUpload(file: File) {
     :liveStream="recorder.liveStream.value"
     :savedAnalysis="takeStore.analysis"
     :previewNote="previewNote"
+    :previewLevel="previewLevel"
     @record="handleRecord"
     @stop="recorder.stop()"
     @cancel="recorder.cancel()"

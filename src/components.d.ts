@@ -287,6 +287,7 @@ declare module 'vue' {
     VoiceTunerPage: typeof import('./components/voice-tuner/VoiceTunerPage.vue')['default']
     VoiceTunerTestPage: typeof import('./components/voice-tuner/VoiceTunerTestPage.vue')['default']
     VoiceTypeComparison: typeof import('./components/voice-range-finder/VoiceTypeComparison.vue')['default']
+    VolumeBar: typeof import('./components/song-analyser/VolumeBar.vue')['default']
     VolumeIcon: typeof import('./components/icons/VolumeIcon.vue')['default']
     WarmUpChart: typeof import('./components/warm-up/WarmUpChart.vue')['default']
     WarmUpDisplay: typeof import('./components/warm-up/WarmUpDisplay.vue')['default']

@@ -28,6 +28,8 @@ import {
   type RecorderStatus,
   type Take,
 } from '@/components/song-analyser/useVoiceRecorder'
+import type { SoundLevel } from '@/components/song-analyser/voiceVolume'
+import VolumeBar from '@/components/song-analyser/VolumeBar.vue'
 import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
 import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
@@ -94,6 +96,8 @@ type Props = {
   waveform?: readonly number[] | null
   /* The note heard by "See my voice" before recording. */
   previewNote?: NoteInfo | null
+  /* How loud the mic hears the singer before recording */
+  previewLevel?: SoundLevel
   /* The notes sung and where autotune moves them, once found */
   notesMap?: AutotuneMap | null
   notesMapStatus?: AutotuneMapStatus
@@ -792,10 +796,14 @@ function handleNotesMapSeek(timeMs: number) {
       @keepBoth="emit('keepBoth')"
     />
 
-    <LiveNoteReadout
-      v-if="canPreview && isPreviewEnabled"
-      :noteInfo="previewNote ?? null"
-    />
+    <template v-if="canPreview && isPreviewEnabled">
+      <VolumeBar
+        v-if="previewLevel"
+        :level="previewLevel"
+        :isSinging="!!previewNote"
+      />
+      <LiveNoteReadout :noteInfo="previewNote ?? null" />
+    </template>
 
     <LiveWaveform
       v-if="isRecording && liveStream"

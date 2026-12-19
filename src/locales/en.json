@@ -1153,7 +1153,12 @@
     "waveformLabel": "Live sound from your mic",
     "playbackPosition": "Place in the recording",
     "playFromStart": "Play from the start",
-    "noSoundYet": "We can't hear you yet. Check your mic and sing a little."
+    "noSoundYet": "We can't hear you yet. Check your mic and sing a little.",
+    "volume": {
+      "label": "How loud",
+      "tooQuiet": "A bit louder",
+      "tooLoud": "Too loud. Move back a little."
+    }
   },
   "voiceEffects": {
     "hint": "Record a song, up to {seconds} seconds, then pick a fun effect to hear it.",

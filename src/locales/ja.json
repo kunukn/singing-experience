@@ -1153,7 +1153,12 @@
     "waveformLabel": "マイクからのライブ音声",
     "playbackPosition": "録音の再生位置",
     "playFromStart": "最初から再生",
-    "noSoundYet": "まだ声が聞こえないよ。マイクを確認して、少し歌ってみてね。"
+    "noSoundYet": "まだ声が聞こえないよ。マイクを確認して、少し歌ってみてね。",
+    "volume": {
+      "label": "声の大きさ",
+      "tooQuiet": "もう少し大きな声で",
+      "tooLoud": "大きすぎるよ。少し離れてね。"
+    }
   },
   "voiceEffects": {
     "hint": "{seconds}秒まで歌を録音して、楽しいエフェクトを選んで聞いてみよう。",

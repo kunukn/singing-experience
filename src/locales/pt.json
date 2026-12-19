@@ -1153,7 +1153,12 @@
     "waveformLabel": "Som ao vivo do seu microfone",
     "playbackPosition": "Ponto da gravação",
     "playFromStart": "Tocar desde o início",
-    "noSoundYet": "Ainda não ouvimos você. Confira seu microfone e cante um pouco."
+    "noSoundYet": "Ainda não ouvimos você. Confira seu microfone e cante um pouco.",
+    "volume": {
+      "label": "Volume da sua voz",
+      "tooQuiet": "Um pouco mais alto",
+      "tooLoud": "Alto demais. Afaste-se um pouco."
+    }
   },
   "voiceEffects": {
     "hint": "Grave uma música de até {seconds} segundos e depois escolha um efeito divertido para ouvir.",

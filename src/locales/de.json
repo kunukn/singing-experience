@@ -1153,7 +1153,12 @@
     "waveformLabel": "Live-Ton von deinem Mikro",
     "playbackPosition": "Stelle in der Aufnahme",
     "playFromStart": "Von vorne abspielen",
-    "noSoundYet": "Wir hören dich noch nicht. Prüf dein Mikro und sing ein bisschen."
+    "noSoundYet": "Wir hören dich noch nicht. Prüf dein Mikro und sing ein bisschen.",
+    "volume": {
+      "label": "Wie laut",
+      "tooQuiet": "Etwas lauter",
+      "tooLoud": "Zu laut. Geh ein Stück zurück."
+    }
   },
   "voiceEffects": {
     "hint": "Nimm ein Lied auf, bis zu {seconds} Sekunden, und wähl dann einen lustigen Effekt, um es zu hören.",

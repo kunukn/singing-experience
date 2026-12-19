@@ -1153,7 +1153,12 @@
     "waveformLabel": "麦克风的实时声音",
     "playbackPosition": "录音中的位置",
     "playFromStart": "从头播放",
-    "noSoundYet": "还听不到你的声音。检查一下麦克风，再唱几句。"
+    "noSoundYet": "还听不到你的声音。检查一下麦克风，再唱几句。",
+    "volume": {
+      "label": "声音大小",
+      "tooQuiet": "再大声一点",
+      "tooLoud": "太大声了。离远一点。"
+    }
   },
   "voiceEffects": {
     "hint": "录一首歌，最长 {seconds} 秒，然后选一个有趣的特效来听听。",

@@ -27,6 +27,7 @@ import {
   estimateTuningCurve,
   foldOctaveGlitches,
 } from './takeTuning'
+import { CLIPPING_LEVEL, TOO_QUIET_DB } from './voiceVolume'
 
 /* Fixed rather than the user's setting, so scores don't change with it. */
 export const MIN_CLARITY = 0.9
@@ -34,10 +35,7 @@ export const MIN_CLARITY = 0.9
 export const MIN_PITCH_HZ = 60
 export const MAX_PITCH_HZ = 1500
 
-/* A sample this close to full scale has probably been cut off by the mic. */
-const CLIPPING_LEVEL = 0.99
 const CLIPPED_SHARE_WARNING = 0.001
-const TOO_QUIET_DB = -45
 /* Below this share of clear pitch, with plenty of sound, something else is
  * probably playing: chords and backing tracks defeat single-pitch detection. */
 const UNCLEAR_VOICED_SHARE = 0.25

@@ -27,6 +27,8 @@ import {
   type RecorderStatus,
   type Take,
 } from './useVoiceRecorder'
+import type { SoundLevel } from './voiceVolume'
+import VolumeBar from './VolumeBar.vue'
 
 type Props = {
   status: RecorderStatus
@@ -42,6 +44,8 @@ type Props = {
   savedAnalysis?: TakeAnalysis | null
   /* The note heard by "See my voice" before recording. */
   previewNote?: NoteInfo | null
+  /* How loud the mic hears the singer before recording */
+  previewLevel?: SoundLevel
   /* One per spot for a take: whether there is one in it, and how it did once
    * analysed. Left out on the test page, which keeps one take. */
   filledSpots?: readonly boolean[]
@@ -298,10 +302,14 @@ function handleRecord() {
       @keepBoth="emit('keepBoth')"
     />
 
-    <LiveNoteReadout
-      v-if="canPreview && isPreviewEnabled"
-      :noteInfo="previewNote ?? null"
-    />
+    <template v-if="canPreview && isPreviewEnabled">
+      <VolumeBar
+        v-if="previewLevel"
+        :level="previewLevel"
+        :isSinging="!!previewNote"
+      />
+      <LiveNoteReadout :noteInfo="previewNote ?? null" />
+    </template>
 
     <LiveWaveform
       v-if="isRecording && liveStream"

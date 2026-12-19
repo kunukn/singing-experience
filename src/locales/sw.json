@@ -1153,7 +1153,12 @@
     "waveformLabel": "Sauti ya moja kwa moja kutoka kwenye maikrofoni yako",
     "playbackPosition": "Mahali kwenye rekodi",
     "playFromStart": "Cheza tangu mwanzo",
-    "noSoundYet": "Bado hatukusikii. Angalia maikrofoni yako na uimbe kidogo."
+    "noSoundYet": "Bado hatukusikii. Angalia maikrofoni yako na uimbe kidogo.",
+    "volume": {
+      "label": "Ukubwa wa sauti",
+      "tooQuiet": "Sauti kubwa kidogo zaidi",
+      "tooLoud": "Sauti kubwa mno. Rudi nyuma kidogo."
+    }
   },
   "voiceEffects": {
     "hint": "Rekodi wimbo wa hadi sekunde {seconds}, kisha chagua doido la kufurahisha ili uusikilize.",

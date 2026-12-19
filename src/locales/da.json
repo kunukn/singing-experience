@@ -1153,7 +1153,12 @@
     "waveformLabel": "Lyd fra din mikrofon lige nu",
     "playbackPosition": "Sted i optagelsen",
     "playFromStart": "Afspil fra starten",
-    "noSoundYet": "Vi kan ikke høre dig endnu. Tjek din mikrofon, og syng lidt."
+    "noSoundYet": "Vi kan ikke høre dig endnu. Tjek din mikrofon, og syng lidt.",
+    "volume": {
+      "label": "Hvor højt",
+      "tooQuiet": "Lidt højere",
+      "tooLoud": "For højt. Gå lidt længere væk."
+    }
   },
   "voiceEffects": {
     "hint": "Optag en sang på op til {seconds} sekunder, og vælg så en sjov effekt for at høre den.",

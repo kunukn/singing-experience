@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRafFn, useResizeObserver } from '@vueuse/core'
 
+import { MAX_FREQUENCY, MIN_FREQUENCY } from '@/composables/usePitchDetection'
 import { resolveCssColor } from '@/utils/cssColor'
 import { rootMeanSquare } from '@/utils/duetBandSplit'
 import type { NoteInfo } from '@/utils/noteUtils'
@@ -14,6 +15,8 @@ import {
   isSoundLevel,
   shapeSampleForDisplay,
 } from './liveWaveform'
+import type { SoundLevel } from './voiceVolume'
+import VolumeBar from './VolumeBar.vue'
 
 const HEIGHT_PX = 96
 /* About 43 ms at 48 kHz: the search below uses half and the curve the other half,
@@ -42,6 +45,8 @@ const width = ref(0)
 const hasNoSound = ref(false)
 const isHearingSound = ref(false)
 const noteInfo = shallowRef<NoteInfo | null>(null)
+const soundLevel = shallowRef<SoundLevel>({ rms: 0, peak: 0 })
+const isSinging = ref(false)
 
 /* Only ever read, never connected to the speakers, so singers don't hear
  * themselves back and it can't reach the recording. */
@@ -67,6 +72,13 @@ watch(
   },
 )
 
+function findPeak(buffer: Float32Array): number {
+  let peak = 0
+  for (const sample of buffer) peak = Math.max(peak, Math.abs(sample))
+
+  return peak
+}
+
 function listen() {
   analyser.getFloatTimeDomainData(samples)
 
@@ -74,6 +86,7 @@ function listen() {
   const rms = rootMeanSquare(samples)
   hasNoSound.value = noSoundWatch.update(rms, nowMs)
   isHearingSound.value = isSoundLevel(rms)
+  soundLevel.value = { rms, peak: findPeak(samples) }
 
   /* Detected even with notes hidden: the singing time still counts. */
   const [pitchHz, clarity] = pitchReader.detect(
@@ -84,6 +97,12 @@ function listen() {
     { pitchHz, clarity, isSound: isHearingSound.value },
     nowMs,
   )
+  /* Not while the no-sound hint shows: one piece of advice at a time */
+  isSinging.value =
+    !hasNoSound.value &&
+    clarity >= clarityThreshold.value &&
+    pitchHz >= MIN_FREQUENCY &&
+    pitchHz <= MAX_FREQUENCY
   const seconds = displaySeconds(singingCounter.clearMs)
   if (seconds !== clearSingingSeconds.value) clearSingingSeconds.value = seconds
 
@@ -169,6 +188,7 @@ onBeforeUnmount(() => {
       data-testid="live-waveform"
       :data-hearing="isHearingSound"
     />
+    <VolumeBar :level="soundLevel" :isSinging="isSinging" />
     <LiveNoteReadout v-if="showNotes" :noteInfo="noteInfo" />
     <p
       v-if="hasNoSound"

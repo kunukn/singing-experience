@@ -12,7 +12,11 @@ import type {
   RecorderStatus,
   Take,
 } from '@/components/song-analyser/useVoiceRecorder'
-import { DEFAULT_SAVE_RECORDINGS, useSettings } from '@/composables/useSettings'
+import {
+  DEFAULT_PREVIEW_ENABLED,
+  DEFAULT_SAVE_RECORDINGS,
+  useSettings,
+} from '@/composables/useSettings'
 import en from '@/locales/en.json'
 
 import type { AutotuneMap } from './useAutotuneMap'
@@ -77,6 +81,7 @@ async function startRecording() {
 beforeEach(() => {
   localStorage.clear()
   useSettings().isSaveRecordingsEnabled.value = DEFAULT_SAVE_RECORDINGS
+  useSettings().isPreviewEnabled.value = DEFAULT_PREVIEW_ENABLED
 })
 
 afterEach(() => {
@@ -1011,5 +1016,23 @@ describe('VoiceEffectsDisplay - speed', () => {
     await wrapper.setProps({ speed: 75 })
 
     expect(readout().text()).toBe('0.75×')
+  })
+})
+
+describe('VoiceEffectsDisplay - volume before recording', () => {
+  const VOLUME_BAR = '[data-testid="volume-bar"]'
+
+  test('should show the volume only while See my voice is on', async () => {
+    const { isPreviewEnabled } = useSettings()
+    isPreviewEnabled.value = true
+    mountDisplay()
+    await wrapper.setProps({ previewLevel: { rms: 0.05, peak: 0.2 } })
+
+    expect(wrapper.find(VOLUME_BAR).exists()).toBe(true)
+
+    isPreviewEnabled.value = false
+    await nextTick()
+
+    expect(wrapper.find(VOLUME_BAR).exists()).toBe(false)
   })
 })
