@@ -751,7 +751,7 @@ function handleNotesMapSeek(timeMs: number) {
         v-if="isRecording"
         v-model="showLiveNotes"
         control="liveNotes"
-        labelFrom="xs"
+        labelFrom="always"
         data-testid="effects-live-notes"
       />
       <ToggleIconButton
