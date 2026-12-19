@@ -896,15 +896,16 @@ function handleNotesMapSeek(timeMs: number) {
       </div>
 
       <!-- One grid for all sliders, so they start and end together: label,
-           slider, then the readout (under the slider on a phone). The boxes
-           are subgrids of it, so they share its columns. The slider takes the
-           spare width, so a slider with many stops (Key) has room for each;
-           the readout is as wide as its widest value, via its sizers. On a
-           phone the label goes above the slider too, so both side columns
-           are empty and the slider takes the box's full width (the widest
-           label would otherwise squeeze every slider) -->
+           slider, then the readout. The boxes are subgrids of it, so they
+           share its columns. The slider takes the spare width, so a slider
+           with many stops (Key) has room for each; the readout is as wide as
+           its widest value, via its sizers. Below md they stack instead,
+           label above and readout under, so both side columns are empty and
+           the slider takes the box's full width. md, not the phone's xs: from
+           there the side columns left a track of 88 px in German, and only at
+           md is it wider than on the largest phone -->
       <div
-        class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-8 max-xs:gap-x-0"
+        class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-8 max-md:gap-x-0"
       >
         <!-- Box: the effect, with its own How much under the choices, so the
              slider reads as the effect's and not as Autotune's. A div, as
@@ -946,7 +947,7 @@ function handleNotesMapSeek(timeMs: number) {
           >
             <span
               id="voice-effect-amount"
-              class="text-sm max-xs:col-span-3 max-xs:mb-6"
+              class="text-sm max-md:col-span-3 max-md:mb-6"
             >
               {{ t('voiceEffects.amount') }}
             </span>
@@ -968,9 +969,9 @@ function handleNotesMapSeek(timeMs: number) {
                 :pt="amountSliderPt"
               />
             </div>
-            <!-- Last on a phone, under the ends, as the trim's times are -->
+            <!-- Last when stacked, under the ends, as the trim's times are -->
             <span
-              class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+              class="grid text-sm text-(--p-text-muted-color) tabular-nums max-md:order-1 max-md:col-start-2"
             >
               <span
                 class="invisible col-start-1 row-start-1"
@@ -1025,7 +1026,7 @@ function handleNotesMapSeek(timeMs: number) {
           >
             <span
               id="voice-effect-transpose"
-              class="text-sm max-xs:col-span-3 max-xs:mb-6"
+              class="text-sm max-md:col-span-3 max-md:mb-6"
             >
               {{ t('voiceEffects.transpose') }}
             </span>
@@ -1056,10 +1057,10 @@ function handleNotesMapSeek(timeMs: number) {
             <!-- A semitone is a few pixels of track on a phone, too few for a
                  thumb. Under the slider at every width, not in the readouts'
                  column: buttons there would widen it and shorten every
-                 slider. Spanning into it doesn't, for room on a narrow
-                 screen; a wide one ends the presets with the track. -->
+                 slider. With room for one line, the presets end with the
+                 track. -->
             <div
-              class="col-start-2 col-end-4 mt-4 flex flex-wrap items-center justify-between gap-4 sm:col-end-3"
+              class="col-start-2 mt-4 flex flex-wrap items-center justify-between gap-4"
             >
               <div
                 class="flex items-center gap-2"
@@ -1192,7 +1193,7 @@ function handleNotesMapSeek(timeMs: number) {
           >
             <span
               id="voice-room-amount"
-              class="text-sm max-xs:col-span-3 max-xs:mb-6"
+              class="text-sm max-md:col-span-3 max-md:mb-6"
             >
               {{ t('voiceEffects.amount') }}
             </span>
@@ -1215,7 +1216,7 @@ function handleNotesMapSeek(timeMs: number) {
               />
             </div>
             <span
-              class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+              class="grid text-sm text-(--p-text-muted-color) tabular-nums max-md:order-1 max-md:col-start-2"
             >
               <span
                 class="invisible col-start-1 row-start-1"
@@ -1243,10 +1244,10 @@ function handleNotesMapSeek(timeMs: number) {
         <!-- Box: the voice's tone. Stacks on any effect, Original included.
              Voice keeps the note and moves only the vowels. Padded more on
              top beside the labels: the value over the first handle stands as
-             far from the border as the last ends do from the bottom. A phone
-             puts the label first, which needs no more -->
+             far from the border as the last ends do from the bottom.
+             Stacked, the label comes first, which needs no more -->
         <div
-          class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4 pt-7.5 max-xs:pt-4"
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-6 rounded-lg border border-(--p-content-border-color) p-4 pt-7.5 max-md:pt-4"
           data-testid="effect-tone"
         >
           <ToneSlider
@@ -1287,12 +1288,12 @@ function handleNotesMapSeek(timeMs: number) {
         <!-- Box: the speed. Keeps the pitch, so it stacks on anything. Its
              own box: the Key box above moves the pitch, not the time -->
         <div
-          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2 rounded-lg border border-(--p-content-border-color) p-4 pt-7.5 max-xs:pt-4"
+          class="col-span-3 grid grid-cols-subgrid items-center gap-y-2 rounded-lg border border-(--p-content-border-color) p-4 pt-7.5 max-md:pt-4"
           data-testid="effect-speed"
         >
           <span
             id="voice-effect-speed"
-            class="text-sm max-xs:col-span-3 max-xs:mb-6"
+            class="text-sm max-md:col-span-3 max-md:mb-6"
           >
             {{ t('voiceEffects.speed') }}
           </span>
@@ -1314,7 +1315,7 @@ function handleNotesMapSeek(timeMs: number) {
             />
           </div>
           <span
-            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-md:order-1 max-md:col-start-2"
           >
             <span
               v-for="sizer in speedReadoutSizers"
@@ -1347,7 +1348,7 @@ function handleNotesMapSeek(timeMs: number) {
           :class="{ invisible: durationMs === null }"
           data-testid="effect-trim"
         >
-          <span class="text-sm max-xs:col-span-3">{{
+          <span class="text-sm max-md:col-span-3">{{
             t('voiceEffects.trim')
           }}</span>
           <!-- A trim bar, not a plain slider: the take drawn inside, the cut
@@ -1392,7 +1393,7 @@ function handleNotesMapSeek(timeMs: number) {
             />
           </div>
           <span
-            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:col-start-2"
+            class="grid text-sm text-(--p-text-muted-color) tabular-nums max-md:col-start-2"
           >
             <span class="invisible col-start-1 row-start-1" aria-hidden="true">
               {{ trimReadoutSizer }}

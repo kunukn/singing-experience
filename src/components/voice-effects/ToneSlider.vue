@@ -49,7 +49,7 @@ const sliderPt = computed(() => ({
 
 <template>
   <div class="col-span-3 grid grid-cols-subgrid items-center gap-y-2">
-    <span :id="id" class="text-sm max-xs:col-span-3 max-xs:mb-6">{{
+    <span :id="id" class="text-sm max-md:col-span-3 max-md:mb-6">{{
       label
     }}</span>
     <div class="relative col-start-2">
@@ -63,9 +63,9 @@ const sliderPt = computed(() => ({
         :pt="sliderPt"
       />
     </div>
-    <!-- Last on a phone, under the ends, as the other sliders' are -->
+    <!-- Last when stacked, under the ends, as the other sliders' are -->
     <span
-      class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
+      class="grid text-sm text-(--p-text-muted-color) tabular-nums max-md:order-1 max-md:col-start-2"
     >
       <span
         v-for="sizer in readoutSizers"
