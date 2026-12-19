@@ -11,24 +11,21 @@ If you accidentally blocked microphone access, the browser remembers your choice
 - **Chrome / Edge (desktop)** — click the 🔒 lock (or tune/slider) icon in the address bar → find **Microphone** → change to **Allow** → reload the page.
 - **Firefox (desktop)** — click the 🔒 lock icon → **Connection secure** → **More information** → **Permissions** tab → find **Use the Microphone** → remove the block.
 - **Safari (Mac)** — Safari menu → **Settings** → **Websites** → **Microphone** → find the site and change to **Allow**.
-- **Safari (iPhone / iPad)** — open **Settings** → **Safari** → **Microphone** → set to **Allow** (or **Ask**).
+- **Safari (iPhone / iPad)** — open **Settings** → **Apps** → **Safari** → **Microphone** → set to **Allow** (or **Ask**).
 - **Chrome (Android)** — tap the 🔒 lock icon in the address bar → **Permissions** → **Microphone** → change to **Allow**.
 
 ## <img src="icons/mic-permission.svg" width="24" height="24" align="absmiddle" alt="" /> Why does iOS keep asking for microphone permission on a specific website even though I have accepted?
 
 iOS Safari treats web microphone permission as per-session by default, not per-site. "Accepting" only lasts until the tab/browser closes.
 
-**On iOS, use Safari.** Only Safari exposes the per-site permission toggle below — other iOS browsers (Chrome, Firefox, Edge) all run on the same WebKit engine but hide this setting, so they keep re-asking every session.
+**The fix: use Safari and set the site to Allow.** Open [syng.fun](https://www.syng.fun) in a Safari tab, tap the page menu button in the address bar (**aA** on older versions), find **Website Settings** and set **Microphone** to **Allow**. You can also set the default for all sites in **Settings → Apps → Safari → Microphone**.
 
-**Two durable fixes:**
+<img src="ios-page-menu.png" alt="iOS Safari Page Menu showing Website Settings for syng.fun with Microphone set to Allow" width="280" />
 
-1. **Set the site's permission to Allow** (Safari only) — tap the **aA** (page settings) button in the address bar → **Website Settings** → set **Microphone** to **Allow**. You can also set the global default in **Settings → Safari → Microphone**.
+**These keep asking, and there is no setting to stop it:**
 
-<img src="ios-page-menu.png" alt="iOS Safari Page Menu showing Website Settings for syng.fun with Microphone set to Ask" width="280" />
-
-2. **Install it to the Home Screen** (most reliable, works in any iOS browser) — use **Share → Add to Home Screen**, then launch the app from its home-screen icon. As an installed PWA it runs in its own permission scope, so the microphone grant persists across launches instead of resetting every session.
-
-<img src="ios-add-to-home-screen.png" alt="iOS Safari showing Add to Home Screen" width="280" />
+- **The app on your Home Screen** — it asks again each time it is opened afresh, and ignores the Allow you set in Safari. This is a [known iOS limitation](https://bugs.webkit.org/show_bug.cgi?id=327237). Tap **Allow** each time, or use a Safari tab instead. The two keep separate data, so your high scores, settings and saved recordings don't carry over.
+- **Other iOS browsers** (Chrome, Firefox, Edge) — they run on the same WebKit engine but hide the per-site setting.
 
 ## <img src="icons/no-sound-iphone.svg" width="24" height="24" align="absmiddle" alt="" /> No sound on iPhone or iPad
 
@@ -71,3 +68,13 @@ The app tries to recover automatically the next time you tap a button, but iOS d
 ## <img src="icons/wrong-output.svg" width="24" height="24" align="absmiddle" alt="" /> Audio plays through the wrong output
 
 If audio seems to play but you can't hear it, your device may be routing sound to a Bluetooth device, HDMI display, or AirPlay receiver. Disconnect external audio devices or switch the output in your device's audio settings.
+
+## <img src="icons/wrong-mic.svg" width="24" height="24" align="absmiddle" alt="" /> The wrong microphone is recording
+
+**USB microphone or audio interface.** Safari on iPhone and iPad sometimes ignores a USB microphone and records from the built-in one, even when the same microphone works in Voice Memos. This is a [known Safari bug](https://bugs.webkit.org/show_bug.cgi?id=211192), and it depends on the microphone. Chrome on Android has had [the same problem](https://github.com/webrtc/samples/issues/1498).
+
+1. **Choose the microphone yourself** (iPhone / iPad) — while the app is listening, open **Control Center**, tap the browser's name at the top, tap **Input** and pick your microphone.
+2. **Check which one is used** — record while you tap the USB microphone, then the phone or tablet. The louder tap is the microphone in use.
+3. **If it is still the built-in one** — record in another app, such as Voice Memos, and upload the file to the Song Analyser or Voice Effects.
+
+**Bluetooth headphones.** While the microphone is on, your device may switch to the headphones' own microphone, and both the recording and the sound you hear can drop to phone-call quality. Bluetooth also plays sound late, which makes it hard to sing in time. Use wired headphones, or the device's own speaker and microphone.

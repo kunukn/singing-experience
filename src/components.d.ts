@@ -201,6 +201,7 @@ declare module 'vue' {
     ReadmeTroubleshootingIcon: typeof import('./components/icons/readme/ReadmeTroubleshootingIcon.vue')['default']
     ReadmeTryItIcon: typeof import('./components/icons/readme/ReadmeTryItIcon.vue')['default']
     ReadmeWhatsInsideIcon: typeof import('./components/icons/readme/ReadmeWhatsInsideIcon.vue')['default']
+    ReadmeWrongMicIcon: typeof import('./components/icons/readme/ReadmeWrongMicIcon.vue')['default']
     ReadmeWrongOutputIcon: typeof import('./components/icons/readme/ReadmeWrongOutputIcon.vue')['default']
     RecommendedStar: typeof import('./components/generic/RecommendedStar.vue')['default']
     RecordingClock: typeof import('./components/song-analyser/RecordingClock.vue')['default']

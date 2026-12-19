@@ -12,6 +12,7 @@ import ReadmeSoundStopsIcon from './ReadmeSoundStopsIcon.vue'
 import ReadmeTroubleshootingIcon from './ReadmeTroubleshootingIcon.vue'
 import ReadmeTryItIcon from './ReadmeTryItIcon.vue'
 import ReadmeWhatsInsideIcon from './ReadmeWhatsInsideIcon.vue'
+import ReadmeWrongMicIcon from './ReadmeWrongMicIcon.vue'
 import ReadmeWrongOutputIcon from './ReadmeWrongOutputIcon.vue'
 
 /*
@@ -58,4 +59,5 @@ export const readmeIcons: { slug: string; name: string; icon: Component }[] = [
     icon: ReadmeNoSoundAndroidIcon,
   },
   { slug: 'wrong-output', name: 'Wrong output', icon: ReadmeWrongOutputIcon },
+  { slug: 'wrong-mic', name: 'Wrong mic', icon: ReadmeWrongMicIcon },
 ]
