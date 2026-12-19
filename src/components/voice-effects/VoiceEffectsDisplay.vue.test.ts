@@ -20,6 +20,8 @@ import {
   DEFAULT_AMOUNT,
   MIN_TRIM_MS,
   OWN_VOICE_TRANSPOSE_LIMIT,
+  TRANSPOSE_MAX,
+  TRANSPOSE_MIN,
   SPEED_AS_SUNG,
   TRIM_STEP_MS,
 } from './voiceEffects'
@@ -810,6 +812,59 @@ describe('VoiceEffectsDisplay - transpose', () => {
       expect(wrapper.emitted('update:isCartoonOn')).toEqual([[true]])
     },
   )
+
+  test.each([
+    { button: 'effects-key-up', steps: '+3 semitones', expected: 3 },
+    { button: 'effects-key-down', steps: '-3 semitones', expected: -3 },
+  ])(
+    'should step a semitone a tap with $button and render once for quick taps',
+    async ({ button, steps, expected }) => {
+      await mountWithTake(null)
+
+      for (let tap = 0; tap < 3; tap++) {
+        await wrapper.get(`[data-testid="${button}"]`).trigger('click')
+      }
+      expect(transposeSteps()).toBe(steps)
+      expect(wrapper.emitted('update:transpose')).toBeUndefined()
+      await vi.runAllTimersAsync()
+
+      expect(wrapper.emitted('update:transpose')).toEqual([[expected]])
+    },
+  )
+
+  test.each([
+    { transpose: TRANSPOSE_MIN, canStepDown: false, canStepUp: true },
+    { transpose: TRANSPOSE_MAX, canStepDown: true, canStepUp: false },
+  ])(
+    'should only offer the step back from the end at $transpose',
+    async ({ transpose, canStepDown, canStepUp }) => {
+      const isEnabled = (button: string) =>
+        wrapper.get(`[data-testid="${button}"]`).attributes('disabled') ===
+        undefined
+      await mountWithTake(null)
+      await wrapper.setProps({ transpose })
+
+      expect(isEnabled('effects-key-down')).toBe(canStepDown)
+      expect(isEnabled('effects-key-up')).toBe(canStepUp)
+    },
+  )
+
+  /* The key is already the preset's, so only the waiting step would change it */
+  test('should keep the preset when a step before it has not settled', async () => {
+    await mountWithTake(null)
+    await wrapper.get('[data-testid="effects-key-chipmunk"]').trigger('click')
+    const [chipmunkKey] = wrapper.emitted('update:transpose')!.at(-1)!
+    await wrapper.setProps({ transpose: chipmunkKey as number })
+    await vi.runAllTimersAsync()
+    const chipmunkSteps = transposeSteps()
+
+    await wrapper.get('[data-testid="effects-key-up"]').trigger('click')
+    await wrapper.get('[data-testid="effects-key-chipmunk"]').trigger('click')
+    await vi.runAllTimersAsync()
+
+    expect(transposeSteps()).toBe(chipmunkSteps)
+    expect(wrapper.emitted('update:transpose')!.at(-1)).toEqual([chipmunkKey])
+  })
 })
 
 const NOTES_MAP_TOGGLE = '[data-testid="effects-notes-map-toggle"]'

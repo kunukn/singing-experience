@@ -28,6 +28,7 @@ import {
   type RecorderStatus,
   type Take,
 } from '@/components/song-analyser/useVoiceRecorder'
+import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
 import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
 import { findSungNote } from './autotuneNotes'
@@ -331,9 +332,18 @@ const ownVoiceHint = computed(() =>
   }),
 )
 
-/* Straight to the model, not through the slider's wait: a tap is one step */
+/* Through the slider's wait, so quick taps render once, at the last one */
+function stepTranspose(direction: -1 | 1) {
+  draftTranspose.value = Math.min(
+    TRANSPOSE_MAX,
+    Math.max(TRANSPOSE_MIN, draftTranspose.value + direction),
+  )
+}
+
+/* Straight to the model, not through the slider's wait: a tap is one step.
+ * The draft too, or a step still waiting would write over the preset. */
 function applyKeyPreset(preset: (typeof KEY_PRESETS)[number]) {
-  transpose.value = preset.transpose
+  transpose.value = draftTranspose.value = preset.transpose
   isCartoonOn.value = true
 }
 
@@ -1037,63 +1047,103 @@ function handleNotesMapSeek(timeMs: number) {
               />
             </div>
             <span
-              class="grid text-sm text-(--p-text-muted-color) tabular-nums max-xs:order-1 max-xs:col-start-2"
-            >
-              <span
-                v-for="sizer in transposeReadoutSizers"
-                :key="sizer"
-                class="invisible col-start-1 row-start-1"
-                aria-hidden="true"
-              >
-                {{ sizer }}
-              </span>
-              <span
-                class="col-start-1 row-start-1"
-                data-testid="effect-transpose-steps"
-              >
-                {{ transposeReadout }}
-              </span>
-              <!-- Its own row, kept at Same key too, so nothing below moves -->
-              <span
-                v-for="sizer in transposeIntervalSizers"
-                :key="sizer"
-                class="invisible col-start-1 row-start-2 text-xs"
-                aria-hidden="true"
-              >
-                {{ sizer }}
-              </span>
-              <span
-                class="col-start-1 row-start-2 text-xs"
-                data-testid="effect-transpose-interval"
-              >
-                {{ transposeInterval }}
-              </span>
-            </span>
-            <span
               class="col-start-2 flex justify-between text-xs text-(--p-text-muted-color)"
               aria-hidden="true"
             >
               <span>{{ t('voiceEffects.transposeLower') }}</span>
               <span>{{ t('voiceEffects.transposeHigher') }}</span>
             </span>
-            <!-- Under the readout on a phone too -->
-            <div class="col-start-2 mt-4 flex flex-wrap gap-2 max-xs:order-2">
-              <PrimeButton
-                v-for="preset in KEY_PRESETS"
-                :key="preset.name"
-                :label="t(`voiceEffects.keyPresets.${preset.name}`)"
-                severity="secondary"
-                rounded
-                size="small"
-                :data-testid="`effects-key-${preset.name}`"
-                @click="applyKeyPreset(preset)"
-              />
+            <!-- A semitone is a few pixels of track on a phone, too few for a
+                 thumb. Under the slider at every width, not in the readouts'
+                 column: buttons there would widen it and shorten every
+                 slider. Spanning into it doesn't, for room on a narrow
+                 screen; a wide one ends the presets with the track. -->
+            <div
+              class="col-start-2 col-end-4 mt-4 flex flex-wrap items-center justify-between gap-4 sm:col-end-3"
+            >
+              <div
+                class="flex items-center gap-2"
+                role="group"
+                aria-labelledby="voice-effect-transpose"
+              >
+                <PrimeButton
+                  icon="pi pi-minus"
+                  severity="secondary"
+                  rounded
+                  size="small"
+                  :pt="LARGE_SMALL_BUTTON_ICON_PT"
+                  :disabled="draftTranspose <= TRANSPOSE_MIN"
+                  :aria-label="t('voiceEffects.transposeLower')"
+                  :title="t('voiceEffects.transposeLower')"
+                  data-testid="effects-key-down"
+                  @click="stepTranspose(-1)"
+                />
+                <span
+                  class="grid text-center text-sm text-(--p-text-muted-color) tabular-nums"
+                >
+                  <span
+                    v-for="sizer in transposeReadoutSizers"
+                    :key="sizer"
+                    class="invisible col-start-1 row-start-1"
+                    aria-hidden="true"
+                  >
+                    {{ sizer }}
+                  </span>
+                  <span
+                    class="col-start-1 row-start-1"
+                    aria-live="polite"
+                    data-testid="effect-transpose-steps"
+                  >
+                    {{ transposeReadout }}
+                  </span>
+                  <!-- Its own row, kept at Same key too, so nothing moves -->
+                  <span
+                    v-for="sizer in transposeIntervalSizers"
+                    :key="sizer"
+                    class="invisible col-start-1 row-start-2 text-xs"
+                    aria-hidden="true"
+                  >
+                    {{ sizer }}
+                  </span>
+                  <span
+                    class="col-start-1 row-start-2 text-xs"
+                    data-testid="effect-transpose-interval"
+                  >
+                    {{ transposeInterval }}
+                  </span>
+                </span>
+                <PrimeButton
+                  icon="pi pi-plus"
+                  severity="secondary"
+                  rounded
+                  size="small"
+                  :pt="LARGE_SMALL_BUTTON_ICON_PT"
+                  :disabled="draftTranspose >= TRANSPOSE_MAX"
+                  :aria-label="t('voiceEffects.transposeHigher')"
+                  :title="t('voiceEffects.transposeHigher')"
+                  data-testid="effects-key-up"
+                  @click="stepTranspose(1)"
+                />
+              </div>
+              <!-- Their own group, so they wrap together -->
+              <div class="flex flex-wrap gap-2">
+                <PrimeButton
+                  v-for="preset in KEY_PRESETS"
+                  :key="preset.name"
+                  :label="t(`voiceEffects.keyPresets.${preset.name}`)"
+                  severity="secondary"
+                  rounded
+                  size="small"
+                  :data-testid="`effects-key-${preset.name}`"
+                  @click="applyKeyPreset(preset)"
+                />
+              </div>
             </div>
             <!-- Kept in place when hidden, so the slider below doesn't jump.
                  Last, so its empty space reads as the box's bottom edge
                  rather than a gap above the buttons. -->
             <p
-              class="col-span-2 col-start-2 text-xs leading-none text-(--p-text-muted-color) max-xs:order-3"
+              class="col-span-2 col-start-2 text-xs leading-none text-(--p-text-muted-color)"
               :class="{ invisible: !isOwnVoiceStretched }"
               data-testid="effect-transpose-hint"
               :data-shown="isOwnVoiceStretched"
