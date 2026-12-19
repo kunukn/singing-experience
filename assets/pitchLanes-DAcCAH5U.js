@@ -1,0 +1,1 @@
+var e=[`low`,`high`];export{e as t};

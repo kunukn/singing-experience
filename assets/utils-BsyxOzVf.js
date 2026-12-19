@@ -1,0 +1,1 @@
+import{A as e,P as t,s as n}from"./basecomponent-CAsiViRQ.js";function r(){t({variableName:n(`scrollbar.width`).name})}function i(){e({variableName:n(`scrollbar.width`).name})}export{i as n,r as t};

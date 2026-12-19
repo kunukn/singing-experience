@@ -1,0 +1,1 @@
+function e(e,t,n=[]){if(t.length+n.length===0)return;let r=e.immediate();for(let e of t)try{e.volume.cancelScheduledValues(r),e.volume.linearRampTo(-1/0,.015,r)}catch{}setTimeout(()=>{for(let e of[...t,...n])try{e.dispose()}catch{}},40)}export{e as t};

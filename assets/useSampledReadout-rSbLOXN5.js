@@ -1,0 +1,1 @@
+import{b as e}from"./dist-Cfthrp2b.js";import{bt as t,c as n}from"./runtime-core.esm-bundler-DLrSNUNT.js";function r(r){return e(n(()=>t(r)),50)}export{r as t};

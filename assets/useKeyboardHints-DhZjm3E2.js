@@ -1,0 +1,1 @@
+import{u as e}from"./dist-Cfthrp2b.js";var t=e(`syng.keyboardHints`,!0);function n(){return{areKeyboardHintsVisible:t}}export{n as t};
