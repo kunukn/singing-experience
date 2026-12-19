@@ -21,9 +21,12 @@ export function useIdlePreview(options: IdlePreviewOptions) {
 
   /* softRawAudio — NS/AGC off so a held preview note registers, EC kept on
    * because idle screens can play a reference tone through the speaker while the
-   * preview mic listens (IDLE_DEAF_PERIOD_MS masks the overlap). */
+   * preview mic listens (IDLE_DEAF_PERIOD_MS masks the overlap).
+   * rescueNoisyFrames — a preview shows how loud you sing next to the note, so
+   * a soft low note must not lose its name to the mic's hiss. */
   const detection = usePitchDetection({
     softRawAudio: true,
+    rescueNoisyFrames: true,
     rejectSpikes: options.rejectSpikes,
   })
 

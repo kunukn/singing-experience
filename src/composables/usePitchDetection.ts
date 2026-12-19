@@ -69,6 +69,12 @@ type UsePitchDetectionOptions = {
    * semitone, which background noise causes and a voice can't make (see
    * JUMP_CONFIRM_MS). A real jump shows once it holds, a little later. */
   rejectSpikes?: boolean
+  /* Read a frame again with the hiss filtered out when its own reading fails
+   * the clarity gate. Clarity drops with noise at any frequency, so on a phone
+   * mic a soft low note could fill half the volume bar and still show no note.
+   * A frame that passes is kept as it is, so this only ever adds readings. See
+   * RESCUE_LOW_PASS_HZ. */
+  rescueNoisyFrames?: boolean
   /* Listening always stops while the tab is hidden. Defaults to true: it starts
    * again on return. The Pitch Detector turns this off, because starting again
    * would replace the singer's saved recording without them asking. */
@@ -83,8 +89,36 @@ const LOW_PASS_STAGE_QS = [0.5412, 1.3066]
 export const MIN_FREQUENCY = 60
 export const MAX_FREQUENCY = 1500
 
+/* The second reading hears nothing above the detector's own ceiling: the hiss
+ * there says nothing about the pitch. On soft male notes from C2 to A#2 with
+ * hiss 8 dB below the voice, frames with the right note went from 13% to 96%. */
+const RESCUE_LOW_PASS_HZ = MAX_FREQUENCY
+/* pitchy takes the first peak within this share of the highest one. Without
+ * the upper harmonics the peak an octave up comes closer to the real one, so
+ * the second reading is stricter than pitchy's default of 0.9. */
+const RESCUE_PEAK_SHARE = 0.95
+
 /* ms to hold a clean signal before reporting onset — avoids transient flicker on note attacks */
 export const ONSET_DEBOUNCE_MS = 40
+
+function connectLowPass(
+  context: AudioContext,
+  source: AudioNode,
+  cutoffHz: number,
+): AudioNode {
+  let node = source
+  for (const stageQ of LOW_PASS_STAGE_QS) {
+    const filter = context.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.value = cutoffHz
+    // A low-pass biquad takes its Q in decibels, not as a linear value
+    filter.Q.value = 20 * Math.log10(stageQ)
+    node.connect(filter)
+    node = filter
+  }
+
+  return node
+}
 
 export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
   const { clarityThreshold: globalClarity } = useSettings()
@@ -112,6 +146,9 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
 
   let audioContext: AudioContext | null = null
   let analyserNode: AnalyserNode | null = null
+  let rescueAnalyserNode: AnalyserNode | null = null
+  let rescueDetector: PitchDetector<Float32Array<ArrayBuffer>> | null = null
+  let rescueInput: Float32Array<ArrayBuffer> | null = null
   let mediaStream: MediaStream | null = null
   let animationFrameId: number | null = null
   let smoothedFrequency: number | null = null
@@ -143,13 +180,44 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
   })
 
+  function isUsable(pitch: number, detectedClarity: number) {
+    return (
+      detectedClarity >= clarityThreshold.value &&
+      pitch >= MIN_FREQUENCY &&
+      pitch <= maxFrequency
+    )
+  }
+
+  /* The frame's pitch and clarity, from the filtered copy when only that one
+   * is usable (see rescueNoisyFrames) */
+  function readPitch(
+    detector: PitchDetector<Float32Array<ArrayBuffer>>,
+    input: Float32Array<ArrayBuffer>,
+    sampleRate: number,
+  ): [number, number] {
+    const reading = detector.findPitch(input, sampleRate)
+    if (
+      isUsable(...reading) ||
+      !rescueAnalyserNode ||
+      !rescueDetector ||
+      !rescueInput
+    ) {
+      return reading
+    }
+
+    rescueAnalyserNode.getFloatTimeDomainData(rescueInput)
+    const rescued = rescueDetector.findPitch(rescueInput, sampleRate)
+
+    return isUsable(...rescued) ? rescued : reading
+  }
+
   function detectPitch(
     detector: PitchDetector<Float32Array<ArrayBuffer>>,
     input: Float32Array<ArrayBuffer>,
     sampleRate: number,
   ) {
     analyserNode!.getFloatTimeDomainData(input)
-    const [pitch, detectedClarity] = detector.findPitch(input, sampleRate)
+    const [pitch, detectedClarity] = readPitch(detector, input, sampleRate)
 
     clarity.value = Math.round(detectedClarity * 100) / 100 // round to 2 decimal places
 
@@ -165,11 +233,7 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
     level.value =
       Math.round(Math.sqrt(sumOfSquares / input.length) * 1000) / 1000
 
-    if (
-      detectedClarity >= clarityThreshold.value &&
-      pitch >= MIN_FREQUENCY &&
-      pitch <= maxFrequency
-    ) {
+    if (isUsable(pitch, detectedClarity)) {
       const now = performance.now()
       const acceptedPitch = jumpGate ? jumpGate.push(pitch, now) : pitch
       /* An unconfirmed jump leaves every reading as it was, so consumers see
@@ -270,17 +334,20 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
 
       let micNode: AudioNode = audioContext.createMediaStreamSource(mediaStream)
       if (options.lowPassHz !== undefined) {
-        for (const stageQ of LOW_PASS_STAGE_QS) {
-          const filter = audioContext.createBiquadFilter()
-          filter.type = 'lowpass'
-          filter.frequency.value = options.lowPassHz
-          // A low-pass biquad takes its Q in decibels, not as a linear value
-          filter.Q.value = 20 * Math.log10(stageQ)
-          micNode.connect(filter)
-          micNode = filter
-        }
+        micNode = connectLowPass(audioContext, micNode, options.lowPassHz)
       }
       micNode.connect(analyserNode)
+
+      if (options.rescueNoisyFrames) {
+        rescueAnalyserNode = audioContext.createAnalyser()
+        rescueAnalyserNode.fftSize = analyserNode.fftSize
+        connectLowPass(audioContext, micNode, RESCUE_LOW_PASS_HZ).connect(
+          rescueAnalyserNode,
+        )
+        rescueDetector = PitchDetector.forFloat32Array(analyserNode.fftSize)
+        rescueDetector.clarityThreshold = RESCUE_PEAK_SHARE
+        rescueInput = new Float32Array(analyserNode.fftSize)
+      }
 
       const detector = PitchDetector.forFloat32Array(analyserNode.fftSize)
       const input = new Float32Array(analyserNode.fftSize)
@@ -315,6 +382,9 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
     }
 
     analyserNode = null
+    rescueAnalyserNode = null
+    rescueDetector = null
+    rescueInput = null
     smoothedFrequency = null
     jumpGate?.reset()
     cleanSinceTimestamp = null
