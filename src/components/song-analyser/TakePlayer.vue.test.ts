@@ -195,6 +195,8 @@ describe('TakePlayer - play from the start', () => {
     state = 'running'
     currentTime = 0
     destination = {}
+    resume = () => Promise.resolve()
+    close = () => Promise.resolve()
     createGain = () => ({
       gain: {
         value: 1,

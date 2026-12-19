@@ -43,6 +43,8 @@ class FakeSource extends FakeNode {
 class FakeAudioContext extends EventTarget {
   state = 'suspended'
   destination = {}
+  /* Set when iOS has left the context dead: its clock stands still */
+  frozenAt: number | null = null
 
   constructor() {
     super()
@@ -50,14 +52,23 @@ class FakeAudioContext extends EventTarget {
   }
 
   get currentTime() {
-    return clock
+    return this.frozenAt ?? clock
   }
 
   createGain = () => new FakeNode()
   createBufferSource = () => new FakeSource()
-  close = () => Promise.resolve()
+
+  close() {
+    this.state = 'closed'
+    this.dispatchEvent(new Event('statechange'))
+
+    return Promise.resolve()
+  }
 
   resume() {
+    /* iOS never settles this one */
+    if (this.state === 'interrupted') return new Promise<void>(() => {})
+
     this.state = 'running'
 
     return Promise.resolve()
@@ -287,6 +298,47 @@ describe('useTakePlayback - stops', () => {
 
     expect(playback.isPlaying.value).toBe(false)
     expect(playback.positionSeconds.value).toBe(2)
+  })
+
+  /* What iOS leaves behind after another app has used the sound */
+  test.each([
+    { state: 'interrupted', name: 'cannot be resumed' },
+    { state: 'running', name: 'says it runs while its clock stands still' },
+  ])('should play again when the old context $name', async ({ state }) => {
+    const { playback } = await setUp()
+    playback.play()
+    await flushPromises()
+    clock = 5
+    started[0].dispatchEvent(new Event('ended'))
+    contexts[0].state = state
+    contexts[0].frozenAt = clock
+
+    playback.play()
+    await flushPromises()
+    clock = 7
+    playback.pause()
+
+    expect(started).toHaveLength(2)
+    expect(playback.positionSeconds.value).toBe(2)
+  })
+
+  test('should play on when the context before it closes', async () => {
+    vi.useFakeTimers()
+    try {
+      const { playback } = await setUp()
+      playback.play()
+      await flushPromises()
+      playback.pause()
+      playback.play()
+      await flushPromises()
+
+      vi.runOnlyPendingTimers()
+
+      expect(contexts[0].state).toBe('closed')
+      expect(playback.isPlaying.value).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   test('should report a file that cannot be read, until the next version', async () => {

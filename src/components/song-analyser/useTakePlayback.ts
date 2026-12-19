@@ -53,6 +53,11 @@ async function decodeSound(blob: Blob): Promise<AudioBuffer> {
  * A new version of the take carries on where the old one was. Play pressed
  * while a version is on its way waits for it, so the singer never starts on a
  * sound they have already changed.
+ *
+ * Every Play gets a new AudioContext. After a switch to another app that uses
+ * sound, iOS can leave the old one dead for good: resume() never settles, or
+ * the state says 'running' while the clock stands still
+ * (https://bugs.webkit.org/show_bug.cgi?id=281566 and 276016).
  */
 export function useTakePlayback(source: () => PlaybackSource) {
   /* What the singer asked for; the sound may still be on its way */
@@ -146,29 +151,36 @@ export function useTakePlayback(source: () => PlaybackSource) {
     soundFrom(positionSeconds.value)
   }
 
+  function closeContext() {
+    silence()
+    volume?.stop()
+    volume = null
+    const closing = context
+    context = null
+    if (closing) {
+      setTimeout(() => void closing.close().catch(() => {}), CLOSE_DELAY_MS)
+    }
+  }
+
   /* Call from a tap or key press: a context only starts in one */
   function play() {
     if (hasFailed.value) return
 
+    positionSeconds.value = readPosition()
+    closeContext()
     isPlaying.value = true
     preferPlaybackAudioSession()
-    if (!context) {
-      const newContext = new AudioContext()
-      context = newContext
-      volume = createPlaybackVolumeNode(newContext)
-      /* A call or a locked phone stops the context: show it as paused */
-      newContext.addEventListener('statechange', () => {
-        if (newContext.state !== 'running' && voice) pause()
-      })
-    }
-    if (context.state === 'running') {
-      startWhenReady()
-
-      return
-    }
-
-    context.resume().then(startWhenReady, () => {
-      isPlaying.value = false
+    const newContext = new AudioContext()
+    context = newContext
+    volume = createPlaybackVolumeNode(newContext)
+    /* A call or a locked phone stops the context: show it as paused. One
+     * already replaced reports its closing here too, which changes nothing. */
+    newContext.addEventListener('statechange', () => {
+      if (context !== newContext) return
+      if (newContext.state !== 'running' && voice) pause()
+    })
+    newContext.resume().then(startWhenReady, () => {
+      if (context === newContext) isPlaying.value = false
     })
   }
 
@@ -226,13 +238,7 @@ export function useTakePlayback(source: () => PlaybackSource) {
   )
   watch(isReady, startWhenReady)
 
-  onScopeDispose(() => {
-    silence()
-    volume?.stop()
-    const closing = context
-    context = null
-    if (closing) setTimeout(() => void closing.close(), CLOSE_DELAY_MS)
-  })
+  onScopeDispose(closeContext)
 
   return {
     isPlaying: readonly(isPlaying),
