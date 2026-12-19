@@ -5,23 +5,23 @@ import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
 import MelodyMap from '@/components/song-analyser/MelodyMap.vue'
-import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
 import {
   noteWithCentsLabel,
   type MapNote,
 } from '@/components/song-analyser/melodyMapGeometry'
+import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
 import {
   megabytesPerMinute,
   useRecordingBitDepth,
 } from '@/components/song-analyser/recordingQuality'
 import TakePlayer from '@/components/song-analyser/TakePlayer.vue'
 import TakeSpotPicker from '@/components/song-analyser/TakeSpotPicker.vue'
-import { useRecordStopFocus } from '@/components/song-analyser/useRecordStopFocus'
 import {
   MAX_UPLOAD_BYTES,
   MAX_UPLOAD_MS,
   type UploadErrorKey,
 } from '@/components/song-analyser/uploadedTake'
+import { useRecordStopFocus } from '@/components/song-analyser/useRecordStopFocus'
 import {
   MAX_RECORDING_MS,
   type RecorderErrorKey,
@@ -47,12 +47,6 @@ import {
   KEY_PRESETS,
   MIN_TRIM_MS,
   OWN_VOICE_TRANSPOSE_LIMIT,
-  TONE_MAX,
-  TONE_MIN,
-  TONE_STEP,
-  TRANSPOSE_LANDMARKS,
-  TRANSPOSE_MAX,
-  TRANSPOSE_MIN,
   retuneTranspose,
   ROOMS,
   SOUND_AS_SUNG,
@@ -61,6 +55,12 @@ import {
   SPEED_MAX,
   SPEED_MIN,
   SPEED_STEP,
+  TONE_MAX,
+  TONE_MIN,
+  TONE_STEP,
+  TRANSPOSE_LANDMARKS,
+  TRANSPOSE_MAX,
+  TRANSPOSE_MIN,
   TRIM_STEP_MS,
   VOICE_COLOUR_MAX,
   VOICE_COLOUR_MIN,
