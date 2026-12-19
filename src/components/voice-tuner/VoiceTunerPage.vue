@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { PitchLaneDetection } from '@/components/pitch-detector/pitchLanes'
+import type { SoundLevel } from '@/components/song-analyser/voiceVolume'
 import { VOICE_RANGES } from '@/constants/voiceRanges'
 import VoiceTunerDisplay from './VoiceTunerDisplay.vue'
 
 /*
- * The pitch detector's readout and nothing else: a quick "which note am I
+ * The pitch detector's readout and how loud you sing: a quick "which note am I
  * singing?" check on a phone. No Start button — "See my voice" is the switch,
  * and both toggles share their stored state with every other page.
  */
@@ -42,6 +43,8 @@ const {
   rawIsClean,
   rawFrequency,
   rawClarity,
+  rawLevel: singleLevel,
+  rawPeakLevel: singlePeakLevel,
 } = useIdlePreview({
   isGameActive: computed(() => false),
   isEnabled: isSinglePreviewEnabled,
@@ -54,6 +57,8 @@ const {
 const {
   lowDetection,
   highDetection,
+  rawLevel: duetLevel,
+  rawPeakLevel: duetPeakLevel,
   micPermission: duetMicPermission,
 } = useDuetPitchDetection({
   isEnabled: isDuetMicEnabled,
@@ -65,6 +70,13 @@ const {
 
 const micPermission = computed(() =>
   isDuetActive.value ? duetMicPermission.value : singleMicPermission.value,
+)
+
+/* One microphone, so one level, also with two singers */
+const soundLevel = computed<SoundLevel>(() =>
+  isDuetActive.value
+    ? { rms: duetLevel.value, peak: duetPeakLevel.value }
+    : { rms: singleLevel.value, peak: singlePeakLevel.value },
 )
 
 const laneDetections = computed<PitchLaneDetection[]>(() => {
@@ -92,6 +104,7 @@ const laneDetections = computed<PitchLaneDetection[]>(() => {
     v-model:isPreviewEnabled="isPreviewEnabled"
     v-model:isDuetEnabled="isDuetEnabled"
     :laneDetections="laneDetections"
+    :soundLevel="soundLevel"
     :micPermission="micPermission"
   />
 </template>

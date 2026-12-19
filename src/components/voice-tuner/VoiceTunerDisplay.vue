@@ -1,17 +1,22 @@
 <script setup lang="ts">
 import PitchReadoutRow from '@/components/pitch-detector/PitchReadoutRow.vue'
 import type { PitchLaneDetection } from '@/components/pitch-detector/pitchLanes'
+import type { SoundLevel } from '@/components/song-analyser/voiceVolume'
+import VolumeBar from '@/components/song-analyser/VolumeBar.vue'
 import { programControls } from '@/constants/programControls'
 import { useMediaQuery } from '@vueuse/core'
 
 /*
- * What the Voice Tuner shows: the two toggles and the readouts. It never
+ * What the Voice Tuner shows: the two toggles, the readouts and, below them
+ * because the note comes first, how loud the singing is. It never
  * touches a microphone, so the real page and the debug page can feed it from
  * different sources.
  */
 type Props = {
   /* One 'low' lane alone, both lanes with two singers */
   laneDetections: PitchLaneDetection[]
+  /* All singing together: one microphone hears both singers */
+  soundLevel: SoundLevel
   micPermission: PermissionState | null
 }
 
@@ -43,6 +48,10 @@ const isReadoutVisible = computed(
   () => isPreviewEnabled.value && props.micPermission === 'granted',
 )
 
+const isSinging = computed(() =>
+  props.laneDetections.some((lane) => lane.isClean),
+)
+
 /* A blocked mic disables both toggles, so the hint can't point at them then */
 const hint = computed(() =>
   isMicDenied.value
@@ -56,7 +65,7 @@ const hint = computed(() =>
 <template>
   <div
     class="flex flex-1 flex-col items-center"
-    :class="isShortViewport ? 'gap-2' : 'gap-8'"
+    :class="isShortViewport ? 'gap-2' : 'gap-5'"
     data-testid="voice-tuner"
   >
     <!-- The pair is centred as a whole, so the gap sits left of the screen's
@@ -100,5 +109,12 @@ const hint = computed(() =>
         {{ hint }}
       </p>
     </div>
+
+    <VolumeBar
+      :class="isReadoutVisible ? 'visible' : 'invisible'"
+      :level="soundLevel"
+      :isSinging="isSinging"
+      :isHintInline="isShortViewport"
+    />
   </div>
 </template>

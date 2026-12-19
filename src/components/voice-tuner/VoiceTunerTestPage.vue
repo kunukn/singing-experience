@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { PitchLaneDetection } from '@/components/pitch-detector/pitchLanes'
+import type { SoundLevel } from '@/components/song-analyser/voiceVolume'
 import VoiceTunerDisplay from './VoiceTunerDisplay.vue'
 
 /* Developer harness for VoiceTunerPage: the same display, fed by simulated
@@ -37,6 +38,18 @@ const laneDetections = computed<PitchLaneDetection[]>(() => {
     isClean: detection.isClean.value,
   }))
 })
+
+/* A sine's peak over its RMS: √2 */
+const SINE_CREST_FACTOR = Math.SQRT2
+
+/* Two voices of different pitch add up by power, as one mic hears them */
+const soundLevel = computed<SoundLevel>(() => {
+  const rms = Math.hypot(
+    ...visibleSingers.value.map(({ detection }) => detection.level.value),
+  )
+
+  return { rms, peak: rms * SINE_CREST_FACTOR }
+})
 </script>
 
 <template>
@@ -45,6 +58,7 @@ const laneDetections = computed<PitchLaneDetection[]>(() => {
       v-model:isPreviewEnabled="isPreviewEnabled"
       v-model:isDuetEnabled="isDuetEnabled"
       :laneDetections="laneDetections"
+      :soundLevel="soundLevel"
       micPermission="granted"
     />
 

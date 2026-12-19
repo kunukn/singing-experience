@@ -9,10 +9,19 @@ import {
   type VolumeAdvice,
 } from './voiceVolume'
 
-const props = defineProps<{
+const {
+  level,
+  isSinging,
+  isHintInline = false,
+} = defineProps<{
   level: SoundLevel
   /* A note is heard, so a low level is quiet singing and not silence */
   isSinging: boolean
+  /* The hint beside the bar instead of below it, for a screen with no height
+   * to spare. The label and the hint get equal columns, so the bar stays on
+   * the centre line. A narrow screen keeps the hint below: the bar needs the
+   * width. */
+  isHintInline?: boolean
 }>()
 
 const { t } = useI18n()
@@ -24,10 +33,7 @@ const advice = ref<VolumeAdvice | null>(null)
 
 /* Every frame, not on each new level: the bar also falls by itself */
 useRafFn(() => {
-  const reading = meter.update(
-    { ...props.level, isSinging: props.isSinging },
-    performance.now(),
-  )
+  const reading = meter.update({ ...level, isSinging }, performance.now())
   /* 1 decimal, under a pixel of the bar, so a still bar doesn't render */
   percent.value = Math.round(reading.ratio * 1000) / 10
   advice.value = reading.advice
@@ -60,10 +66,15 @@ const goodZoneStyle = {
 <template>
   <div
     class="mx-auto grid w-full max-w-sm grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 text-sm"
+    :class="
+      isHintInline && 'sm:max-w-3xl sm:grid-cols-[1fr_minmax(0,12.5rem)_1fr]'
+    "
     data-testid="volume-bar"
     :data-advice="advice ?? 'none'"
   >
-    <span :id="labelId">{{ t('songAnalyser.volume.label') }}</span>
+    <span :id="labelId" :class="isHintInline && 'sm:text-end'">{{
+      t('songAnalyser.volume.label')
+    }}</span>
     <!-- Not a native <meter>: it can't show where the good zone is, and each
          browser draws it its own way -->
     <div
@@ -88,7 +99,10 @@ const goodZoneStyle = {
     </div>
     <!-- Not a live region: a screen reader would talk into the mic. Both
          hints are stacked out of sight, so the line keeps its height. -->
-    <p class="col-span-2 grid text-center text-(--p-text-muted-color)">
+    <p
+      class="col-span-2 grid text-center text-(--p-text-muted-color)"
+      :class="isHintInline && 'sm:col-span-1 sm:text-start'"
+    >
       <span
         v-for="sizer in adviceText"
         :key="sizer"

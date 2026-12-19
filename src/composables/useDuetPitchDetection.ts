@@ -15,6 +15,7 @@ import {
   BAND_FILTER_STAGES,
   BAND_SILENCE_RMS,
   cancelHarmonics,
+  findPeak,
   isPitchInBand,
   restCrossoverMidi,
   rootMeanSquare,
@@ -185,6 +186,11 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
 
   const lowReading = ref<LaneReading | null>(null)
   const highReading = ref<LaneReading | null>(null)
+  /* How loud the mic hears both voices together, before the band filters: they
+   * change the peaks, so a band can't tell that the mic cut the sound off.
+   * Same scale as level and peakLevel in usePitchDetection. */
+  const level = ref(0)
+  const peakLevel = ref(0)
   const isListening = ref(false)
   const error = ref<string | null>(null)
 
@@ -230,6 +236,11 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
   let highTracker: LaneTracker | null = null
   let spectrumAnalyser: AnalyserNode | null = null
   let spectrum: Float32Array<ArrayBuffer> | null = null
+  const unfilteredBuffer = new Float32Array(SPECTRUM_FFT_SIZE)
+  /* The newest samples, the window usePitchDetection measures */
+  const unfilteredFrame = unfilteredBuffer.subarray(
+    SPECTRUM_FFT_SIZE - FFT_SIZE,
+  )
   const seriesTracker = createSeriesVoiceTracker()
   let wasListeningBeforeHidden = false
 
@@ -494,6 +505,13 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     return { ...measured, pitch: belowHz }
   }
 
+  function measureLevel(analyser: AnalyserNode) {
+    analyser.getFloatTimeDomainData(unfilteredBuffer)
+    /* 3 decimals, so a quiet room doesn't change the refs every frame */
+    level.value = Math.round(rootMeanSquare(unfilteredFrame) * 1000) / 1000
+    peakLevel.value = Math.round(findPeak(unfilteredFrame) * 1000) / 1000
+  }
+
   function tick(sampleRate: number) {
     if (!lowTracker || !highTracker) return
 
@@ -505,6 +523,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     /* The spectrum, for the octave-below check and the series voice */
     if (spectrumAnalyser && spectrum) {
       spectrumAnalyser.getFloatFrequencyData(spectrum)
+      measureLevel(spectrumAnalyser)
     }
 
     const low = trackLane(
@@ -688,6 +707,8 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     previousHighPitch = null
     lowReading.value = null
     highReading.value = null
+    level.value = 0
+    peakLevel.value = 0
   }
 
   /* Retuning the existing biquads is enough — no reason to tear the graph
@@ -809,6 +830,8 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
     highLane,
     lowDetection,
     highDetection,
+    rawLevel: readonly(level),
+    rawPeakLevel: readonly(peakLevel),
     isListening: readonly(isListening),
     micPermission,
     triggerDeafPeriod,

@@ -228,6 +228,14 @@ export function rootMeanSquare(buffer: Float32Array): number {
   return Math.sqrt(sumOfSquares / buffer.length)
 }
 
+/* The buffer's loudest sample, 0–1: at 1 the mic has cut the sound off. */
+export function findPeak(buffer: Float32Array): number {
+  let peak = 0
+  for (const sample of buffer) peak = Math.max(peak, Math.abs(sample))
+
+  return peak
+}
+
 /* Amplitude ratio in dB. -Infinity when there is no reference signal at all. */
 export function relativeEnergyDb(
   bandRms: number,

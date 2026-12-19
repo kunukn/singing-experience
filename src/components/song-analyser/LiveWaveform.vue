@@ -3,7 +3,7 @@ import { useRafFn, useResizeObserver } from '@vueuse/core'
 
 import { MAX_FREQUENCY, MIN_FREQUENCY } from '@/composables/usePitchDetection'
 import { resolveCssColor } from '@/utils/cssColor'
-import { rootMeanSquare } from '@/utils/duetBandSplit'
+import { findPeak, rootMeanSquare } from '@/utils/duetBandSplit'
 import type { NoteInfo } from '@/utils/noteUtils'
 
 import LiveNoteReadout from './LiveNoteReadout.vue'
@@ -71,13 +71,6 @@ watch(
     noteInfo.value = null
   },
 )
-
-function findPeak(buffer: Float32Array): number {
-  let peak = 0
-  for (const sample of buffer) peak = Math.max(peak, Math.abs(sample))
-
-  return peak
-}
 
 function listen() {
   analyser.getFloatTimeDomainData(samples)
