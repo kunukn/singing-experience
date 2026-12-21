@@ -459,16 +459,16 @@ export function useWarmUpGame(options: WarmUpGameOptions = {}) {
   }
 
   async function start() {
-    if (phase.value !== 'idle') return
-
-    currentTranspositionIndex.value = 0
-    currentNoteIndex.value = 0
-    holdTimeMs.value = 0
-    graceTimeMs.value = 0
-    elapsedMs.value = 0
-    isComplete.value = false
+    if (phase.value !== 'idle' && phase.value !== 'complete') return
 
     await startDetection()
+    /* Mic denial doesn't throw — usePitchDetection catches it, sets `error`
+     * and leaves isListening false. Stay on the current screen then. */
+    if (!isListening.value) return
+
+    /* Cleared only now, so on Play again the end screen stays up while the mic
+     * reopens and idle never flashes in between. */
+    clearRound()
     startTimer()
 
     /* Flip phase immediately so the UI swaps to the playing state without
@@ -479,6 +479,15 @@ export function useWarmUpGame(options: WarmUpGameOptions = {}) {
       startDelayTimeoutId = null
       playReferenceForCurrentPhrase()
     }, START_DELAY_MS)
+  }
+
+  function clearRound() {
+    currentTranspositionIndex.value = 0
+    currentNoteIndex.value = 0
+    holdTimeMs.value = 0
+    graceTimeMs.value = 0
+    elapsedMs.value = 0
+    isComplete.value = false
   }
 
   function stop() {
@@ -495,12 +504,7 @@ export function useWarmUpGame(options: WarmUpGameOptions = {}) {
     isDeaf.value = false
 
     phase.value = 'idle'
-    currentTranspositionIndex.value = 0
-    currentNoteIndex.value = 0
-    holdTimeMs.value = 0
-    graceTimeMs.value = 0
-    elapsedMs.value = 0
-    isComplete.value = false
+    clearRound()
   }
 
   function reset() {

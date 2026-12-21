@@ -520,15 +520,7 @@ onUnmounted(() => {
           {{ elapsedSeconds }}s
         </span>
       </p>
-      <PrimeButton
-        severity="success"
-        size="small"
-        rounded
-        class="min-w-20"
-        @click="handleReset"
-      >
-        {{ $t('generic.restart') }}
-      </PrimeButton>
+      <GameEndActions @playAgain="handleStart" @settings="handleReset" />
     </div>
 
     <!-- Note chart (warm-up specific: only phrase notes labeled) -->
