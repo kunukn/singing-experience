@@ -179,6 +179,7 @@ function drawPreviewLine(
     isDark: isDark.value,
     /* The name alone, unless the singer turned cents on in Settings */
     shouldShowCents: isGameCentsEnabled.value,
+    shouldShowCentsOffChart: true,
     colorForCents,
   })
 }

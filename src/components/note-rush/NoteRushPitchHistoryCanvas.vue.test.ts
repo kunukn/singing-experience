@@ -41,7 +41,7 @@ function mockCanvasContext() {
 }
 
 /* The singer holds a G3 that is 39 cents sharp */
-async function drawnTexts({ isInGame = false } = {}) {
+async function drawnTexts({ isInGame = false, midiMax = 72 } = {}) {
   const texts = mockCanvasContext()
   const wrapper = mount(NoteRushPitchHistoryCanvas, {
     props: {
@@ -49,7 +49,7 @@ async function drawnTexts({ isInGame = false } = {}) {
       isListening: false,
       isClean: true,
       midiMin: 48,
-      midiMax: 72,
+      midiMax,
       gridMidis: [],
       previewMidi: G3_MIDI,
       previewNoteLabel: 'G3',
@@ -77,6 +77,12 @@ describe('NoteRushPitchHistoryCanvas - cents on the preview label', () => {
     useSettings().isGameCentsEnabled.value = true
 
     expect(await drawnTexts()).toContain('G3 +39¢')
+  })
+
+  test('should keep the cents when singing above the chart', async () => {
+    useSettings().isGameCentsEnabled.value = true
+
+    expect(await drawnTexts({ midiMax: G3_MIDI - 3 })).toContain('G3 +39¢')
   })
 
   test('should show the note name alone in a game', async () => {

@@ -334,6 +334,7 @@ function drawIdlePreview(
     showLabel: Boolean(props.previewNoteLabel),
     noteLabel: props.previewNoteLabel,
     shouldShowCents: isGameCentsEnabled.value,
+    shouldShowCentsOffChart: true,
     colorForCents,
     isRtl: props.isRtl,
     wave: wave?.line,

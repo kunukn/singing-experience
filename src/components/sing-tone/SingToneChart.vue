@@ -491,6 +491,7 @@ function drawChart() {
       paddingTop: PADDING_TOP - VOICE_LINE_SLACK_PX,
       paddingBottom: PADDING_BOTTOM - VOICE_LINE_SLACK_PX,
       shouldShowCents: props.shouldShowCents,
+      shouldShowCentsOffChart: true,
       colorForCents: props.shouldColorByCents ? colorForCents : null,
     })
   } else {
