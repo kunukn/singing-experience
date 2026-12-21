@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PianoPreviewLaneId } from '@/components/piano/pianoPreview'
-import type { PitchDetectionInput } from '@/components/melody-writer/useMelodyWriter'
+import type { PitchDetection } from '@/composables/detectionTypes'
 import type { DuetLane } from '@/composables/useDuetPitchDetection'
 import { VOICE_RANGES } from '@/constants/voiceRanges'
 import { chordAccidentalStyle, chordPitchClasses } from '@/utils/chordDetection'
@@ -20,9 +20,7 @@ import {
 } from './useScaleDetector'
 
 type Props = {
-  detection: PitchDetectionInput & {
-    noteInfo: Readonly<Ref<NoteInfo | null>>
-  }
+  detection: PitchDetection
   /* Test pages: draw "See your voice" from the simulated `detection` instead
    * of opening the real mic via useIdlePreview. */
   simulateIdlePreview?: boolean
@@ -82,6 +80,7 @@ const detector = useScaleDetector({
 })
 const {
   isListening,
+  isMicRefused,
   notes,
   result,
   selectedCandidate,
@@ -446,7 +445,7 @@ defineExpose({ detector })
           </PrimeChip>
         </template>
         <span v-else class="text-sm text-(--p-text-muted-color)">
-          <ListeningLabel v-if="isListening" />
+          <ListeningLabel v-if="isListening && !isMicRefused" />
           <template v-else>
             {{
               isVoiceEnabled

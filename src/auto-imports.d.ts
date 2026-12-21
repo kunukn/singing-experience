@@ -191,6 +191,9 @@ declare global {
   export type { AccidentalStyle } from './composables/accidentalStyle'
   import('./composables/accidentalStyle')
   // @ts-ignore
+  export type { DetectionControls, PitchDetection } from './composables/detectionTypes'
+  import('./composables/detectionTypes')
+  // @ts-ignore
   export type { SampleBank } from './composables/sampleBank'
   import('./composables/sampleBank')
   // @ts-ignore

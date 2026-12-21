@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { useDoReMiPlaySequence } from '@/components/do-re-mi/useDoReMiPlaySequence'
 import type { ToneMode } from '@/composables/toneEngine'
 import type { Difficulty } from '@/constants/difficulty'
@@ -13,19 +14,8 @@ import NoteRushIdlePanel from './NoteRushIdlePanel.vue'
 import NoteRushPlayingPanel from './NoteRushPlayingPanel.vue'
 import { useNoteRush } from './useNoteRush'
 
-type PitchDetectionInput = {
-  frequency: Readonly<Ref<number | null>>
-  noteInfo: Readonly<Ref<NoteInfo | null>>
-  clarity: Readonly<Ref<number>>
-  isListening: Readonly<Ref<boolean>>
-  isClean: Readonly<Ref<boolean>>
-  error: Readonly<Ref<string | null>>
-  start: () => void | Promise<void>
-  stop: () => void
-}
-
 type Props = {
-  detection: PitchDetectionInput
+  detection: PitchDetection
   overridePreviewMidi?: number | null
   overridePreviewNoteLabel?: string | null
   overridePreviewFrequency?: number | null
@@ -314,10 +304,8 @@ async function handleStart() {
  * the mic reopens, and startGame() resets and STARTs in the same tick, so idle
  * never flashes in between. */
 async function handlePlayAgain() {
-  await start()
-  /* Mic denial doesn't throw — detection sets `error` and leaves isListening
-   * false, so a denied mic stays on the screen it was pressed on. */
-  if (!isListening.value) return
+  /* A refused mic stays on the screen it was pressed on */
+  if (!(await start())) return
 
   startGame()
 }

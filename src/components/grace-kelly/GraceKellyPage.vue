@@ -184,6 +184,7 @@ watch(activeTab, () => {
           <GraceKellySingDisplay
             :game="singGame"
             :previewGame="singPreviewGame"
+            :isActive="activeTab === 'sing-live'"
             v-model:vozIndex="vozIndex"
             v-model:startToneMidi="startToneMidi"
             v-model:bpm="bpm"

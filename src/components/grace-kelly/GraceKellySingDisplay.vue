@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PitchDetection } from '@/composables/detectionTypes'
 import type { RecordResult } from '@/stores/useHighScoreStore'
 import {
   frequencyToMidi,
@@ -27,15 +28,10 @@ type Props = {
   /* Replaces the microphone, for the debug page: a simulated singer. With it
    * the "See your voice" preview stays off too, so the page never asks for
    * the mic. */
-  detection?: SingDetection
+  detection?: PitchDetection
+  /* False while another tab is shown: the panel stays mounted behind it */
+  isActive: boolean
 }
-
-/* The part of a pitch detection the sing flow reads. start() may be sync: the
- * simulated detection's is. */
-type SingDetection = Pick<
-  ReturnType<typeof usePitchDetection>,
-  'frequency' | 'isClean' | 'isListening' | 'error' | 'stop'
-> & { start: () => void | Promise<void> }
 
 const props = defineProps<Props>()
 
@@ -169,12 +165,16 @@ const {
   isEnabled: props.detection ? ref(false) : isPreviewEnabled,
 })
 
-/* Begin the silent timeline and open the mic together. */
-function startSinging() {
+/* The mic first: the song must neither run while the permission prompt is up
+ * nor play to the end for a singer it can't hear. */
+async function startSinging() {
+  if (!(await startMic())) return
+
+  /* The melody preview may have been started while the mic opened */
+  stopPreview()
   showResult.value = false
   resetSingScore()
-  start(startToneMidi.value, vozIndex.value, bpm.value)
-  void startMic()
+  await start(startToneMidi.value, vozIndex.value, bpm.value)
 }
 
 function stopSinging() {
@@ -187,6 +187,15 @@ function stopSinging() {
 watch(isRunning, (running) => {
   if (!running) stopMic()
 })
+
+/* Also cancels a mic that is still opening, so the song can't start behind
+ * another tab */
+watch(
+  () => props.isActive,
+  (isActive) => {
+    if (!isActive) stopMic()
+  },
+)
 
 onUnmounted(() => {
   stopMic()

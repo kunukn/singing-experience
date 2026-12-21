@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { useStableSungLabel } from '@/components/grace-kelly/useStableSungLabel'
 import type { ClefKey } from '@/components/notes/notesConstants'
 import type { PianoPreviewLaneId } from '@/components/piano/pianoPreview'
@@ -21,13 +22,10 @@ import {
   type Grid,
   type MelodyWriterInput,
 } from './melodyWriterConstants'
-import { useMelodyWriter, type PitchDetectionInput } from './useMelodyWriter'
+import { useMelodyWriter } from './useMelodyWriter'
 
 type Props = {
-  detection: PitchDetectionInput & {
-    noteInfo: Readonly<Ref<NoteInfo | null>>
-    isListening: Readonly<Ref<boolean>>
-  }
+  detection: PitchDetection
   /* Test pages: draw "See your voice" from the simulated `detection` instead
    * of opening the real mic via useIdlePreview. */
   simulateIdlePreview?: boolean

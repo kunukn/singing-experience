@@ -38,6 +38,8 @@ function mountGame() {
         /* A denied mic resolves without listening, like the real one */
         start: async () => {
           isListening.value = !isMicDenied.value
+
+          return isListening.value
         },
         stop: () => {
           isListening.value = false

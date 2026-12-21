@@ -1,5 +1,5 @@
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { useDoReMiPlaySequence } from '@/components/do-re-mi/useDoReMiPlaySequence'
-import type { NoteInfo } from '@/utils/noteUtils'
 import {
   buildStartToneOptions,
   C3_MIDI,
@@ -202,19 +202,9 @@ export type WarmUpPhase =
   | 'transitioning'
   | 'complete'
 
-type PitchDetectionProvider = {
-  frequency: Readonly<Ref<number | null>>
-  noteInfo: Readonly<Ref<NoteInfo | null>>
-  isListening: Readonly<Ref<boolean>>
-  isClean: Readonly<Ref<boolean>>
-  error: Readonly<Ref<string | null>>
-  start: () => void | Promise<void>
-  stop: () => void
-}
-
 export type WarmUpGameOptions = {
   holdDurationMs?: number
-  pitchDetection?: PitchDetectionProvider
+  pitchDetection?: PitchDetection
 }
 
 export type WarmUpGameResult = ReturnType<typeof useWarmUpGame>
@@ -461,10 +451,8 @@ export function useWarmUpGame(options: WarmUpGameOptions = {}) {
   async function start() {
     if (phase.value !== 'idle' && phase.value !== 'complete') return
 
-    await startDetection()
-    /* Mic denial doesn't throw — usePitchDetection catches it, sets `error`
-     * and leaves isListening false. Stay on the current screen then. */
-    if (!isListening.value) return
+    /* A refused mic stays on the current screen, with the error visible */
+    if (!(await startDetection())) return
 
     /* Cleared only now, so on Play again the end screen stays up while the mic
      * reopens and idle never flashes in between. */

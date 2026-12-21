@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DetectionControls } from '@/composables/detectionTypes'
 import {
   buildGuitarTuningGroups,
   DEFAULT_GUITAR_TUNING_ID,
@@ -38,7 +39,7 @@ type Props = {
   isClean: boolean
   isListening: boolean
   error: string | null
-  start: () => void | Promise<void>
+  start: DetectionControls['start']
   stop: () => void
 }
 

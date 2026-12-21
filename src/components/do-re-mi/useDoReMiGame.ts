@@ -1,6 +1,7 @@
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { useMachine } from '@xstate/vue'
 import type { Difficulty } from '@/constants/difficulty'
-import type { NoteInfo, NoteName, ScaleMode } from '@/utils/noteUtils'
+import type { NoteName, ScaleMode } from '@/utils/noteUtils'
 import {
   buildScale,
   C3_MIDI,
@@ -17,16 +18,6 @@ type ScaleStep = {
   solfege: string
   note: NoteName
   octave: number
-}
-
-type PitchDetectionProvider = {
-  frequency: Readonly<Ref<number | null>>
-  noteInfo: Readonly<Ref<NoteInfo | null>>
-  isListening: Readonly<Ref<boolean>>
-  isClean: Readonly<Ref<boolean>>
-  error: Readonly<Ref<string | null>>
-  start: () => void | Promise<void>
-  stop: () => void
 }
 
 const DEFAULT_HOLD_DURATION_MS = 750
@@ -60,7 +51,7 @@ const TOO_LOW_OR_HIGH_HINT_MS = 500
 type DoReMiGameOptions = {
   holdDurationMs?: number
   difficulty?: Difficulty
-  pitchDetection?: PitchDetectionProvider
+  pitchDetection?: PitchDetection
 }
 
 export {
@@ -76,7 +67,7 @@ export {
   START_TONE_OPTIONS,
   TOO_LOW_OR_HIGH_HINT_MS,
 }
-export type { DoReMiGameOptions, PitchDetectionProvider, ScaleStep }
+export type { DoReMiGameOptions, ScaleStep }
 
 export type DoReMiGameResult = ReturnType<typeof useDoReMiGame>
 
@@ -232,13 +223,8 @@ export function useDoReMiGame(options: DoReMiGameOptions = {}) {
   }
 
   async function start() {
-    await startDetection()
-    /* Mic denial doesn't throw — usePitchDetection catches it, sets `error`
-     * and leaves isListening false. Only enter `playing` when the mic actually
-     * opened, so a denied mic stays on the idle screen with the error visible
-     * (exactly what the old derived gameState did). Simulated detection sets
-     * isListening synchronously, so the test page / unit tests still start. */
-    if (!isListening.value) return
+    /* A refused mic stays on the current screen, with the error visible */
+    if (!(await startDetection())) return
 
     /* Cleared here as well as in stop() so Play again can START straight
      * from `complete` — skipping RESET keeps idle from flashing while the

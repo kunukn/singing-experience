@@ -4,7 +4,7 @@ import { frequencyToNote, midiToFrequency } from '@/utils/noteUtils'
 /**
  * Mic-free debug detection source for the singfly "cheat buttons" mode.
  *
- * Shaped identically to a real/simulated PitchDetectionInput so it drops into
+ * Shaped identically to a real/simulated PitchDetection so it drops into
  * the same useStablePitch → useBirdMotion → useSingFly pipeline. Holding an
  * on-screen tone button calls holdMidi(midi) — every RAF frame it emits a fresh
  * perfectly-on-pitch NoteInfo for that note (the per-frame tick the stabilizer
@@ -50,12 +50,14 @@ export function useCheatPitchDetection() {
     animationFrameId = requestAnimationFrame(tick)
   }
 
-  function start() {
-    if (isListening.value) return
+  function start(): boolean {
+    if (isListening.value) return true
 
     error.value = null
     isListening.value = true
     tick()
+
+    return true
   }
 
   function stop() {

@@ -1,8 +1,8 @@
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { useMachine } from '@xstate/vue'
 import type { ToneEngine } from '@/composables/toneEngine'
 import type { Difficulty } from '@/constants/difficulty'
 import { DEFAULT_RANGE_INDEX, VOICE_RANGES } from '@/constants/voiceRanges'
-import type { NoteInfo } from '@/utils/noteUtils'
 import {
   frequencyToCents,
   midiToFrequency,
@@ -39,16 +39,6 @@ export type SingTarget = {
   solfege: Solfege
   /* The key this solfège belongs to — SO of C, not DO of G */
   keyIndex: number
-}
-
-export type PitchDetectionProvider = {
-  frequency: Readonly<Ref<number | null>>
-  noteInfo: Readonly<Ref<NoteInfo | null>>
-  isListening: Readonly<Ref<boolean>>
-  isClean: Readonly<Ref<boolean>>
-  error: Readonly<Ref<string | null>>
-  start: () => void | Promise<void>
-  stop: () => void
 }
 
 export const DEFAULT_HOLD_DURATION_MS = 750
@@ -100,7 +90,7 @@ const C_KEY_INDEX = 0
 const FOURTH_SEMITONES = 5
 
 export type CircleOfFifthsGameOptions = {
-  pitchDetection?: PitchDetectionProvider
+  pitchDetection?: PitchDetection
   toneEngine?: ToneEngine
   holdDurationMs?: number
   difficulty?: Difficulty
@@ -466,10 +456,8 @@ export function useCircleOfFifthsGame(options: CircleOfFifthsGameOptions = {}) {
 
   async function startWalk() {
     playback.stopSequence()
-    await startDetection()
-    /* Mic denial doesn't throw — detection sets `error` and leaves isListening
-     * false, so a denied mic stays on the idle screen with the error visible. */
-    if (!isListening.value) return
+    /* A refused mic stays on the idle screen, with the error visible */
+    if (!(await startDetection())) return
 
     clearRound()
     litKeyIndices.value = []
@@ -484,8 +472,7 @@ export function useCircleOfFifthsGame(options: CircleOfFifthsGameOptions = {}) {
     if (!isIdle.value) return
 
     playback.stopSequence()
-    await startDetection()
-    if (!isListening.value) return
+    if (!(await startDetection())) return
 
     const pattern = PATTERNS[patternId]
     const tonic = placePattern(

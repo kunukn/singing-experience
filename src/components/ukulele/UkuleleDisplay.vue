@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DetectionControls } from '@/composables/detectionTypes'
 import TunerCentsDeviationBar from '@/components/tuner/TunerCentsDeviationBar.vue'
 import TunerReferencePitch from '@/components/tuner/TunerReferencePitch.vue'
 import { useBellHold } from '@/components/tuner/useBellHold'
@@ -34,7 +35,7 @@ type Props = {
   isClean: boolean
   isListening: boolean
   error: string | null
-  start: () => void | Promise<void>
+  start: DetectionControls['start']
   stop: () => void
 }
 

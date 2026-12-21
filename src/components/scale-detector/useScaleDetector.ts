@@ -3,7 +3,7 @@ import {
   createNoteSegmenter,
   type NoteEvent,
 } from '@/components/melody-writer/noteSegmenter'
-import type { PitchDetectionInput } from '@/components/melody-writer/useMelodyWriter'
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { detectChords, type ChordCandidate } from '@/utils/chordDetection'
 import { frequencyToMidi } from '@/utils/noteUtils'
 import {
@@ -16,8 +16,8 @@ import { createPianoChordCapture } from './pianoChordCapture'
 
 type Options = {
   detection: Pick<
-    PitchDetectionInput,
-    'frequency' | 'isClean' | 'start' | 'stop'
+    PitchDetection,
+    'frequency' | 'isClean' | 'error' | 'start' | 'stop'
   >
   /* False = piano only: Start begins a session without opening the mic, for
    * rooms too noisy to sing in. Defaults to on. */
@@ -242,13 +242,19 @@ export function useScaleDetector({
 
   let isVoiceRunning = false
 
+  /* A refused mic doesn't end the session: the piano still adds notes. The
+   * display must not say it is listening to a voice, though. */
+  const isMicRefused = computed(
+    () => isVoiceEnabled.value && detection.error.value !== null,
+  )
+
   async function startVoice() {
     if (isVoiceRunning) return
 
     isVoiceRunning = true
-    await detection.start()
+    const isMicOpen = await detection.start()
     /* Voice may have been switched off while the mic was opening. */
-    if (isVoiceRunning) sampler.resume()
+    if (isMicOpen && isVoiceRunning) sampler.resume()
   }
 
   function stopVoice() {
@@ -327,6 +333,7 @@ export function useScaleDetector({
 
   return {
     isListening: readonly(isListening),
+    isMicRefused,
     notes,
     result,
     selectedCandidate,

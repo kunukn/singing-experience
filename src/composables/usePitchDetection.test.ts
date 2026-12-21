@@ -215,15 +215,28 @@ describe('usePitchDetection - opening the mic', () => {
     const starting = detection.start()
     wrapper.unmount()
     allow(stream)
-    await starting
 
+    expect(await starting).toBe(false)
     expect(detection.isListening.value).toBe(false)
     expect(releaseMicStream).toHaveBeenCalledExactlyOnceWith(stream)
   })
 
+  test('should report a refused mic, and open on the next try', async () => {
+    vi.mocked(acquireMicStream).mockRejectedValueOnce(
+      new Error('Permission denied'),
+    )
+    const { detection } = mountDetection()
+
+    expect(await detection.start()).toBe(false)
+    expect(detection.error.value).toBe('Permission denied')
+
+    expect(await detection.start()).toBe(true)
+    expect(detection.error.value).toBeNull()
+  })
+
   test('should turn the mic off when the page is left while listening', async () => {
     const { wrapper, detection } = mountDetection()
-    await detection.start()
+    expect(await detection.start()).toBe(true)
     expect(detection.isListening.value).toBe(true)
 
     wrapper.unmount()

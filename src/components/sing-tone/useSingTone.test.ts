@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { mount } from '@vue/test-utils'
 import type { NoteInfo } from '@/utils/noteUtils'
 import { frequencyToNote, midiToFrequency } from '@/utils/noteUtils'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { h } from 'vue'
-import type { PitchDetectionProvider, singToneOptions } from './useSingTone'
+import type { singToneOptions } from './useSingTone'
 import {
   DEAF_PERIOD_MS,
   GRACE_PERIOD_MS,
@@ -56,7 +57,7 @@ function createMockPitchDetection() {
   const isClean = ref(false)
   const error = ref<string | null>(null)
 
-  const provider: PitchDetectionProvider = {
+  const provider: PitchDetection = {
     frequency: readonly(frequency),
     noteInfo: readonly(noteInfo),
     clarity: readonly(clarity),
@@ -65,6 +66,8 @@ function createMockPitchDetection() {
     error: readonly(error),
     start: vi.fn(() => {
       isListening.value = true
+
+      return true
     }),
     stop: vi.fn(() => {
       isListening.value = false
@@ -330,6 +333,31 @@ describe('useSingTone', () => {
     expect(game.completedCount.value).toBe(0)
     expect(game.holdTimeMs.value).toBe(0)
     expect(game.elapsedMs.value).toBe(0)
+  })
+
+  test('should keep the finished round when the mic is refused on Play Again', async () => {
+    const mock = createMockPitchDetection()
+    const holdMs = 100
+    const game = mountGame({
+      pitchDetection: mock.provider,
+      midiMin: MIDI_MIN,
+      midiMax: MIDI_MAX,
+      holdDurationMs: holdMs,
+    })
+    await game.start()
+    for (let i = 0; i < DEFAULT_TOTAL_ROUNDS; i++) {
+      advanceRAF(DEAF_PERIOD_MS + 50)
+      simulateSingingMidi(mock, game.targetMidi.value!)
+      await nextTick()
+      advanceRAF(holdMs + 50)
+    }
+    expect(game.phase.value).toBe('complete')
+
+    vi.mocked(mock.provider.start).mockResolvedValueOnce(false)
+    await game.start()
+
+    expect(game.phase.value).toBe('complete')
+    expect(game.completedCount.value).toBe(DEFAULT_TOTAL_ROUNDS)
   })
 
   test('should reset all state on stop()', async () => {

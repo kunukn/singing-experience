@@ -74,12 +74,14 @@ export function useSimulatedPitchDetection(config: SimulationConfig) {
     animationFrameId = requestAnimationFrame(tick)
   }
 
-  function start() {
-    if (isListening.value) return
+  function start(): boolean {
+    if (isListening.value) return true
 
     error.value = null
     isListening.value = true
     tick()
+
+    return true
   }
 
   function stop() {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PitchDetection } from '@/composables/detectionTypes'
 import type { ToneMode } from '@/composables/toneEngine'
 import { VOICE_RANGES } from '@/constants/voiceRanges'
 import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
@@ -7,19 +8,8 @@ import PitchDisplay from './PitchDisplay.vue'
 import PitchFocusPanel from './PitchFocusPanel.vue'
 import type { PitchLaneDetection, PitchPreviewLane } from './pitchLanes'
 
-type PitchDetectionInput = {
-  frequency: Readonly<Ref<number | null>>
-  noteInfo: Readonly<Ref<NoteInfo | null>>
-  clarity: Readonly<Ref<number>>
-  isListening: Readonly<Ref<boolean>>
-  isClean: Readonly<Ref<boolean>>
-  error: Readonly<Ref<string | null>>
-  start: () => void | Promise<void>
-  stop: () => void
-}
-
 type Props = {
-  detection: PitchDetectionInput
+  detection: PitchDetection
   overridePreviewMidi?: number | null
   overridePreviewNoteLabel?: string | null
   overridePreviewFrequency?: number | null

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { useTimeoutFn } from '@vueuse/core'
 import { MY_RANGE_INDEX } from '@/constants/voiceRanges'
 import {
@@ -18,15 +19,9 @@ import { formatRange, withHighest, withLowest } from './voiceRangeNotes'
 
 type Props = {
   /* The real mic on the page, simulated input on the test page */
-  detection: {
-    frequency: Readonly<Ref<number | null>>
-    isClean: Readonly<Ref<boolean>>
+  detection: Omit<PitchDetection, 'noteInfo' | 'clarity'> & {
     /* Mic level (RMS, 0–1), also while no clean pitch is heard */
     level: Readonly<Ref<number>>
-    isListening: Readonly<Ref<boolean>>
-    error: Readonly<Ref<string | null>>
-    start: () => void | Promise<void>
-    stop: () => void
   }
   /* Test page: "See your voice" drives `detection` instead of opening the mic */
   simulateIdlePreview?: boolean

@@ -1,14 +1,12 @@
 // @vitest-environment happy-dom
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import type { NoteInfo } from '@/utils/noteUtils'
 import { midiToFrequency, midiToNoteLabel } from '@/utils/noteUtils'
 import { CLEAN_CENTS } from '@/utils/pitchColors'
-import type {
-  CircleOfFifthsGameOptions,
-  PitchDetectionProvider,
-} from './useCircleOfFifthsGame'
+import type { CircleOfFifthsGameOptions } from './useCircleOfFifthsGame'
 import {
   SHOULD_PLAY_CLOSING_CHORD,
   useCircleOfFifthsGame,
@@ -41,14 +39,17 @@ function createMockPitchDetection({ canListen = true } = {}) {
   const isClean = ref(false)
   const error = ref<string | null>(null)
 
-  const provider: PitchDetectionProvider = {
+  const provider: PitchDetection = {
     frequency: readonly(frequency),
     noteInfo: readonly(noteInfo),
     isListening: readonly(isListening),
     isClean: readonly(isClean),
+    clarity: ref(0),
     error: readonly(error),
     start: vi.fn(() => {
       isListening.value = canListen
+
+      return canListen
     }),
     stop: vi.fn(() => {
       isListening.value = false

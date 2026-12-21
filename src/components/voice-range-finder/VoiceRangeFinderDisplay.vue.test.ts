@@ -62,6 +62,8 @@ async function mountDisplay(attachTo?: HTMLElement) {
     error: ref<string | null>(null),
     start: vi.fn(() => {
       isListening.value = true
+
+      return true
     }),
     stop: vi.fn(() => {
       isListening.value = false

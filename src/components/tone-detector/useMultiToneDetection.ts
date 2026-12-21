@@ -132,15 +132,15 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
     detect(spectrum, sampleRate, fftSize)
   }
 
-  async function start() {
-    if (isListening.value) return
+  async function start(): Promise<boolean> {
+    if (isListening.value) return true
 
     error.value = null
 
     try {
       const mediaStream = await mic.open({ audio: RAW_AUDIO })
       /* Stopped, or left, while the mic was opening */
-      if (!mediaStream) return
+      if (!mediaStream) return false
 
       audioContext = new AudioContext()
       analyserNode = audioContext.createAnalyser()
@@ -161,12 +161,16 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
 
       isListening.value = true
       detectLoop(spectrum, audioContext.sampleRate, analyserNode.fftSize)
+
+      return true
     } catch (caught) {
       const message =
         caught instanceof Error ? caught.message : t('errors.microphoneAccess')
       error.value = message
       useErrorToastStore().addError(message)
       stop()
+
+      return false
     }
   }
 

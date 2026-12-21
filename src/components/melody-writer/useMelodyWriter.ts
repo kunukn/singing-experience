@@ -1,3 +1,4 @@
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { useMachine } from '@xstate/vue'
 import { useRafFn } from '@vueuse/core'
 import { frequencyToMidi, midiToFrequency } from '@/utils/noteUtils'
@@ -28,16 +29,11 @@ import {
 } from './melodyWriterConstants'
 import { melodyWriterMachine } from './melodyWriterMachine'
 
-export type PitchDetectionInput = {
-  frequency: Readonly<Ref<number | null>>
-  isClean: Readonly<Ref<boolean>>
-  error: Readonly<Ref<string | null>>
-  start: () => void | Promise<void>
-  stop: () => void
-}
-
 type Options = {
-  detection: PitchDetectionInput
+  detection: Pick<
+    PitchDetection,
+    'frequency' | 'isClean' | 'error' | 'start' | 'stop'
+  >
   bpm: Ref<number>
   grid: Ref<Grid>
   clef: Ref<ClefKey>
@@ -283,10 +279,7 @@ export function useMelodyWriter(options: Options) {
 
     await warmUp()
     takeInput = input.value
-    if (takeInput === 'voice') {
-      await detection.start()
-      if (detection.error.value) return
-    }
+    if (takeInput === 'voice' && !(await detection.start())) return
 
     segmenter = createNoteSegmenter()
     /* Half the coarsest grid step: a tap then still rounds to a note on any

@@ -74,10 +74,13 @@ describe('useWarmUpGame', () => {
             noteInfo,
             isListening,
             isClean,
+            clarity: ref(0),
             error: ref(null),
             /* A denied mic resolves without listening, like the real one */
             start: async () => {
               isListening.value = !isMicDenied.value
+
+              return isListening.value
             },
             stop: () => {
               isListening.value = false

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { useDocumentVisibility } from '@vueuse/core'
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import { VOICE_RANGES } from '@/constants/voiceRanges'
@@ -16,19 +17,8 @@ import { useCheatPitchDetection } from './useCheatPitchDetection'
 import { useDetectedTonesLog } from './useDetectedTonesLog'
 import { useSingFly } from './useSingFly'
 
-type PitchDetectionInput = {
-  frequency: Readonly<Ref<number | null>>
-  noteInfo: Readonly<Ref<NoteInfo | null>>
-  clarity: Readonly<Ref<number>>
-  isListening: Readonly<Ref<boolean>>
-  isClean: Readonly<Ref<boolean>>
-  error: Readonly<Ref<string | null>>
-  start: () => void | Promise<void>
-  stop: () => void
-}
-
 type Props = {
-  detection: PitchDetectionInput
+  detection: PitchDetection
   simulateIdlePreview?: boolean
   /* When true, the game runs in manual-clock mode — no RAF auto-tick and the
    * canvas renders against a virtual "now" derived from elapsedMs. Used by
@@ -454,10 +444,8 @@ async function handleStart() {
  * the mic reopens, and startGame() resets and STARTs in the same tick, so idle
  * never flashes in between. */
 async function handlePlayAgain() {
-  await start()
-  /* Mic denial doesn't throw — detection sets `error` and leaves isListening
-   * false, so a denied mic stays on the screen it was pressed on. */
-  if (!isListening.value) return
+  /* A refused mic stays on the screen it was pressed on */
+  if (!(await start())) return
 
   debugLog('[SingFly] game start', {
     difficulty: difficulty.value,

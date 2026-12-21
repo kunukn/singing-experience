@@ -98,6 +98,7 @@ const detection = useSimulatedPitchDetection({
     </div>
 
     <GraceKellySingDisplay
+      isActive
       :game="singGame"
       :previewGame="singPreviewGame"
       :detection="detection"

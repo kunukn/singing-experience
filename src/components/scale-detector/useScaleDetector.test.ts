@@ -6,7 +6,8 @@ function createFakeDetection() {
   return {
     frequency: ref<number | null>(null),
     isClean: ref(false),
-    start: vi.fn(async () => {}),
+    error: ref<string | null>(null),
+    start: vi.fn(async () => true),
     stop: vi.fn(),
   }
 }
@@ -72,6 +73,26 @@ describe('useScaleDetector', () => {
     await nextTick()
 
     expect(detection.start).toHaveBeenCalledTimes(2)
+  })
+
+  test('a refused mic leaves the piano playable, and says the voice is not heard', async () => {
+    const { detection, detector, isVoiceEnabled } = setup()
+    detection.start.mockImplementationOnce(async () => {
+      detection.error.value = 'Permission denied'
+
+      return false
+    })
+
+    detector.toggleListening()
+    await nextTick()
+    detector.pressPianoKey(60)
+
+    expect(detector.isMicRefused.value).toBe(true)
+    expect(detector.notes.value.map((note) => note.midi)).toEqual([60])
+
+    isVoiceEnabled.value = false
+
+    expect(detector.isMicRefused.value).toBe(false)
   })
 
   test('switching input mode while stopped does not touch the mic', async () => {

@@ -323,15 +323,15 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
     return true
   }
 
-  async function start() {
-    if (isListening.value) return
+  async function start(): Promise<boolean> {
+    if (isListening.value) return true
 
     error.value = null
 
     try {
       const mediaStream = await mic.open({ audio: resolveAudioConstraints() })
       /* Stopped, or left, while the mic was opening */
-      if (!mediaStream) return
+      if (!mediaStream) return false
 
       audioContext = new AudioContext()
       analyserNode = audioContext.createAnalyser()
@@ -360,12 +360,16 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
 
       isListening.value = true
       detectPitch(detector, input, audioContext.sampleRate)
+
+      return true
     } catch (err) {
       const message =
         err instanceof Error ? err.message : t('errors.microphoneAccess')
       error.value = message
       useErrorToastStore().addError(message)
       stop()
+
+      return false
     }
   }
 

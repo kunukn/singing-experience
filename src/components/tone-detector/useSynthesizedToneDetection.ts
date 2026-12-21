@@ -171,8 +171,8 @@ export function useSynthesizedToneDetection(
     animationFrameId = requestAnimationFrame(tick)
   }
 
-  function start() {
-    if (isListening.value) return
+  function start(): boolean {
+    if (isListening.value) return true
 
     error.value = null
 
@@ -195,10 +195,14 @@ export function useSynthesizedToneDetection(
 
       isListening.value = true
       tick()
+
+      return true
     } catch (caught) {
       error.value =
         caught instanceof Error ? caught.message : 'Audio synthesis failed'
       isListening.value = false
+
+      return false
     }
   }
 

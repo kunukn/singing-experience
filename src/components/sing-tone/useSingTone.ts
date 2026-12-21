@@ -1,5 +1,5 @@
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { useMachine } from '@xstate/vue'
-import type { NoteInfo } from '@/utils/noteUtils'
 import {
   frequencyToCents,
   midiToFrequency,
@@ -7,17 +7,6 @@ import {
 } from '@/utils/noteUtils'
 import { OFF_CENTS } from '@/utils/pitchColors'
 import { singToneMachine, type SingTonePhase } from './singToneMachine'
-
-type PitchDetectionProvider = {
-  frequency: Readonly<Ref<number | null>>
-  noteInfo: Readonly<Ref<NoteInfo | null>>
-  clarity: Readonly<Ref<number>>
-  isListening: Readonly<Ref<boolean>>
-  isClean: Readonly<Ref<boolean>>
-  error: Readonly<Ref<string | null>>
-  start: () => void | Promise<void>
-  stop: () => void
-}
 
 const DEFAULT_HOLD_DURATION_MS = 750
 /* Hold durations (seconds) offered in the settings row and accepted from
@@ -60,7 +49,7 @@ type singToneOptions = {
   totalRounds?: number
   midiMin?: number
   midiMax?: number
-  pitchDetection?: PitchDetectionProvider
+  pitchDetection?: PitchDetection
   /* Debug/test override: forces the first round's target MIDI instead of
    * picking it randomly. Subsequent rounds stay random. Used by the test page
    * to deterministically render edge cases (e.g. the highest tone, to check
@@ -78,7 +67,7 @@ export {
   SKIP_UNLOCK_MS,
   TOO_LOW_OR_HIGH_HINT_MS,
 }
-export type { PitchDetectionProvider, singToneOptions }
+export type { singToneOptions }
 
 export type singToneResult = ReturnType<typeof useSingTone>
 
@@ -292,21 +281,14 @@ export function useSingTone(options: singToneOptions = {}) {
   }
 
   async function start() {
-    await startDetection()
-    /* Mic denial doesn't throw — usePitchDetection catches it, sets `error`
-     * and leaves isListening false. Only enter `playing` when the mic actually
-     * opened, so a denied mic stays on the idle screen with the error visible
-     * (exactly what the old derived gameState did). The reference tone /
-     * target generation below stay unconditional, matching today's behavior
-     * (a tone still plays on a denied mic). Simulated detection sets
-     * isListening synchronously, so the test page / unit tests still start. */
-    if (isListening.value) {
-      /* Cleared here as well as in stop() so Play again can START straight
-       * from `complete` — skipping RESET keeps idle from flashing while the
-       * mic reopens. */
-      clearRound()
-      send({ type: 'START' })
-    }
+    /* A refused mic stays on the current screen, with the error visible */
+    if (!(await startDetection())) return
+
+    /* Cleared here as well as in stop() so Play again can START straight
+     * from `complete` — skipping RESET keeps idle from flashing while the
+     * mic reopens. */
+    clearRound()
+    send({ type: 'START' })
 
     const midi = toValue(options.firstTargetMidi) ?? generateRandomMidi()
     targetMidi.value = midi

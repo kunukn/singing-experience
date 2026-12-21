@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { PitchDetection } from '@/composables/detectionTypes'
 import { mount } from '@vue/test-utils'
 import { describe, expect, test, vi, beforeEach, afterEach } from 'vitest'
 import { h } from 'vue'
@@ -10,7 +11,7 @@ import {
   noteToFrequency,
 } from '@/utils/noteUtils'
 import { CLEAN_CENTS, CLOSE_CENTS, OFF_CENTS } from '@/utils/pitchColors'
-import type { DoReMiGameOptions, PitchDetectionProvider } from './useDoReMiGame'
+import type { DoReMiGameOptions } from './useDoReMiGame'
 import {
   useDoReMiGame,
   GRACE_PERIOD_MS,
@@ -45,14 +46,17 @@ function createMockPitchDetection() {
   const isClean = ref(false)
   const error = ref<string | null>(null)
 
-  const provider: PitchDetectionProvider = {
+  const provider: PitchDetection = {
     frequency: readonly(frequency),
     noteInfo: readonly(noteInfo),
     isListening: readonly(isListening),
     isClean: readonly(isClean),
+    clarity: ref(0),
     error: readonly(error),
     start: vi.fn(() => {
       isListening.value = true
+
+      return true
     }),
     stop: vi.fn(() => {
       isListening.value = false

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { DetectionControls } from '@/composables/detectionTypes'
 import {
   A4_FREQUENCY,
   toAccidentalGlyph,
@@ -10,7 +11,7 @@ type Props = {
   noteInfo: NoteInfo | null
   isClean: boolean
   isListening: boolean
-  start: () => void | Promise<void>
+  start: DetectionControls['start']
 }
 
 const props = defineProps<Props>()
@@ -65,7 +66,10 @@ const match = useReferencePitchMatch({
 async function openMatch() {
   view.value = 'match'
   match.begin()
-  if (!props.isListening) await props.start()
+  if (props.isListening || (await props.start())) return
+
+  /* A refused mic hears no song: back to the slider, where the error shows */
+  closeMatch()
 }
 
 function retryMatch() {

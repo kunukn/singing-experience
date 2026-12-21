@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { PitchDetection } from '@/composables/detectionTypes'
 import type { PianoPreviewLaneId } from '@/components/piano/pianoPreview'
 import type { DuetLane } from '@/composables/useDuetPitchDetection'
 import type { RecordResult } from '@/stores/useHighScoreStore'
@@ -34,22 +35,11 @@ import { useMetronomeMask } from './useMetronomeMask'
 import { useSingTheKeys } from './useSingTheKeys'
 import { useSongTuning } from './useSongTuning'
 
-type PitchDetectionInput = {
-  frequency: Readonly<Ref<number | null>>
-  noteInfo: Readonly<Ref<NoteInfo | null>>
-  clarity: Readonly<Ref<number>>
-  isListening: Readonly<Ref<boolean>>
-  isClean: Readonly<Ref<boolean>>
-  error: Readonly<Ref<string | null>>
-  start: () => void | Promise<void>
-  stop: () => void
-}
-
 type Props = {
   /* The microphone source for a run: scoring and the sung-pitch line read it.
    * The real page passes usePitchDetection; the test page passes a simulated
    * detector. */
-  detection: PitchDetectionInput
+  detection: PitchDetection
   titleSuffix?: string
   /* Test pages: route the idle "See your voice" preview through `detection`
    * instead of opening the real mic via useIdlePreview. */
@@ -447,13 +437,12 @@ const previewLanes = computed<Array<DuetLane & { laneId: PianoPreviewLaneId }>>(
  * nothing is scored. It also skips the lead-in: that is get-ready time for a
  * singer, and a listener wants the melody at once. */
 async function startRun(isScored: boolean) {
+  /* A refused mic keeps the last result on screen */
+  if (isScored && !(await start())) return
+
   showResult.value = false
   resetScore()
   isRunScored.value = isScored
-  if (isScored) {
-    await start()
-    if (!isListening.value) return
-  }
 
   await game.start({
     song: song.value,
