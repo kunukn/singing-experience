@@ -190,6 +190,11 @@ type DrawPitchLineOptions = {
   /* Append the exact signed cents to the label ("A3 +2¢", "A3 0¢"). Off for
    * SingTone, which shows the bare note name. */
   shouldShowCents?: boolean
+  /* Keep the cents when the pitch is off the chart too. The line is parked at
+   * the edge there, so the label is all that tells how in tune the note is.
+   * Off for the Focus tab, whose off-chart colour means direction and would
+   * contradict cents measured from the nearest note. */
+  shouldShowCentsOffChart?: boolean
   isRtl?: boolean
   /* Optional pre-resolved label string. Defaults to midiToNoteLabel(midi).
    * PitchHistory passes its own previewNoteLabel to preserve exact behavior. */
@@ -231,6 +236,7 @@ export function drawPitchLine(
     showDot = true,
     hideLabelWhenCorrect = false,
     shouldShowCents = false,
+    shouldShowCentsOffChart = false,
     isRtl = false,
     noteLabel = null,
     colorForCents = null,
@@ -289,7 +295,11 @@ export function drawPitchLine(
   /* Note label — hidden when on target (the target label already covers it). */
   if (showLabel && !(hideLabelWhenCorrect && isCorrect)) {
     let displayLabel = noteLabel ?? midiToNoteLabel(midi).label
-    if (shouldShowCents && !isOutOfRange && frequency != null) {
+    if (
+      shouldShowCents &&
+      (!isOutOfRange || shouldShowCentsOffChart) &&
+      frequency != null
+    ) {
       displayLabel = formatNoteLabelWithCents(displayLabel, cents)
     }
 

@@ -255,6 +255,51 @@ describe('drawPitchLine - cents colour', () => {
   })
 })
 
+describe('drawPitchLine - cents in the label', () => {
+  /* C3 (MIDI 48) sung 20¢ flat — 1200 cents per octave. */
+  const C3_20_CENTS_FLAT = 440 * 2 ** ((48 - 69) / 12 - 20 / 1200)
+
+  /* Height 100 with 16px paddings: y 50 is on the chart, y 300 below it */
+  test.each([
+    { place: 'on the chart', y: 50, isOffChartShown: false, label: 'C3 -20¢' },
+    { place: 'below it', y: 300, isOffChartShown: false, label: 'C3' },
+    {
+      place: 'below it, when asked',
+      y: 300,
+      isOffChartShown: true,
+      label: 'C3 -20¢',
+    },
+  ])('writes "$label" $place', ({ y, isOffChartShown, label }) => {
+    const fillText = vi.fn()
+    const ctx = {
+      save: vi.fn(),
+      restore: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      setLineDash: vi.fn(),
+      arc: vi.fn(),
+      stroke: vi.fn(),
+      fill: vi.fn(),
+      fillText,
+    } as unknown as CanvasRenderingContext2D
+    drawPitchLine(ctx, {
+      midi: 48,
+      frequency: C3_20_CENTS_FLAT,
+      height: 100,
+      midiToY: () => y,
+      lineX0: 0,
+      lineX1: 100,
+      dotX: 50,
+      isDark: true,
+      shouldShowCents: true,
+      shouldShowCentsOffChart: isOffChartShown,
+    })
+
+    expect(fillText.mock.calls[0][0]).toBe(label)
+  })
+})
+
 describe('pitchLineColors - cents colour', () => {
   const colorForCents = (cents: number, opacity: number) =>
     `cents ${cents} @ ${opacity}`

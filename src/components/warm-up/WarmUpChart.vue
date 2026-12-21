@@ -266,9 +266,8 @@ function drawChart() {
     targetDotY.value = null
   }
 
-  /* Singer's current pitch indicator. warm-up uses a forgiving 30¢ threshold
-   * so small wobbles don't surface a distracting cents number; the label is
-   * hidden when on target so it doesn't overlap the target label. */
+  /* Singer's current pitch indicator. The label is hidden when on target so
+   * it doesn't overlap the target label. */
   if (props.currentMidi !== null) {
     drawPitchLine(ctx, {
       midi: props.currentMidi,
@@ -282,6 +281,7 @@ function drawChart() {
       isCorrect: props.isSingingCorrectNote,
       hideLabelWhenCorrect: true,
       shouldShowCents: true,
+      shouldShowCentsOffChart: true,
       colorForCents: props.shouldColorByCents ? colorForCents : null,
     })
   }
