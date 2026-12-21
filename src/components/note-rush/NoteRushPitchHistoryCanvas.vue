@@ -2,7 +2,7 @@
 import { resolveCssColor, withAlpha } from '@/utils/cssColor'
 import { streakTier } from '@/components/sing-the-keys/singTheKeysHitEffects'
 import type { NoteInfo } from '@/utils/noteUtils'
-import { midiToNoteLabel } from '@/utils/noteUtils'
+import { formatNoteLabelWithCents, midiToNoteLabel } from '@/utils/noteUtils'
 import {
   cleanPitchColor,
   directionalCleanColor,
@@ -96,6 +96,7 @@ const SUSTAINED_THRESHOLD_MS = 200
 const SUSTAINED_PASSING_THRESHOLD_MS = 150
 
 const { colorForCents } = usePitchPreviewColor()
+const { isGameCentsEnabled } = useSettings()
 const { isDark } = useDarkMode()
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
@@ -348,6 +349,11 @@ function drawPreviewIndicator(
     PADDING_TOP,
     PADDING_BOTTOM,
   )
+  /* 100 = cents per semitone, measured from the named note */
+  const cents =
+    props.previewFrequency != null
+      ? Math.round(100 * (effectiveMidi - props.previewMidi))
+      : undefined
   /* Shared orange/red palette for the approach line, label, and the
    * non-game-active dot; the blue pickup segment and the brighter
    * green/orange game-active dot stay local (game-specific cues). The idle
@@ -356,11 +362,7 @@ function drawPreviewIndicator(
   const baseColors = pitchLineColors({
     isOutOfRange,
     isDark: isDark.value,
-    /* 100 = cents per semitone, measured from the named note */
-    cents:
-      props.previewFrequency != null
-        ? Math.round(100 * (effectiveMidi - props.previewMidi))
-        : undefined,
+    cents,
     colorForCents: isGameActive ? null : colorForCents,
   })
   const approachLineColor = baseColors.line
@@ -454,7 +456,16 @@ function drawPreviewIndicator(
     ctx.textBaseline = 'middle'
     const labelOffset = PREVIEW_RADIUS + 6
     const labelX = props.isRtl ? dotX - labelOffset : dotX + labelOffset
-    ctx.fillText(props.previewNoteLabel, labelX, clampedY)
+    /* Cents on the idle preview only, when the singer turned them on in
+     * Settings. In a game the dot snaps onto its target, so they would be
+     * wrong. */
+    const shouldShowCents =
+      isGameCentsEnabled.value && !isGameActive && !isOutOfRange
+    const label =
+      shouldShowCents && cents !== undefined
+        ? formatNoteLabelWithCents(props.previewNoteLabel, cents)
+        : props.previewNoteLabel
+    ctx.fillText(label, labelX, clampedY)
   }
 }
 
@@ -988,10 +999,15 @@ watch(
 )
 
 /* When previewMidi stays constant but the frequency or label moves (e.g. the
- * simulated cents slider on a test page), the existing previewMidi watcher
- * won't fire and the render loop may not be running — repaint explicitly. */
+ * simulated cents slider on a test page) or cents are switched on in Settings,
+ * the existing previewMidi watcher won't fire and the render loop may not be
+ * running — repaint explicitly. */
 watch(
-  () => [props.previewFrequency, props.previewNoteLabel],
+  () => [
+    props.previewFrequency,
+    props.previewNoteLabel,
+    isGameCentsEnabled.value,
+  ],
   () => {
     if (props.isListening) return
     if (props.previewMidi == null) return
