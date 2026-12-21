@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import { drawPianoRows } from '@/components/game-chart/pianoRows'
+import {
+  DOT_SWELL_PX,
+  createVoiceWave,
+  waveAmplitude,
+  wavelengthForMidi,
+} from '@/components/game-chart/voiceWave'
 import {
   NOTE_HEAD_RADIUS_X,
   NOTE_HEAD_RADIUS_Y,
   drawNoteBuddy,
   noteBuddyColors,
 } from '@/components/note-rush/noteRushSprites'
-import { isNaturalMidi } from '@/components/notes/notesScales'
 import {
   CHART_LABEL_ACTIVE,
   CHART_LABEL_BASE,
@@ -21,21 +27,8 @@ import {
   PITCH_LINE_STYLE,
   drawPitchLine,
   resolveEffectiveMidi,
-  type PitchLineWave,
 } from '@/utils/pitchLineRenderer'
-import {
-  DOT_SWELL_PX,
-  HIT_NOTE_MS,
-  LOUDNESS_EASE_MS,
-  WAVE_PERIOD_MS,
-  createVoiceTrail,
-  easeToward,
-  hitNoteScale,
-  lineThickness,
-  voiceStrength,
-  waveAmplitude,
-  wavelengthForMidi,
-} from './singToneEffects'
+import { HIT_NOTE_MS, hitNoteScale } from './singToneEffects'
 import SingToneTargetFeedback from './SingToneTargetFeedback.vue'
 import { SING_TONE_PREVIEW_DURATION_S } from './useSingTone'
 
@@ -113,13 +106,6 @@ const PADDING_BOTTOM = 24
  * chart, so the highest note sung a little sharp doesn't turn red. */
 const VOICE_LINE_SLACK_PX = 6
 
-/* Piano-key rows: a band on every sharp note, like the black keys. The text
- * colour at this strength is a whisper in both themes. */
-const SHARP_ROW_ALPHA = { light: 0.05, dark: 0.06 }
-const C_LINE_ALPHA = 0.2
-const C_LABEL_ALPHA = 0.45
-/* px — thinner rows than this blur into a grey pattern on the widest ranges */
-const MIN_ROW_HEIGHT_PX = 4
 const LABEL_WIDTH = 40
 const PADDING_RIGHT = 16
 /* When the overlay is shown, the target note is shifted left so the
@@ -174,20 +160,7 @@ watch(
   },
 )
 
-/* ms — a gap this short is a dropped reading, not the end of the note, so the
- * wave carries on where it was. */
-const VOICE_GAP_MS = 300
-
-/* The singer's voice right now, eased from frame to frame, and the trail it
- * leaves along the line. Null until the first note. */
-let voice: {
-  amplitude: number
-  strength: number
-  wavelength: number
-  phase: number
-  updatedAt: number
-  trail: ReturnType<typeof createVoiceTrail>
-} | null = null
+const voiceWave = createVoiceWave()
 
 /* Tracks whether the singer/preview line was drawn last frame, so we log
  * only on the first frame it becomes visible (not every animation tick). */
@@ -267,104 +240,24 @@ function handleLabelClick(note: NoteName, octave: number, midi: number) {
   }, TONE_CLICK_HIGHLIGHT_DURATION_MS)
 }
 
-/* The rows of a piano roll: a faint band on every sharp note and a stronger
- * line at each C, where the octaves begin. */
-function drawPianoRows(
-  ctx: CanvasRenderingContext2D,
-  chart: { left: number; right: number; height: number; textColor: string },
-) {
-  const { left, right, height, textColor } = chart
-  const top = midiToY(props.midiMax, height)
-  const bottom = midiToY(props.midiMin, height)
-  const rowHeight = (bottom - top) / (props.midiMax - props.midiMin)
-  const hasRows = rowHeight >= MIN_ROW_HEIGHT_PX
-
-  ctx.save()
-  ctx.lineWidth = 1
-  ctx.font = '11px monospace'
-  ctx.textAlign = 'end'
-  ctx.textBaseline = 'bottom'
-
-  for (let midi = props.midiMin; midi <= props.midiMax; midi++) {
-    const y = midiToY(midi, height)
-
-    if (hasRows && !isNaturalMidi(midi)) {
-      /* Half a row either side of the note, cut off at the chart's ends */
-      const rowTop = Math.max(top, y - rowHeight / 2)
-      const rowBottom = Math.min(bottom, y + rowHeight / 2)
-      ctx.fillStyle = withAlpha(
-        textColor,
-        isDark.value ? SHARP_ROW_ALPHA.dark : SHARP_ROW_ALPHA.light,
-      )
-      ctx.fillRect(left, rowTop, right - left, rowBottom - rowTop)
-    }
-
-    // MIDI numbers every C as a multiple of 12
-    if (midi % 12 !== 0) continue
-
-    ctx.strokeStyle = withAlpha(textColor, C_LINE_ALPHA)
-    ctx.beginPath()
-    ctx.moveTo(left, y)
-    ctx.lineTo(right, y)
-    ctx.stroke()
-
-    /* Named here only when the axis doesn't already do it */
-    if (gridNotes.value.some((note) => note.midi === midi)) continue
-
-    ctx.fillStyle = withAlpha(textColor, C_LABEL_ALPHA)
-    ctx.fillText(midiToNoteLabel(midi).label, right, y - 2)
-  }
-  ctx.restore()
-}
-
 /* Advances the singer's wave to this frame. Its length follows the pitch, its
  * height how far off the note it is, and its thickness the loudness. */
-function updateWave(currentMidi: number, now: number): PitchLineWave | null {
+function updateWave(currentMidi: number, now: number) {
   if (prefersReducedMotion) return null
 
   const midi = resolveEffectiveMidi(currentMidi, props.currentFrequency)
-  const wavelength = wavelengthForMidi(midi, props.midiMin, props.midiMax)
   /* A game measures from its target. The idle preview has none, so there the
    * nearest note counts, as it does for the line's colour. */
   const centsOff = (midi - (props.targetMidi ?? currentMidi)) * 100 // 100¢ per semitone
 
-  if (voice === null || now - voice.updatedAt > VOICE_GAP_MS) {
-    voice = {
-      amplitude: 0,
-      strength: 0,
-      wavelength,
-      phase: 0,
-      updatedAt: now,
-      trail: createVoiceTrail(),
-    }
-  }
-
-  const { trail } = voice
-  const dtMs = now - voice.updatedAt
-  voice.updatedAt = now
-  voice.amplitude = easeToward(voice.amplitude, waveAmplitude(centsOff), dtMs)
-  voice.wavelength = easeToward(voice.wavelength, wavelength, dtMs)
-  voice.strength = easeToward(
-    voice.strength,
-    voiceStrength(props.voiceLevel),
-    dtMs,
-    LOUDNESS_EASE_MS,
-  )
-  voice.phase =
-    (voice.phase + (dtMs / WAVE_PERIOD_MS) * Math.PI * 2) % (Math.PI * 2)
-  trail.push(
+  return voiceWave.advance(
     {
-      amplitude: voice.amplitude,
-      thickness: lineThickness(voice.strength),
+      wavelength: wavelengthForMidi(midi, props.midiMin, props.midiMax),
+      amplitude: waveAmplitude(centsOff),
+      level: props.voiceLevel,
     },
     now,
   )
-
-  return {
-    wavelength: voice.wavelength,
-    phase: voice.phase,
-    shapeAt: (distance) => trail.shapeAt(distance, now),
-  }
 }
 
 /* px from the singer's dot to their note's name, clear of the target note */
@@ -517,7 +410,16 @@ function drawChart() {
   const textColor = resolveCssColor('--p-text-color', '#334155')
   const borderColor = resolveCssColor('--p-content-border-color', '#e2e8f0')
 
-  drawPianoRows(ctx, { left: chartLeft, right: chartRight, height, textColor })
+  drawPianoRows(ctx, {
+    left: chartLeft,
+    right: chartRight,
+    midiMin: props.midiMin,
+    midiMax: props.midiMax,
+    midiToY: (midi) => midiToY(midi, height),
+    axisMidis: gridNotes.value.map((note) => note.midi),
+    textColor,
+    isDark: isDark.value,
+  })
 
   /* Draw horizontal grid lines */
   ctx.lineWidth = 1
@@ -570,11 +472,10 @@ function drawChart() {
        * leaves free (isRtl puts it on the left) */
       labelOffset: getVoiceLabelOffset(),
       isRtl: props.targetMidi !== null && props.showOverlay,
-      wave,
+      wave: wave?.line,
       /* The dot swells with the voice too */
       dotRadius:
-        PITCH_LINE_STYLE.dotRadius +
-        (wave && voice ? DOT_SWELL_PX * voice.strength : 0),
+        PITCH_LINE_STYLE.dotRadius + DOT_SWELL_PX * (wave?.strength ?? 0),
       paddingTop: PADDING_TOP - VOICE_LINE_SLACK_PX,
       paddingBottom: PADDING_BOTTOM - VOICE_LINE_SLACK_PX,
       shouldShowCents: props.shouldShowCents,
