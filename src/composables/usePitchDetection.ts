@@ -330,7 +330,7 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
 
     try {
       const mediaStream = await mic.open({ audio: resolveAudioConstraints() })
-      /* Stopped, or left, while the mic was opening */
+      /* Stopped, left, or taken over by a newer start() while it opened */
       if (!mediaStream) return false
 
       audioContext = new AudioContext()

@@ -652,7 +652,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
           autoGainControl: false,
         },
       })
-      /* Stopped, or left, while the mic was opening */
+      /* Stopped, left, or taken over by a newer start() while it opened */
       if (!mediaStream) return
 
       audioContext = new AudioContext()

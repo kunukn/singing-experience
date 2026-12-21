@@ -139,7 +139,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
 
     try {
       const mediaStream = await mic.open({ audio: RAW_AUDIO })
-      /* Stopped, or left, while the mic was opening */
+      /* Stopped, left, or taken over by a newer start() while it opened */
       if (!mediaStream) return false
 
       audioContext = new AudioContext()

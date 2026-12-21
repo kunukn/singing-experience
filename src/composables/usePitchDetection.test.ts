@@ -221,6 +221,25 @@ describe('usePitchDetection - opening the mic', () => {
     expect(releaseMicStream).toHaveBeenCalledExactlyOnceWith(stream)
   })
 
+  test('should start for the newest press when the mic was already opening', async () => {
+    let allow!: (stream: MediaStream) => void
+    vi.mocked(acquireMicStream).mockReturnValueOnce(
+      new Promise((resolve) => {
+        allow = resolve
+      }),
+    )
+    const { detection } = mountDetection()
+
+    const earlier = detection.start()
+    const newest = detection.start()
+    allow({} as MediaStream)
+
+    expect(await earlier).toBe(false)
+    expect(await newest).toBe(true)
+    expect(detection.isListening.value).toBe(true)
+    expect(detection.error.value).toBeNull()
+  })
+
   test('should report a refused mic, and open on the next try', async () => {
     vi.mocked(acquireMicStream).mockRejectedValueOnce(
       new Error('Permission denied'),

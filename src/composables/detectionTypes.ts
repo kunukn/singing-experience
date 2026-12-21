@@ -6,8 +6,8 @@ export type DetectionControls = {
   error: Readonly<Ref<string | null>>
   /*
    * Whether it is listening now. A refused mic doesn't throw: `error` is set
-   * and this is false, as it is when stop() or a second start() came while the
-   * mic was opening. So a round only begins after
+   * and this is false, as it is when stop() or a newer start() came while the
+   * mic was opening: the newer one goes ahead. So a round only begins after
    * `if (!(await start())) return`.
    */
   start: () => boolean | Promise<boolean>

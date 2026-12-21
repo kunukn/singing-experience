@@ -67,7 +67,7 @@ describe('createMicOpener', () => {
     expect(await opening).toBeNull()
   })
 
-  test('should ask for the mic once when opened twice', async () => {
+  test('should ask for the mic once and give it to the newest of two openings', async () => {
     const mic = createMicOpener()
     const stream = fakeStream('mic')
 
@@ -75,9 +75,35 @@ describe('createMicOpener', () => {
     const second = mic.open({ audio: true })
     prompts[0].allow(stream)
 
-    expect(await second).toBeNull()
-    expect(await first).toBe(stream)
+    expect(await first).toBeNull()
+    expect(await second).toBe(stream)
     expect(prompts).toHaveLength(1)
+    expect(releaseMicStream).not.toHaveBeenCalled()
+  })
+
+  test('should report a denied mic to the newest of two openings only', async () => {
+    const mic = createMicOpener()
+
+    const first = mic.open({ audio: true })
+    const second = mic.open({ audio: true })
+    prompts[0].deny(new Error('Permission denied'))
+
+    expect(await first).toBeNull()
+    await expect(second).rejects.toThrow('Permission denied')
+  })
+
+  test('should drop a mic once when two openings were closed', async () => {
+    const mic = createMicOpener()
+    const stream = fakeStream('late')
+
+    const first = mic.open({ audio: true })
+    const second = mic.open({ audio: true })
+    mic.close()
+    prompts[0].allow(stream)
+
+    expect(await first).toBeNull()
+    expect(await second).toBeNull()
+    expect(releaseMicStream).toHaveBeenCalledExactlyOnceWith(stream)
   })
 
   test('should keep only the newest mic when closed and opened again while opening', async () => {

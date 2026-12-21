@@ -86,8 +86,18 @@ class SilentAudioContext {
   createGain = this.createNode
   createMediaStreamSource = this.createNode
   audioWorklet = { addModule: async () => {} }
+  addEventListener = () => {}
+  removeEventListener = () => {}
   close = async () => {}
   resume = async () => {}
+}
+
+/* The recorder's capture node, which never hands over a sample */
+class SilentAudioWorkletNode {
+  port = { addEventListener: () => {}, start: () => {}, close: () => {} }
+  addEventListener = () => {}
+  connect = () => {}
+  disconnect = () => {}
 }
 
 /* The permission prompts on screen, for a test to answer */
@@ -154,7 +164,7 @@ async function openProgram(route: string, { button, tab }: MicStart) {
 beforeAll(() => {
   vi.stubGlobal('AudioContext', SilentAudioContext)
   /* Song Analyser and Voice Effects only record where this exists */
-  vi.stubGlobal('AudioWorkletNode', vi.fn())
+  vi.stubGlobal('AudioWorkletNode', SilentAudioWorkletNode)
   /* No sample downloads */
   vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }))
   Object.defineProperty(navigator, 'mediaDevices', {
@@ -217,13 +227,18 @@ describe.each(programs)('$key and the mic', ({ key, route }) => {
     expect(openMics).toBe(0)
   })
 
-  test('should ask for one mic when start is pressed twice', async () => {
+  test('should open one mic when start is pressed twice', async () => {
     const { pressStart } = await openProgram(route, micStart)
 
     await pressStart()
     await pressStart()
 
     expect(prompts).toHaveLength(1)
+
+    prompts[0].allow()
+    await flushPromises()
+
+    expect(openMics).toBe(1)
   })
 })
 
