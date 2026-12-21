@@ -107,18 +107,18 @@ const PADDING_BOTTOM = 24
 const VOICE_LINE_SLACK_PX = 6
 
 const LABEL_WIDTH = 40
-const PADDING_RIGHT = 16
-/* When the overlay is shown, the target note is shifted left so the
- * feedback panel can sit alongside it on the right. On narrow charts
- * (e.g. ≤360 px Android) the note moves further left so the panel still
- * fits inside the chart's right edge. */
+const PADDING_INLINE_END = 16
+/* When the overlay is shown, the target note is shifted toward the note names
+ * so the feedback panel can sit on its other side. On narrow charts
+ * (e.g. ≤360 px Android) the note moves further so the panel still fits
+ * inside the chart's edge. */
 const NARROW_CHART_WIDTH_PX = 360
 const DOT_X_FRACTION_WITH_OVERLAY = 0.3
 const DOT_X_FRACTION_WITH_OVERLAY_NARROW = 0.18
 const DOT_X_FRACTION_DEFAULT = 0.5
 /* px between a note, or the singer's dot, and the name beside it */
 const LABEL_GAP_PX = 6
-/* px from the target note's centre to the overlay's left edge: clears the
+/* px from the target note's centre to the overlay's nearest edge: clears the
  * flag on the note's stem. */
 const OVERLAY_OFFSET_PX = 44
 /* Keep the overlay slightly inset from the chart's vertical edges. */
@@ -126,12 +126,15 @@ const OVERLAY_EDGE_INSET_PX = 4
 
 const { colorForCents } = usePitchPreviewColor()
 const { isDark } = useDarkMode()
+const isRtl = useIsRtl()
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 const containerRef = ref<HTMLElement | null>(null)
 const containerHeight = ref(0)
 
-const chartCenterXRef = ref(0)
+/* px from the chart's inline-start edge, where the note names are, to the
+ * notes. The same in both directions, so CSS can use it as it is. */
+const noteInlineStart = ref(0)
 
 let animationFrameId: number | null = null
 
@@ -223,7 +226,7 @@ const targetNoteInfo = computed(() => {
     note: info.note,
     octave: info.octave,
     y: midiToY(props.targetMidi, containerHeight.value),
-    x: chartCenterXRef.value,
+    inlineStart: noteInlineStart.value,
   }
 })
 
@@ -265,8 +268,9 @@ function getVoiceLabelOffset(): number {
   if (props.targetMidi === null) {
     return PITCH_LINE_STYLE.dotRadius + LABEL_GAP_PX
   }
-  /* Beside the panel the name sits left of the note, close to its head: on a
-   * 320px phone a name like "A♯4" only just fits before the axis labels. */
+  /* With the panel shown the name sits between the note and the axis labels,
+   * close to the note's head: on a 320px phone a name like "A♯4" only just
+   * fits there. */
   if (props.showOverlay) return NOTE_HEAD_RADIUS_X + LABEL_GAP_PX
 
   return TARGET_RADIUS + LABEL_GAP_PX
@@ -364,9 +368,12 @@ function drawTargetNote(
   ctx.fillStyle = isHeld
     ? cleanPitchColor(isDark.value, 0.9)
     : withAlpha(textColor, 0.7)
-  ctx.textAlign = 'end'
+  /* left/right, not start/end: those follow the page's direction, and the
+   * side is already picked here */
+  ctx.textAlign = isRtl.value ? 'left' : 'right'
   ctx.textBaseline = 'middle'
-  ctx.fillText(label, x - TARGET_RADIUS - LABEL_GAP_PX, y)
+  const labelOffset = TARGET_RADIUS + LABEL_GAP_PX
+  ctx.fillText(label, isRtl.value ? x + labelOffset : x - labelOffset, y)
 }
 
 function drawChart() {
@@ -392,19 +399,22 @@ function drawChart() {
 
   ctx.clearRect(0, 0, width, height)
 
-  const chartLeft = LABEL_WIDTH
-  const chartRight = width - PADDING_RIGHT
-  /* Shift the note left when the overlay is shown to make room for the
-   * feedback panel on its right. Narrow charts shift further left so
-   * the panel still fits inside the chart's right edge. */
+  /* The note names are on the inline-start side: on the right in RTL */
+  const chartLeft = isRtl.value ? PADDING_INLINE_END : LABEL_WIDTH
+  const chartRight = width - (isRtl.value ? LABEL_WIDTH : PADDING_INLINE_END)
+  /* Shift the note toward the names when the overlay is shown to make room
+   * for the feedback panel. Narrow charts shift further so the panel still
+   * fits inside the chart's edge. */
   const isNarrow = width < NARROW_CHART_WIDTH_PX
   const dotXFraction = props.showOverlay
     ? isNarrow
       ? DOT_X_FRACTION_WITH_OVERLAY_NARROW
       : DOT_X_FRACTION_WITH_OVERLAY
     : DOT_X_FRACTION_DEFAULT
-  const chartCenterX = chartLeft + (chartRight - chartLeft) * dotXFraction
-  chartCenterXRef.value = chartCenterX
+  noteInlineStart.value = LABEL_WIDTH + (chartRight - chartLeft) * dotXFraction
+  const noteX = isRtl.value
+    ? width - noteInlineStart.value
+    : noteInlineStart.value
 
   /* Resolve PrimeVue theme colors for canvas drawing */
   const textColor = resolveCssColor('--p-text-color', '#334155')
@@ -417,6 +427,7 @@ function drawChart() {
     midiMax: props.midiMax,
     midiToY: (midi) => midiToY(midi, height),
     axisMidis: gridNotes.value.map((note) => note.midi),
+    isAxisOnRight: isRtl.value,
     textColor,
     isDark: isDark.value,
   })
@@ -462,16 +473,17 @@ function drawChart() {
       midiToY: (midi) => midiToY(midi, height),
       lineX0: chartLeft,
       lineX1: chartRight,
-      dotX: chartCenterX,
+      dotX: noteX,
       isDark: isDark.value,
       isCorrect: props.isSingingCorrectNote,
       /* On target the dot would sit on the note's face */
       showDot: !props.isSingingCorrectNote,
       hideLabelWhenCorrect: true,
       /* The label takes the side the feedback panel or the target's name
-       * leaves free (isRtl puts it on the left) */
+       * leaves free: beside the panel that is the axis side, which mirrors
+       * (the renderer's isRtl puts the label on the left) */
       labelOffset: getVoiceLabelOffset(),
-      isRtl: props.targetMidi !== null && props.showOverlay,
+      isRtl: isRtl.value !== (props.targetMidi !== null && props.showOverlay),
       wave: wave?.line,
       /* The dot swells with the voice too */
       dotRadius:
@@ -486,10 +498,10 @@ function drawChart() {
   }
 
   /* The notes go over the voice line, so their faces stay clear */
-  drawHitNote(ctx, chartCenterX, height, now)
+  drawHitNote(ctx, noteX, height, now)
   if (props.targetMidi !== null) {
     drawTargetNote(ctx, props.targetMidi, {
-      x: chartCenterX,
+      x: noteX,
       height,
       textColor,
       now,
@@ -616,7 +628,7 @@ defineExpose({ gridNotes, gridNoteCount })
       :style="{
         top: `${pos.y}px`,
         width: '36px',
-        textAlign: 'right',
+        textAlign: 'end',
       }"
       :title="`Play ${pos.label}`"
       @click="handleLabelClick(pos.note, pos.octave, pos.midi)"
@@ -629,7 +641,7 @@ defineExpose({ gridNotes, gridNoteCount })
       :class="{ 'target-note-playing': clickedMidi === targetNoteInfo.midi }"
       :style="{
         top: `${targetNoteInfo.y}px`,
-        left: `${targetNoteInfo.x - TARGET_RADIUS}px`,
+        insetInlineStart: `${targetNoteInfo.inlineStart - TARGET_RADIUS}px`,
         width: `${TARGET_RADIUS * 2}px`,
         height: `${TARGET_RADIUS * 2}px`,
       }"
@@ -655,7 +667,7 @@ defineExpose({ gridNotes, gridNoteCount })
       :style="[
         overlayStyle,
         {
-          insetInlineStart: `${chartCenterXRef + OVERLAY_OFFSET_PX}px`,
+          insetInlineStart: `${noteInlineStart + OVERLAY_OFFSET_PX}px`,
         },
       ]"
     >
