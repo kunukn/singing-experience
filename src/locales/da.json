@@ -264,8 +264,8 @@
     "nextPhrase": "Næste frase…",
     "singHighlightedNote": "Syng den markerede tone",
     "startToneInline": "starttone",
-    "sequencesUnit": "sekvenser",
-    "semitonesUnit": "halvtoner",
+    "sequencesUnit": "sekvens | sekvenser",
+    "semitonesUnit": "halvtone | halvtoner",
     "tuned": "Starttone: {note}",
     "tuneTooLow": "Meget dybt! Nærmeste starttone: {note}",
     "tuneTooHigh": "Meget højt! Nærmeste starttone: {note}"

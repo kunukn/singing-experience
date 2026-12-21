@@ -264,8 +264,8 @@
     "nextPhrase": "Next phrase…",
     "singHighlightedNote": "Sing the highlighted note",
     "startToneInline": "start tone",
-    "sequencesUnit": "sequences",
-    "semitonesUnit": "semitones",
+    "sequencesUnit": "sequence | sequences",
+    "semitonesUnit": "semitone | semitones",
     "tuned": "Start tone: {note}",
     "tuneTooLow": "Very low! Closest start tone: {note}",
     "tuneTooHigh": "Very high! Closest start tone: {note}"

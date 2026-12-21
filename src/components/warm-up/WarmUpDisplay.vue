@@ -507,11 +507,12 @@ onUnmounted(() => {
         >
           {{ $t('warmUp.startToneInline') }}
           <span class="font-mono">{{ startToneLabel }}</span>
-          · {{ sequenceCount }} {{ $t('warmUp.sequencesUnit') }} ·
+          · {{ sequenceCount }}
+          {{ $t('warmUp.sequencesUnit', sequenceCount) }} ·
           <span class="font-mono">{{ durationSec }}s</span>
           {{ $t('warmUp.perTone') }} ·
           <span class="font-mono">{{ semitoneStep }}</span>
-          {{ $t('warmUp.semitonesUnit') }}
+          {{ $t('warmUp.semitonesUnit', semitoneStep) }}
         </p>
       </div>
       <p class="text-lg text-(--p-text-muted-color)">

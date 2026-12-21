@@ -264,8 +264,8 @@
     "nextPhrase": "العبارة التالية…",
     "singHighlightedNote": "غنِّ النغمة المميزة",
     "startToneInline": "نغمة البداية",
-    "sequencesUnit": "تسلسلات",
-    "semitonesUnit": "أنصاف نغمات",
+    "sequencesUnit": "تسلسل | تسلسلات",
+    "semitonesUnit": "نصف نغمة | أنصاف نغمات",
     "tuned": "النغمة الأولى: {note}",
     "tuneTooLow": "منخفضة جدًا! أقرب نغمة أولى: {note}",
     "tuneTooHigh": "مرتفعة جدًا! أقرب نغمة أولى: {note}"

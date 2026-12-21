@@ -3,12 +3,13 @@ import { createI18n } from 'vue-i18n'
 import { pluralRules } from './pluralRules'
 import ar from '@/locales/ar.json'
 import hi from '@/locales/hi.json'
+import ru from '@/locales/ru.json'
 
-function translate(locale: 'ar' | 'hi', key: string, count: number) {
+function translate(locale: 'ar' | 'hi' | 'ru', key: string, count: number) {
   const i18n = createI18n({
     legacy: false,
     locale,
-    messages: { ar, hi },
+    messages: { ar, hi, ru },
     pluralRules,
   })
 
@@ -39,6 +40,21 @@ describe('pluralRules', () => {
       'نغمة واحدة',
     )
     expect(translate('ar', 'singTone.settingsSummary', 3)).toContain('3 نغمات')
+  })
+
+  test.each([
+    { count: 1, expected: 'последовательность' },
+    { count: 3, expected: 'последовательности' },
+    { count: 5, expected: 'последовательностей' },
+    { count: 11, expected: 'последовательностей' },
+    { count: 13, expected: 'последовательностей' },
+  ])('should count $count sequences the Russian way', ({ count, expected }) => {
+    expect(translate('ru', 'warmUp.sequencesUnit', count)).toBe(expected)
+  })
+
+  test('should keep one and many for Russian messages with two forms', () => {
+    expect(translate('ru', 'singTone.settingsSummary', 1)).toContain('1 тон ')
+    expect(translate('ru', 'singTone.settingsSummary', 5)).toContain('5 тонов ')
   })
 
   test('should use the singular verb for one detected tone in Hindi', () => {
