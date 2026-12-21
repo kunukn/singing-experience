@@ -235,6 +235,8 @@ const gameState = computed<GameState>(() => {
 })
 
 const elapsedSeconds = computed(() => (elapsedMs.value / 1000).toFixed(1))
+/* Whole seconds while playing — a ticking tenths digit is stressful to watch; the complete screen keeps the decimal */
+const liveElapsedSeconds = computed(() => Math.floor(elapsedMs.value / 1000))
 
 watch(
   durationSec,
@@ -402,7 +404,7 @@ onUnmounted(() => {
           :disabled="isTuning"
           @click="handleStart"
         >
-          {{ $t('generic.play') }}
+          {{ $t('generic.start') }}
         </PrimeButton>
 
         <PrimeButton
@@ -467,7 +469,7 @@ onUnmounted(() => {
           class="min-w-20 text-end font-mono text-lg text-(--p-text-muted-color) tabular-nums"
         >
           <i class="pi pi-clock me-1 text-[1em]!" aria-hidden="true" />{{
-            elapsedSeconds
+            liveElapsedSeconds
           }}s
         </p>
         <PrimeTag severity="secondary" rounded>
