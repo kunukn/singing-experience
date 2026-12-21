@@ -360,7 +360,9 @@ function drawRangeLabels(
   ctx.globalAlpha = RANGE_LABEL_ALPHA
   ctx.fillStyle = resolveCssColor('--p-text-color')
   ctx.font = 'bold 13px monospace'
-  ctx.textAlign = props.isRtl ? 'start' : 'end'
+  /* left/right here and in the labels below, not start/end: those follow the
+   * page's direction, and the side is already picked by isRtl */
+  ctx.textAlign = props.isRtl ? 'left' : 'right'
   ctx.textBaseline = 'middle'
   ctx.fillText(highLabel, x, highY)
   ctx.fillText(lowLabel, x, lowY)
@@ -757,7 +759,7 @@ function drawBird(
   const isNamedByPreviewLine = props.phase === 'idle' && isPreviewLineVisible()
   if (!isNamedByPreviewLine) {
     ctx.font = 'bold 13px monospace'
-    ctx.textAlign = props.isRtl ? 'start' : 'end'
+    ctx.textAlign = props.isRtl ? 'left' : 'right'
     ctx.textBaseline = 'middle'
     ctx.fillStyle = labelColor
     const labelX = x + -beakSign * (BIRD_RADIUS + LABEL_GAP)
@@ -1104,7 +1106,7 @@ function drawPreviewLine(
   const labelSign = props.isRtl ? -1 : 1
   ctx.globalAlpha = 0.9
   ctx.font = 'bold 13px monospace'
-  ctx.textAlign = props.isRtl ? 'end' : 'start'
+  ctx.textAlign = props.isRtl ? 'right' : 'left'
   ctx.textBaseline = 'alphabetic'
   ctx.fillStyle = color
   /* Signed cents after the note name ("G3 +12¢"), so a held note's drift
