@@ -808,7 +808,7 @@ const liveLabel = computed(() => {
           tag="span"
           scope="global"
         >
-          <template #star><RecommendedStar /></template>
+          <template #star><RecommendedStar class="translate-y-px" /></template>
         </i18n-t>
       </template>
     </p>
