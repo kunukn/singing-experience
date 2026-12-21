@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { resolveCssColor, withAlpha } from '@/utils/cssColor'
+import { drawPianoRows } from '@/components/game-chart/pianoRows'
+import {
+  DOT_SWELL_PX,
+  createVoiceWave,
+  waveAmplitude,
+  wavelengthForMidi,
+} from '@/components/game-chart/voiceWave'
 import { streakTier } from '@/components/sing-the-keys/singTheKeysHitEffects'
 import type { NoteInfo } from '@/utils/noteUtils'
-import { formatNoteLabelWithCents, midiToNoteLabel } from '@/utils/noteUtils'
+import { midiToNoteLabel } from '@/utils/noteUtils'
 import {
   cleanPitchColor,
   directionalCleanColor,
@@ -10,9 +17,12 @@ import {
 } from '@/utils/pitchColors'
 import type { PitchHistoryTimeScale } from '@/utils/pitchHistoryScroll'
 import {
+  PITCH_LINE_STYLE,
   clampPitchY,
+  drawPitchLine,
   pitchLineColors,
   resolveEffectiveMidi,
+  traceWave,
 } from '@/utils/pitchLineRenderer'
 
 import {
@@ -45,6 +55,8 @@ type Props = {
   previewMidi?: number | null
   previewNoteLabel?: string | null
   previewFrequency?: number | null
+  /* How loud the singer is, RMS 0–1 */
+  voiceLevel?: number
   isRtl?: boolean
   targets?: GameTarget[]
   /* How far off a target the sung pitch may be and still score, in cents */
@@ -88,8 +100,9 @@ const PADDING_TOP = 16
 const PADDING_BOTTOM = 16
 const PADDING_RIGHT = 16
 const CHART_INSET_RIGHT = 16
-/* Vertical grid line spacing — one marker every 250 ms for subtle time reference */
-const TIME_MARKER_INTERVAL_MS = 250
+/* ms between vertical grid lines: closer together they make a checkerboard
+ * with the piano rows */
+const TIME_MARKER_INTERVAL_MS = 1000
 /* How long a note must be held before a label marker appears on the chart */
 const SUSTAINED_THRESHOLD_MS = 200
 /* Shorter threshold after a quick note transition — feels more responsive during runs */
@@ -120,6 +133,12 @@ function isAnimated(): boolean {
 
 /* Recent heights of the singer's avatar, newest first — its tail */
 let avatarTailYs: number[] = []
+/* The singer's voice as a sound wave: the beam in a round, the whole line on
+ * the start screen */
+const voiceWave = createVoiceWave()
+/* px — peak height of the beam's wave: between a calm and a restless one */
+const BEAM_WAVE_HEIGHT_PX = 2.5
+
 /* Beads in the tail with no streak, and how many each streak tier adds */
 const AVATAR_TAIL_LENGTH = 5
 const AVATAR_TAIL_LENGTH_PER_TIER = 3
@@ -268,17 +287,75 @@ function drawPreviewIndicator(
    * moment only — scrolled back, it would sit among targets it never met. */
   if (getViewOffsetMs() > 0) return
 
-  /* Fractional MIDI from Hz for sub-semitone positioning (game-snap below
-   * may override). */
-  let effectiveMidi = resolveEffectiveMidi(
-    props.previewMidi,
-    props.previewFrequency,
-  )
+  if (props.simplifyChart) {
+    drawSingerInGame(ctx, geom, height, now, props.previewMidi)
+  } else {
+    drawIdlePreview(ctx, geom, height, props.previewMidi)
+  }
+}
 
-  /* Game-active mode (simplifyChart=true) communicates the pickup zone
-   * explicitly: solid blue from center → label-axis side, dashed orange from
-   * center → live-edge side, and the center dot reacts to clean/unclean. */
-  const isGameActive = props.simplifyChart === true
+/* Advances the singer's wave to this frame. Its length follows the pitch and
+ * its thickness the loudness. */
+function updateWave(midi: number, amplitude: number, now: number) {
+  return voiceWave.advance(
+    {
+      wavelength: wavelengthForMidi(midi, props.midiMin, props.midiMax),
+      amplitude,
+      level: props.voiceLevel ?? 0,
+    },
+    now,
+  )
+}
+
+/* "See my voice" on the start screen: the same line as Sing Tone's */
+function drawIdlePreview(
+  ctx: CanvasRenderingContext2D,
+  geom: ChartGeometry,
+  height: number,
+  previewMidi: number,
+) {
+  const frequency = props.previewFrequency ?? null
+  const midi = resolveEffectiveMidi(previewMidi, frequency)
+  const centsOff = (midi - previewMidi) * 100 // 100¢ per semitone
+  /* On the real clock: after a round the chart's own stays frozen */
+  const wave = prefersReducedMotion
+    ? null
+    : updateWave(midi, waveAmplitude(centsOff), performance.now())
+
+  drawPitchLine(ctx, {
+    midi: previewMidi,
+    frequency,
+    height,
+    midiToY: (value) => midiToY(value, height),
+    lineX0: geom.chartLeftX,
+    lineX1: geom.chartRightX,
+    dotX: pickupLineX(geom, false),
+    isDark: isDark.value,
+    showLabel: Boolean(props.previewNoteLabel),
+    noteLabel: props.previewNoteLabel,
+    shouldShowCents: isGameCentsEnabled.value,
+    colorForCents,
+    isRtl: props.isRtl,
+    wave: wave?.line,
+    dotRadius:
+      PITCH_LINE_STYLE.dotRadius + DOT_SWELL_PX * (wave?.strength ?? 0),
+    paddingTop: PADDING_TOP,
+    paddingBottom: PADDING_BOTTOM,
+  })
+}
+
+/* The singer in a round: their avatar on the pickup line, a blue beam over the
+ * zone where notes can be caught and a dashed line over the approach. */
+function drawSingerInGame(
+  ctx: CanvasRenderingContext2D,
+  geom: ChartGeometry,
+  height: number,
+  now: number,
+  previewMidi: number,
+) {
+  /* Fractional MIDI from Hz for sub-semitone positioning (the snap below may
+   * override). */
+  let effectiveMidi = resolveEffectiveMidi(previewMidi, props.previewFrequency)
 
   /* When the sung pitch is within the game's hit tolerance of a target that
    * is currently in its capturable pickup zone, snap the dot exactly onto
@@ -286,7 +363,7 @@ function drawPreviewIndicator(
    * circle instead of floating a few cents above/below it. Mirrors the
    * hit-detection window in useNoteRush (same pickup zone and tolerance)
    * so the dot snaps precisely when — and only when — a hit can register. */
-  if (isGameActive && props.targets) {
+  if (props.targets) {
     let nearestTargetMidi: number | null = null
     let nearestCents = props.hitToleranceCents
     for (const target of props.targets) {
@@ -306,131 +383,103 @@ function drawPreviewIndicator(
     if (nearestTargetMidi != null) effectiveMidi = nearestTargetMidi
   }
 
-  const previewY = midiToY(effectiveMidi, height)
-  /* Red when clamped at boundary (out-of-range), orange when in-range */
   const { clampedY, isOutOfRange } = clampPitchY(
-    previewY,
+    midiToY(effectiveMidi, height),
     height,
     PADDING_TOP,
     PADDING_BOTTOM,
   )
-  /* 100 = cents per semitone, measured from the named note */
-  const cents =
-    props.previewFrequency != null
-      ? Math.round(100 * (effectiveMidi - props.previewMidi))
-      : undefined
-  /* Shared orange/red palette for the approach line, label, and the
-   * non-game-active dot; the blue pickup segment and the brighter
-   * green/orange game-active dot stay local (game-specific cues). The idle
-   * preview is cents-coloured like every other program's; in a game it stays
-   * orange, so only the green "hit" says a note counted. */
-  const baseColors = pitchLineColors({
-    isOutOfRange,
-    isDark: isDark.value,
-    cents,
-    colorForCents: isGameActive ? null : colorForCents,
-  })
-  const approachLineColor = baseColors.line
+  /* Red when clamped at the boundary (out of range), otherwise orange, so only
+   * the green "hit" says a note counted. The blue pickup beam and the
+   * brighter dot are the game's own cues. */
+  const baseColors = pitchLineColors({ isOutOfRange, isDark: isDark.value })
   const pickupLineColor = isOutOfRange
     ? 'rgba(239, 68, 68, 0.45)'
     : 'rgba(56, 189, 248, 0.7)'
   let dotColor: string
   if (isOutOfRange) {
     dotColor = baseColors.dot
-  } else if (isGameActive && props.isClean) {
+  } else if (props.isClean) {
     /* The clean green of the hit targets */
     dotColor = cleanPitchColor(isDark.value, 0.9)
-  } else if (isGameActive) {
-    dotColor = 'rgba(251, 146, 60, 0.9)'
   } else {
-    dotColor = baseColors.dot
+    dotColor = 'rgba(251, 146, 60, 0.9)'
   }
-  const labelColor = baseColors.label
 
-  const dotX = pickupLineX(geom, isGameActive)
+  const dotX = pickupLineX(geom, true)
+  /* Several notes can be catchable at once, so there is no single "how far
+   * off" to show: the wave keeps one height. */
+  const wave = isAnimated()
+    ? updateWave(effectiveMidi, BEAM_WAVE_HEIGHT_PX, now)
+    : null
 
   ctx.save()
-  if (isGameActive) {
-    /* Approach segment — pickup line to live-edge side: dashed orange */
-    ctx.strokeStyle = approachLineColor
-    ctx.lineWidth = 1
-    ctx.setLineDash([4, 4])
-    ctx.beginPath()
-    ctx.moveTo(dotX, clampedY)
-    ctx.lineTo(geom.farAxisX, clampedY)
-    ctx.stroke()
+  /* Approach segment — pickup line to live-edge side: dashed orange */
+  ctx.strokeStyle = baseColors.line
+  ctx.lineWidth = 1
+  ctx.setLineDash([4, 4])
+  ctx.beginPath()
+  ctx.moveTo(dotX, clampedY)
+  ctx.lineTo(geom.farAxisX, clampedY)
+  ctx.stroke()
 
-    /* Pickup segment — pickup line to label-axis side: a blue beam, strong at
-     * the avatar and fading out toward the labels */
-    const beam = ctx.createLinearGradient(dotX, 0, geom.labelAxisX, 0)
-    beam.addColorStop(0, pickupLineColor)
-    beam.addColorStop(1, withAlpha(pickupLineColor, 0.08))
+  /* Pickup segment — pickup line to label-axis side: a blue beam, strong at
+   * the avatar and fading out toward the labels */
+  const beam = ctx.createLinearGradient(dotX, 0, geom.labelAxisX, 0)
+  beam.addColorStop(0, pickupLineColor)
+  beam.addColorStop(1, withAlpha(pickupLineColor, 0.08))
+  ctx.beginPath()
+  if (wave) {
+    traceWave(ctx, wave.line, {
+      x0: Math.min(dotX, geom.labelAxisX),
+      x1: Math.max(dotX, geom.labelAxisX),
+      anchorX: dotX,
+      y: clampedY,
+    })
+    ctx.fillStyle = beam
+    ctx.fill()
+  } else {
     ctx.strokeStyle = beam
     ctx.lineWidth = 5
     ctx.lineCap = 'round'
     ctx.setLineDash([])
-    ctx.beginPath()
     ctx.moveTo(dotX, clampedY)
     ctx.lineTo(geom.labelAxisX, clampedY)
-    ctx.stroke()
-  } else {
-    /* Idle preview — single dashed orange line spanning the chart */
-    ctx.strokeStyle = approachLineColor
-    ctx.lineWidth = 1
-    ctx.setLineDash([4, 4])
-    ctx.beginPath()
-    ctx.moveTo(geom.chartLeftX, clampedY)
-    ctx.lineTo(geom.chartRightX, clampedY)
     ctx.stroke()
   }
   ctx.restore()
 
-  /* Sits on the pickup line (or chart center in idle mode): the singer's
-   * avatar in a game, a plain dot in the idle preview */
-  const PREVIEW_RADIUS = isGameActive ? SINGER_AVATAR_RADIUS : 5
-  if (isGameActive) {
-    if (isAnimated()) {
-      /* The tail grows with the run of hits */
-      const tailLength =
-        AVATAR_TAIL_LENGTH +
-        AVATAR_TAIL_LENGTH_PER_TIER *
-          streakTier(currentStreak(props.targets ?? []))
-      avatarTailYs.unshift(clampedY)
-      avatarTailYs.length = Math.min(avatarTailYs.length, tailLength)
-    }
-    drawSingerAvatar(ctx, {
-      x: dotX,
-      y: clampedY,
-      color: dotColor,
-      /* Faces the live edge, where the notes come from */
-      facing: geom.farAxisX > geom.labelAxisX ? 1 : -1,
-      tailYs: prefersReducedMotion ? [] : avatarTailYs,
-    })
-  } else {
-    ctx.beginPath()
-    ctx.arc(dotX, clampedY, PREVIEW_RADIUS, 0, Math.PI * 2)
-    ctx.fillStyle = dotColor
-    ctx.fill()
+  /* The singer's avatar sits on the pickup line */
+  if (isAnimated()) {
+    /* The tail grows with the run of hits */
+    const tailLength =
+      AVATAR_TAIL_LENGTH +
+      AVATAR_TAIL_LENGTH_PER_TIER *
+        streakTier(currentStreak(props.targets ?? []))
+    avatarTailYs.unshift(clampedY)
+    avatarTailYs.length = Math.min(avatarTailYs.length, tailLength)
   }
+  drawSingerAvatar(ctx, {
+    x: dotX,
+    y: clampedY,
+    color: dotColor,
+    /* Faces the live edge, where the notes come from */
+    facing: geom.farAxisX > geom.labelAxisX ? 1 : -1,
+    swell: DOT_SWELL_PX * (wave?.strength ?? 0),
+    tailYs: prefersReducedMotion ? [] : avatarTailYs,
+  })
 
-  /* Note label sits next to the dot on the reading-trailing side, mirroring in RTL */
+  /* Note label sits next to the avatar on the reading-trailing side, mirroring
+   * in RTL. No cents here: the avatar snaps onto its target, so they would be
+   * wrong. */
   if (props.previewNoteLabel) {
     ctx.font = 'bold 13px monospace'
-    ctx.fillStyle = labelColor
+    ctx.fillStyle = baseColors.label
     ctx.textAlign = props.isRtl ? 'end' : 'start'
     ctx.textBaseline = 'middle'
-    const labelOffset = PREVIEW_RADIUS + 6
+    const labelOffset = SINGER_AVATAR_RADIUS + 6
     const labelX = props.isRtl ? dotX - labelOffset : dotX + labelOffset
-    /* Cents on the idle preview only, when the singer turned them on in
-     * Settings. In a game the dot snaps onto its target, so they would be
-     * wrong. */
-    const shouldShowCents =
-      isGameCentsEnabled.value && !isGameActive && !isOutOfRange
-    const label =
-      shouldShowCents && cents !== undefined
-        ? formatNoteLabelWithCents(props.previewNoteLabel, cents)
-        : props.previewNoteLabel
-    ctx.fillText(label, labelX, clampedY)
+    ctx.fillText(props.previewNoteLabel, labelX, clampedY)
   }
 }
 
@@ -488,6 +537,18 @@ function drawChart() {
 
   const geom = computeGeometry(width, props.isRtl ?? false)
   reportTimeScale(geom)
+
+  drawPianoRows(ctx, {
+    left: geom.chartLeftX,
+    right: geom.chartRightX,
+    midiMin: props.midiMin,
+    midiMax: props.midiMax,
+    midiToY: (midi) => midiToY(midi, height),
+    axisMidis: props.gridMidis,
+    isAxisOnRight: props.isRtl,
+    textColor,
+    isDark: isDark.value,
+  })
 
   // Draw horizontal grid lines at octave boundaries
   ctx.lineWidth = 1
@@ -765,7 +826,6 @@ function drawChart() {
     ctx.fill()
   }
 
-  /* Idle preview indicator — orange circle + dashed line + optional note label */
   drawPreviewIndicator(ctx, geom, height, now)
 }
 

@@ -18,6 +18,7 @@ type Props = {
   overridePreviewMidi?: number | null
   overridePreviewNoteLabel?: string | null
   overridePreviewFrequency?: number | null
+  overridePreviewLevel?: number | null
   disableIdlePreview?: boolean
 }
 
@@ -53,8 +54,16 @@ const toneMode = computed<ToneMode>({
 })
 setToneMode(storedToneMode.value)
 
-const { frequency, noteInfo, isListening, isClean, error, start, stop } =
-  props.detection
+const {
+  frequency,
+  noteInfo,
+  isListening,
+  isClean,
+  level: voiceLevel = ref(0),
+  error,
+  start,
+  stop,
+} = props.detection
 
 const selectedRange = computed(() => VOICE_RANGES[rangeIndex.value])
 
@@ -201,6 +210,7 @@ const {
   previewMidi: rawPreviewMidi,
   previewNoteLabel,
   previewFrequency: rawPreviewFrequency,
+  rawLevel: previewLevel,
   micPermission,
   triggerDeafPeriod: triggerIdleDeafPeriod,
 } = useIdlePreview({
@@ -287,6 +297,16 @@ const previewFrequency = computed(() => {
   }
 
   return props.overridePreviewFrequency ?? rawPreviewFrequency.value
+})
+
+/* 0 while no voice is drawn, or it stands still on the Complete panel: the
+ * mic's level changes every frame, also in a quiet room, and each change would
+ * re-render the page. */
+const chartVoiceLevel = computed(() => {
+  if (previewMidi.value === null || gameState.value === 'complete') return 0
+  if (isListening.value) return voiceLevel.value
+
+  return props.overridePreviewLevel ?? previewLevel.value
 })
 
 const elapsedSeconds = computed(() => (elapsedMs.value / 1000).toFixed(1))
@@ -393,6 +413,7 @@ onUnmounted(() => {
       :previewMidi="previewMidi"
       :previewNoteLabel="effectivePreviewNoteLabel"
       :previewFrequency="previewFrequency"
+      :voiceLevel="chartVoiceLevel"
       :highlightedMidi="highlightedMidi"
       :targets="targets"
       :hitToleranceCents="hitToleranceCents"

@@ -303,6 +303,8 @@ type SingerAvatarParams = {
   color: string
   /* +1 when the notes come from the right (LTR), -1 from the left (RTL) */
   facing: 1 | -1
+  /* px added to its radius, so it can swell with the voice */
+  swell?: number
   /* Recent heights of the avatar, newest first; drawn as its tail */
   tailYs: readonly number[]
 }
@@ -316,7 +318,7 @@ export function drawSingerAvatar(
   ctx: CanvasRenderingContext2D,
   params: SingerAvatarParams,
 ) {
-  const { x, y, color, facing, tailYs } = params
+  const { x, y, color, facing, tailYs, swell = 0 } = params
 
   /* Tail: beads trailing behind, shrinking and fading, following where the
    * voice has just been so it wiggles with the singing. */
@@ -336,20 +338,27 @@ export function drawSingerAvatar(
   }
   ctx.globalAlpha = 1
 
+  /* Scaled as a whole, so the eyes grow with the body */
+  const scale = 1 + swell / SINGER_AVATAR_RADIUS
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.scale(scale, scale)
+
   ctx.beginPath()
-  ctx.arc(x, y, SINGER_AVATAR_RADIUS, 0, Math.PI * 2)
+  ctx.arc(0, 0, SINGER_AVATAR_RADIUS, 0, Math.PI * 2)
   ctx.fillStyle = color
   ctx.fill()
 
   /* Eyes look toward the incoming notes: whites nudged that way, pupils more */
   for (const eyeX of [-3, 3]) {
     ctx.beginPath()
-    ctx.arc(x + eyeX + facing * 1.5, y - 1.5, 2.6, 0, Math.PI * 2)
+    ctx.arc(eyeX + facing * 1.5, -1.5, 2.6, 0, Math.PI * 2)
     ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
     ctx.fill()
     ctx.beginPath()
-    ctx.arc(x + eyeX + facing * 2.5, y - 1.5, 1.3, 0, Math.PI * 2)
+    ctx.arc(eyeX + facing * 2.5, -1.5, 1.3, 0, Math.PI * 2)
     ctx.fillStyle = 'rgba(15, 23, 42, 0.95)'
     ctx.fill()
   }
+  ctx.restore()
 }

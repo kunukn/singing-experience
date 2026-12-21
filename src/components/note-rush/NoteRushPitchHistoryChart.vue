@@ -23,6 +23,8 @@ type Props = {
   previewMidi?: number | null
   previewNoteLabel?: string | null
   previewFrequency?: number | null
+  /* How loud the singer is, RMS 0–1 */
+  voiceLevel?: number
   targets?: GameTarget[]
   hitToleranceCents: number
   simplifyChart?: boolean
@@ -38,6 +40,7 @@ const props = withDefaults(defineProps<Props>(), {
   previewMidi: null,
   previewNoteLabel: null,
   previewFrequency: null,
+  voiceLevel: 0,
   targets: () => [],
   simplifyChart: false,
   isReviewable: false,
@@ -206,6 +209,7 @@ defineExpose({ gridNoteCount, getSamples, getTargetViewportOrigin })
       :previewMidi="props.previewMidi"
       :previewNoteLabel="props.previewNoteLabel"
       :previewFrequency="props.previewFrequency"
+      :voiceLevel="props.voiceLevel"
       :targets="props.targets"
       :hitToleranceCents="props.hitToleranceCents"
       :simplifyChart="props.simplifyChart"

@@ -2,11 +2,12 @@
  * horizontal line + dot + note label drawn at the sung/preview pitch.
  *
  * Tier A (PitchHistoryCanvas, SingToneChart, WarmUpChart,
- * GraceKellyRollCanvas) call drawPitchLine
- * for the whole thing. Tier B/C (NoteRushPitchHistoryCanvas, SingFlyCanvas)
- * import only the primitives for value-level sharing and keep their own
- * bespoke draw orchestration — see docs/plan for why a single function would
- * become a config monster. */
+ * GraceKellyRollCanvas, and NoteRushPitchHistoryCanvas on its start screen)
+ * call drawPitchLine for the whole thing. Tier B/C
+ * (NoteRushPitchHistoryCanvas in a round, SingFlyCanvas) import only the
+ * primitives for value-level sharing and keep their own bespoke draw
+ * orchestration — see docs/plan for why a single function would become a
+ * config monster. */
 
 import { OUT_OF_RANGE_OVERFLOW_PX } from '@/constants/chartStyles'
 import {
@@ -181,7 +182,7 @@ export type PitchLineWave = {
  * its thickness along the way. It spreads from the dot to both sides, and its
  * height tapers to nothing at both ends, so the line still meets the chart's
  * edges at the exact pitch. */
-function traceWave(
+export function traceWave(
   ctx: CanvasRenderingContext2D,
   wave: PitchLineWave,
   line: { x0: number; x1: number; anchorX: number; y: number },
