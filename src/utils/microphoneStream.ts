@@ -60,6 +60,9 @@ export async function hasActiveMicGrant(): Promise<boolean> {
 /* Streams handed out and not yet released. The audio session may only leave
  * play-and-record once this is empty: 'playback' cuts any capture still live. */
 const liveMicStreams = new Set<MediaStream>()
+/* Mics asked for and not yet answered. A mic that opens under 'playback' can't
+ * record, so the session stays on play-and-record while one is on its way. */
+let pendingMicRequests = 0
 
 type AudioSessionType = 'auto' | 'playback' | 'play-and-record'
 
@@ -84,6 +87,13 @@ function setAudioSessionType(type: AudioSessionType) {
   }
 }
 
+/* Back to full media volume, once no mic is open or on its way */
+function restorePlaybackSessionWhenMicIdle() {
+  if (liveMicStreams.size > 0 || pendingMicRequests > 0) return
+
+  setAudioSessionType('playback')
+}
+
 /**
  * Whether an open mic turns playback down to call level (see
  * setAudioSessionType): iOS and iPadOS only. There a mic has to close before a
@@ -106,42 +116,42 @@ export function isPlaybackQuietWhileMicOpen(): boolean {
 export async function acquireMicStream(
   constraints: MediaStreamConstraints,
 ): Promise<MediaStream> {
-  if (
-    !hasAcquiredMicStreamThisPageInstance &&
-    isAffectedPlatform &&
-    document.fullscreenElement &&
-    !(await hasActiveMicGrant())
-  ) {
-    /*
-     * Exiting needs no user gesture (only entering does). Awaiting the promise
-     * waits for the fullscreen transition to finish before the prompt is
-     * needed. Guarded by fullscreenElement + try/catch so a spurious reject
-     * (e.g. already exited) never blocks acquisition.
-     */
-    try {
-      await document.exitFullscreen()
-    } catch {
-      /* not in fullscreen / exit rejected — proceed to request anyway */
-    }
-  }
-
-  /* Back to a capture-capable session: a previous release left it on 'playback',
-   * which does not allow recording. */
-  setAudioSessionType('play-and-record')
-
-  let stream: MediaStream
+  pendingMicRequests++
   try {
-    stream = await navigator.mediaDevices.getUserMedia(constraints)
-  } catch (error) {
-    if (liveMicStreams.size === 0) setAudioSessionType('playback')
+    if (
+      !hasAcquiredMicStreamThisPageInstance &&
+      isAffectedPlatform &&
+      document.fullscreenElement &&
+      !(await hasActiveMicGrant())
+    ) {
+      /*
+       * Exiting needs no user gesture (only entering does). Awaiting the
+       * promise waits for the fullscreen transition to finish before the
+       * prompt is needed. Guarded by fullscreenElement + try/catch so a
+       * spurious reject (e.g. already exited) never blocks acquisition.
+       */
+      try {
+        await document.exitFullscreen()
+      } catch {
+        /* not in fullscreen / exit rejected — proceed to request anyway */
+      }
+    }
 
-    throw error
+    /* Back to a capture-capable session: a previous release left it on
+     * 'playback', which does not allow recording. */
+    setAudioSessionType('play-and-record')
+
+    const stream = await navigator.mediaDevices.getUserMedia(constraints)
+    hasAcquiredMicStreamThisPageInstance = true
+    liveMicStreams.add(stream)
+
+    return stream
+  } finally {
+    pendingMicRequests--
+    /* A refused mic leaves nothing open; an opened one is live, so this is a
+     * no-op for it */
+    restorePlaybackSessionWhenMicIdle()
   }
-
-  hasAcquiredMicStreamThisPageInstance = true
-  liveMicStreams.add(stream)
-
-  return stream
 }
 
 /**
@@ -153,16 +163,16 @@ export function releaseMicStream(stream: MediaStream) {
   stream.getTracks().forEach((track) => track.stop())
   liveMicStreams.delete(stream)
 
-  if (liveMicStreams.size === 0) setAudioSessionType('playback')
+  restorePlaybackSessionWhenMicIdle()
 }
 
 /**
  * Ask for the playback session before sound played through Web Audio that
  * used to play through an <audio> element (a recorded take). Under 'auto' iOS
  * files Web Audio as ambient, which the silent switch mutes; an <audio>
- * element plays anyway. Leaves the session alone while a mic is live:
- * 'playback' would cut its capture.
+ * element plays anyway. Leaves the session alone while a mic is live or on
+ * its way: 'playback' would cut its capture.
  */
 export function preferPlaybackAudioSession() {
-  if (liveMicStreams.size === 0) setAudioSessionType('playback')
+  restorePlaybackSessionWhenMicIdle()
 }
