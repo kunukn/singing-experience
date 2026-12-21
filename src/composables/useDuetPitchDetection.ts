@@ -4,7 +4,7 @@ import {
   midiToFrequency,
   toAccidentalGlyph,
 } from '@/utils/noteUtils'
-import { acquireMicStream, releaseMicStream } from '@/utils/microphoneStream'
+import { createMicOpener } from '@/utils/micOpener'
 import {
   createJumpGate,
   smoothPitch,
@@ -230,7 +230,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
   )
 
   let audioContext: AudioContext | null = null
-  let mediaStream: MediaStream | null = null
+  const mic = createMicOpener()
   let animationFrameId: number | null = null
   let lowTracker: LaneTracker | null = null
   let highTracker: LaneTracker | null = null
@@ -645,13 +645,15 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
       /* NS/AGC off so a held note registers, echo cancellation ON because the
        * piano plays tones through the speaker while this listens (the deaf
        * period covers the overlap). Matches softRawAudio in usePitchDetection. */
-      mediaStream = await acquireMicStream({
+      const mediaStream = await mic.open({
         audio: {
           echoCancellation: true,
           noiseSuppression: false,
           autoGainControl: false,
         },
       })
+      /* Stopped, or left, while the mic was opening */
+      if (!mediaStream) return
 
       audioContext = new AudioContext()
       const source = audioContext.createMediaStreamSource(mediaStream)
@@ -677,7 +679,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
         caught instanceof Error ? caught.message : t('errors.microphoneAccess')
       error.value = message
       useErrorToastStore().addError(message)
-      isListening.value = false
+      stop()
     }
   }
 
@@ -689,10 +691,7 @@ export function useDuetPitchDetection(options: DuetPitchDetectionOptions) {
       animationFrameId = null
     }
 
-    if (mediaStream) {
-      releaseMicStream(mediaStream)
-      mediaStream = null
-    }
+    mic.close()
 
     if (audioContext) {
       void audioContext.close()

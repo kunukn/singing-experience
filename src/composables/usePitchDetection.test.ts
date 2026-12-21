@@ -5,6 +5,7 @@ import { createPinia } from 'pinia'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import { DEFAULT_CLARITY_THRESHOLD, MAX_CLARITY_THRESHOLD } from './useSettings'
+import { acquireMicStream, releaseMicStream } from '@/utils/microphoneStream'
 import { usePitchDetection } from './usePitchDetection'
 
 vi.mock('@/utils/microphoneStream', () => ({
@@ -164,5 +165,70 @@ describe('usePitchDetection - noisy frames', () => {
     micSamples = singA2(0)
 
     expect((await listen(true)).level).toBe((await listen(false)).level)
+  })
+})
+
+describe('usePitchDetection - opening the mic', () => {
+  beforeEach(() => {
+    micSamples = new Float32Array(MIC_SAMPLES)
+    vi.stubGlobal('AudioContext', FakeAudioContext)
+    vi.mocked(releaseMicStream).mockClear()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  function mountDetection() {
+    let detection!: ReturnType<typeof usePitchDetection>
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          detection = usePitchDetection()
+
+          return () => null
+        },
+      }),
+      {
+        global: {
+          plugins: [
+            createPinia(),
+            createI18n({ legacy: false, locale: 'en', messages: { en } }),
+          ],
+        },
+      },
+    )
+
+    return { wrapper, detection }
+  }
+
+  test('should not listen when the page was left while the mic opened', async () => {
+    const stream = {} as MediaStream
+    let allow!: (stream: MediaStream) => void
+    vi.mocked(acquireMicStream).mockReturnValueOnce(
+      new Promise((resolve) => {
+        allow = resolve
+      }),
+    )
+    const { wrapper, detection } = mountDetection()
+
+    const starting = detection.start()
+    wrapper.unmount()
+    allow(stream)
+    await starting
+
+    expect(detection.isListening.value).toBe(false)
+    expect(releaseMicStream).toHaveBeenCalledExactlyOnceWith(stream)
+  })
+
+  test('should turn the mic off when the page is left while listening', async () => {
+    const { wrapper, detection } = mountDetection()
+    await detection.start()
+    expect(detection.isListening.value).toBe(true)
+
+    wrapper.unmount()
+
+    expect(detection.isListening.value).toBe(false)
+    expect(releaseMicStream).toHaveBeenCalledOnce()
   })
 })

@@ -1,6 +1,6 @@
 import type { NoteInfo } from '@/utils/noteUtils'
 import { frequencyToNote } from '@/utils/noteUtils'
-import { acquireMicStream, releaseMicStream } from '@/utils/microphoneStream'
+import { createMicOpener } from '@/utils/micOpener'
 import { createJumpGate, smoothPitch } from '@/utils/pitchSmoothing'
 import { PitchDetector } from 'pitchy'
 
@@ -149,7 +149,7 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
   let rescueAnalyserNode: AnalyserNode | null = null
   let rescueDetector: PitchDetector<Float32Array<ArrayBuffer>> | null = null
   let rescueInput: Float32Array<ArrayBuffer> | null = null
-  let mediaStream: MediaStream | null = null
+  const mic = createMicOpener()
   let animationFrameId: number | null = null
   let smoothedFrequency: number | null = null
   const jumpGate = options.rejectSpikes ? createJumpGate() : null
@@ -176,8 +176,11 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
     document.addEventListener('visibilitychange', handleVisibilityChange)
   })
 
+  /* onUnmounted, not onScopeDispose: a display below may still save its take
+   * as it unmounts, while the mic is listening */
   onUnmounted(() => {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
+    stop()
   })
 
   function isUsable(pitch: number, detectedClarity: number) {
@@ -326,7 +329,10 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
     error.value = null
 
     try {
-      mediaStream = await acquireMicStream({ audio: resolveAudioConstraints() })
+      const mediaStream = await mic.open({ audio: resolveAudioConstraints() })
+      /* Stopped, or left, while the mic was opening */
+      if (!mediaStream) return
+
       audioContext = new AudioContext()
       analyserNode = audioContext.createAnalyser()
       // 2048-sample FFT: ~46 ms window at 44.1 kHz — good pitch resolution with low latency
@@ -359,7 +365,7 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
         err instanceof Error ? err.message : t('errors.microphoneAccess')
       error.value = message
       useErrorToastStore().addError(message)
-      isListening.value = false
+      stop()
     }
   }
 
@@ -371,10 +377,7 @@ export function usePitchDetection(options: UsePitchDetectionOptions = {}) {
       animationFrameId = null
     }
 
-    if (mediaStream) {
-      releaseMicStream(mediaStream)
-      mediaStream = null
-    }
+    mic.close()
 
     if (audioContext) {
       audioContext.close()

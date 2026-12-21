@@ -1,6 +1,6 @@
 import type { DetectedTone } from '@/components/tone-detector/toneDetectionTypes'
 import { frequencyToNote } from '@/utils/noteUtils'
-import { acquireMicStream, releaseMicStream } from '@/utils/microphoneStream'
+import { createMicOpener } from '@/utils/micOpener'
 import { createBandSplitLanes } from './bandSplitLanes'
 import { mergeDuetTones } from './duetMerge'
 import { createSeriesVoiceTracker } from '@/utils/partialDrift'
@@ -47,7 +47,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
 
   let audioContext: AudioContext | null = null
   let analyserNode: AnalyserNode | null = null
-  let mediaStream: MediaStream | null = null
+  const mic = createMicOpener()
   let animationFrameId: number | null = null
   let bandSplit: ReturnType<typeof createBandSplitLanes> | null = null
   let seriesVoice: ReturnType<typeof createSeriesVoiceTracker> | null = null
@@ -138,7 +138,10 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
     error.value = null
 
     try {
-      mediaStream = await acquireMicStream({ audio: RAW_AUDIO })
+      const mediaStream = await mic.open({ audio: RAW_AUDIO })
+      /* Stopped, or left, while the mic was opening */
+      if (!mediaStream) return
+
       audioContext = new AudioContext()
       analyserNode = audioContext.createAnalyser()
       /* Larger than pitch detection's 2048, to separate close tones — see
@@ -163,7 +166,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
         caught instanceof Error ? caught.message : t('errors.microphoneAccess')
       error.value = message
       useErrorToastStore().addError(message)
-      isListening.value = false
+      stop()
     }
   }
 
@@ -175,10 +178,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
       animationFrameId = null
     }
 
-    if (mediaStream) {
-      releaseMicStream(mediaStream)
-      mediaStream = null
-    }
+    mic.close()
 
     if (audioContext) {
       void audioContext.close()
@@ -222,6 +222,7 @@ export function useMultiToneDetection(config: ToneDetectionConfig) {
 
   onUnmounted(() => {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
+    stop()
   })
 
   return {
