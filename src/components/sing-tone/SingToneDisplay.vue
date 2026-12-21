@@ -70,7 +70,7 @@ const isGameActive = computed(() => isListening.value || isComplete.value)
 const { isPlayingSequence, currentPlayingIndex, playSequence, stopSequence } =
   useDoReMiPlaySequence()
 
-const { isPreviewEnabled } = useSettings()
+const { isPreviewEnabled, isGameCentsEnabled } = useSettings()
 const showSingToneTarget = useLocalStorage('syng.showSingToneTarget', true)
 /* Display only: scoring's ±50¢ window already is the nearest-note rule, so
  * the snapped view reads on-target/0¢ exactly when the note counts. */
@@ -156,6 +156,14 @@ const displayedCentsFromTarget = computed(() => {
 
   return frequencyToCents(displayedFrequency.value, targetFrequency.value)
 })
+
+/* With Snap on the pitch sits on the note at 0¢, so the name stands alone */
+const shouldShowPreviewCents = computed(
+  () =>
+    gameState.value === 'idle' &&
+    isGameCentsEnabled.value &&
+    !isPitchSnapEnabled.value,
+)
 
 const selectedRange = computed(() => VOICE_RANGES[rangeIndex.value])
 
@@ -486,6 +494,7 @@ onUnmounted(() => {
       :highlightedMidi="highlightedMidi"
       :onTonePlayed="handleTonePlayed"
       :shouldColorByCents="gameState === 'idle'"
+      :shouldShowCents="shouldShowPreviewCents"
       :showOverlay="
         gameState === 'playing' && showSingToneTarget && !!targetNoteLabel
       "

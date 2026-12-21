@@ -190,8 +190,8 @@ type DrawPitchLineOptions = {
   /* px from dotX to the label. Defaults to just past the pitch dot; WarmUp
    * passes more so the label clears its larger target dot. */
   labelOffset?: number
-  /* Append the exact signed cents to the label ("A3 +2¢", "A3 0¢"). Off for
-   * SingTone, which shows the bare note name. */
+  /* Append the exact signed cents to the label ("A3 +2¢", "A3 0¢"). The games
+   * pass the "Show cents in games" setting. */
   shouldShowCents?: boolean
   /* Keep the cents when the pitch is off the chart too. The line is parked at
    * the edge there, so the label is all that tells how in tune the note is.

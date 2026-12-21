@@ -28,6 +28,9 @@ type Props = {
    * at 0¢ and reads green. During a game the line keeps the neutral
    * orange, so only the green "on target" says the note counts. */
   shouldColorByCents?: boolean
+  /* Add the exact cents to the singer's label ("G3 -16¢"). The idle preview
+   * only: during a game the overlay has the cents, measured from the target. */
+  shouldShowCents?: boolean
   /* Note-target overlay props (only used while game is playing) */
   showOverlay?: boolean
   overlayTargetNoteLabel?: MidiNoteLabel | null
@@ -43,6 +46,7 @@ const props = withDefaults(defineProps<Props>(), {
   highlightedMidi: null,
   onTonePlayed: undefined,
   shouldColorByCents: false,
+  shouldShowCents: false,
   showOverlay: false,
   overlayTargetNoteLabel: null,
   overlayCentsFromTarget: null,
@@ -313,8 +317,8 @@ function drawChart() {
     }
     wasSingerLineDrawn = true
 
-    /* sing-tone shows no cents on the label (shouldShowCents off) and hides
-     * it entirely when on target so it doesn't overlap the target label. */
+    /* The label is hidden when on target so it doesn't overlap the target
+     * label. */
     drawPitchLine(ctx, {
       midi: props.currentMidi,
       frequency: props.currentFrequency ?? null,
@@ -326,7 +330,7 @@ function drawChart() {
       isDark: isDark.value,
       isCorrect: props.isSingingCorrectNote,
       hideLabelWhenCorrect: true,
-      shouldShowCents: false,
+      shouldShowCents: props.shouldShowCents,
       colorForCents: props.shouldColorByCents ? colorForCents : null,
     })
   } else {
