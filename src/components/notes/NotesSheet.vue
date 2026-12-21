@@ -87,7 +87,7 @@ const isSungMatch = computed(
 const sungToneText = computed(() => {
   if (!props.sungToneLabel) return null
 
-  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents ?? 0)
+  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents)
 })
 
 const SANS_FONTS = {

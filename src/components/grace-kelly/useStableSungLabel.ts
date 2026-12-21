@@ -30,8 +30,8 @@ export function useStableSungLabel(options: UseStableSungLabelOptions) {
   const holdMs = options.holdMs ?? DEFAULT_HOLD_MS
 
   /* Live signed cents between the raw pitch and the promoted label's semitone.
-   * Not hold-gated: while the label holds through a note change, the cents
-   * keep tracking the true deviation. Null whenever the label is null. */
+   * Null whenever the label is null, and while the label holds through a note
+   * change: measured from the note just left, a jump would read "G2 +203¢". */
   const stableSungCents = ref<number | null>(null)
 
   /* Rounded semitone currently being timed, and when its hold started; null
@@ -77,9 +77,9 @@ export function useStableSungLabel(options: UseStableSungLabelOptions) {
       }
 
       stableSungCents.value =
-        stableMidi.value === null
-          ? null
-          : Math.round((midi - stableMidi.value) * 100) // 100 cents per semitone
+        stableMidi.value === rounded
+          ? Math.round((midi - rounded) * 100) // 100 cents per semitone
+          : null
     },
   )
 

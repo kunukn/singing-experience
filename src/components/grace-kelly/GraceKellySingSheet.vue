@@ -97,7 +97,7 @@ const sungToneText = computed(() => {
 
   if (!isGameCentsEnabled.value) return props.sungToneLabel
 
-  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents ?? 0)
+  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents)
 })
 
 /* Sans-serif for the composer credit and the lyric line under the staff. */

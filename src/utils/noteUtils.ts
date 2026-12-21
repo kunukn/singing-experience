@@ -750,8 +750,15 @@ function buildChromaticDisplayScale(rootMidi: number): ChromaticDisplayNote[] {
  *   formatNoteLabelWithCents('C4', 0)    → 'C4 0¢'
  *   formatNoteLabelWithCents('C4', 3)    → 'C4 +3¢'
  *   formatNoteLabelWithCents('C4', -25)  → 'C4 -25¢'
+ * With no cents to show it is the name alone, never a made-up 0¢:
+ *   formatNoteLabelWithCents('C4', null) → 'C4'
  */
-export function formatNoteLabelWithCents(label: string, cents: number): string {
+export function formatNoteLabelWithCents(
+  label: string,
+  cents: number | null | undefined,
+): string {
+  if (cents == null) return label
+
   const signed = cents > 0 ? `+${cents}` : `${cents}`
   return `${label} ${signed}¢`
 }

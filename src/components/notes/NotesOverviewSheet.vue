@@ -155,7 +155,7 @@ const bassRange = computed(() =>
 const sungToneText = computed(() => {
   if (!props.sungToneLabel) return null
 
-  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents ?? 0)
+  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents)
 })
 
 /* Vertical positions (rootRef coords) of the live pitch line, one entry per

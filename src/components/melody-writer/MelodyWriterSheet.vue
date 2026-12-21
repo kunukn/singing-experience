@@ -130,7 +130,7 @@ const pitchLineStyle = computed(() => {
 const sungToneText = computed(() => {
   if (!props.sungToneLabel) return null
 
-  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents ?? 0)
+  return formatNoteLabelWithCents(props.sungToneLabel, props.sungToneCents)
 })
 
 function applyPieceClasses() {
