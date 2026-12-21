@@ -3,7 +3,6 @@ import type { PitchDetection } from '@/composables/detectionTypes'
 import type { PianoPreviewLaneId } from '@/components/piano/pianoPreview'
 import type { DuetLane } from '@/composables/useDuetPitchDetection'
 import type { RecordResult } from '@/stores/useHighScoreStore'
-import type { NoteInfo } from '@/utils/noteUtils'
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import {
   frequencyToMidi,

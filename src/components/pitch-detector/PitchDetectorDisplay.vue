@@ -2,7 +2,7 @@
 import type { PitchDetection } from '@/composables/detectionTypes'
 import type { ToneMode } from '@/composables/toneEngine'
 import { VOICE_RANGES } from '@/constants/voiceRanges'
-import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
+import { midiToNoteLabel } from '@/utils/noteUtils'
 import { useEventListener, useLocalStorage, useWakeLock } from '@vueuse/core'
 import PitchDisplay from './PitchDisplay.vue'
 import PitchFocusPanel from './PitchFocusPanel.vue'

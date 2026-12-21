@@ -5,11 +5,7 @@ import type { ClefKey } from '@/components/notes/notesConstants'
 import type { PianoPreviewLaneId } from '@/components/piano/pianoPreview'
 import type { DuetLane } from '@/composables/useDuetPitchDetection'
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
-import {
-  frequencyToMidi,
-  midiToNoteLabel,
-  type NoteInfo,
-} from '@/utils/noteUtils'
+import { frequencyToMidi, midiToNoteLabel } from '@/utils/noteUtils'
 import MelodyWriterAbcEditor, {
   type AbcEditorMessage,
 } from './MelodyWriterAbcEditor.vue'
