@@ -40,6 +40,22 @@ describe('pitchHistoryScroll', () => {
     expect(scrollLeftToOffsetMs(-40, rtl)).toBe(0)
   })
 
+  /* The browser rounds the scroll range to whole pixels: a 300.4 px range can
+   * end at 300 */
+  test.each([
+    { name: 'LTR', geometry: { ...ltr, scrollableMs: 3004 }, scrollLeft: 300 },
+    { name: 'RTL', geometry: { ...rtl, scrollableMs: 3004 }, scrollLeft: 0.4 },
+  ])(
+    'counts a fraction of a pixel short of the end as the newest view in $name',
+    ({ geometry, scrollLeft }) => {
+      expect(scrollLeftToOffsetMs(scrollLeft, geometry)).toBe(0)
+    },
+  )
+
+  test('keeps a small scroll back from the newest view', () => {
+    expect(scrollLeftToOffsetMs(297, ltr)).toBeCloseTo(30)
+  })
+
   test('returns no offset before the scale is known', () => {
     expect(scrollLeftToOffsetMs(120, { ...ltr, pxPerMs: 0 })).toBe(0)
   })

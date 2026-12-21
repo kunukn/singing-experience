@@ -20,6 +20,11 @@ export type PitchHistoryScrollGeometry = PitchHistoryTimeScale & {
   isRtl: boolean
 }
 
+/* px — how far from its target a scroller may rest and still count as there.
+ * The browser rounds the scroll range to whole pixels, so the very end is
+ * often a fraction of a pixel out of reach. */
+export const SCROLL_SLACK_PX = 1
+
 function clampOffsetMs(offsetMs: number, scrollableMs: number): number {
   return Math.min(scrollableMs, Math.max(0, offsetMs))
 }
@@ -32,12 +37,14 @@ export function scrollLeftToOffsetMs(
   if (pxPerMs <= 0) return 0
 
   const scrolledMs = scrollLeft / pxPerMs
-
   /* Clamped: iOS's rubber band takes scrollLeft past either end */
-  return clampOffsetMs(
+  const offsetMs = clampOffsetMs(
     isRtl ? scrolledMs : scrollableMs - scrolledMs,
     scrollableMs,
   )
+
+  /* The newest view is exactly 0: the charts draw the singer only there */
+  return offsetMs * pxPerMs <= SCROLL_SLACK_PX ? 0 : offsetMs
 }
 
 export function offsetMsToScrollLeft(

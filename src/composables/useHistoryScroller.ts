@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import {
+  SCROLL_SLACK_PX,
   getScrollThumb,
   offsetMsToScrollLeft,
   scrollLeftToOffsetMs,
@@ -96,9 +97,10 @@ export function useHistoryScroller(options: UseHistoryScrollerOptions) {
         viewOffsetMs.value,
         scrollGeometry.value,
       )
-      /* 1 px slack: setting scrollLeft fires a scroll event, and sub-pixel
+      /* With slack: setting scrollLeft fires a scroll event, and sub-pixel
        * rounding would otherwise bounce the two back and forth */
-      if (Math.abs(element.scrollLeft - target) > 1) element.scrollLeft = target
+      if (Math.abs(element.scrollLeft - target) > SCROLL_SLACK_PX)
+        element.scrollLeft = target
     },
   )
 
