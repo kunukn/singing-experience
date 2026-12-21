@@ -59,18 +59,21 @@ const PITCH_LABEL_OFFSET = TARGET_RADIUS + 4
 const PADDING_TOP = TARGET_GLOW_RADIUS + 6
 const PADDING_BOTTOM = TARGET_GLOW_RADIUS + 6
 const LABEL_WIDTH = 40
-const PADDING_RIGHT = 16
+const PADDING_INLINE_END = 16
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
 const { colorForCents } = usePitchPreviewColor()
 const { isDark } = useDarkMode()
+const isRtl = useIsRtl()
 const containerRef = ref<HTMLElement | null>(null)
 const containerHeight = ref(0)
 
 /* Reactive position of the animated target dot for the overlay button */
 const targetDotY = ref<number | null>(null)
-const chartCenterXRef = ref(0)
+/* px from the chart's inline-start edge, where the note names are, to the
+ * target dot. The same in both directions, so CSS can use it as it is. */
+const dotInlineStart = ref(0)
 
 let animationFrameId: number | null = null
 
@@ -135,7 +138,7 @@ const targetDotInfo = computed(() => {
     note: info.note,
     octave: info.octave,
     y: targetDotY.value,
-    x: chartCenterXRef.value,
+    inlineStart: dotInlineStart.value,
   }
 })
 
@@ -175,10 +178,11 @@ function drawChart() {
 
   ctx.clearRect(0, 0, width, height)
 
-  const chartLeft = LABEL_WIDTH
-  const chartRight = width - PADDING_RIGHT
+  /* The note names are on the inline-start side: on the right in RTL */
+  const chartLeft = isRtl.value ? PADDING_INLINE_END : LABEL_WIDTH
+  const chartRight = width - (isRtl.value ? LABEL_WIDTH : PADDING_INLINE_END)
   const chartCenterX = (chartLeft + chartRight) / 2
-  chartCenterXRef.value = chartCenterX
+  dotInlineStart.value = isRtl.value ? width - chartCenterX : chartCenterX
 
   const textColor = resolveCssColor('--p-text-color', '#334155')
 
@@ -259,9 +263,16 @@ function drawChart() {
     ctx.fillStyle = props.isSingingCorrectNote
       ? cleanPitchColor(isDark.value, 0.9)
       : withAlpha(textColor, 0.7)
-    ctx.textAlign = 'end'
+    /* left/right, not start/end: those follow the page's direction, and the
+     * side is already picked here */
+    ctx.textAlign = isRtl.value ? 'left' : 'right'
     ctx.textBaseline = 'middle'
-    ctx.fillText(info.label, chartCenterX - TARGET_GLOW_RADIUS - 6, dotY)
+    const labelOffset = TARGET_GLOW_RADIUS + 6 // px gap past the hold ring
+    ctx.fillText(
+      info.label,
+      isRtl.value ? chartCenterX + labelOffset : chartCenterX - labelOffset,
+      dotY,
+    )
 
     targetDotY.value = dotY
   } else {
@@ -283,6 +294,7 @@ function drawChart() {
       isCorrect: props.isSingingCorrectNote,
       hideLabelWhenCorrect: true,
       labelOffset: props.targetMidi !== null ? PITCH_LABEL_OFFSET : undefined,
+      isRtl: isRtl.value,
       shouldShowCents: true,
       shouldShowCentsOffChart: true,
       colorForCents: props.shouldColorByCents ? colorForCents : null,
@@ -351,7 +363,7 @@ defineExpose({ gridNotes, gridNoteCount })
       :style="{
         top: `${pos.y}px`,
         width: '36px',
-        textAlign: 'right',
+        textAlign: 'end',
       }"
       :title="`Play ${pos.label}`"
       @click="handleLabelClick(pos.note, pos.octave, pos.midi)"
@@ -364,7 +376,7 @@ defineExpose({ gridNotes, gridNoteCount })
       :class="{ 'target-dot-playing': clickedMidi === targetDotInfo.midi }"
       :style="{
         top: `${targetDotInfo.y}px`,
-        left: `${targetDotInfo.x - TARGET_GLOW_RADIUS}px`,
+        insetInlineStart: `${targetDotInfo.inlineStart - TARGET_GLOW_RADIUS}px`,
         width: `${TARGET_GLOW_RADIUS * 2}px`,
         height: `${TARGET_GLOW_RADIUS * 2}px`,
       }"
