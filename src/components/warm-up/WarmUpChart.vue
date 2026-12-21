@@ -48,8 +48,10 @@ type GridNote = {
 }
 
 /* Target dot radii */
-const TARGET_RADIUS = 10
-const TARGET_GLOW_RADIUS = 16
+const TARGET_RADIUS = 14
+const TARGET_GLOW_RADIUS = 22
+/* px from the dot's centre to the singer's note label, clear of the solid dot */
+const PITCH_LABEL_OFFSET = TARGET_RADIUS + 4
 /* Vertical padding must clear the target dot's glow radius plus the
  * hold-ring half-stroke (~1.5px) so the dot isn't clipped at the
  * highest/lowest note; +4px breathing room avoids anti-alias clipping
@@ -280,6 +282,7 @@ function drawChart() {
       isDark: isDark.value,
       isCorrect: props.isSingingCorrectNote,
       hideLabelWhenCorrect: true,
+      labelOffset: props.targetMidi !== null ? PITCH_LABEL_OFFSET : undefined,
       shouldShowCents: true,
       shouldShowCentsOffChart: true,
       colorForCents: props.shouldColorByCents ? colorForCents : null,

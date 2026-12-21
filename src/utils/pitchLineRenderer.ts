@@ -187,6 +187,9 @@ type DrawPitchLineOptions = {
    * the dashed reference line stays but the redundant center dot is hidden. */
   showDot?: boolean
   hideLabelWhenCorrect?: boolean
+  /* px from dotX to the label. Defaults to just past the pitch dot; WarmUp
+   * passes more so the label clears its larger target dot. */
+  labelOffset?: number
   /* Append the exact signed cents to the label ("A3 +2¢", "A3 0¢"). Off for
    * SingTone, which shows the bare note name. */
   shouldShowCents?: boolean
@@ -235,6 +238,7 @@ export function drawPitchLine(
     showLabel = true,
     showDot = true,
     hideLabelWhenCorrect = false,
+    labelOffset = PITCH_LINE_STYLE.dotRadius + LABEL_GAP_PX,
     shouldShowCents = false,
     shouldShowCentsOffChart = false,
     isRtl = false,
@@ -303,7 +307,6 @@ export function drawPitchLine(
       displayLabel = formatNoteLabelWithCents(displayLabel, cents)
     }
 
-    const labelOffset = PITCH_LINE_STYLE.dotRadius + LABEL_GAP_PX
     ctx.font = 'bold 13px monospace'
     ctx.fillStyle = colors.label
     ctx.textAlign = isRtl ? 'end' : 'start'
