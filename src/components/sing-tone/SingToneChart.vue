@@ -416,7 +416,7 @@ function drawHitNote(
 }
 
 /* The note to sing: violet while its tone plays, pink when it is the singer's
- * turn, green and smiling while they hold it. */
+ * turn, green while they hold it. */
 function drawTargetNote(
   ctx: CanvasRenderingContext2D,
   targetMidi: number,

@@ -127,7 +127,7 @@ function drawFace(
 
   for (const eyeX of [-EYE_OFFSET_X, EYE_OFFSET_X]) {
     ctx.beginPath()
-    if (phase === 'hit' || phase === 'holding') {
+    if (phase === 'hit') {
       /* Happy: eyes squeezed into upward arcs, "^ ^" */
       ctx.arc(eyeX, EYE_OFFSET_Y + 1, 2.4, Math.PI, Math.PI * 2)
       ctx.stroke()
@@ -137,11 +137,11 @@ function drawFace(
       ctx.lineTo(eyeX + 2, EYE_OFFSET_Y)
       ctx.stroke()
     } else {
-      /* Wide-eyed once the note can be caught */
+      /* Wide-eyed once the note can be caught, and while it is held */
       ctx.arc(
         eyeX,
         EYE_OFFSET_Y,
-        phase === 'capturable' ? 2.3 : 1.7,
+        phase === 'approaching' ? 1.7 : 2.3,
         0,
         Math.PI * 2,
       )
