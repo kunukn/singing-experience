@@ -24,6 +24,22 @@ export const WARM_UP_START_TONE_GROUPS = groupStartToneOptions(
   WARM_UP_START_TONE_OPTIONS,
 )
 
+/* The start tone for a note the singer held. Every pattern's lowest interval
+ * is 0, so the start tone is the lowest note of the phrase. A note past the
+ * list lands on the nearest option and isClamped says so. */
+export function startOffsetForMidi(midi: number): {
+  offset: number
+  isClamped: boolean
+} {
+  const exactOffset = midi - C3_MIDI
+  const offset = Math.min(
+    WARM_UP_HIGHEST_START_OFFSET,
+    Math.max(WARM_UP_LOWEST_START_OFFSET, exactOffset),
+  )
+
+  return { offset, isClamped: offset !== exactOffset }
+}
+
 export const SEQUENCE_COUNT_OPTIONS = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
 ] as const

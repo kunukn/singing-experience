@@ -244,7 +244,10 @@
     "singHighlightedNote": "Nota erseqqissartoq erinarsoruk",
     "startToneInline": "aallartineq",
     "sequencesUnit": "tulleriiaat",
-    "semitonesUnit": "halvtonit"
+    "semitonesUnit": "halvtonit",
+    "tuned": "Start tone: {note}",
+    "tuneTooLow": "Very low! Closest start tone: {note}",
+    "tuneTooHigh": "Very high! Closest start tone: {note}"
   },
   "doReMi": {
     "singNoteFor": "Nota ataatsimik {seconds} secondsimik tigusimaaruk siusinnaannginnarlutit",

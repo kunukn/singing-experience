@@ -266,7 +266,10 @@
     "singHighlightedNote": "Syng den markerede tone",
     "startToneInline": "starttone",
     "sequencesUnit": "sekvenser",
-    "semitonesUnit": "halvtoner"
+    "semitonesUnit": "halvtoner",
+    "tuned": "Starttone: {note}",
+    "tuneTooLow": "Meget dybt! Nærmeste starttone: {note}",
+    "tuneTooHigh": "Meget højt! Nærmeste starttone: {note}"
   },
   "doReMi": {
     "singNoteFor": "Syng hver tone i {seconds} sekunder for at fortsætte",

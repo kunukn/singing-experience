@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { useDoReMiPlaySequence } from '@/components/do-re-mi/useDoReMiPlaySequence'
-import { midiToNoteLabel } from '@/utils/noteUtils'
-import type { WarmUpGameResult, WarmUpPatternId } from './useWarmUpGame'
+import { frequencyToMidi, midiToNoteLabel } from '@/utils/noteUtils'
+import {
+  startOffsetForMidi,
+  WARM_UP_HIGHEST_START_OFFSET,
+  type WarmUpGameResult,
+  type WarmUpPatternId,
+} from './useWarmUpGame'
 import WarmUpChart from './WarmUpChart.vue'
 import WarmUpSettingsRow from './WarmUpSettingsRow.vue'
 
 type Props = {
   game: WarmUpGameResult
+  /* Test pages: the simulated pitch, always passed; it is only shown or tuned
+   * to where the real preview would be. */
   overridePreviewMidi?: number | null
   overridePreviewNoteLabel?: string | null
   overridePreviewFrequency?: number | null
@@ -64,12 +71,39 @@ const isAnySequencePlaying = computed(
   () => isPlayingSequence.value || gameIsPlayingSequence.value,
 )
 
+const { t } = useI18n()
+
 const { isPreviewEnabled } = useSettings()
 
-/* Force-disable idle preview (and the mic it would open) in simulated test pages */
-const effectivePreviewEnabled = computed(
-  () => !props.disableIdlePreview && isPreviewEnabled.value,
+/* "Sing": the singer holds a note and it becomes the start tone. The pitch is
+ * read lazily, once per frame while tuning — it is declared below, after the
+ * preview mic it reads from. */
+const tuning = useNoteTuning({
+  sungMidi: () =>
+    idleFrequency.value === null ? null : frequencyToMidi(idleFrequency.value),
+  onHeld: (heldMidi) => {
+    const { offset, isClamped } = startOffsetForMidi(heldMidi)
+    startOffset.value = offset
+    if (!isClamped) return 'exact'
+
+    return offset === WARM_UP_HIGHEST_START_OFFSET ? 'tooHigh' : 'tooLow'
+  },
+})
+const { isTuning } = tuning
+
+/* Tuning listens and draws the line even with "See my voice" off */
+const isIdleVoiceShown = computed(
+  () => isPreviewEnabled.value || isTuning.value,
 )
+
+/* Force-disable idle preview (and the mic it would open) in simulated test pages */
+const effectivePreviewEnabled = computed({
+  get: () => !props.disableIdlePreview && isIdleVoiceShown.value,
+  /* useIdlePreview switches the setting off when permission is denied */
+  set: (enabled: boolean) => {
+    isPreviewEnabled.value = enabled
+  },
+})
 
 const isGameActive = computed(() => isListening.value || isComplete.value)
 
@@ -84,6 +118,62 @@ const {
   isEnabled: effectivePreviewEnabled,
 })
 
+const idleMidi = computed(() =>
+  isIdleVoiceShown.value
+    ? (props.overridePreviewMidi ?? previewMidi.value)
+    : null,
+)
+const idleFrequency = computed(() =>
+  isIdleVoiceShown.value
+    ? (props.overridePreviewFrequency ?? previewFrequency.value)
+    : null,
+)
+
+/* A permission prompt answered "no" while tuning ends the tune. */
+watch(micPermission, (permission) => {
+  if (permission === 'denied') tuning.cancel()
+})
+
+const isTuneDisabled = computed(
+  () => !props.disableIdlePreview && micPermission.value === 'denied',
+)
+
+function toggleTuning() {
+  if (isTuning.value) {
+    tuning.cancel()
+
+    return
+  }
+
+  /* The phrase would be heard as the singer */
+  if (isPlayingSequence.value) {
+    stopSequence()
+    triggerIdleDeafPeriod()
+  }
+  tuning.start()
+}
+
+const tuningNoteLabel = computed(() =>
+  tuning.candidateMidi.value === null
+    ? null
+    : midiToNoteLabel(tuning.candidateMidi.value).label,
+)
+
+const tuningResultText = computed(() => {
+  const note = startToneLabel.value
+
+  switch (tuning.lastReach.value) {
+    case 'exact':
+      return t('warmUp.tuned', { note })
+    case 'tooLow':
+      return t('warmUp.tuneTooLow', { note })
+    case 'tooHigh':
+      return t('warmUp.tuneTooHigh', { note })
+    default:
+      return null
+  }
+})
+
 const currentMidi = computed(() => noteInfo.value?.midiNote ?? null)
 
 const chartCurrentMidi = computed(() => {
@@ -93,7 +183,7 @@ const chartCurrentMidi = computed(() => {
     return currentMidi.value
   }
 
-  const midi = props.overridePreviewMidi ?? previewMidi.value
+  const midi = idleMidi.value
   if (midi === null) return null
 
   /* Allow up to one octave outside range to render as a clamped edge line. */
@@ -109,7 +199,7 @@ const chartCurrentFrequency = computed(() => {
     return currentFrequency.value ?? null
   }
 
-  return props.overridePreviewFrequency ?? previewFrequency.value
+  return idleFrequency.value
 })
 
 /* Highlight the note currently being played by the reference sequence */
@@ -289,6 +379,18 @@ onUnmounted(() => {
         v-model:durationSec="durationSec"
         v-model:sequenceCount="sequenceCount"
         v-model:semitoneStep="semitoneStep"
+        :isTuning="isTuning"
+        :isTuneDisabled="isTuneDisabled"
+        @tune="toggleTuning"
+      />
+
+      <NoteTuningCard
+        :isTuning="isTuning"
+        :progress="tuning.progress.value"
+        :noteLabel="tuningNoteLabel"
+        :reach="tuning.lastReach.value"
+        :resultText="tuningResultText"
+        @cancel="tuning.cancel"
       />
 
       <div class="flex w-full flex-wrap items-center justify-center gap-2">
@@ -297,6 +399,7 @@ onUnmounted(() => {
           severity="success"
           size="small"
           rounded
+          :disabled="isTuning"
           @click="handleStart"
         >
           {{ $t('generic.play') }}
@@ -306,6 +409,7 @@ onUnmounted(() => {
           class="min-w-20"
           :severity="isPlayingSequence ? 'warn' : 'secondary'"
           :aria-label="isPlayingSequence ? undefined : $t('generic.listen')"
+          :disabled="isTuning"
           size="small"
           rounded
           @click="togglePhrasePreview"

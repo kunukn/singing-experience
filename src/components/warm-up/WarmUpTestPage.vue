@@ -38,13 +38,11 @@ const detection = useSimulatedPitchDetection({
 
 const game = useWarmUpGame({ pitchDetection: detection })
 
-const { isPreviewEnabled } = useSettings()
-
 /* Idle = not listening and not complete */
 const isIdle = computed(() => !game.isListening.value && !game.isComplete.value)
 
 const overridePreviewMidi = computed(() => {
-  if (!isIdle.value || !isPreviewEnabled.value) return null
+  if (!isIdle.value) return null
 
   return (
     (selectedOctave.value + 1) * 12 + NOTE_NAMES.indexOf(selectedNote.value)
@@ -52,7 +50,7 @@ const overridePreviewMidi = computed(() => {
 })
 
 const overridePreviewNoteLabel = computed(() => {
-  if (!isIdle.value || !isPreviewEnabled.value) return null
+  if (!isIdle.value) return null
 
   return `${selectedNote.value}${selectedOctave.value}`
 })

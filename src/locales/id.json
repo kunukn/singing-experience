@@ -266,7 +266,10 @@
     "singHighlightedNote": "Nyanyikan nada yang ditandai",
     "startToneInline": "nada awal",
     "sequencesUnit": "urutan",
-    "semitonesUnit": "semiton"
+    "semitonesUnit": "semiton",
+    "tuned": "Nada awal: {note}",
+    "tuneTooLow": "Rendah sekali! Nada awal terdekat: {note}",
+    "tuneTooHigh": "Tinggi sekali! Nada awal terdekat: {note}"
   },
   "doReMi": {
     "singNoteFor": "Nyanyikan setiap not selama {seconds} detik untuk melanjutkan",

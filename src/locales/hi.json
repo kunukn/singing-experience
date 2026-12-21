@@ -266,7 +266,10 @@
     "singHighlightedNote": "हाइलाइट किया गया स्वर गाएँ",
     "startToneInline": "प्रारंभिक स्वर",
     "sequencesUnit": "अनुक्रम",
-    "semitonesUnit": "सेमिटोन"
+    "semitonesUnit": "सेमिटोन",
+    "tuned": "आरंभिक स्वर: {note}",
+    "tuneTooLow": "बहुत नीचा! सबसे पास का आरंभिक स्वर: {note}",
+    "tuneTooHigh": "बहुत ऊँचा! सबसे पास का आरंभिक स्वर: {note}"
   },
   "doReMi": {
     "singNoteFor": "आगे बढ़ने के लिए प्रत्येक स्वर को {seconds} सेकंड तक गाएँ",

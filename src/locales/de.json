@@ -266,7 +266,10 @@
     "singHighlightedNote": "Sing die hervorgehobene Note",
     "startToneInline": "Starton",
     "sequencesUnit": "Sequenzen",
-    "semitonesUnit": "Halbtöne"
+    "semitonesUnit": "Halbtöne",
+    "tuned": "Startton: {note}",
+    "tuneTooLow": "Sehr tief! Nächster Startton: {note}",
+    "tuneTooHigh": "Sehr hoch! Nächster Startton: {note}"
   },
   "doReMi": {
     "singNoteFor": "Halte jede Note {seconds} Sekunden, um weiterzukommen",

@@ -266,7 +266,10 @@
     "singHighlightedNote": "唱出高亮的音",
     "startToneInline": "起始音",
     "sequencesUnit": "段",
-    "semitonesUnit": "半音"
+    "semitonesUnit": "半音",
+    "tuned": "起始音：{note}",
+    "tuneTooLow": "太低啦！最接近的起始音：{note}",
+    "tuneTooHigh": "太高啦！最接近的起始音：{note}"
   },
   "doReMi": {
     "singNoteFor": "每个音符唱 {seconds} 秒即可前进",

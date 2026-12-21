@@ -146,6 +146,7 @@ declare global {
   const useModel: typeof import('vue').useModel
   const useMyVoiceRange: typeof import('./composables/useMyVoiceRange').useMyVoiceRange
   const useNoteClickTone: typeof import('./composables/useNoteClickTone').useNoteClickTone
+  const useNoteTuning: typeof import('./composables/useNoteTuning').useNoteTuning
   const usePitchDetection: typeof import('./composables/usePitchDetection').usePitchDetection
   const usePitchPreviewColor: typeof import('./composables/usePitchPreviewColor').usePitchPreviewColor
   const usePitchSnap: typeof import('./composables/usePitchSnap').usePitchSnap
@@ -201,6 +202,9 @@ declare global {
   // @ts-ignore
   export type { DuetLane, DuetLaneDetection } from './composables/useDuetPitchDetection'
   import('./composables/useDuetPitchDetection')
+  // @ts-ignore
+  export type { TuningReach } from './composables/useNoteTuning'
+  import('./composables/useNoteTuning')
   // @ts-ignore
   export type { ScrollEdgeAxis } from './composables/useScrollEdgeMask'
   import('./composables/useScrollEdgeMask')
@@ -361,6 +365,7 @@ declare module 'vue' {
     readonly useModel: UnwrapRef<typeof import('vue')['useModel']>
     readonly useMyVoiceRange: UnwrapRef<typeof import('./composables/useMyVoiceRange')['useMyVoiceRange']>
     readonly useNoteClickTone: UnwrapRef<typeof import('./composables/useNoteClickTone')['useNoteClickTone']>
+    readonly useNoteTuning: UnwrapRef<typeof import('./composables/useNoteTuning')['useNoteTuning']>
     readonly usePitchDetection: UnwrapRef<typeof import('./composables/usePitchDetection')['usePitchDetection']>
     readonly usePitchPreviewColor: UnwrapRef<typeof import('./composables/usePitchPreviewColor')['usePitchPreviewColor']>
     readonly usePitchSnap: UnwrapRef<typeof import('./composables/usePitchSnap')['usePitchSnap']>

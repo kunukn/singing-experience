@@ -266,7 +266,10 @@
     "singHighlightedNote": "Canta la nota resaltada",
     "startToneInline": "tono inicial",
     "sequencesUnit": "secuencias",
-    "semitonesUnit": "semitonos"
+    "semitonesUnit": "semitonos",
+    "tuned": "Tono inicial: {note}",
+    "tuneTooLow": "¡Muy grave! Tono inicial más cercano: {note}",
+    "tuneTooHigh": "¡Muy agudo! Tono inicial más cercano: {note}"
   },
   "doReMi": {
     "singNoteFor": "Canta cada nota durante {seconds} segundos para avanzar",

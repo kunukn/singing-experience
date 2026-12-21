@@ -266,7 +266,10 @@
     "singHighlightedNote": "ハイライトされた音を歌ってください",
     "startToneInline": "開始音",
     "sequencesUnit": "シーケンス",
-    "semitonesUnit": "半音"
+    "semitonesUnit": "半音",
+    "tuned": "開始音：{note}",
+    "tuneTooLow": "低すぎ！いちばん近い開始音：{note}",
+    "tuneTooHigh": "高すぎ！いちばん近い開始音：{note}"
   },
   "doReMi": {
     "singNoteFor": "各音を{seconds}秒キープすると次に進みます",

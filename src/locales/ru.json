@@ -266,7 +266,10 @@
     "singHighlightedNote": "Спойте выделенную ноту",
     "startToneInline": "начальный тон",
     "sequencesUnit": "последовательностей",
-    "semitonesUnit": "полутонов"
+    "semitonesUnit": "полутонов",
+    "tuned": "Начальный тон: {note}",
+    "tuneTooLow": "Очень низко! Ближайший начальный тон: {note}",
+    "tuneTooHigh": "Очень высоко! Ближайший начальный тон: {note}"
   },
   "doReMi": {
     "singNoteFor": "Пойте каждую ноту {seconds} секунд, чтобы продвинуться",

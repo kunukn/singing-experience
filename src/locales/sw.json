@@ -266,7 +266,10 @@
     "singHighlightedNote": "Imba noti iliyoangaziwa",
     "startToneInline": "toni ya kuanza",
     "sequencesUnit": "mfuatano",
-    "semitonesUnit": "nusu-toni"
+    "semitonesUnit": "nusu-toni",
+    "tuned": "Toni ya kuanzia: {note}",
+    "tuneTooLow": "Chini sana! Toni ya kuanzia iliyo karibu: {note}",
+    "tuneTooHigh": "Juu sana! Toni ya kuanzia iliyo karibu: {note}"
   },
   "doReMi": {
     "singNoteFor": "Imba kila noti kwa sekunde {seconds} ili kuendelea",

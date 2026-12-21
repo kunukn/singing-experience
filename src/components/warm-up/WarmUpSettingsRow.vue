@@ -12,6 +12,17 @@ import {
   type WarmUpPatternId,
 } from './useWarmUpGame'
 
+type Props = {
+  /* Listening for the singer's start tone — the Sing button reads pressed */
+  isTuning: boolean
+  /* No tuning without mic permission */
+  isTuneDisabled: boolean
+}
+
+const props = defineProps<Props>()
+
+const emit = defineEmits<{ tune: [] }>()
+
 const startOffset = defineModel<number>('startOffset', { required: true })
 const durationSec = defineModel<number>('durationSec', { required: true })
 const sequenceCount = defineModel<number>('sequenceCount', { required: true })
@@ -132,11 +143,27 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
       <label class="hidden text-sm text-(--p-text-muted-color) md:block">{{
         t('doReMi.startTone')
       }}</label>
-      <StartToneSelect
-        v-model:startOffset="startOffset"
-        :groups="WARM_UP_START_TONE_GROUPS"
-        :defaultOffset="recommendedStartOffset"
-      />
+      <div class="flex items-center gap-1">
+        <StartToneSelect
+          v-model:startOffset="startOffset"
+          :groups="WARM_UP_START_TONE_GROUPS"
+          :defaultOffset="recommendedStartOffset"
+          :disabled="props.isTuning"
+        />
+        <!-- A word rather than a mic: the mic icon means "See my voice"
+             everywhere else -->
+        <PrimeButton
+          :label="t('generic.sing')"
+          size="small"
+          rounded
+          :severity="props.isTuning ? 'primary' : 'secondary'"
+          :disabled="props.isTuneDisabled"
+          :aria-label="`${t('generic.sing')}: ${t('doReMi.startTone')}`"
+          :aria-pressed="props.isTuning"
+          data-testid="warm-up-tune"
+          @click="emit('tune')"
+        />
+      </div>
     </div>
 
     <div class="settings-item">
@@ -214,11 +241,12 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
 <style scoped>
 @reference '@/style.css';
 
-/* 3 (label, select) column-pairs → 6 items wrap into a 3 × 2 layout that
- * fits the parent's max-w-3xl shell. Auto columns still line the two rows up,
- * each sized to its widest control instead of stretching to fill. */
+/* 6 (label, control) pairs: 3 × 2 where the window has room, 2 × 3 on a
+ * portrait tablet, where three across run off the screen in longer languages.
+ * Auto columns still line the rows up, each sized to its widest control
+ * instead of stretching to fill. */
 .settings-row {
-  @apply md:grid-cols-[repeat(6,auto)] md:gap-x-4 md:gap-y-3;
+  @apply md:grid-cols-[repeat(4,auto)] lg:grid-cols-[repeat(6,auto)];
 }
 
 .select-warm-up-pattern-option-group {

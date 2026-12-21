@@ -266,7 +266,10 @@
     "singHighlightedNote": "غنِّ النغمة المميزة",
     "startToneInline": "نغمة البداية",
     "sequencesUnit": "تسلسلات",
-    "semitonesUnit": "أنصاف نغمات"
+    "semitonesUnit": "أنصاف نغمات",
+    "tuned": "النغمة الأولى: {note}",
+    "tuneTooLow": "منخفضة جدًا! أقرب نغمة أولى: {note}",
+    "tuneTooHigh": "مرتفعة جدًا! أقرب نغمة أولى: {note}"
   },
   "doReMi": {
     "singNoteFor": "غنِّ كل نوتة لمدة {seconds} ثوانٍ للتقدم",

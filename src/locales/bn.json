@@ -266,7 +266,10 @@
     "singHighlightedNote": "হাইলাইট করা স্বরটি গান",
     "startToneInline": "শুরুর স্বর",
     "sequencesUnit": "অনুক্রম",
-    "semitonesUnit": "সেমিটোন"
+    "semitonesUnit": "সেমিটোন",
+    "tuned": "শুরুর টোন: {note}",
+    "tuneTooLow": "খুব নিচু! সবচেয়ে কাছের শুরুর টোন: {note}",
+    "tuneTooHigh": "খুব উঁচু! সবচেয়ে কাছের শুরুর টোন: {note}"
   },
   "doReMi": {
     "singNoteFor": "এগিয়ে যেতে প্রতিটি নোট {seconds} সেকেন্ড গান করুন",

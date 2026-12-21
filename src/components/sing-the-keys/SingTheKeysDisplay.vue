@@ -359,7 +359,7 @@ function toggleTuning() {
 const preferFlats = computed(() => accidentalStyle.value === 'flat')
 const tuningNoteLabel = computed(() =>
   tuning.candidateMidi.value === null
-    ? '–'
+    ? null
     : midiToNoteLabel(tuning.candidateMidi.value, {
         preferFlats: preferFlats.value,
       }).label,
@@ -554,62 +554,14 @@ onUnmounted(() => {
       @tune="toggleTuning"
     />
 
-    <div
-      v-if="isTuning || tuningResultText"
-      class="flex w-full max-w-sm flex-col items-center gap-2 rounded-lg border border-(--p-content-border-color) bg-(--p-content-background) p-3"
-      data-testid="sing-the-keys-tuning"
-      :data-tuning="isTuning"
-    >
-      <template v-if="isTuning">
-        <p class="text-center text-sm">
-          <i class="pi pi-microphone me-1 text-[1em]!" aria-hidden="true" />{{
-            t('singTheKeys.tunePrompt')
-          }}
-        </p>
-        <div class="flex w-full items-center gap-3">
-          <!--
-            PrimeVue's 1 s width transition is switched off inline (a Tailwind
-            class loses to its unlayered style): progress already moves every
-            frame, and the transition made the bar trail the real hold, never
-            visibly full, and drain on reset.
-          -->
-          <PrimeProgressBar
-            class="h-2 flex-1"
-            :value="Math.round(tuning.progress.value * 100)"
-            :showValue="false"
-            :pt="{ value: { style: { transition: 'none' } } }"
-          />
-          <span
-            class="min-w-10 text-end font-semibold tabular-nums"
-            dir="ltr"
-            data-testid="sing-the-keys-tuning-note"
-            >{{ tuningNoteLabel }}</span
-          >
-        </div>
-        <PrimeButton
-          severity="secondary"
-          size="small"
-          rounded
-          text
-          @click="tuning.cancel"
-        >
-          {{ t('singTheKeys.tuneCancel') }}
-        </PrimeButton>
-      </template>
-      <p
-        v-else
-        class="text-sm font-medium"
-        :class="
-          tuning.lastReach.value === 'exact'
-            ? 'text-(--p-green-400)'
-            : 'text-(--p-orange-400)'
-        "
-        data-testid="sing-the-keys-tuning-result"
-        :data-reach="tuning.lastReach.value"
-      >
-        {{ tuningResultText }}
-      </p>
-    </div>
+    <NoteTuningCard
+      :isTuning="isTuning"
+      :progress="tuning.progress.value"
+      :noteLabel="tuningNoteLabel"
+      :reach="tuning.lastReach.value"
+      :resultText="tuningResultText"
+      @cancel="tuning.cancel"
+    />
 
     <div v-if="showResult" class="flex flex-col items-center gap-1">
       <p
