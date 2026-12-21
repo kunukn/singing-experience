@@ -35,6 +35,7 @@ declare global {
   const REFERENCE_PITCH_PRESETS: typeof import('./composables/useReferencePitch').REFERENCE_PITCH_PRESETS
   const REFERENCE_PITCH_STEP: typeof import('./composables/useReferencePitch').REFERENCE_PITCH_STEP
   const SCORE_TOLERANCE_CENTS: typeof import('./composables/useDwellSingScore').SCORE_TOLERANCE_CENTS
+  const SIMULATED_VOICE_LEVEL: typeof import('./composables/useSimulatedPitchDetection').SIMULATED_VOICE_LEVEL
   const SNAP_HYSTERESIS_SEMITONES: typeof import('./composables/useStablePitch').SNAP_HYSTERESIS_SEMITONES
   const STABILIZE_ACCEPT_BAND_SEMITONES: typeof import('./composables/useStablePitch').STABILIZE_ACCEPT_BAND_SEMITONES
   const STABILIZE_ACCEPT_HOLD_MS: typeof import('./composables/useStablePitch').STABILIZE_ACCEPT_HOLD_MS
@@ -257,6 +258,7 @@ declare module 'vue' {
     readonly REFERENCE_PITCH_PRESETS: UnwrapRef<typeof import('./composables/useReferencePitch')['REFERENCE_PITCH_PRESETS']>
     readonly REFERENCE_PITCH_STEP: UnwrapRef<typeof import('./composables/useReferencePitch')['REFERENCE_PITCH_STEP']>
     readonly SCORE_TOLERANCE_CENTS: UnwrapRef<typeof import('./composables/useDwellSingScore')['SCORE_TOLERANCE_CENTS']>
+    readonly SIMULATED_VOICE_LEVEL: UnwrapRef<typeof import('./composables/useSimulatedPitchDetection')['SIMULATED_VOICE_LEVEL']>
     readonly SNAP_HYSTERESIS_SEMITONES: UnwrapRef<typeof import('./composables/useStablePitch')['SNAP_HYSTERESIS_SEMITONES']>
     readonly STABILIZE_ACCEPT_BAND_SEMITONES: UnwrapRef<typeof import('./composables/useStablePitch')['STABILIZE_ACCEPT_BAND_SEMITONES']>
     readonly STABILIZE_ACCEPT_HOLD_MS: UnwrapRef<typeof import('./composables/useStablePitch')['STABILIZE_ACCEPT_HOLD_MS']>

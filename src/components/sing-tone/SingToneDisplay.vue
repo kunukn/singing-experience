@@ -18,6 +18,7 @@ type Props = {
   overridePreviewMidi?: number | null
   overridePreviewNoteLabel?: string | null
   overridePreviewFrequency?: number | null
+  overridePreviewLevel?: number
   disableIdlePreview?: boolean
 }
 
@@ -38,6 +39,7 @@ const {
   totalRounds: gameTotalRounds,
   noteInfo,
   currentFrequency,
+  voiceLevel,
   centsFromTarget,
   holdProgress,
   tooLowMs,
@@ -84,6 +86,7 @@ const effectivePreviewEnabled = computed(
 const {
   previewMidi,
   previewFrequency,
+  rawLevel: previewLevel,
   micPermission,
   triggerDeafPeriod: triggerIdleDeafPeriod,
 } = useIdlePreview({
@@ -129,6 +132,15 @@ const chartCurrentFrequency = computed(() => {
   }
 
   return props.overridePreviewFrequency ?? previewFrequency.value
+})
+
+/* 0 while no line is drawn: the mic's level changes every frame, also in a
+ * quiet room, and each change would re-render the page. */
+const chartVoiceLevel = computed(() => {
+  if (chartCurrentMidi.value === null) return 0
+  if (isListening.value) return voiceLevel.value
+
+  return props.overridePreviewLevel ?? previewLevel.value
 })
 
 /* The overlay's Hz and cents, snapped to the detected note when Snap is on —
@@ -487,10 +499,13 @@ onUnmounted(() => {
       :targetMidi="targetMidi"
       :currentMidi="chartCurrentMidi"
       :currentFrequency="chartCurrentFrequency"
+      :voiceLevel="chartVoiceLevel"
       :midiMin="midiMin"
       :midiMax="midiMax"
       :isSingingCorrectNote="isSingingCorrectNote"
       :holdProgress="holdProgress"
+      :isDeaf="isDeaf"
+      :matchedCount="matchedCount"
       :highlightedMidi="highlightedMidi"
       :onTonePlayed="handleTonePlayed"
       :shouldColorByCents="gameState === 'idle'"

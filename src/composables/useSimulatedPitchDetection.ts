@@ -7,6 +7,8 @@ type SimulationConfig = {
   cents: Ref<number>
   clarity: Ref<number>
   jitter: Ref<number>
+  /* How loud the voice is, RMS 0–1. Defaults to SIMULATED_VOICE_LEVEL. */
+  level?: Ref<number>
   /* Frequency of A4 detection measures against, mirroring usePitchDetection's
    * option. The simulated sound itself stays on the 440 grid, like a real
    * instrument or recording — so changing the reference moves the readout, and
@@ -14,9 +16,9 @@ type SimulationConfig = {
   referenceA4?: MaybeRefOrGetter<number>
 }
 
-/* Level reported whenever the simulated voice makes any sound, well above what
+/* Default level, reported whenever the simulated voice makes any sound, well above what
  * a quiet room reads on a real mic */
-const SIMULATED_VOICE_LEVEL = 0.1
+export const SIMULATED_VOICE_LEVEL = 0.1
 
 export function useSimulatedPitchDetection(config: SimulationConfig) {
   const { clarityThreshold } = useSettings()
@@ -50,7 +52,8 @@ export function useSimulatedPitchDetection(config: SimulationConfig) {
     clarity.value = Math.min(1, Math.max(0, config.clarity.value))
     /* Clarity 0 is the voice switched off; anything above it is sound, clean
      * or not */
-    level.value = clarity.value > 0 ? SIMULATED_VOICE_LEVEL : 0
+    const voiceLevel = config.level?.value ?? SIMULATED_VOICE_LEVEL
+    level.value = clarity.value > 0 ? voiceLevel : 0
     /* Gated as usePitchDetection gates the mic, on the same user setting:
      * below the threshold there is no pitch, only a clarity. A frequency left
      * set there showed "196 Hz" beside "Listening..." on the debug pages. */

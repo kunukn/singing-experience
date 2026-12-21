@@ -29,6 +29,7 @@ const selectedOctave = ref(3)
 const selectedCents = ref(20)
 const selectedClarity = ref(0.95)
 const selectedJitter = ref(2)
+const selectedLevel = ref(SIMULATED_VOICE_LEVEL)
 
 const detection = useSimulatedPitchDetection({
   note: selectedNote,
@@ -36,6 +37,7 @@ const detection = useSimulatedPitchDetection({
   cents: selectedCents,
   clarity: selectedClarity,
   jitter: selectedJitter,
+  level: selectedLevel,
 })
 
 const game = useSingTone({ pitchDetection: detection, firstTargetMidi })
@@ -76,6 +78,7 @@ const overridePreviewFrequency = computed(() => {
     :overridePreviewMidi="overridePreviewMidi"
     :overridePreviewNoteLabel="overridePreviewNoteLabel"
     :overridePreviewFrequency="overridePreviewFrequency"
+    :overridePreviewLevel="selectedLevel"
     :disableIdlePreview="true"
     v-model:durationSec="selectedDurationSec"
     v-model:rangeIndex="selectedRangeIndex"
@@ -143,6 +146,22 @@ const overridePreviewFrequency = computed(() => {
           max="20"
           step="1"
           class="w-full"
+        />
+      </div>
+
+      <div class="flex min-w-28 flex-col gap-1">
+        <label class="text-xs text-(--p-text-muted-color)">
+          Loudness: {{ selectedLevel }}
+        </label>
+        <!-- RMS, as the mic reports it: 0.005 is too quiet, 0.2 is strong -->
+        <input
+          v-model.number="selectedLevel"
+          type="range"
+          min="0.005"
+          max="0.2"
+          step="0.005"
+          class="w-full"
+          data-testid="loudness"
         />
       </div>
     </div>

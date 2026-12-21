@@ -21,4 +21,6 @@ export type PitchDetection = DetectionControls & {
   noteInfo: Readonly<Ref<NoteInfo | null>>
   clarity: Readonly<Ref<number>>
   isClean: Readonly<Ref<boolean>>
+  /* How loud the voice is, RMS 0–1. Optional: a stand-in can leave it out. */
+  level?: Readonly<Ref<number>>
 }
