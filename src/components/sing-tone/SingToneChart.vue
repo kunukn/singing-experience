@@ -408,6 +408,7 @@ function drawHitNote(
     now,
     ageMs: Infinity,
     resolvedMs: elapsedMs,
+    smileHoldMs: HIT_NOTE_MS,
     seed: 0,
     scoreText: '+1',
     isAnimated: true,

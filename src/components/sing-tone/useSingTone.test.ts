@@ -5,6 +5,7 @@ import type { NoteInfo } from '@/utils/noteUtils'
 import { frequencyToNote, midiToFrequency } from '@/utils/noteUtils'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { h } from 'vue'
+import { HIT_NOTE_MS } from './singToneEffects'
 import type { singToneOptions } from './useSingTone'
 import {
   DEAF_PERIOD_MS,
@@ -19,6 +20,12 @@ import {
 
 test('HOLD_DURATION_OPTIONS includes the default hold duration', () => {
   expect(HOLD_DURATION_OPTIONS).toContain(DEFAULT_HOLD_DURATION_MS / 1000)
+})
+
+/* The matched note shares the chart with the next one, so it must be gone when
+ * the mic starts to count again */
+test('the matched note leaves before the next tone can be sung', () => {
+  expect(HIT_NOTE_MS).toBeLessThanOrEqual(DEAF_PERIOD_MS)
 })
 
 /* useSingTone owns an XState actor via @xstate/vue's useMachine, which starts

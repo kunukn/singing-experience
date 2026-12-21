@@ -92,6 +92,8 @@ type NoteBuddyParams = {
   ageMs: number
   /* ms since the note was hit or missed; Infinity once it has settled */
   resolvedMs: number
+  /* ms a resolved note keeps its face before the name takes over */
+  smileHoldMs?: number
   /* Offsets the bob so neighbouring notes do not move in unison */
   seed: number
   /* Text floated above a fresh hit, e.g. "+1" or "×4" */
@@ -155,6 +157,7 @@ export function drawNoteBuddy(
   params: NoteBuddyParams,
 ) {
   const { x, y, phase, colors, now, isAnimated } = params
+  const smileHoldMs = params.smileHoldMs ?? SMILE_HOLD_MS
   const resolvedMs = isAnimated ? params.resolvedMs : Infinity
 
   let offsetY = 0
@@ -259,9 +262,7 @@ export function drawNoteBuddy(
    * the singer reads. 0 = face showing, 1 = name only. */
   const nameOnly =
     phase === 'hit' || phase === 'missed'
-      ? easeOutCubic(
-          animationProgress(resolvedMs - SMILE_HOLD_MS, SMILE_FADE_MS),
-        )
+      ? easeOutCubic(animationProgress(resolvedMs - smileHoldMs, SMILE_FADE_MS))
       : 0
 
   if (nameOnly < 1) {

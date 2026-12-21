@@ -3,7 +3,6 @@
  * send-off of a note that was just matched. Pure, so the chart is left with
  * drawing only. Visual only: nothing here reaches the scoring.
  */
-import { SCORE_FLOAT_MS } from '@/components/note-rush/noteRushEffects'
 import { TOO_QUIET_DB } from '@/components/song-analyser/voiceVolume'
 import { CLEAN_CENTS, OFF_CENTS } from '@/utils/pitchColors'
 
@@ -39,9 +38,11 @@ const TRAIL_MAX_AGE_MS = 2500
 /* ms — one full wave passes a fixed point. */
 export const WAVE_PERIOD_MS = 700
 
-/* ms — how long a matched note stays after the next one has appeared, and the
- * last part of it, spent shrinking away. */
-export const HIT_NOTE_MS = SCORE_FLOAT_MS
+/* ms — how long a matched note stays, smiling, after the next one has
+ * appeared, and the last part of it, spent shrinking away. Gone before the
+ * singer's next turn: the mic ignores them for DEAF_PERIOD_MS (1500) while the
+ * next tone plays. */
+export const HIT_NOTE_MS = 1400
 const HIT_NOTE_SHRINK_MS = 200
 
 /** Length of the singer's wave: long for a low note, short for a high one. */
