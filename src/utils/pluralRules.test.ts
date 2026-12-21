@@ -4,12 +4,17 @@ import { pluralRules } from './pluralRules'
 import ar from '@/locales/ar.json'
 import hi from '@/locales/hi.json'
 import ru from '@/locales/ru.json'
+import sw from '@/locales/sw.json'
 
-function translate(locale: 'ar' | 'hi' | 'ru', key: string, count: number) {
+function translate(
+  locale: 'ar' | 'hi' | 'ru' | 'sw',
+  key: string,
+  count: number,
+) {
   const i18n = createI18n({
     legacy: false,
     locale,
-    messages: { ar, hi, ru },
+    messages: { ar, hi, ru, sw },
     pluralRules,
   })
 
@@ -35,6 +40,20 @@ describe('pluralRules', () => {
     },
   )
 
+  test.each([
+    { count: 1, expected: 'تسلسل واحد' },
+    { count: 2, expected: 'تسلسلان' },
+    { count: 3, expected: '3 تسلسلات' },
+    { count: 13, expected: '13 تسلسلًا' },
+  ])('should count $count sequences the Arabic way', ({ count, expected }) => {
+    expect(translate('ar', 'warmUp.sequencesUnit', count)).toBe(expected)
+  })
+
+  test('should use the Swahili plural for more than one sequence', () => {
+    expect(translate('sw', 'warmUp.sequencesUnit', 1)).toBe('mfuatano 1')
+    expect(translate('sw', 'warmUp.sequencesUnit', 3)).toBe('mifuatano 3')
+  })
+
   test('should keep one and many for Arabic messages with two forms', () => {
     expect(translate('ar', 'singTone.settingsSummary', 1)).toContain(
       'نغمة واحدة',
@@ -43,11 +62,11 @@ describe('pluralRules', () => {
   })
 
   test.each([
-    { count: 1, expected: 'последовательность' },
-    { count: 3, expected: 'последовательности' },
-    { count: 5, expected: 'последовательностей' },
-    { count: 11, expected: 'последовательностей' },
-    { count: 13, expected: 'последовательностей' },
+    { count: 1, expected: '1 последовательность' },
+    { count: 3, expected: '3 последовательности' },
+    { count: 5, expected: '5 последовательностей' },
+    { count: 11, expected: '11 последовательностей' },
+    { count: 13, expected: '13 последовательностей' },
   ])('should count $count sequences the Russian way', ({ count, expected }) => {
     expect(translate('ru', 'warmUp.sequencesUnit', count)).toBe(expected)
   })

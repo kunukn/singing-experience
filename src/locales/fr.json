@@ -264,8 +264,8 @@
     "nextPhrase": "Phrase suivante…",
     "singHighlightedNote": "Chante la note surlignée",
     "startToneInline": "ton de départ",
-    "sequencesUnit": "séquence | séquences",
-    "semitonesUnit": "demi-ton | demi-tons",
+    "sequencesUnit": "{count} séquence | {count} séquences",
+    "semitonesUnit": "{count} demi-ton | {count} demi-tons",
     "tuned": "Ton de départ : {note}",
     "tuneTooLow": "Très grave ! Ton de départ le plus proche : {note}",
     "tuneTooHigh": "Très aigu ! Ton de départ le plus proche : {note}"

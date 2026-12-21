@@ -242,8 +242,8 @@
     "nextPhrase": "Oqaaseq tulleq…",
     "singHighlightedNote": "Nota erseqqissartoq erinarsoruk",
     "startToneInline": "aallartineq",
-    "sequencesUnit": "tulleriiaat",
-    "semitonesUnit": "halvtonit",
+    "sequencesUnit": "{count} tulleriiaat",
+    "semitonesUnit": "{count} halvtonit",
     "tuned": "Start tone: {note}",
     "tuneTooLow": "Very low! Closest start tone: {note}",
     "tuneTooHigh": "Very high! Closest start tone: {note}"

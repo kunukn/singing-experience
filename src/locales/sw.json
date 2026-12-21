@@ -224,7 +224,7 @@
   },
   "warmUp": {
     "voice": "Sauti",
-    "sequences": "Mfuatano",
+    "sequences": "Mifuatano",
     "semitoneStep": "Hatua",
     "pattern": "Mtindo",
     "patternGroups": {
@@ -264,8 +264,8 @@
     "nextPhrase": "Kifungu kifuatacho…",
     "singHighlightedNote": "Imba noti iliyoangaziwa",
     "startToneInline": "toni ya kuanza",
-    "sequencesUnit": "mfuatano",
-    "semitonesUnit": "nusu-toni",
+    "sequencesUnit": "mfuatano {count} | mifuatano {count}",
+    "semitonesUnit": "nusu-toni {count}",
     "tuned": "Toni ya kuanzia: {note}",
     "tuneTooLow": "Chini sana! Toni ya kuanzia iliyo karibu: {note}",
     "tuneTooHigh": "Juu sana! Toni ya kuanzia iliyo karibu: {note}"

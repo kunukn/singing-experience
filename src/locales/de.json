@@ -264,8 +264,8 @@
     "nextPhrase": "Nächste Phrase…",
     "singHighlightedNote": "Sing die hervorgehobene Note",
     "startToneInline": "Starton",
-    "sequencesUnit": "Sequenz | Sequenzen",
-    "semitonesUnit": "Halbton | Halbtöne",
+    "sequencesUnit": "{count} Sequenz | {count} Sequenzen",
+    "semitonesUnit": "{count} Halbton | {count} Halbtöne",
     "tuned": "Startton: {note}",
     "tuneTooLow": "Sehr tief! Nächster Startton: {note}",
     "tuneTooHigh": "Sehr hoch! Nächster Startton: {note}"

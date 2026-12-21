@@ -506,12 +506,11 @@ onUnmounted(() => {
           class="text-(--p-surface-400) first-letter:uppercase dark:text-(--p-surface-300)"
         >
           {{ $t('warmUp.startToneInline') }}
-          <span class="font-mono">{{ startToneLabel }}</span>
-          · {{ sequenceCount }}
-          {{ $t('warmUp.sequencesUnit', sequenceCount) }} ·
+          <!-- bdi: in Arabic, "G3 · 3" would otherwise join up and swap places -->
+          <bdi class="font-mono">{{ startToneLabel }}</bdi>
+          · {{ $t('warmUp.sequencesUnit', sequenceCount) }} ·
           <span class="font-mono">{{ durationSec }}s</span>
           {{ $t('warmUp.perTone') }} ·
-          <span class="font-mono">{{ semitoneStep }}</span>
           {{ $t('warmUp.semitonesUnit', semitoneStep) }}
         </p>
       </div>

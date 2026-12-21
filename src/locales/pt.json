@@ -264,8 +264,8 @@
     "nextPhrase": "Próxima frase…",
     "singHighlightedNote": "Cante a nota destacada",
     "startToneInline": "tom inicial",
-    "sequencesUnit": "sequência | sequências",
-    "semitonesUnit": "semitom | semitons",
+    "sequencesUnit": "{count} sequência | {count} sequências",
+    "semitonesUnit": "{count} semitom | {count} semitons",
     "tuned": "Tom inicial: {note}",
     "tuneTooLow": "Muito grave! Tom inicial mais próximo: {note}",
     "tuneTooHigh": "Muito agudo! Tom inicial mais próximo: {note}"

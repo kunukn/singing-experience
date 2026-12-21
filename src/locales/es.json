@@ -264,8 +264,8 @@
     "nextPhrase": "Siguiente frase…",
     "singHighlightedNote": "Canta la nota resaltada",
     "startToneInline": "tono inicial",
-    "sequencesUnit": "secuencia | secuencias",
-    "semitonesUnit": "semitono | semitonos",
+    "sequencesUnit": "{count} secuencia | {count} secuencias",
+    "semitonesUnit": "{count} semitono | {count} semitonos",
     "tuned": "Tono inicial: {note}",
     "tuneTooLow": "¡Muy grave! Tono inicial más cercano: {note}",
     "tuneTooHigh": "¡Muy agudo! Tono inicial más cercano: {note}"

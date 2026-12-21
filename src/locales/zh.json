@@ -264,8 +264,8 @@
     "nextPhrase": "下一句…",
     "singHighlightedNote": "唱出高亮的音",
     "startToneInline": "起始音",
-    "sequencesUnit": "段",
-    "semitonesUnit": "半音",
+    "sequencesUnit": "{count} 段",
+    "semitonesUnit": "{count} 半音",
     "tuned": "起始音：{note}",
     "tuneTooLow": "太低啦！最接近的起始音：{note}",
     "tuneTooHigh": "太高啦！最接近的起始音：{note}"

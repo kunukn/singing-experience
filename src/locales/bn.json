@@ -264,8 +264,8 @@
     "nextPhrase": "পরবর্তী বাক্যাংশ…",
     "singHighlightedNote": "হাইলাইট করা স্বরটি গান",
     "startToneInline": "শুরুর স্বর",
-    "sequencesUnit": "অনুক্রম",
-    "semitonesUnit": "সেমিটোন",
+    "sequencesUnit": "{count} অনুক্রম",
+    "semitonesUnit": "{count} সেমিটোন",
     "tuned": "শুরুর টোন: {note}",
     "tuneTooLow": "খুব নিচু! সবচেয়ে কাছের শুরুর টোন: {note}",
     "tuneTooHigh": "খুব উঁচু! সবচেয়ে কাছের শুরুর টোন: {note}"

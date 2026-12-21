@@ -264,8 +264,8 @@
     "nextPhrase": "العبارة التالية…",
     "singHighlightedNote": "غنِّ النغمة المميزة",
     "startToneInline": "نغمة البداية",
-    "sequencesUnit": "تسلسل | تسلسلات",
-    "semitonesUnit": "نصف نغمة | أنصاف نغمات",
+    "sequencesUnit": "{count} تسلسل | تسلسل واحد | تسلسلان | {count} تسلسلات | {count} تسلسلًا | {count} تسلسل",
+    "semitonesUnit": "{count} نصف نغمة | نصف نغمة | نصفا نغمة | {count} أنصاف نغمات | {count} نصف نغمة | {count} نصف نغمة",
     "tuned": "النغمة الأولى: {note}",
     "tuneTooLow": "منخفضة جدًا! أقرب نغمة أولى: {note}",
     "tuneTooHigh": "مرتفعة جدًا! أقرب نغمة أولى: {note}"

@@ -264,8 +264,8 @@
     "nextPhrase": "Frasa berikutnya…",
     "singHighlightedNote": "Nyanyikan nada yang ditandai",
     "startToneInline": "nada awal",
-    "sequencesUnit": "urutan",
-    "semitonesUnit": "semiton",
+    "sequencesUnit": "{count} urutan",
+    "semitonesUnit": "{count} semiton",
     "tuned": "Nada awal: {note}",
     "tuneTooLow": "Rendah sekali! Nada awal terdekat: {note}",
     "tuneTooHigh": "Tinggi sekali! Nada awal terdekat: {note}"

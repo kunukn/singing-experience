@@ -264,8 +264,8 @@
     "nextPhrase": "अगला वाक्यांश…",
     "singHighlightedNote": "हाइलाइट किया गया स्वर गाएँ",
     "startToneInline": "प्रारंभिक स्वर",
-    "sequencesUnit": "अनुक्रम",
-    "semitonesUnit": "सेमिटोन",
+    "sequencesUnit": "{count} अनुक्रम",
+    "semitonesUnit": "{count} सेमिटोन",
     "tuned": "आरंभिक स्वर: {note}",
     "tuneTooLow": "बहुत नीचा! सबसे पास का आरंभिक स्वर: {note}",
     "tuneTooHigh": "बहुत ऊँचा! सबसे पास का आरंभिक स्वर: {note}"
