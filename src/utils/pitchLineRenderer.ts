@@ -162,6 +162,53 @@ function centsColors(colorForCents: ColorForCents, cents: number) {
   }
 }
 
+/* px between two points of the wave: short enough that the curve looks smooth */
+const WAVE_STEP_PX = 2
+/* px from either end over which the wave grows to its full height */
+const WAVE_TAPER_PX = 48
+
+export type PitchLineWave = {
+  /* px per full wave */
+  wavelength: number
+  /* rad; raise it over time to make the wave travel away from the dot */
+  phase: number
+  /* The line's shape `distance` px from the dot, on either side: the wave's
+   * peak height and the line's thickness, in px */
+  shapeAt: (distance: number) => { amplitude: number; thickness: number }
+}
+
+/* Traces the wave around `y` as a closed ribbon, since a stroke can't change
+ * its thickness along the way. It spreads from the dot to both sides, and its
+ * height tapers to nothing at both ends, so the line still meets the chart's
+ * edges at the exact pitch. */
+function traceWave(
+  ctx: CanvasRenderingContext2D,
+  wave: PitchLineWave,
+  line: { x0: number; x1: number; anchorX: number; y: number },
+) {
+  const lowerEdge: { x: number; y: number }[] = []
+
+  const addPoint = (x: number) => {
+    const edgeDistance = Math.min(x - line.x0, line.x1 - x)
+    /* A quarter sine: 0 at the edge, levelling off at 1 */
+    const taper = Math.sin(
+      (Math.PI / 2) * Math.min(1, edgeDistance / WAVE_TAPER_PX),
+    )
+    const distance = Math.abs(x - line.anchorX)
+    const angle = (distance / wave.wavelength) * Math.PI * 2 - wave.phase
+    const { amplitude, thickness } = wave.shapeAt(distance)
+    const centerY = line.y + amplitude * taper * Math.sin(angle)
+
+    ctx.lineTo(x, centerY - thickness / 2)
+    lowerEdge.push({ x, y: centerY + thickness / 2 })
+  }
+
+  for (let x = line.x0; x < line.x1; x += WAVE_STEP_PX) addPoint(x)
+  addPoint(line.x1)
+  for (const point of lowerEdge.toReversed()) ctx.lineTo(point.x, point.y)
+  ctx.closePath()
+}
+
 type DrawPitchLineOptions = {
   /* Integer note used for the label (and the cents reference). */
   midi: number
@@ -186,6 +233,7 @@ type DrawPitchLineOptions = {
   /* Draw the dot at the anchor X. PitchHistory passes false while listening so
    * the dashed reference line stays but the redundant center dot is hidden. */
   showDot?: boolean
+  dotRadius?: number
   hideLabelWhenCorrect?: boolean
   /* px from dotX to the label. Defaults to just past the pitch dot; WarmUp
    * passes more so the label clears its larger target dot. */
@@ -211,6 +259,9 @@ type DrawPitchLineOptions = {
    * above, -OFF_CENTS below) instead of the fixed red. For charts measured
    * from one target, where off the bottom means too low. */
   colorOffChartByDirection?: boolean
+  /* Draw the line as a solid sound wave that spreads from the dot,
+   * instead of straight dashes */
+  wave?: PitchLineWave | null
   paddingTop?: number
   paddingBottom?: number
 }
@@ -237,6 +288,7 @@ export function drawPitchLine(
     isHighLane = false,
     showLabel = true,
     showDot = true,
+    dotRadius = PITCH_LINE_STYLE.dotRadius,
     hideLabelWhenCorrect = false,
     labelOffset = PITCH_LINE_STYLE.dotRadius + LABEL_GAP_PX,
     shouldShowCents = false,
@@ -245,6 +297,7 @@ export function drawPitchLine(
     noteLabel = null,
     colorForCents = null,
     colorOffChartByDirection = false,
+    wave = null,
     paddingTop,
     paddingBottom,
   } = options
@@ -278,20 +331,31 @@ export function drawPitchLine(
 
   ctx.save()
 
-  /* Dashed horizontal line across the chart. */
-  ctx.strokeStyle = colors.line
-  ctx.lineWidth = PITCH_LINE_STYLE.lineWidth
-  ctx.setLineDash([...PITCH_LINE_STYLE.dash])
+  /* Horizontal line across the chart: a wave, or dashes */
   ctx.beginPath()
-  ctx.moveTo(lineX0, clampedY)
-  ctx.lineTo(lineX1, clampedY)
-  ctx.stroke()
-  ctx.setLineDash([])
+  if (wave) {
+    traceWave(ctx, wave, {
+      x0: lineX0,
+      x1: lineX1,
+      anchorX: dotX,
+      y: clampedY,
+    })
+    ctx.fillStyle = colors.line
+    ctx.fill()
+  } else {
+    ctx.strokeStyle = colors.line
+    ctx.lineWidth = PITCH_LINE_STYLE.lineWidth
+    ctx.setLineDash([...PITCH_LINE_STYLE.dash])
+    ctx.moveTo(lineX0, clampedY)
+    ctx.lineTo(lineX1, clampedY)
+    ctx.stroke()
+    ctx.setLineDash([])
+  }
 
   /* Dot at the anchor X. */
   if (showDot) {
     ctx.beginPath()
-    ctx.arc(dotX, clampedY, PITCH_LINE_STYLE.dotRadius, 0, Math.PI * 2)
+    ctx.arc(dotX, clampedY, dotRadius, 0, Math.PI * 2)
     ctx.fillStyle = colors.dot
     ctx.fill()
   }

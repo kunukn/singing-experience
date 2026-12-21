@@ -347,3 +347,62 @@ describe('pitchLineColors - cents colour', () => {
     ).toBe(onTargetColors(true).dot)
   })
 })
+
+describe('drawPitchLine as a sound wave', () => {
+  const PITCH_Y = 50
+  const AMPLITUDE = 5
+
+  function traceLine(phase: number) {
+    const points: { x: number; y: number }[] = []
+    const ignore = () => {}
+    const ctx = {
+      save: ignore,
+      restore: ignore,
+      beginPath: ignore,
+      setLineDash: ignore,
+      closePath: ignore,
+      stroke: ignore,
+      arc: ignore,
+      fill: ignore,
+      fillText: ignore,
+      moveTo: (x: number, y: number) => points.push({ x, y }),
+      lineTo: (x: number, y: number) => points.push({ x, y }),
+    } as unknown as CanvasRenderingContext2D
+    drawPitchLine(ctx, {
+      midi: 69,
+      frequency: 440,
+      height: 100,
+      midiToY: () => PITCH_Y,
+      lineX0: 40,
+      lineX1: 340,
+      dotX: 190,
+      isDark: true,
+      wave: {
+        wavelength: 60,
+        phase,
+        shapeAt: () => ({ amplitude: AMPLITUDE, thickness: 0 }),
+      },
+    })
+
+    return points
+  }
+
+  /* Height means pitch on a chart, so the wave may not wander off the note */
+  test.each([0, 1, 4])('stays close to the pitch at phase %s', (phase) => {
+    const offsets = traceLine(phase).map((point) => point.y - PITCH_Y)
+
+    expect(Math.max(...offsets)).toBeLessThanOrEqual(AMPLITUDE)
+    expect(Math.min(...offsets)).toBeGreaterThanOrEqual(-AMPLITUDE)
+    // It does swing to both sides
+    expect(Math.max(...offsets)).toBeGreaterThan(AMPLITUDE / 2)
+    expect(Math.min(...offsets)).toBeLessThan(-AMPLITUDE / 2)
+  })
+
+  test('meets both chart edges at the exact pitch', () => {
+    const points = traceLine(1)
+    const edgePoints = points.filter(({ x }) => x === 40 || x === 340)
+
+    expect(edgePoints.length).toBeGreaterThanOrEqual(2)
+    for (const point of edgePoints) expect(point.y).toBeCloseTo(PITCH_Y, 10)
+  })
+})
