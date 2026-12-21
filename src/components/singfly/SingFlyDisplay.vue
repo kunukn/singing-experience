@@ -455,6 +455,10 @@ async function handleStart() {
  * never flashes in between. */
 async function handlePlayAgain() {
   await start()
+  /* Mic denial doesn't throw — detection sets `error` and leaves isListening
+   * false, so a denied mic stays on the screen it was pressed on. */
+  if (!isListening.value) return
+
   debugLog('[SingFly] game start', {
     difficulty: difficulty.value,
     gameLengthSec: gameDurationSec.value,
