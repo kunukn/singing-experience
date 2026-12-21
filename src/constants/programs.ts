@@ -248,8 +248,8 @@ export function groupProgramsBySection(
 
 /* The first programs a new singer should try, in order — shown on the landing page */
 export const startHerePrograms: Program[] = [
-  '/warm-up',
   '/voice-range-finder',
+  '/warm-up',
   '/sing-tone',
 ].map((route) => programByRoute.get(route)!)
 

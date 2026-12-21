@@ -101,8 +101,8 @@ describe('programs', () => {
 
   test('resolves every start-here program', () => {
     expect(startHerePrograms.map((program) => program.key)).toEqual([
-      'warmUp',
       'voiceRangeFinder',
+      'warmUp',
       'singTone',
     ])
   })
