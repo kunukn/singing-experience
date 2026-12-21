@@ -10,7 +10,7 @@ import { resolveCssColor, withAlpha } from '@/utils/cssColor'
 import type { NoteName } from '@/utils/noteUtils'
 import { midiToNoteLabel, noteToFrequency } from '@/utils/noteUtils'
 import { cleanPitchColor } from '@/utils/pitchColors'
-import { drawPitchLine } from '@/utils/pitchLineRenderer'
+import { drawPitchLine, LARGE_PITCH_DOT } from '@/utils/pitchLineRenderer'
 
 type Props = {
   targetMidi: number | null
@@ -293,7 +293,11 @@ function drawChart() {
       isDark: isDark.value,
       isCorrect: props.isSingingCorrectNote,
       hideLabelWhenCorrect: true,
-      labelOffset: props.targetMidi !== null ? PITCH_LABEL_OFFSET : undefined,
+      dotRadius: LARGE_PITCH_DOT.dotRadius,
+      labelOffset:
+        props.targetMidi !== null
+          ? PITCH_LABEL_OFFSET
+          : LARGE_PITCH_DOT.labelOffset,
       isRtl: isRtl.value,
       shouldShowCents: true,
       shouldShowCentsOffChart: true,

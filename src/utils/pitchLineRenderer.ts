@@ -32,6 +32,16 @@ const DEFAULT_PADDING_BOTTOM = 16
 /* px between the dot edge and the label glyph (dotRadius + this). */
 const LABEL_GAP_PX = 6
 
+const LARGE_DOT_RADIUS = 8 // px — as big as Sing Tone's dot swells
+
+/* A bigger dot for charts that draw it at a fixed size (Pitch Detector and
+ * Warm Up), with the label moved out to keep the same gap. Spread it into the
+ * drawPitchLine options. */
+export const LARGE_PITCH_DOT = {
+  dotRadius: LARGE_DOT_RADIUS,
+  labelOffset: LARGE_DOT_RADIUS + LABEL_GAP_PX,
+} as const
+
 /* The single shared pitch-line palette, verified identical across Tier A:
  * green line 0.3 / red|orange line 0.25, dot 0.8 (correct) | 0.7, label
  * 0.9 (correct) | 0.8. rgba literals (not --p-* vars) because each element

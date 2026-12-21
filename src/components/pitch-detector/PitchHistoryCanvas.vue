@@ -10,7 +10,11 @@ import {
   CLOSE_CENTS,
   OFF_CENTS,
 } from '@/utils/pitchColors'
-import { drawPitchLine, resolveEffectiveMidi } from '@/utils/pitchLineRenderer'
+import {
+  drawPitchLine,
+  LARGE_PITCH_DOT,
+  resolveEffectiveMidi,
+} from '@/utils/pitchLineRenderer'
 
 import {
   createPitchLaneRecorder,
@@ -241,6 +245,7 @@ function drawPreviewIndicators(
       lineX0: geom.chartLeftX,
       lineX1: geom.chartRightX,
       dotX: (geom.chartLeftX + geom.chartRightX) / 2,
+      ...LARGE_PITCH_DOT,
       isDark: isDark.value,
       shouldShowCents: true,
       isRtl: props.isRtl ?? false,
