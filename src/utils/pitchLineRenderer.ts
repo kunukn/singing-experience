@@ -247,6 +247,7 @@ type DrawPitchLineOptions = {
    * Off for the Focus tab, whose off-chart colour means direction and would
    * contradict cents measured from the nearest note. */
   shouldShowCentsOffChart?: boolean
+  /* Put the label to the left of the dot instead of the right */
   isRtl?: boolean
   /* Optional pre-resolved label string. Defaults to midiToNoteLabel(midi).
    * PitchHistory passes its own previewNoteLabel to preserve exact behavior. */
@@ -374,7 +375,9 @@ export function drawPitchLine(
 
     ctx.font = 'bold 13px monospace'
     ctx.fillStyle = colors.label
-    ctx.textAlign = isRtl ? 'end' : 'start'
+    /* left/right, not start/end: those follow the page's direction, and the
+     * side is already picked here */
+    ctx.textAlign = isRtl ? 'right' : 'left'
     ctx.textBaseline = 'middle'
     ctx.fillText(
       displayLabel,

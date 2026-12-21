@@ -475,7 +475,9 @@ function drawSingerInGame(
   if (props.previewNoteLabel) {
     ctx.font = 'bold 13px monospace'
     ctx.fillStyle = baseColors.label
-    ctx.textAlign = props.isRtl ? 'end' : 'start'
+    /* left/right, not start/end: those follow the page's direction, and the
+     * side is already picked here */
+    ctx.textAlign = props.isRtl ? 'right' : 'left'
     ctx.textBaseline = 'middle'
     const labelOffset = SINGER_AVATAR_RADIUS + 6
     const labelX = props.isRtl ? dotX - labelOffset : dotX + labelOffset

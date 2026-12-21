@@ -300,6 +300,50 @@ describe('drawPitchLine - cents in the label', () => {
   })
 })
 
+describe('drawPitchLine - side of the label', () => {
+  /* 'start' and 'end' swap sides when the page is right to left, which wrote
+   * the Arabic label over the dot. Only 'left' and 'right' mean the same on
+   * every page. */
+  test.each([
+    { side: 'right', isRtl: false, x: 70, textAlign: 'left' },
+    { side: 'left', isRtl: true, x: 30, textAlign: 'right' },
+  ])(
+    'runs away from the dot on its $side side, whatever the page direction',
+    ({ isRtl, x, textAlign }) => {
+      const labels: { x: number; textAlign: string }[] = []
+      const ctx = {
+        textAlign: '',
+        save: vi.fn(),
+        restore: vi.fn(),
+        beginPath: vi.fn(),
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        setLineDash: vi.fn(),
+        arc: vi.fn(),
+        stroke: vi.fn(),
+        fill: vi.fn(),
+        fillText(_text: string, labelX: number) {
+          labels.push({ x: labelX, textAlign: this.textAlign })
+        },
+      }
+      drawPitchLine(ctx as unknown as CanvasRenderingContext2D, {
+        midi: 48,
+        frequency: null,
+        height: 100,
+        midiToY: () => 50,
+        lineX0: 0,
+        lineX1: 100,
+        dotX: 50,
+        labelOffset: 20,
+        isDark: true,
+        isRtl,
+      })
+
+      expect(labels).toEqual([{ x, textAlign }])
+    },
+  )
+})
+
 describe('pitchLineColors - cents colour', () => {
   const colorForCents = (cents: number, opacity: number) =>
     `cents ${cents} @ ${opacity}`

@@ -17,10 +17,3 @@ Expected: When a round ends, the chart freezes with the singer's avatar where th
 Actual: The avatar is sometimes missing. The review scroller can settle 1-2 ms short of the end, and the avatar is hidden for any offset above 0.
 Repro: On /_debug/note-rush, finish a few 10-second rounds. The avatar is missing when `data-view-offset-ms` on the scroller is 1 or 2.
 Workaround: none
-
-2026-12-21
-Component: src/components/note-rush/NoteRushPitchHistoryCanvas.vue, src/utils/pitchLineRenderer.ts
-Expected: In Arabic, the sung note's name sits beside the singer's dot or avatar.
-Actual: The name is drawn on top of it. `textAlign: 'end'` means left-aligned once the page is right to left, so the text runs back over the dot.
-Repro: Set the language to Arabic, open Note Rush and turn on "See my voice".
-Workaround: none
