@@ -28,7 +28,7 @@ import {
   SINGER_AVATAR_RADIUS,
   drawNoteBuddy,
   drawSingerAvatar,
-  type NoteBuddyColors,
+  noteBuddyColors,
   type NoteBuddyPhase,
 } from './noteRushSprites'
 import { LEAD_IN_MS, type GameTarget } from './useNoteRush'
@@ -222,42 +222,7 @@ function drawTargets(
 ) {
   if (!props.targets || props.targets.length === 0) return
 
-  /* Dark slate on every fill: the pale 300 shades and the clean green all
-   * keep it readable in both themes. */
-  const face = 'rgba(15, 23, 42, 0.95)'
-  const celebrate = cleanPitchColor(isDark.value)
-  /* Violet and pink say "a note to sing" without borrowing a pitch hue:
-   * green is kept for a hit, blue and yellow → red for flat and sharp. */
-  const colorsByPhase: Record<NoteBuddyPhase, NoteBuddyColors> = {
-    /* Not yet catchable: violet, slightly see-through */
-    approaching: {
-      fill: withAlpha(resolveCssColor('--p-violet-300'), 0.8),
-      stroke: resolveCssColor('--p-violet-500'),
-      face,
-      celebrate,
-    },
-    /* Past the pickup line: brightens to pink */
-    capturable: {
-      fill: resolveCssColor('--p-pink-300'),
-      stroke: resolveCssColor('--p-pink-500'),
-      face,
-      celebrate,
-    },
-    hit: {
-      fill: cleanPitchColor(isDark.value, 0.85),
-      stroke: celebrate,
-      /* The light theme's clean green is deep, so its face turns white */
-      face: isDark.value ? face : 'rgba(255, 255, 255, 0.97)',
-      celebrate,
-    },
-    missed: {
-      fill: 'rgba(239, 68, 68, 0.35)',
-      stroke: 'rgba(239, 68, 68, 0.6)',
-      /* The fill is mostly see-through, so the face follows the theme's text */
-      face: resolveCssColor('--p-text-color'),
-      celebrate,
-    },
-  }
+  const colorsByPhase = noteBuddyColors(isDark.value)
 
   for (const target of props.targets) {
     const x = timeToX(target.dueTime, now, geom)

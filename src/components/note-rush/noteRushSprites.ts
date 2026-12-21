@@ -1,9 +1,12 @@
 /*
- * The board's two characters, drawn on the chart canvas: the target notes
+ * The board's two characters, drawn on the chart canvas (Sing Tone draws the
+ * notes too): the target notes
  * ("note buddies": a notehead with a stem, a flag and a face) and the singer's
  * avatar. Plain functions over a 2D context — the canvas component decides
  * where and in which state, these decide what it looks like.
  */
+import { resolveCssColor, withAlpha } from '@/utils/cssColor'
+import { cleanPitchColor } from '@/utils/pitchColors'
 import {
   BOB_PERIOD_MS,
   HIT_POP_MS,
@@ -30,11 +33,58 @@ export type NoteBuddyColors = {
   celebrate: string
 }
 
+/** The notes' colours per phase, shared by every chart that draws them. */
+export function noteBuddyColors(
+  isDark: boolean,
+): Record<NoteBuddyPhase, NoteBuddyColors> {
+  /* Dark slate on every fill: the pale 300 shades and the clean green all
+   * keep it readable in both themes. */
+  const face = 'rgba(15, 23, 42, 0.95)'
+  const celebrate = cleanPitchColor(isDark)
+
+  /* Violet and pink say "a note to sing" without borrowing a pitch hue:
+   * green is kept for a hit, blue and yellow → red for flat and sharp. */
+  return {
+    /* Not yet catchable: violet, slightly see-through */
+    approaching: {
+      fill: withAlpha(resolveCssColor('--p-violet-300'), 0.8),
+      stroke: resolveCssColor('--p-violet-500'),
+      face,
+      celebrate,
+    },
+    /* Ready to be sung: brightens to pink */
+    capturable: {
+      fill: resolveCssColor('--p-pink-300'),
+      stroke: resolveCssColor('--p-pink-500'),
+      face,
+      celebrate,
+    },
+    hit: {
+      fill: cleanPitchColor(isDark, 0.85),
+      stroke: celebrate,
+      /* The light theme's clean green is deep, so its face turns white */
+      face: isDark ? face : 'rgba(255, 255, 255, 0.97)',
+      celebrate,
+    },
+    missed: {
+      fill: 'rgba(239, 68, 68, 0.35)',
+      stroke: 'rgba(239, 68, 68, 0.6)',
+      /* The fill is mostly see-through, so the face follows the theme's text */
+      face: resolveCssColor('--p-text-color'),
+      celebrate,
+    },
+  }
+}
+
+/* 'holding' is a note being sung right now but not yet won: Sing Tone asks for
+ * a held tone, Note Rush never draws it. */
+type DrawnNotePhase = NoteBuddyPhase | 'holding'
+
 type NoteBuddyParams = {
   x: number
   y: number
   label: string
-  phase: NoteBuddyPhase
+  phase: DrawnNotePhase
   colors: NoteBuddyColors
   /* The chart's clock, for the idle bob and pulse */
   now: number
@@ -53,7 +103,7 @@ type NoteBuddyParams = {
 /* px — the notehead's half-width and half-height: wide enough for a
  * three-character name such as "A♯3" under a pair of eyes. */
 export const NOTE_HEAD_RADIUS_X = 16
-const NOTE_HEAD_RADIUS_Y = 13
+export const NOTE_HEAD_RADIUS_Y = 13
 /* px — the stem rises from the head's trailing side; the flag curls off its top. */
 const STEM_HEIGHT = 30
 const STEM_WIDTH = 3
@@ -67,7 +117,7 @@ const LABEL_OFFSET_Y = 4.5
 
 function drawFace(
   ctx: CanvasRenderingContext2D,
-  phase: NoteBuddyPhase,
+  phase: DrawnNotePhase,
   color: string,
 ) {
   ctx.fillStyle = color
@@ -77,7 +127,7 @@ function drawFace(
 
   for (const eyeX of [-EYE_OFFSET_X, EYE_OFFSET_X]) {
     ctx.beginPath()
-    if (phase === 'hit') {
+    if (phase === 'hit' || phase === 'holding') {
       /* Happy: eyes squeezed into upward arcs, "^ ^" */
       ctx.arc(eyeX, EYE_OFFSET_Y + 1, 2.4, Math.PI, Math.PI * 2)
       ctx.stroke()
@@ -131,7 +181,7 @@ export function drawNoteBuddy(
     const bump = Math.sin(Math.PI * animationProgress(resolvedMs, HIT_POP_MS))
     scaleX *= 1 + 0.3 * bump
     scaleY *= 1 - 0.15 * bump
-  } else {
+  } else if (phase === 'missed') {
     /* Sags 6px, tips over a little and dims */
     const droop = easeOutCubic(animationProgress(resolvedMs, MISS_DROOP_MS))
     offsetY = 6 * droop
