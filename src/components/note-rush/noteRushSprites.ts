@@ -85,6 +85,9 @@ type NoteBuddyParams = {
   y: number
   label: string
   phase: DrawnNotePhase
+  /* The face to draw when it isn't the phase's own: Sing Tone keeps the held
+   * note's round eyes through the hit */
+  facePhase?: DrawnNotePhase
   colors: NoteBuddyColors
   /* The chart's clock, for the idle bob and pulse */
   now: number
@@ -266,7 +269,7 @@ export function drawNoteBuddy(
 
   if (nameOnly < 1) {
     ctx.globalAlpha = alpha * (1 - nameOnly)
-    drawFace(ctx, phase, colors.face)
+    drawFace(ctx, params.facePhase ?? phase, colors.face)
     ctx.globalAlpha = alpha
   }
 

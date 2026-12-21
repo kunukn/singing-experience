@@ -404,6 +404,7 @@ function drawHitNote(
     y: 0,
     label: midiToNoteLabel(hitNote.midi).label,
     phase: 'hit',
+    facePhase: 'holding',
     colors: noteBuddyColors(isDark.value).hit,
     now,
     ageMs: Infinity,
