@@ -1098,8 +1098,11 @@ function handleNotesMapSeek(timeMs: number) {
                   >
                     {{ sizer }}
                   </span>
+                  <!-- Alone at Same key: across both rows, centred on the
+                       buttons; the sizers still hold the box's height -->
                   <span
                     class="col-start-1 row-start-1"
+                    :class="{ 'row-span-2 self-center': !transposeInterval }"
                     aria-live="polite"
                     data-testid="effect-transpose-steps"
                   >
