@@ -108,6 +108,18 @@ test('focus stays in the row as a track comes and goes', async ({ page }) => {
   await expect(row(page, 0).getByRole('switch')).toBeFocused()
 })
 
+test('focus moves to the empty track when a removed one goes', async ({
+  page,
+}) => {
+  await openTracks(page)
+
+  await row(page, 0).getByTestId('layer-remove').click()
+  await row(page, 1).getByTestId('layer-remove').click()
+
+  await expect(row(page, 1)).toHaveCount(0)
+  await expect(row(page, 0).getByTestId('layer-record')).toBeFocused()
+})
+
 test('the tempo is locked while there are tracks', async ({ page }) => {
   await openTracks(page)
   const tempo = page.getByRole('combobox', { name: 'Tempo' })
@@ -118,7 +130,7 @@ test('the tempo is locked while there are tracks', async ({ page }) => {
   await row(page, 1).getByTestId('layer-remove').click()
   await expect(tempo).toBeEnabled()
 
-  await expect(page.getByTestId('layer-beat-grid')).toHaveCount(6)
+  await expect(page.getByTestId('layer-beat-grid')).toHaveCount(1)
   await tempo.click()
   await page.getByRole('option', { name: 'No beat' }).click()
   await expect(page.getByTestId('layer-beat-grid')).toHaveCount(0)
@@ -164,7 +176,7 @@ test('only those who know the address find it', async ({ page }) => {
   }
 
   await page.goto('/voice-layers')
-  await expect(page.getByTestId('layer-record')).toHaveCount(6)
+  await expect(page.getByTestId('layer-record')).toHaveCount(1)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     'content',
     'noindex',

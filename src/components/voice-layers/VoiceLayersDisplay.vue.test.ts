@@ -7,11 +7,23 @@ import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
 import { NO_BEAT } from './beat'
-import { MAX_LAYERS } from './layers'
+import { DEFAULT_LAYER_SETTINGS, type Layer, MAX_LAYERS } from './layers'
 import type { LayersPlayer } from './useLayersPlayer'
 import VoiceLayersDisplay from './VoiceLayersDisplay.vue'
 
 const noLayers = Array.from({ length: MAX_LAYERS }, () => null)
+
+const createLayer = (): Layer => ({
+  ...DEFAULT_LAYER_SETTINGS,
+  take: {
+    blob: new Blob(['take']),
+    mimeType: 'audio/wav',
+    recordedAt: new Date(),
+    stopReason: 'user',
+    hasAutoGain: false,
+    source: 'recorded',
+  },
+})
 
 const createPlayer = (isReading: boolean): LayersPlayer => ({
   sounds: computed(() => noLayers),
@@ -27,13 +39,14 @@ const createPlayer = (isReading: boolean): LayersPlayer => ({
 })
 
 function mountDisplay({
+  layers = noLayers as (Layer | null)[],
   isReading = false,
   isRestoring = false,
   shouldHearTracks = true,
 }) {
   return mount(VoiceLayersDisplay, {
     props: {
-      layers: noLayers,
+      layers,
       player: createPlayer(isReading),
       isRestoring,
       shouldHearTracks,
@@ -71,12 +84,9 @@ describe('VoiceLayersDisplay - when Record is ready', () => {
       isReady: true,
     },
   ])('should be $isReady when $given', ({ state, isReady }) => {
-    const buttons = mountDisplay(state).findAll('[data-testid="layer-record"]')
+    const button = mountDisplay(state).get('[data-testid="layer-record"]')
 
-    expect(buttons).toHaveLength(MAX_LAYERS)
-    for (const button of buttons) {
-      expect(button.attributes('disabled') === undefined).toBe(isReady)
-    }
+    expect(button.attributes('disabled') === undefined).toBe(isReady)
   })
 
   /* The saved tracks were recorded to a tempo that isn't known yet */
@@ -89,5 +99,35 @@ describe('VoiceLayersDisplay - when Record is ready', () => {
 
     expect(isTempoLocked(true)).toBe(true)
     expect(isTempoLocked(false)).toBe(false)
+  })
+})
+
+describe('VoiceLayersDisplay - which tracks are shown', () => {
+  const recorded = (...numbers: number[]) =>
+    noLayers.map((_, slot) =>
+      numbers.includes(slot + 1) ? createLayer() : null,
+    )
+  const all = noLayers.map((_, slot) => slot + 1)
+
+  test.each([
+    { given: 'nothing is recorded', layers: recorded(), shown: [1] },
+    { given: 'two are recorded', layers: recorded(1, 2), shown: [1, 2, 3] },
+    {
+      given: 'one in the middle was removed',
+      layers: recorded(1, 3),
+      shown: [1, 2, 3],
+    },
+    {
+      given: 'only a later one is left',
+      layers: recorded(3),
+      shown: [1, 3],
+    },
+    { given: 'all are recorded', layers: recorded(...all), shown: all },
+  ])('should be $shown when $given', ({ layers, shown }) => {
+    const rows = mountDisplay({ layers }).findAll('[role="group"]')
+
+    expect(rows.map((row) => row.attributes('aria-label'))).toEqual(
+      shown.map((number) => `Track ${number}`),
+    )
   })
 })

@@ -68,6 +68,29 @@ const ticks = computed(() =>
   })),
 )
 
+/* The recorded tracks and one empty one to record next, so a singer who wants
+ * two tracks isn't handed six. Slots keep their number, colour and saved take:
+ * a gap left by a removed track is the one to fill next. */
+const shownSlots = computed(() => {
+  const nextSlot = props.layers.indexOf(null)
+
+  return [...props.layers.keys()].filter(
+    (slot) => props.layers[slot] !== null || slot === nextSlot,
+  )
+})
+
+/* A removed track's row goes when an earlier one is already empty, and takes
+ * the focus with it. A row that stays moves the focus itself. */
+const tracks = useTemplateRef<HTMLElement>('tracks')
+async function handleRemove(slotIndex: number) {
+  const hadFocus = tracks.value?.contains(document.activeElement)
+  emit('remove', slotIndex)
+  await nextTick()
+  if (!hadFocus || shownSlots.value.includes(slotIndex)) return
+
+  tracks.value?.querySelector<HTMLElement>('[data-layer-record]')?.focus()
+}
+
 /* As in TakePlayer: the sound jumps once, when the handle is let go */
 const heldMs = ref<number | null>(null)
 let isHoldingSlider = false
@@ -99,6 +122,7 @@ function releaseSlider() {
   <!-- Rows are subgrids, so every lane starts and ends under the ruler. Below
        md the controls go above their lane, which gets the full width. -->
   <div
+    ref="tracks"
     class="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-[auto_minmax(0,1fr)] md:gap-y-2"
     data-testid="layer-tracks"
     :data-timeline-ms="timelineMs"
@@ -137,10 +161,10 @@ function releaseSlider() {
     </div>
 
     <LayerRow
-      v-for="(layer, slotIndex) in layers"
+      v-for="slotIndex in shownSlots"
       :key="slotIndex"
       :slotIndex="slotIndex"
-      :layer="layer"
+      :layer="layers[slotIndex]"
       :sound="sounds[slotIndex]"
       :hasFailed="failedSlots[slotIndex]"
       :timelineMs="timelineMs"
@@ -158,7 +182,7 @@ function releaseSlider() {
       @record="emit('record', slotIndex)"
       @stop="emit('stop')"
       @update="emit('update', slotIndex, $event)"
-      @remove="emit('remove', slotIndex)"
+      @remove="handleRemove(slotIndex)"
     />
   </div>
 </template>
