@@ -40,6 +40,7 @@ import SliderTicks from './SliderTicks.vue'
 import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
+import { useTransposeLabels } from './useTransposeLabels'
 import {
   AMOUNT_LANDMARKS,
   AMOUNT_MAX,
@@ -226,26 +227,8 @@ const roomAmountSliderPt = computed(() => ({
   handle: { 'aria-valuetext': roomAmountReadout.value },
 }))
 
-/* +3 semitones, -2 semitones; the key sung has its own words */
-const signedFormat = computed(
-  () => new Intl.NumberFormat(locale.value, { signDisplay: 'exceptZero' }),
-)
-
-function formatTranspose(semitones: number) {
-  if (semitones === 0) return t('voiceEffects.transposeNone')
-
-  return t(
-    'voiceEffects.transposeSteps',
-    { count: signedFormat.value.format(semitones) },
-    Math.abs(semitones),
-  )
-}
-
-/* The name a singer knows a move by. The sign already says up or down. */
-function formatInterval(semitones: number) {
-  const key = INTERVAL_KEYS[Math.abs(semitones) - 1]
-  return key ? t(`voiceEffects.intervals.${key}`) : ''
-}
+const { formatSigned, formatTranspose, formatInterval, describeTranspose } =
+  useTransposeLabels()
 
 const transposeReadout = computed(() => formatTranspose(draftTranspose.value))
 const transposeInterval = computed(() => formatInterval(draftTranspose.value))
@@ -261,23 +244,16 @@ const transposeIntervalSizers = computed(() =>
 const transposeLandmarks = computed(() =>
   TRANSPOSE_LANDMARKS.map((value) => ({
     value,
-    label: signedFormat.value.format(value),
+    label: formatSigned(value),
   })),
 )
 /* Over the handle: the number only, the readout carries the unit */
 const transposeCurrent = computed(() => ({
   value: draftTranspose.value,
-  label: signedFormat.value.format(draftTranspose.value),
+  label: formatSigned(draftTranspose.value),
 }))
 const transposeSliderPt = computed(() => ({
-  handle: {
-    'aria-valuetext': transposeInterval.value
-      ? t('voiceEffects.transposeWithInterval', {
-          steps: transposeReadout.value,
-          interval: transposeInterval.value,
-        })
-      : transposeReadout.value,
-  },
+  handle: { 'aria-valuetext': describeTranspose(draftTranspose.value) },
 }))
 
 /* 0.75×, 1.5×: the speed as a multiple of the speed sung, as players show it */
