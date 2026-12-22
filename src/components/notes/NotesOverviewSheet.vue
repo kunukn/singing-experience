@@ -45,7 +45,7 @@ type Props = {
 
 const props = defineProps<Props>()
 
-const { colorForCents } = usePitchPreviewColor()
+const { colorForCents, textColorForCents } = usePitchPreviewColor()
 
 /* This sheet has no game, so its preview is always cents-coloured like every
  * idle preview; null (no cents yet) keeps the orange classes. Line alpha
@@ -55,7 +55,7 @@ const pitchLineCentsStyle = computed(() => {
 
   return {
     line: { borderColor: colorForCents(props.sungToneCents, 0.5) },
-    chip: { color: colorForCents(props.sungToneCents) },
+    chip: { color: textColorForCents(props.sungToneCents) },
   }
 })
 

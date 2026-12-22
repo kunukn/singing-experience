@@ -6,6 +6,7 @@ import {
   directionalCleanColor,
   directionalCleanColorRgb,
   directionalColor,
+  directionalLabelColor,
   directionalTextColor,
   OCTAVE_COLORS,
   OFF_CENTS,
@@ -115,17 +116,16 @@ describe('pitch colour rule', () => {
   })
 
   /* Thin lines are told apart by brightness more than hue: a flat blue as
-   * bright as the green (the old sky blues were) reads as clean */
-  test('should keep the clean green clearly brighter than any flat blue', () => {
-    for (const [clean, flat] of [
-      [allColorsFor(0), allColorsFor(-CLOSE_CENTS)],
-      [allColorsFor(0), allColorsFor(-OFF_CENTS)],
-    ])
-      clean.forEach((cleanRgb, index) =>
-        expect(luminance(cleanRgb)).toBeGreaterThanOrEqual(
-          1.5 * luminance(flat[index]!),
-        ),
-      )
+   * bright as the green (the old sky blues were) reads as clean. Text is left
+   * out: its hue is easier to see, and it needs the darker green. */
+  test('should keep the clean green line clearly brighter than any flat blue', () => {
+    for (const isDark of [false, true])
+      for (const flatCents of [-CLOSE_CENTS, -OFF_CENTS])
+        expect(
+          luminance(directionalCleanColorRgb(0, isDark)),
+        ).toBeGreaterThanOrEqual(
+          1.5 * luminance(directionalCleanColorRgb(flatCents, isDark)),
+        )
   })
 })
 
@@ -194,16 +194,22 @@ describe('directionalCleanColor', () => {
     )
   })
 
-  /* A trail and the cents text beside it must be the same colour */
-  test.each([false, true])(
-    'should match the text colour when isDark is %s',
-    (isDark) => {
-      for (const cents of [-OFF_CENTS, -CLOSE_CENTS, 0, CLOSE_CENTS, OFF_CENTS])
-        expect(directionalCleanColorRgb(cents, isDark)).toEqual(
-          parseRgb(directionalTextColor(cents, isDark)),
-        )
-    },
-  )
+  /* Bright shades read as text on a dark surface, so nothing splits there */
+  test('should match the text colour in dark mode', () => {
+    for (const cents of [-OFF_CENTS, -CLOSE_CENTS, 0, CLOSE_CENTS, OFF_CENTS])
+      expect(directionalCleanColorRgb(cents, true)).toEqual(
+        parseRgb(directionalTextColor(cents, true)),
+      )
+  })
+
+  test('should never be darker than the text beside it in light mode', () => {
+    for (let cents = -OFF_CENTS; cents <= OFF_CENTS; cents++)
+      expect(
+        luminance(directionalCleanColorRgb(cents, false)),
+      ).toBeGreaterThanOrEqual(
+        luminance(parseRgb(directionalTextColor(cents, false))),
+      )
+  })
 })
 
 describe('directionalColor', () => {
@@ -214,6 +220,15 @@ describe('directionalColor', () => {
     { cents: -OFF_CENTS - 1, expected: PITCH_LOW_COLOR },
   ])('returns $expected at $cents cents', ({ cents, expected }) => {
     expect(directionalColor(cents)).toBe(expected)
+  })
+})
+
+describe('directionalLabelColor', () => {
+  test('should follow directionalColor, in the shades for text', () => {
+    for (const cents of [0, OFF_CENTS, OFF_CENTS + 1, -OFF_CENTS - 1])
+      expect(directionalLabelColor(cents)).toBe(
+        directionalColor(cents).replace(')', '-text)'),
+      )
   })
 })
 

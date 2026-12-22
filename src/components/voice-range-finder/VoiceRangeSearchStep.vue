@@ -261,11 +261,7 @@ useScrollIntoViewOnMount(useTemplateRef<HTMLElement>('root'))
           {{ pauseCue.note }}
         </span>
       </div>
-      <CentsMeter
-        class="text-xl"
-        :cents="isRecordFlash ? null : liveCents"
-        :color="liveCentsColor"
-      />
+      <CentsMeter class="text-xl" :cents="isRecordFlash ? null : liveCents" />
       <span
         class="justify-self-start text-xl font-semibold tabular-nums"
         dir="ltr"

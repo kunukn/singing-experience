@@ -148,6 +148,11 @@
     --pitch-low: var(--p-blue-600);
     --pitch-high: var(--p-orange-600);
 
+    /* The same three for text and small icons, which need more contrast */
+    --pitch-clean-text: var(--p-green-700);
+    --pitch-low-text: var(--p-blue-700);
+    --pitch-high-text: var(--p-orange-700);
+
     /*
      * Coloured text and icons, readable at any size in both themes. The green
      * is darker than --pitch-clean on light surfaces: green-600 is only 3.3:1
@@ -172,6 +177,9 @@
     --pitch-clean: var(--p-green-400);
     --pitch-low: var(--p-blue-400);
     --pitch-high: var(--p-orange-400);
+    --pitch-clean-text: var(--p-green-400);
+    --pitch-low-text: var(--p-blue-400);
+    --pitch-high-text: var(--p-orange-400);
     --app-green-text: var(--p-green-400);
     --app-red-text: var(--p-red-400);
     --app-orange-text: var(--p-orange-400);

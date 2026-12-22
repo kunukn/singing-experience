@@ -4,11 +4,13 @@ import { describe, expect, test } from 'vitest'
 /* Vitest empties CSS imports; `test.css` in vite.config.ts lets this one through */
 import styleCss from '@/style.css?raw'
 
+import { directionalTextColor, OFF_CENTS } from './pitchColors'
 import { pitchLineColors } from './pitchLineRenderer'
 
 /*
  * Guards the "Coloured Text" rule in docs/product/design-rules.md: coloured
- * text uses the --app-*-text and --voice-*-text variables, and those stay
+ * text uses the --app-*-text, --voice-*-text and --pitch-*-text variables or
+ * directionalTextColor, and those stay
  * readable on every surface the app puts text on.
  */
 
@@ -26,11 +28,15 @@ const TEXT_VARIABLES = [
   '--app-violet-text',
   '--voice-low-text',
   '--voice-high-text',
+  '--pitch-clean-text',
+  '--pitch-low-text',
+  '--pitch-high-text',
 ]
 
 /* Shades too faint for text on white, as a class with its variants (`dark:`,
- * `hover:`) or as a CSS `color`. The primary colour is green-500 there. */
-const FAINT_SHADE = String.raw`--p-(?:(?:red|green|orange|violet)-(?:300|400|500)|primary-color)`
+ * `hover:`) or as a CSS `color`. The primary colour is green-500 there,
+ * and the bare --pitch-* variables are for lines and bars. */
+const FAINT_SHADE = String.raw`--(?:p-(?:(?:red|green|orange|violet)-(?:300|400|500)|primary-color)|pitch-(?:clean|low|high))`
 const FAINT_TEXT = new RegExp(
   String.raw`(?:[\w-]+:)*text-\(${FAINT_SHADE}\)|(?<![\w-])color: var\(${FAINT_SHADE}\)`,
   'g',
@@ -69,6 +75,12 @@ function hexToRgb(hex: string): string {
   )
 
   return `rgb(${channels.join(', ')})`
+}
+
+function rgbToHex(rgb: string): string {
+  const channels = rgb.match(/\d+/g)!.slice(0, 3)
+
+  return `#${channels.map((c) => Number(c).toString(16).padStart(2, '0')).join('')}`
 }
 
 /* WCAG 2 relative luminance */
@@ -110,6 +122,26 @@ describe('coloured text rule', () => {
         ...DARK_SURFACES.map((s) => contrast(darkHex, surfaceHex(s))),
       ]
       expect(Math.min(...contrasts)).toBeGreaterThanOrEqual(MIN_CONTRAST)
+    },
+  )
+
+  /* Every cent, not just the stops: a blend of two readable colours can be
+   * lighter than both. Dark mode covers the page and cards only: the deepest
+   * flat blue is 4.0:1 on zinc-800. */
+  test.each([
+    { theme: 'light', isDark: false, surfaces: LIGHT_SURFACES },
+    { theme: 'dark', isDark: true, surfaces: DARK_SURFACES.slice(0, 2) },
+  ])(
+    'should keep cents text readable at every cent in $theme mode',
+    ({ isDark, surfaces }) => {
+      for (let cents = -OFF_CENTS; cents <= OFF_CENTS; cents++) {
+        const hex = rgbToHex(directionalTextColor(cents, isDark))
+        for (const surface of surfaces)
+          expect(
+            contrast(hex, surfaceHex(surface)),
+            `${cents} cents on ${surface}`,
+          ).toBeGreaterThanOrEqual(MIN_CONTRAST)
+      }
     },
   )
 

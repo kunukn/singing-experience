@@ -9,7 +9,7 @@ import { TONE_CLICK_HIGHLIGHT_DURATION_MS } from '@/constants/toneConstants'
 import { resolveCssColor, withAlpha } from '@/utils/cssColor'
 import type { NoteName } from '@/utils/noteUtils'
 import { midiToNoteLabel, noteToFrequency } from '@/utils/noteUtils'
-import { cleanPitchColor } from '@/utils/pitchColors'
+import { cleanPitchColor, cleanPitchTextColor } from '@/utils/pitchColors'
 import { drawPitchLine, LARGE_PITCH_DOT } from '@/utils/pitchLineRenderer'
 
 type Props = {
@@ -261,7 +261,7 @@ function drawChart() {
     const info = midiToNoteLabel(props.targetMidi)
     ctx.font = 'bold 14px monospace'
     ctx.fillStyle = props.isSingingCorrectNote
-      ? cleanPitchColor(isDark.value, 0.9)
+      ? cleanPitchTextColor(isDark.value)
       : withAlpha(textColor, 0.7)
     /* left/right, not start/end: those follow the page's direction, and the
      * side is already picked here */

@@ -5,15 +5,21 @@ import {
   pitchLineColors,
   resolveEffectiveMidi,
 } from './pitchLineRenderer'
-import { cleanPitchColor, OFF_CENTS } from './pitchColors'
+import {
+  cleanPitchColor,
+  cleanPitchTextColor,
+  directionalTextColor,
+  OFF_CENTS,
+} from './pitchColors'
 import { OUT_OF_RANGE_OVERFLOW_PX } from '@/constants/chartStyles'
 
 /* On target the line is the theme's clean green, whatever shade that is. The
- * alphas are the renderer's own: line 0.3, dot 0.8, label 0.9. */
+ * alphas are the renderer's own: line 0.3, dot 0.8. The label is text, so it
+ * has the green for text. */
 const onTargetColors = (isDark: boolean) => ({
   line: cleanPitchColor(isDark, 0.3),
   dot: cleanPitchColor(isDark, 0.8),
-  label: cleanPitchColor(isDark, 0.9),
+  label: cleanPitchTextColor(isDark),
 })
 
 /* The fixed palettes, each pinned once in 'pitchLineColors' below. Every other
@@ -197,7 +203,7 @@ describe('drawPitchLine - cents colour', () => {
     expect(drawColors({ colorForCents })).toEqual({
       line: 'cents 30 @ 0.25',
       dot: 'cents 30 @ 0.7',
-      label: 'cents 30 @ 1',
+      label: directionalTextColor(30, true),
     })
   })
 
@@ -354,7 +360,7 @@ describe('pitchLineColors - cents colour', () => {
     ).toEqual({
       line: 'cents -12 @ 0.25',
       dot: 'cents -12 @ 0.7',
-      label: 'cents -12 @ 1',
+      label: directionalTextColor(-12, true),
     })
   })
 

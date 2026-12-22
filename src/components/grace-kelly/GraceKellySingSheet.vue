@@ -67,7 +67,7 @@ const emit = defineEmits<{
   noteClick: [midi: number]
 }>()
 
-const { colorForCents } = usePitchPreviewColor()
+const { colorForCents, textColorForCents } = usePitchPreviewColor()
 const { isGameCentsEnabled } = useSettings()
 
 /* Cents-colour the idle preview like every program's; solid green isOnPitch
@@ -78,7 +78,7 @@ const pitchLineCentsStyle = computed(() => {
 
   return {
     line: { borderColor: colorForCents(props.sungToneCents, 0.5) },
-    chip: { color: colorForCents(props.sungToneCents) },
+    chip: { color: textColorForCents(props.sungToneCents) },
   }
 })
 
@@ -640,7 +640,9 @@ defineExpose({ scrollToSyllable })
     >
       <span
         class="rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold tabular-nums transition-colors duration-100"
-        :class="isOnPitch ? 'text-(--pitch-clean)' : 'text-(--voice-low-text)'"
+        :class="
+          isOnPitch ? 'text-(--pitch-clean-text)' : 'text-(--voice-low-text)'
+        "
         :style="pitchLineCentsStyle?.chip"
       >
         {{ sungToneText }}

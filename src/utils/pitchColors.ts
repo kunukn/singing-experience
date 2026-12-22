@@ -169,33 +169,70 @@ const OFF_RED_LIGHT: Rgb = [220, 38, 38] // red-600
 const CLOSE_FLAT_LIGHT: Rgb = [37, 99, 235] // blue-600
 const OFF_FLAT_LIGHT: Rgb = [30, 64, 175] // blue-800
 
-/*
- * One palette per theme for everything that shows cents: text, thin lines,
- * trails, dots and bars. The note beside a chart and the trail on it are then
- * the same green, in light mode as in dark.
- */
-function pitchRgb(cents: number, isDark: boolean): Rgb {
-  const isFlat = cents < 0
-  const stops = isDark
-    ? {
-        clean: CLEAN_GREEN_DARK,
-        close: isFlat ? CLOSE_FLAT_DARK : CLOSE_YELLOW_DARK,
-        off: isFlat ? OFF_FLAT_DARK : OFF_RED_DARK,
-      }
-    : {
-        clean: CLEAN_GREEN_LIGHT,
-        close: isFlat ? CLOSE_FLAT_LIGHT : CLOSE_YELLOW_LIGHT,
-        off: isFlat ? OFF_FLAT_LIGHT : OFF_RED_LIGHT,
-      }
+/* Light mode, text only: every step reads at 4.5:1 or more on white and the
+ * light greys (design-rules.md "Coloured Text"). Amber rather than yellow-700,
+ * which is an olive close to the green. Guarded by
+ * colouredTextContrast.test.ts. */
+const CLEAN_GREEN_TEXT_LIGHT: Rgb = [21, 128, 61] // green-700
+const CLOSE_YELLOW_TEXT_LIGHT: Rgb = [180, 83, 9] // amber-700
+const OFF_RED_TEXT_LIGHT: Rgb = [185, 28, 28] // red-700
+const CLOSE_FLAT_TEXT_LIGHT: Rgb = [29, 78, 216] // blue-700
+const OFF_FLAT_TEXT_LIGHT: Rgb = [30, 64, 175] // blue-800
 
-  return lerpThreeStop(stops, cents)
+/*
+ * One palette per theme for every mark that shows cents: lines, trails, dots
+ * and bars. Text has the same hues, and on light surfaces its own darker
+ * shades: small text needs more contrast than a line. On dark surfaces the
+ * bright shades already read as text, so there the two are the same.
+ */
+type PitchStops = Record<
+  'clean' | 'closeSharp' | 'offSharp' | 'closeFlat' | 'offFlat',
+  Rgb
+>
+
+const DARK_STOPS: PitchStops = {
+  clean: CLEAN_GREEN_DARK,
+  closeSharp: CLOSE_YELLOW_DARK,
+  offSharp: OFF_RED_DARK,
+  closeFlat: CLOSE_FLAT_DARK,
+  offFlat: OFF_FLAT_DARK,
 }
 
-/* Trail colour: green when clean, green → yellow → red when sharp, green →
- * blue → deep blue when flat. See directionalTextColor for why. The theme is
+const LIGHT_MARK_STOPS: PitchStops = {
+  clean: CLEAN_GREEN_LIGHT,
+  closeSharp: CLOSE_YELLOW_LIGHT,
+  offSharp: OFF_RED_LIGHT,
+  closeFlat: CLOSE_FLAT_LIGHT,
+  offFlat: OFF_FLAT_LIGHT,
+}
+
+const LIGHT_TEXT_STOPS: PitchStops = {
+  clean: CLEAN_GREEN_TEXT_LIGHT,
+  closeSharp: CLOSE_YELLOW_TEXT_LIGHT,
+  offSharp: OFF_RED_TEXT_LIGHT,
+  closeFlat: CLOSE_FLAT_TEXT_LIGHT,
+  offFlat: OFF_FLAT_TEXT_LIGHT,
+}
+
+function pitchRgb(cents: number, stops: PitchStops): Rgb {
+  const isFlat = cents < 0
+
+  return lerpThreeStop(
+    {
+      clean: stops.clean,
+      close: isFlat ? stops.closeFlat : stops.closeSharp,
+      off: isFlat ? stops.offFlat : stops.offSharp,
+    },
+    cents,
+  )
+}
+
+/* The cents colour for lines, trails, dots and bars: green when clean, green →
+ * yellow → red when sharp, green → blue → deep blue when flat. See
+ * directionalTextColor for why. The theme is
  * required, so a caller cannot fall back to the wrong theme's shades. */
 export function directionalCleanColorRgb(cents: number, isDark: boolean): Rgb {
-  return pitchRgb(cents, isDark)
+  return pitchRgb(cents, isDark ? DARK_STOPS : LIGHT_MARK_STOPS)
 }
 
 export function directionalCleanColor(
@@ -203,7 +240,7 @@ export function directionalCleanColor(
   isDark: boolean,
   opacity = 1,
 ): string {
-  const [r, g, b] = pitchRgb(cents, isDark)
+  const [r, g, b] = directionalCleanColorRgb(cents, isDark)
 
   return `rgba(${r}, ${g}, ${b}, ${opacity})`
 }
@@ -215,7 +252,7 @@ export function cleanPitchColor(isDark: boolean, opacity = 1): string {
 }
 
 /*
- * The cents colour for text and thin lines: green when clean, green → yellow
+ * The cents colour for text: green when clean, green → yellow
  * → red when sharp, green → blue → deep blue when flat. The size of the miss
  * shows, and so does its direction, without reading the sign. Blue low, warm
  * high is the language Do-Re-Mi's too low / too high already speaks
@@ -223,13 +260,18 @@ export function cleanPitchColor(isDark: boolean, opacity = 1): string {
  * colour-blind singers tell apart best.
  */
 export function directionalTextColor(cents: number, isDark = true): string {
-  const [r, g, b] = pitchRgb(cents, isDark)
+  const [r, g, b] = pitchRgb(cents, isDark ? DARK_STOPS : LIGHT_TEXT_STOPS)
 
   return `rgb(${r}, ${g}, ${b})`
 }
 
-/* The fixed pitch colours, themed in style.css: usable in a style binding or
- * a class (`text-(--pitch-clean)`), not on a canvas */
+/* The clean green for text, for a canvas label that means "on pitch" */
+export function cleanPitchTextColor(isDark: boolean): string {
+  return directionalTextColor(0, isDark)
+}
+
+/* The fixed pitch colours for marks, themed in style.css: usable in a style
+ * binding or a class (`bg-(--pitch-clean)`), not on a canvas */
 export const PITCH_CLEAN_COLOR = 'var(--pitch-clean)'
 export const PITCH_LOW_COLOR = 'var(--pitch-low)'
 export const PITCH_HIGH_COLOR = 'var(--pitch-high)'
@@ -237,10 +279,21 @@ export const PITCH_HIGH_COLOR = 'var(--pitch-high)'
 /*
  * Returns a directional color based on cents deviation: green when within
  * threshold, orange when too high, blue when too low. For game targets, where
- * green means "accepted" (a success colour, not a cents colour).
+ * green means "accepted" (a success colour, not a cents colour). For bars and
+ * other marks; text takes directionalLabelColor.
  */
 export function directionalColor(cents: number, threshold = OFF_CENTS): string {
   if (Math.abs(cents) <= threshold) return PITCH_CLEAN_COLOR
 
   return cents > 0 ? PITCH_HIGH_COLOR : PITCH_LOW_COLOR
+}
+
+/* directionalColor in the shades for text */
+export function directionalLabelColor(
+  cents: number,
+  threshold = OFF_CENTS,
+): string {
+  if (Math.abs(cents) <= threshold) return 'var(--pitch-clean-text)'
+
+  return cents > 0 ? 'var(--pitch-high-text)' : 'var(--pitch-low-text)'
 }

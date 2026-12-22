@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 const emit = defineEmits<{ click: [] }>()
 
-const { colorForCents } = usePitchPreviewColor()
+const { colorForCents, textColorForCents } = usePitchPreviewColor()
 
 /* Inline colours override the orange classes below when the preview is
  * cents-coloured. Alphas match the classes they replace (/25, /70), with an
@@ -41,7 +41,7 @@ const previewCentsStyle = computed(() => {
   return {
     line: { borderColor: colorForCents(props.previewCents, 0.25) },
     dot: { backgroundColor: colorForCents(props.previewCents, 0.7) },
-    label: { color: colorForCents(props.previewCents) },
+    label: { color: textColorForCents(props.previewCents) },
   }
 })
 

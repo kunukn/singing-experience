@@ -1,11 +1,14 @@
-import { withAlpha } from '@/utils/cssColor'
-import { directionalTextColor } from '@/utils/pitchColors'
+import {
+  directionalCleanColor,
+  directionalTextColor,
+} from '@/utils/pitchColors'
 
 /*
  * The one colour rule for every idle "See your voice" preview, the same as
  * every other cents colour in the app: green when clean, yellow → red when
- * sharp, blue when flat. Uses the theme-aware text shades, which read on both
- * light and dark surfaces.
+ * sharp, blue when flat. `colorForCents` is for lines and dots,
+ * `textColorForCents` for the note name beside them, which is darker on light
+ * surfaces so it stays readable.
  *
  * Nearest-note cents flip sign halfway between two notes, so a slide turns
  * from warm to blue there. That is honest — sharp of the lower note, then flat
@@ -19,8 +22,12 @@ export function usePitchPreviewColor() {
   const { isDark } = useDarkMode()
 
   function colorForCents(cents: number, opacity = 1): string {
-    return withAlpha(directionalTextColor(cents, isDark.value), opacity)
+    return directionalCleanColor(cents, isDark.value, opacity)
   }
 
-  return { colorForCents }
+  function textColorForCents(cents: number): string {
+    return directionalTextColor(cents, isDark.value)
+  }
+
+  return { colorForCents, textColorForCents }
 }

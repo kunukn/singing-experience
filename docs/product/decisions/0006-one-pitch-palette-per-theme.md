@@ -1,6 +1,6 @@
 # 0006 — One pitch palette per theme
 
-- **Status:** Accepted
+- **Status:** Superseded by [0016](0016-pitch-text-darker-than-its-line.md)
 - **Date:** 2026-11-11
 
 ## Context

@@ -18,9 +18,9 @@ const { isGameCentsEnabled } = useSettings()
 /* Same colours as the too-low / too-high hint arrows beside it, and the
  * app-wide direction rule: too low is blue, too high is orange */
 const SUNG_COLOR: Record<SungState, string> = {
-  correct: 'text-(--pitch-clean)',
-  low: 'text-(--pitch-low)',
-  high: 'text-(--pitch-high)',
+  correct: 'text-(--pitch-clean-text)',
+  low: 'text-(--pitch-low-text)',
+  high: 'text-(--pitch-high-text)',
 }
 
 const sungColor = computed(() =>
@@ -47,7 +47,7 @@ const sungColor = computed(() =>
         <span
           class="col-start-1 row-start-1"
           :class="
-            showTooLow ? 'animate-bounce text-(--pitch-low)' : 'invisible'
+            showTooLow ? 'animate-bounce text-(--pitch-low-text)' : 'invisible'
           "
           :aria-label="t('generic.tooLow')"
           data-testid="circle-target-too-low"
@@ -58,7 +58,9 @@ const sungColor = computed(() =>
         <span
           class="col-start-1 row-start-1"
           :class="
-            showTooHigh ? 'animate-bounce text-(--pitch-high)' : 'invisible'
+            showTooHigh
+              ? 'animate-bounce text-(--pitch-high-text)'
+              : 'invisible'
           "
           :aria-label="t('generic.tooHigh')"
           data-testid="circle-target-too-high"

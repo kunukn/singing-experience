@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { directionalTextColor } from '@/utils/pitchColors'
+import { directionalCleanColor } from '@/utils/pitchColors'
 import {
   WAVE_VIEWBOX_HEIGHT,
   WAVE_VIEWBOX_WIDTH,
@@ -70,7 +70,7 @@ const { isDark } = useDarkMode()
 function waveStyle(wave: Wave) {
   return {
     top: wave.top,
-    '--wave-color': directionalTextColor(wave.cents, isDark.value),
+    '--wave-color': directionalCleanColor(wave.cents, isDark.value),
     '--wave-drift': `${wave.driftSeconds}s`,
     '--wave-breath': `${wave.breathSeconds}s`,
     '--wave-breath-min': wave.breathMinScale,

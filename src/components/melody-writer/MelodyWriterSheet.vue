@@ -114,7 +114,7 @@ const pitchLineTop = computed(() => {
   return Math.max(EDGE_MARGIN, Math.min(rootHeight.value - EDGE_MARGIN, y))
 })
 
-const { colorForCents } = usePitchPreviewColor()
+const { colorForCents, textColorForCents } = usePitchPreviewColor()
 
 /* Same cents colouring as every idle preview: green when in tune, shading off
  * as the pitch drifts. Line alpha matches NotesSheet's /50. */
@@ -123,7 +123,7 @@ const pitchLineStyle = computed(() => {
 
   return {
     line: { borderColor: colorForCents(props.sungToneCents, 0.5) },
-    chip: { color: colorForCents(props.sungToneCents) },
+    chip: { color: textColorForCents(props.sungToneCents) },
   }
 })
 

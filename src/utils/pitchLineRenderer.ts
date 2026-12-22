@@ -15,7 +15,12 @@ import {
   frequencyToMidi,
   midiToNoteLabel,
 } from '@/utils/noteUtils'
-import { cleanPitchColor, OFF_CENTS } from '@/utils/pitchColors'
+import {
+  cleanPitchColor,
+  cleanPitchTextColor,
+  directionalTextColor,
+  OFF_CENTS,
+} from '@/utils/pitchColors'
 
 /* The one place to change the pitch line's stroke/dot geometry. Consumed by
  * every Tier-A chart; Tier B/C intentionally keep their own (different) values. */
@@ -96,14 +101,13 @@ function correctColors(isDark: boolean) {
   return {
     line: cleanPitchColor(isDark, 0.3),
     dot: cleanPitchColor(isDark, 0.8),
-    label: cleanPitchColor(isDark, 0.9),
+    label: cleanPitchTextColor(isDark),
   }
 }
 
 /* Line and dot keep the in-range palette's alphas so a cents-coloured line
- * stays as faint as the orange one; the label is opaque so small text in the
- * lighter shades stays legible. */
-const CENTS_COLOR_OPACITY = { line: 0.25, dot: 0.7, label: 1 } as const
+ * stays as faint as the orange one. */
+const CENTS_COLOR_OPACITY = { line: 0.25, dot: 0.7 } as const
 
 /**
  * Fractional MIDI from Hz for sub-semitone Y positioning; integer-MIDI
@@ -178,20 +182,25 @@ export function pitchLineColors(state: {
     state.colorForCents &&
     state.offChartCents !== undefined
   )
-    return centsColors(state.colorForCents, state.offChartCents)
+    return centsColors(state.colorForCents, state.offChartCents, isDark)
   if (state.isOutOfRange) return fixedColors('outOfRange', isDark)
   if (state.isHighLane) return fixedColors('highLane', isDark)
   if (state.colorForCents && state.cents !== undefined)
-    return centsColors(state.colorForCents, state.cents)
+    return centsColors(state.colorForCents, state.cents, isDark)
 
   return fixedColors('inRange', isDark)
 }
 
-function centsColors(colorForCents: ColorForCents, cents: number) {
+function centsColors(
+  colorForCents: ColorForCents,
+  cents: number,
+  isDark: boolean,
+) {
   return {
     line: colorForCents(cents, CENTS_COLOR_OPACITY.line),
     dot: colorForCents(cents, CENTS_COLOR_OPACITY.dot),
-    label: colorForCents(cents, CENTS_COLOR_OPACITY.label),
+    /* Text has its own, darker shades on light surfaces */
+    label: directionalTextColor(cents, isDark),
   }
 }
 

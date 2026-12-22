@@ -8,7 +8,7 @@ const { cents, color } = defineProps<{
 }>()
 
 const { locale } = useI18n()
-const { colorForCents } = usePitchPreviewColor()
+const { textColorForCents } = usePitchPreviewColor()
 
 const centsFormat = computed(
   () =>
@@ -48,7 +48,7 @@ const sizerStyle = computed(() => ({
     dir="ltr"
     :style="{
       ...sizerStyle,
-      color: cents === null ? undefined : (color ?? colorForCents(cents)),
+      color: cents === null ? undefined : (color ?? textColorForCents(cents)),
     }"
     :data-cents="cents ?? 'none'"
     ><span class="justify-self-end [grid-area:1/1]">{{

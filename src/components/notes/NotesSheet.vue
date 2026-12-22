@@ -61,7 +61,7 @@ const emit = defineEmits<{
   noteClick: [midi: number]
 }>()
 
-const { colorForCents } = usePitchPreviewColor()
+const { colorForCents, textColorForCents } = usePitchPreviewColor()
 
 /* The live line only shows while idle (the preview stands down during
  * playback), so it takes the cents colouring every idle preview uses. Solid
@@ -71,7 +71,7 @@ const pitchLineCentsStyle = computed(() => {
 
   return {
     line: { borderColor: colorForCents(props.sungToneCents, 0.5) },
-    chip: { color: colorForCents(props.sungToneCents) },
+    chip: { color: textColorForCents(props.sungToneCents) },
   }
 })
 
@@ -468,7 +468,9 @@ watch(
     >
       <span
         class="rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold tabular-nums transition-colors duration-100"
-        :class="isOnPitch ? 'text-(--pitch-clean)' : 'text-(--voice-low-text)'"
+        :class="
+          isOnPitch ? 'text-(--pitch-clean-text)' : 'text-(--voice-low-text)'
+        "
         :style="pitchLineCentsStyle?.chip"
       >
         {{ sungToneText }}

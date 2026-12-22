@@ -483,7 +483,7 @@ const LANE_COLOUR_CLASS: Record<
   },
 }
 
-const { colorForCents } = usePitchPreviewColor()
+const { colorForCents, textColorForCents } = usePitchPreviewColor()
 
 /* Inline colours that override LANE_COLOUR_CLASS when the line is
  * cents-coloured; null keeps the class colours. Line alpha matches the /50. */
@@ -496,7 +496,7 @@ function previewCentsStyle(
 
   return {
     line: { borderColor: colorForCents(line.cents, 0.5) },
-    chip: { color: colorForCents(line.cents) },
+    chip: { color: textColorForCents(line.cents) },
   }
 }
 

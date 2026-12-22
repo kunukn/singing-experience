@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { directionalColor } from '@/utils/pitchColors'
+import { directionalLabelColor } from '@/utils/pitchColors'
 import type { ScaleStep } from './useDoReMiGame'
 import { TOO_LOW_OR_HIGH_HINT_MS } from './useDoReMiGame'
 
@@ -34,7 +34,7 @@ const { isGameCentsEnabled } = useSettings()
 /* Green anywhere inside the allowed range, then the too low / too high
  * colours of the arrows beside it */
 const centsColor = computed(() =>
-  directionalColor(centsFromTarget ?? 0, maxCentsDeviation),
+  directionalLabelColor(centsFromTarget ?? 0, maxCentsDeviation),
 )
 
 const confettiCanvas = ref<HTMLCanvasElement | null>(null)
@@ -70,7 +70,7 @@ function onAnimationEnd() {
           class="col-start-1 row-start-1"
           :class="
             showSingLowerArrow
-              ? 'animate-bounce text-(--pitch-high)'
+              ? 'animate-bounce text-(--pitch-high-text)'
               : 'invisible'
           "
         >
@@ -80,7 +80,7 @@ function onAnimationEnd() {
           class="col-start-1 row-start-1"
           :class="
             showSingHigherArrow
-              ? 'animate-bounce text-(--pitch-low)'
+              ? 'animate-bounce text-(--pitch-low-text)'
               : 'invisible'
           "
         >
@@ -108,7 +108,7 @@ function onAnimationEnd() {
           class="text-5xl font-bold"
           :class="[
             isSingingCorrectNote
-              ? 'text-(--pitch-clean)'
+              ? 'text-(--pitch-clean-text)'
               : 'text-(--p-text-color)',
             isAnimating && 'animate-note-pop',
           ]"

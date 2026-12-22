@@ -22,7 +22,7 @@ import { getGridMidis } from '@/utils/chartGrid'
 import { resolveCssColor, withAlpha } from '@/utils/cssColor'
 import type { MidiNoteLabel, NoteName } from '@/utils/noteUtils'
 import { midiToNoteLabel, noteToFrequency } from '@/utils/noteUtils'
-import { cleanPitchColor } from '@/utils/pitchColors'
+import { cleanPitchColor, cleanPitchTextColor } from '@/utils/pitchColors'
 import {
   PITCH_LINE_STYLE,
   drawPitchLine,
@@ -366,7 +366,7 @@ function drawTargetNote(
 
   ctx.font = 'bold 14px monospace'
   ctx.fillStyle = isHeld
-    ? cleanPitchColor(isDark.value, 0.9)
+    ? cleanPitchTextColor(isDark.value)
     : withAlpha(textColor, 0.7)
   /* left/right, not start/end: those follow the page's direction, and the
    * side is already picked here */

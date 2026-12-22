@@ -120,7 +120,7 @@ const props = withDefaults(defineProps<Props>(), {
   crashCause: null,
 })
 
-const { colorForCents } = usePitchPreviewColor()
+const { colorForCents, textColorForCents } = usePitchPreviewColor()
 
 /* Derived boundary side for the wall recolor, replacing the old boundaryCrash
  * prop. buildPlayfield still takes a 'floor'|'ceiling'|null, so this is a thin
@@ -559,9 +559,9 @@ function drawPassRings(
 /* The label's colour per side of the gap: the app's three-state pitch
  * palette (too low / on pitch / too high), theme-aware. */
 const GAP_SIDE_COLOR_VARIABLE: Record<GapSide, string> = {
-  below: '--pitch-low',
-  inside: '--pitch-clean',
-  above: '--pitch-high',
+  below: '--pitch-low-text',
+  inside: '--pitch-clean-text',
+  above: '--pitch-high-text',
 }
 /* px — the "sing higher / lower" arrow beside the bird's label. */
 const GAP_ARROW_HALF_WIDTH = 3.5
@@ -1065,7 +1065,7 @@ function drawPreviewLine(
     labelColor = resolveCssColor('--app-red-text')
   } else if (cents != null) {
     color = colorForCents(cents)
-    labelColor = color
+    labelColor = textColorForCents(cents)
   }
 
   const rawY = midiToY(
