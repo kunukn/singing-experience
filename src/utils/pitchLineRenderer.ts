@@ -43,20 +43,18 @@ export const LARGE_PITCH_DOT = {
 } as const
 
 /* The single shared pitch-line palette, verified identical across Tier A:
- * green line 0.3 / red|orange line 0.25, dot 0.8 (correct) | 0.7, label
- * 0.9 (correct) | 0.8. rgba literals (not --p-* vars) because each element
- * carries its own alpha — matches the existing canvas convention. The
- * on-target green is the themed clean green, see correctColors. */
+ * green line 0.3 / red|orange line 0.25, dot 0.8 (correct) | 0.7. rgba
+ * literals (not --p-* vars) because each element carries its own alpha —
+ * matches the existing canvas convention. The on-target green is the themed
+ * clean green, see correctColors; the labels are in LABEL_COLORS. */
 const COLORS = {
   outOfRange: {
     line: 'rgba(239, 68, 68, 0.25)',
     dot: 'rgba(239, 68, 68, 0.7)',
-    label: 'rgba(239, 68, 68, 0.8)',
   },
   inRange: {
     line: 'rgba(251, 146, 60, 0.25)',
     dot: 'rgba(251, 146, 60, 0.7)',
-    label: 'rgba(251, 146, 60, 0.8)',
   },
   /* The second singer in duet mode. Two dashed lines in the same colour are
    * impossible to tell apart, so the high voice gets its own hue — the same
@@ -66,9 +64,31 @@ const COLORS = {
   highLane: {
     line: 'rgba(167, 139, 250, 0.25)',
     dot: 'rgba(167, 139, 250, 0.7)',
-    label: 'rgba(167, 139, 250, 0.8)',
   },
 } as const
+
+/* Label text needs more contrast than a line, so it is opaque and has a shade
+ * per theme: the same as --app-red-text, --voice-low-text and
+ * --voice-high-text in style.css. Guarded by colouredTextContrast.test.ts. */
+const LABEL_COLORS = {
+  light: {
+    outOfRange: 'rgb(185, 28, 28)', // red-700
+    inRange: 'rgb(194, 65, 12)', // orange-700
+    highLane: 'rgb(109, 40, 217)', // violet-700
+  },
+  dark: {
+    outOfRange: 'rgb(248, 113, 113)', // red-400
+    inRange: 'rgb(251, 146, 60)', // orange-400
+    highLane: 'rgb(167, 139, 250)', // violet-400
+  },
+} as const
+
+function fixedColors(palette: keyof typeof COLORS, isDark: boolean) {
+  return {
+    ...COLORS[palette],
+    label: LABEL_COLORS[isDark ? 'dark' : 'light'][palette],
+  }
+}
 
 /* On target: the app's clean green for the theme, so the line matches the
  * trail and the cents text beside it */
@@ -147,22 +167,24 @@ export function pitchLineColors(state: {
   cents?: number
   colorForCents?: ColorForCents | null
   offChartCents?: number
-  /* Picks the on-target green's shade */
+  /* Picks the shade of the on-target green and of the label */
   isDark?: boolean
 }): { line: string; dot: string; label: string } {
-  if (state.isCorrect) return correctColors(state.isDark ?? true)
+  const isDark = state.isDark ?? true
+
+  if (state.isCorrect) return correctColors(isDark)
   if (
     state.isOutOfRange &&
     state.colorForCents &&
     state.offChartCents !== undefined
   )
     return centsColors(state.colorForCents, state.offChartCents)
-  if (state.isOutOfRange) return COLORS.outOfRange
-  if (state.isHighLane) return COLORS.highLane
+  if (state.isOutOfRange) return fixedColors('outOfRange', isDark)
+  if (state.isHighLane) return fixedColors('highLane', isDark)
   if (state.colorForCents && state.cents !== undefined)
     return centsColors(state.colorForCents, state.cents)
 
-  return COLORS.inRange
+  return fixedColors('inRange', isDark)
 }
 
 function centsColors(colorForCents: ColorForCents, cents: number) {

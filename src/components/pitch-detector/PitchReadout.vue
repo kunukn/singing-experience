@@ -30,8 +30,8 @@ const { t } = useI18n()
 /* The same pairing as the dashed preview lines and the piano/guitar boards:
  * orange is the low (or only) voice, violet the high one (blue means flat). */
 const LANE_HEADING_CLASS: Record<PitchLaneId, string> = {
-  low: 'text-(--p-orange-400)',
-  high: 'text-(--p-violet-400)',
+  low: 'text-(--voice-low-text)',
+  high: 'text-(--voice-high-text)',
 }
 
 const LANE_HEADING_KEY: Record<PitchLaneId, string> = {

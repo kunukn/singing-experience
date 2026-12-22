@@ -94,7 +94,7 @@ describe('pitchLineColors', () => {
     expect(colors).toEqual({
       line: 'rgba(239, 68, 68, 0.25)',
       dot: 'rgba(239, 68, 68, 0.7)',
-      label: 'rgba(239, 68, 68, 0.8)',
+      label: 'rgb(248, 113, 113)',
     })
   })
 
@@ -103,7 +103,7 @@ describe('pitchLineColors', () => {
     expect(colors).toEqual({
       line: 'rgba(251, 146, 60, 0.25)',
       dot: 'rgba(251, 146, 60, 0.7)',
-      label: 'rgba(251, 146, 60, 0.8)',
+      label: 'rgb(251, 146, 60)',
     })
   })
 
@@ -112,7 +112,7 @@ describe('pitchLineColors', () => {
     expect(colors).toEqual({
       line: 'rgba(167, 139, 250, 0.25)',
       dot: 'rgba(167, 139, 250, 0.7)',
-      label: 'rgba(167, 139, 250, 0.8)',
+      label: 'rgb(167, 139, 250)',
     })
   })
 

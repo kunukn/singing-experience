@@ -388,7 +388,7 @@ watch(
       :style="{ top: `${pitchLineTop}px` }"
     >
       <span
-        class="rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold text-(--p-orange-400) tabular-nums transition-colors duration-100"
+        class="rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold text-(--voice-low-text) tabular-nums transition-colors duration-100"
         :style="pitchLineStyle?.chip"
       >
         {{ sungToneText }}

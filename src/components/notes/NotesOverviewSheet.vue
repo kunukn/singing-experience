@@ -469,7 +469,7 @@ watch(() => props.showNoteNumbers, updateToneLabels)
         :style="{ top: `${line.top - 2}px` }"
       >
         <span
-          class="rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold text-(--p-orange-400) tabular-nums"
+          class="rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold text-(--voice-low-text) tabular-nums"
           :style="pitchLineCentsStyle?.chip"
         >
           {{ sungToneText }}

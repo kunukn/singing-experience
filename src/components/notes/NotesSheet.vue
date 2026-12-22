@@ -431,7 +431,7 @@ watch(
           v-if="sungToneLabel && toneLabelPosition"
           class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold tabular-nums transition-colors duration-100"
           :class="
-            isSungMatch ? 'text-(--app-green-text)' : 'text-(--p-orange-400)'
+            isSungMatch ? 'text-(--app-green-text)' : 'text-(--voice-low-text)'
           "
           :style="toneLabelStyle(toneLabelPosition, TONE_LABEL_STACK_LIFT)"
         >
@@ -468,7 +468,7 @@ watch(
     >
       <span
         class="rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold tabular-nums transition-colors duration-100"
-        :class="isOnPitch ? 'text-(--pitch-clean)' : 'text-(--p-orange-400)'"
+        :class="isOnPitch ? 'text-(--pitch-clean)' : 'text-(--voice-low-text)'"
         :style="pitchLineCentsStyle?.chip"
       >
         {{ sungToneText }}

@@ -473,10 +473,10 @@ const LANE_COLOUR_CLASS: Record<
   GuitarPreviewLaneId,
   { line: string; chip: string }
 > = {
-  low: { line: 'border-(--p-orange-400)/50', chip: 'text-(--p-orange-400)' },
+  low: { line: 'border-(--p-orange-400)/50', chip: 'text-(--voice-low-text)' },
   high: {
     line: 'border-(--p-violet-400)/50',
-    chip: 'text-(--p-violet-400)',
+    chip: 'text-(--voice-high-text)',
   },
 }
 

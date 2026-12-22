@@ -98,14 +98,17 @@ Coloured text and icons use a variable from [style.css](../../src/style.css) tha
 | `--app-green-text`  | Success, links, group labels, the current or picked one |
 | `--app-red-text`    | Errors, misses                                          |
 | `--app-orange-text` | Warnings, notices, a near miss                          |
+| `--voice-low-text`  | The singer's live voice: the low, or only, one          |
+| `--voice-high-text` | The duet high voice                                     |
 
 - **Never a bare 300, 400 or 500 shade, or `--p-primary-color`, as text.** Numbered shades don't change with the theme, and these are too faint on white.
 - **Text that says how in tune a note is** uses the pitch colours above.
-- **The singer's live voice** keeps its own `orange-400`, matching the preview line. It is still too faint on white; a fix has to change the line, the text and the high voice's violet together.
+- **Lines and dots keep the lighter shades.** The live voice's line is `orange-400` (violet for the high voice) in both themes; only the text beside it is darker on light surfaces. Text is never faded: opacity lowers its contrast.
+- **Canvas labels follow the same variables**, through `pitchLineRenderer.ts` or `resolveCssColor`.
 
 The rule is guarded by `colouredTextContrast.test.ts`.
 
-Why: [0013 — Readable green text](decisions/0013-readable-green-text.md), [0014 — Readable coloured text](decisions/0014-readable-coloured-text.md)
+Why: [0013 — Readable green text](decisions/0013-readable-green-text.md), [0014 — Readable coloured text](decisions/0014-readable-coloured-text.md), [0015 — Readable live-voice text](decisions/0015-readable-live-voice-text.md)
 
 ## Copy Tone
 

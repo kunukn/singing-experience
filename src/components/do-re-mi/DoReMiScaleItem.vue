@@ -233,7 +233,7 @@ const isCompletedOrDone = computed(
             :class="
               previewIsOutOfRange
                 ? 'text-(--app-red-text)'
-                : 'text-(--p-orange-400)/80'
+                : 'text-(--voice-low-text)'
             "
             :style="previewCentsStyle?.label"
             data-testid="preview-label"

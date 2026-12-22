@@ -156,6 +156,15 @@
     --app-green-text: var(--p-green-700);
     --app-red-text: var(--p-red-700);
     --app-orange-text: var(--p-orange-700);
+
+    /*
+     * Text naming the singer's live voice: the low (or only) one and the duet
+     * high one. The lines and dots beside it stay the 400s in both themes. The
+     * canvas labels in pitchLineRenderer.ts use the same shades: retune both
+     * together.
+     */
+    --voice-low-text: var(--p-orange-700);
+    --voice-high-text: var(--p-violet-700);
   }
 
   .p-dark {
@@ -165,6 +174,8 @@
     --app-green-text: var(--p-green-400);
     --app-red-text: var(--p-red-400);
     --app-orange-text: var(--p-orange-400);
+    --voice-low-text: var(--p-orange-400);
+    --voice-high-text: var(--p-violet-400);
   }
 
   .p-button,

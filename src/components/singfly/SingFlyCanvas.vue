@@ -1058,10 +1058,14 @@ function drawPreviewLine(
       ? Math.round(100 * (midi - rounded))
       : null
   let color = PREVIEW_LINE_COLOR
+  /* Text needs more contrast than the line, so it has its own shades */
+  let labelColor = resolveCssColor('--voice-low-text')
   if (outOfRange) {
     color = CRASHED_FILL
+    labelColor = resolveCssColor('--app-red-text')
   } else if (cents != null) {
     color = colorForCents(cents)
+    labelColor = color
   }
 
   const rawY = midiToY(
@@ -1104,11 +1108,11 @@ function drawPreviewLine(
    * under the glyphs instead of striking through them. */
   const LABEL_LIFT = 5
   const labelSign = props.isRtl ? -1 : 1
-  ctx.globalAlpha = 0.9
+  ctx.globalAlpha = 1
   ctx.font = 'bold 13px monospace'
   ctx.textAlign = props.isRtl ? 'right' : 'left'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = color
+  ctx.fillStyle = labelColor
   /* Signed cents after the note name ("G3 +12¢"), so a held note's drift
    * reads as a number, not just as the line moving. The text opens with
    * the note letter, so it stays left-to-right in an RTL canvas too. */
