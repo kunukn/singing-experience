@@ -176,7 +176,7 @@ const isCompletedOrDone = computed(
         <span
           v-else-if="status === 'current' && isStarted"
           data-testid="status-icon"
-          class="animate-pulse text-(--p-green-400)"
+          class="animate-pulse text-(--app-green-text)"
         >
           ●
         </span>

@@ -232,7 +232,7 @@ Product and design rules that hold across every program live in [docs/product/de
 - **Vertical Ordering** (any dropdown or list with a magnitude): anything with a magnitude reads high at the top, low at the bottom. Pitch, seconds, BPM, counts. Guarded by `voiceRanges.test.ts`.
 - **Pitch Accuracy Thresholds** (anything judging "how in tune"): import `CLEAN_CENTS` / `CLOSE_CENTS` / `OFF_CENTS` from `pitchColors.ts`; never hardcode 10/20/50¢. Scoring tolerance is a separate concept.
 - **Pitch Colours** (any cents colour): green when clean, yellow → red when sharp, blue when flat, through the `pitchColors.ts` helpers only, or the `--pitch-clean` / `--pitch-low` / `--pitch-high` variables for a readout with no ramp. One shade per theme. Guarded by the "pitch colour rule" tests.
-- **App Green** (any control or accent colour): the primary colour is `green`, set in `theme.ts`, the same as `success`. Never `emerald` beside it, and never primary to mean "in tune".
+- **App Green** (any control or accent colour): the primary colour is `green`, set in `theme.ts`, the same as `success`. Never `emerald` beside it, and never primary to mean "in tune". Success text and icons use `--app-green-text`, never a bare `--p-green-400` or `--p-green-500`.
 - **Copy Tone** (any user-facing text): friendly, plain, child-friendly. Per-language rules in `translation.instructions.md`.
 - **Button Conventions** (any `PrimeButton`): main actions are `rounded` with no icon, Start green and Stop red. Record is the exception: red with `pi pi-circle-fill`. Clear always has `pi pi-trash`. Buttons in a row share a shape.
 - **Program Header** (any program page): open with `ProgramHeader`: the card name as the title, an optional one-line subtitle, hidden in place on end screens. Never a hand-rolled `<h1>`.
@@ -244,7 +244,7 @@ Changing one of these rules? Update its section in `design-rules.md` and add a d
 
 ### Color Variables
 
-Use **PrimeVue CSS custom properties** (`--p-*`) for all colors — text, backgrounds, borders, and shadows. Do **not** use Tailwind's built-in color palette classes (`text-red-400`, `bg-green-500`, etc.). PrimeVue variables respect the active theme and automatically adapt to light/dark mode.
+Use **PrimeVue CSS custom properties** (`--p-*`) for all colors — text, backgrounds, borders, and shadows. Do **not** use Tailwind's built-in color palette classes (`text-red-400`, `bg-green-500`, etc.). PrimeVue's semantic variables (`--p-text-color`, `--p-content-background`) adapt to light/dark mode. Numbered shades (`--p-green-400`) are the same in both, so check them on white and on dark.
 
 Use the **Tailwind v4 shorthand** syntax `(--p-*)` instead of the verbose `[var(--p-*)]`:
 
@@ -259,7 +259,7 @@ Use the **Tailwind v4 shorthand** syntax `(--p-*)` instead of the verbose `[var(
 <!-- ✅ Correct - PrimeVue variables with Tailwind v4 shorthand -->
 <p class="text-(--p-text-muted-color)">Muted text</p>
 <p class="text-(--p-red-400)">Error message</p>
-<h2 class="text-(--p-green-400)">Success</h2>
+<h2 class="text-(--app-green-text)">Success</h2>
 <div class="bg-(--p-content-background)">Card</div>
 <div class="border-(--p-content-border-color)">Bordered</div>
 ```
@@ -275,7 +275,8 @@ Common PrimeVue color variables:
 | `--p-content-border-color` | Content borders             |
 | `--p-surface-{100-900}`    | Surface shades (light/dark) |
 | `--p-red-{400-700}`        | Error/danger colors         |
-| `--p-green-{400-900}`      | Success colors              |
+| `--app-green-text`         | Success text and icons      |
+| `--p-green-{400-900}`      | Success fills and borders   |
 | `--p-orange-{400}`         | Warning colors              |
 | `--p-blue-{400-500}`       | Info colors                 |
 | `--p-yellow-{400-500}`     | Highlight colors            |

@@ -147,12 +147,20 @@
     --pitch-clean: var(--p-green-600);
     --pitch-low: var(--p-blue-600);
     --pitch-high: var(--p-orange-600);
+
+    /*
+     * Green text and icons that say "success" (design-rules.md "App Green").
+     * Darker than --pitch-clean on light surfaces: green-600 is only 3.3:1 on
+     * white, too faint for small text.
+     */
+    --app-green-text: var(--p-green-700);
   }
 
   .p-dark {
     --pitch-clean: var(--p-green-400);
     --pitch-low: var(--p-blue-400);
     --pitch-high: var(--p-orange-400);
+    --app-green-text: var(--p-green-400);
   }
 
   .p-button,

@@ -390,7 +390,7 @@ const vozLabel = computed(() =>
       <p
         class="text-3xl font-bold tabular-nums"
         :class="
-          reachedThreshold ? 'text-(--p-green-400)' : 'text-(--p-text-color)'
+          reachedThreshold ? 'text-(--app-green-text)' : 'text-(--p-text-color)'
         "
       >
         {{ t('generic.scoreCorrect', { percent: scorePercent }) }}

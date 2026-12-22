@@ -21,7 +21,7 @@ const { t } = useI18n()
 
 <template>
   <div class="flex w-full flex-col items-center gap-4 sm:mb-4">
-    <h2 class="text-3xl font-bold text-(--p-green-400)">
+    <h2 class="text-3xl font-bold text-(--app-green-text)">
       {{ t('generic.congratulations') }}
     </h2>
     <p class="text-(--p-surface-400) dark:text-(--p-surface-300)">

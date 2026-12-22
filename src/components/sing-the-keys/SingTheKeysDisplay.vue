@@ -555,7 +555,7 @@ onUnmounted(() => {
       <p
         class="text-3xl font-bold tabular-nums"
         :class="
-          reachedThreshold ? 'text-(--p-green-400)' : 'text-(--p-text-color)'
+          reachedThreshold ? 'text-(--app-green-text)' : 'text-(--p-text-color)'
         "
         data-testid="sing-the-keys-result"
       >
@@ -595,7 +595,7 @@ onUnmounted(() => {
         :data-hits="hitCount"
         :data-misses="missCount"
       >
-        <span class="text-(--p-green-400)">✓ {{ hitCount }}</span>
+        <span class="text-(--app-green-text)">✓ {{ hitCount }}</span>
         <span class="text-(--p-red-400)">✗ {{ missCount }}</span>
       </span>
 

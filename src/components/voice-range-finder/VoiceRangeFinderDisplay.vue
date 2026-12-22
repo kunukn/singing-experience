@@ -315,7 +315,7 @@ onUnmounted(() => {
                     v-if="isJustSaved"
                     aria-hidden="true"
                     data-testid="my-range-saved"
-                    class="absolute start-full top-1/2 ms-2 -translate-y-1/2 text-xl text-(--p-green-500)"
+                    class="absolute start-full top-1/2 ms-2 -translate-y-1/2 text-xl text-(--app-green-text)"
                   >
                     ✓
                   </span>

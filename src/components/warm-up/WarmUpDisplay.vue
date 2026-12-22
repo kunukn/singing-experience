@@ -500,7 +500,7 @@ onUnmounted(() => {
       v-else-if="gameState === 'complete'"
       class="flex w-full flex-col items-center gap-4 sm:min-h-72"
     >
-      <h2 class="text-3xl font-bold text-(--p-green-400)">
+      <h2 class="text-3xl font-bold text-(--app-green-text)">
         {{ $t('warmUp.done') }}
       </h2>
       <div class="flex flex-col items-center gap-1">

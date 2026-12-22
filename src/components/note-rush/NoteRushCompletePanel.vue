@@ -64,7 +64,7 @@ onMounted(() => {
 
 <template>
   <div class="flex w-full flex-col items-center gap-2">
-    <h2 class="text-center text-2xl font-bold text-(--p-green-400)">
+    <h2 class="text-center text-2xl font-bold text-(--app-green-text)">
       {{
         isCelebrated ? $t('generic.congratulations') : $t('generic.gameOver')
       }}

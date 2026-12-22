@@ -23,7 +23,7 @@ const progressPercent = computed(
   >
     <i
       v-if="isReady"
-      class="pi pi-check text-(--p-green-500)"
+      class="pi pi-check text-(--app-green-text)"
       aria-hidden="true"
     />
     <span

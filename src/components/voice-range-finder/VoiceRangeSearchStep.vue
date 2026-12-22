@@ -276,7 +276,7 @@ useScrollIntoViewOnMount(useTemplateRef<HTMLElement>('root'))
       <!-- Always rendered so the card keeps its height when the cents vanish -->
       <span
         v-if="isRecordFlash"
-        class="col-start-3 justify-self-start text-sm font-semibold text-(--p-green-500)"
+        class="col-start-3 justify-self-start text-sm font-semibold text-(--app-green-text)"
         data-testid="voice-range-finder-record-tick"
       >
         ✓
@@ -301,7 +301,9 @@ useScrollIntoViewOnMount(useTemplateRef<HTMLElement>('root'))
     <p
       class="text-sm"
       :class="
-        isRecordFlash ? 'text-(--p-green-500)' : 'text-(--p-text-muted-color)'
+        isRecordFlash
+          ? 'text-(--app-green-text)'
+          : 'text-(--p-text-muted-color)'
       "
       data-testid="voice-range-finder-record"
     >

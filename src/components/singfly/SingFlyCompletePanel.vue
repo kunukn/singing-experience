@@ -27,7 +27,7 @@ const isPitchSnapEnabled = defineModel<boolean>('isPitchSnapEnabled', {
 <template>
   <div class="flex w-full flex-col items-center gap-2">
     <div class="flex flex-wrap items-baseline justify-center gap-2">
-      <h2 class="text-2xl font-bold text-(--p-green-400)">
+      <h2 class="text-2xl font-bold text-(--app-green-text)">
         {{
           summary.score === summary.totalTargets
             ? $t('generic.congratulations')

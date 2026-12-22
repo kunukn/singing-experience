@@ -85,8 +85,9 @@ Why: [0003 — Pitch colours](decisions/0003-pitch-colours.md), [0006 — One pi
 
 - **Use `--p-primary-color` for anything that follows the controls**: a selected item, a focus ring, a playhead. Never `emerald`, which looks like a mistake beside it. The program icons are the exception: their tile colours tell programs apart.
 - **Primary doesn't mean in tune.** For that, use the pitch colours above. In dark mode the two are the same green, so where both can show at once, tell them apart by something other than colour.
+- **Green success text and icons use `--app-green-text`** from [style.css](../../src/style.css): `green-700` on light surfaces, `green-400` on dark. Never a bare `--p-green-400` or `--p-green-500`, which are too faint on white. Text that says how in tune a note is still uses the pitch colours.
 
-Why: [0012 — One app green](decisions/0012-one-app-green.md)
+Why: [0012 — One app green](decisions/0012-one-app-green.md), [0013 — Readable green text](decisions/0013-readable-green-text.md)
 
 ## Copy Tone
 

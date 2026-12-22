@@ -71,7 +71,7 @@ const { t } = useI18n()
       class="text-sm font-medium"
       :class="
         props.reach === 'exact'
-          ? 'text-(--p-green-400)'
+          ? 'text-(--app-green-text)'
           : 'text-(--p-orange-400)'
       "
       data-testid="note-tuning-result"
