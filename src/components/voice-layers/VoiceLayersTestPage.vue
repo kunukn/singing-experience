@@ -15,6 +15,8 @@ const PRESETS: SyntheticPresetName[] = [
   'vibrato',
   'tooShort',
   'staccato',
+  'portamento',
+  'drift',
 ]
 /* Short enough to see a drag on a ten-second timeline */
 const TAKE_SECONDS = 6

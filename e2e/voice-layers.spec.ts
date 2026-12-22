@@ -111,7 +111,7 @@ test('the tempo is locked while there are tracks', async ({ page }) => {
   await row(page, 1).getByTestId('layer-remove').click()
   await expect(tempo).toBeEnabled()
 
-  await expect(page.getByTestId('layer-beat-grid')).toHaveCount(4)
+  await expect(page.getByTestId('layer-beat-grid')).toHaveCount(6)
   await tempo.click()
   await page.getByRole('option', { name: 'No beat' }).click()
   await expect(page.getByTestId('layer-beat-grid')).toHaveCount(0)
@@ -157,7 +157,7 @@ test('only those who know the address find it', async ({ page }) => {
   }
 
   await page.goto('/voice-layers')
-  await expect(page.getByTestId('layer-record')).toHaveCount(4)
+  await expect(page.getByTestId('layer-record')).toHaveCount(6)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     'content',
     'noindex',

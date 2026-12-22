@@ -110,7 +110,7 @@ describe('layersPersistence', () => {
     expect(await loadLayer(3)).not.toBeNull()
   })
 
-  /* Four tracks, where takeStorage's other users have fewer spots */
+  /* More tracks than takeStorage's other users have spots */
   test('should leave nothing behind when all are deleted', async () => {
     for (let slot = 0; slot < MAX_LAYERS; slot++) {
       await save(slot, createLayer(changed))

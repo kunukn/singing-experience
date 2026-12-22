@@ -203,7 +203,7 @@
       },
       "voiceLayers": {
         "name": "Capas de voz",
-        "description": "Graba hasta 4 pistas una a una y escúchalas juntas, como tu propio coro."
+        "description": "Graba hasta 6 pistas una a una y escúchalas juntas, como tu propio coro."
       }
     },
     "privacy": "Tu privacidad está segura — esta aplicación funciona 100% en tu navegador. Tu voz nunca se envía a ningún sitio. Tus grabaciones se quedan en tu dispositivo."
@@ -876,7 +876,7 @@
     },
     "voiceLayers": {
       "step1": "Elige primero un tempo si quieres seguir un ritmo. Los puntos lo muestran y con el botón Ritmo puedes oírlo.",
-      "step2": "Pulsa Grabar en una pista y canta después de la cuenta atrás. Caben 4 pistas.",
+      "step2": "Pulsa Grabar en una pista y canta después de la cuenta atrás. Caben 6 pistas.",
       "step3": "Graba la siguiente mientras escuchas las demás. Usa auriculares para que el micrófono no las capte.",
       "step4": "Arrastra una pista para moverla, o arrastra sus extremos para recortarla. Los botones − y + la mueven un poquito.",
       "step5": "Activa o desactiva pistas y baja la que suene demasiado fuerte.",

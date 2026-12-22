@@ -203,7 +203,7 @@
       },
       "voiceLayers": {
         "name": "Voix superposées",
-        "description": "Enregistre jusqu'à 4 pistes une par une, puis écoute-les ensemble, comme ta propre chorale."
+        "description": "Enregistre jusqu'à 6 pistes une par une, puis écoute-les ensemble, comme ta propre chorale."
       }
     },
     "privacy": "Ta vie privée est protégée — cette appli fonctionne à 100 % dans ton navigateur. Ta voix n'est jamais envoyée nulle part. Tes enregistrements restent sur ton appareil."
@@ -876,7 +876,7 @@
     },
     "voiceLayers": {
       "step1": "Choisis d'abord un tempo si tu veux suivre un rythme. Les points le montrent, et le bouton Rythme te le fait entendre.",
-      "step2": "Appuie sur Enregistrer sur une piste et chante après le compte à rebours. Il y a de la place pour 4 pistes.",
+      "step2": "Appuie sur Enregistrer sur une piste et chante après le compte à rebours. Il y a de la place pour 6 pistes.",
       "step3": "Enregistre la suivante en écoutant les autres. Mets un casque pour que le micro ne les capte pas.",
       "step4": "Fais glisser une piste pour la déplacer, ou ses bords pour la couper. Les boutons − et + la déplacent un tout petit peu.",
       "step5": "Active ou désactive des pistes, et baisse celle qui est trop forte.",

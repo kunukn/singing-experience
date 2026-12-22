@@ -66,12 +66,8 @@ describe('useVoiceLayersStore', () => {
 
     store.setTake(2, take, trim)
 
-    expect(store.layers.map((layer) => layer?.take ?? null)).toEqual([
-      null,
-      null,
-      take,
-      null,
-    ])
+    expect(store.layers.flatMap((layer) => layer?.take ?? [])).toEqual([take])
+    expect(store.layers[2]!.take).toBe(take)
     expect(store.layers[2]).toMatchObject({ offsetMs: 0, isOn: true, trim })
     expect(saveLayerTake).toHaveBeenCalledWith(2, take)
   })

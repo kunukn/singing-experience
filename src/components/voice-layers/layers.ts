@@ -5,8 +5,9 @@ import type { TrimWindow } from '@/components/voice-effects/voiceEffects'
  * the recorder into the main bundle: that is in layerTiming.ts. */
 
 /* How many tracks play together. Slots count from 0 in code; the singer sees
- * them from 1. */
-export const MAX_LAYERS = 4
+ * them from 1. At least one for each Grace Kelly part, so a singer can record
+ * the whole harmony. */
+export const MAX_LAYERS = 6
 
 /*
  * Where a take sits on the shared timeline. The take itself is never cut, so

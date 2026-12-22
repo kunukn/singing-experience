@@ -203,7 +203,7 @@
       },
       "voiceLayers": {
         "name": "Lapisan Suara",
-        "description": "Rekam sampai 4 trek satu per satu, lalu putar bersama seperti paduan suaramu sendiri."
+        "description": "Rekam sampai 6 trek satu per satu, lalu putar bersama seperti paduan suaramu sendiri."
       }
     },
     "privacy": "Privasimu aman — aplikasi ini berjalan 100% di browser-mu. Suaramu tidak pernah dikirim ke mana pun. Rekaman yang kamu buat tetap di perangkatmu."
@@ -876,7 +876,7 @@
     },
     "voiceLayers": {
       "step1": "Pilih tempo dulu kalau kamu mau mengikuti ketukan. Titik-titik menunjukkannya, dan tombol Ketukan membuatmu bisa mendengarnya.",
-      "step2": "Tekan Rekam di sebuah trek dan bernyanyilah setelah hitungan mundur. Ada tempat untuk 4 trek.",
+      "step2": "Tekan Rekam di sebuah trek dan bernyanyilah setelah hitungan mundur. Ada tempat untuk 6 trek.",
       "step3": "Rekam yang berikutnya sambil mendengar yang lain. Pakai headphone supaya mikrofon tidak ikut merekamnya.",
       "step4": "Geser trek untuk memindahkannya, atau geser ujungnya untuk memotongnya. Tombol − dan + memindahkannya sedikit saja.",
       "step5": "Nyalakan atau matikan trek, dan kecilkan yang terlalu keras.",

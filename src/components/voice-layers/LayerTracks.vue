@@ -41,13 +41,18 @@ const emit = defineEmits<{
   seek: [ms: number]
 }>()
 
-/* Stops of the voice palette, far enough apart to tell four
- * tracks apart. Not red, which means recording here. */
-const TRACK_COLOR_INDEXES = [5, 1, 3, 2]
+/* Stops of the voice palette, ordered so neighbouring tracks look different.
+ * Not its red, which means recording here: the last track is pink instead. */
+const TRACK_COLOR_INDEXES = [5, 1, 3, 2, 4]
 const SEEK_STEP_MS = 100
 
 const { t } = useI18n()
 const { isDark } = useDarkMode()
+
+const trackColors = computed(() => [
+  ...TRACK_COLOR_INDEXES.map((index) => voiceTypeColor(index, isDark.value)),
+  isDark.value ? 'var(--p-pink-400)' : 'var(--p-pink-600)',
+])
 
 const isLocked = computed(() => props.recordingState !== 'idle')
 const timelineMs = computed(() =>
@@ -139,7 +144,7 @@ function releaseSlider() {
       :hasFailed="failedSlots[slotIndex]"
       :timelineMs="timelineMs"
       :playheadMs="shownMs"
-      :color="voiceTypeColor(TRACK_COLOR_INDEXES[slotIndex], isDark)"
+      :color="trackColors[slotIndex]"
       :recordingState="recordingSlot === slotIndex ? recordingState : 'idle'"
       :countIn="countIn"
       :bpm="bpm"

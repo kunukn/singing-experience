@@ -58,7 +58,7 @@ function addUp(tracks: readonly MixTrack[]): Float32Array {
 }
 
 /*
- * Four voices can add up past full level, which would crackle. This turns the
+ * Several voices can add up past full level, which would crackle. This turns the
  * whole mix down just enough, and leaves a quieter one alone. Used for both
  * playback and the download, so the file sounds like what was heard.
  */

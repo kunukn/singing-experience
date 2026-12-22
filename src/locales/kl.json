@@ -181,7 +181,7 @@
       },
       "voiceLayers": {
         "name": "Voice Layers",
-        "description": "Record up to 4 tracks one by one, then play them together like your own choir."
+        "description": "Record up to 6 tracks one by one, then play them together like your own choir."
       }
     },
     "privacy": "Your privacy is safe — this app runs 100% in your browser. Your voice is never sent anywhere. Recordings you make stay on your device."
@@ -728,7 +728,7 @@
     },
     "voiceLayers": {
       "step1": "Pick a tempo first if you want a beat to follow. The dots show it, and the Beat button lets you hear it.",
-      "step2": "Press Record on a track and sing after the countdown. There is room for 4 tracks.",
+      "step2": "Press Record on a track and sing after the countdown. There is room for 6 tracks.",
       "step3": "Record the next one while you listen to the others. Wear headphones, so the mic doesn't pick them up.",
       "step4": "Drag a track to move it, or drag its ends to trim it. The − and + buttons move it a tiny bit.",
       "step5": "Switch tracks on or off, and turn down one that is too loud.",
