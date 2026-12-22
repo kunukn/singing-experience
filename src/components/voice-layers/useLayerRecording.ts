@@ -17,8 +17,10 @@ import { beatInBar, BEATS_PER_BAR, NO_BEAT } from './beat'
 import { createLayerVoices } from './layerVoices'
 import type { MixTrack } from './mixLayers'
 
-/* Without a tempo: two ticks, a second apart */
-const PLAIN_COUNT_IN = { ticks: 2, tickSeconds: 1 }
+/* 3, 2, 1. Not a whole bar: a fourth beat is only more waiting. */
+const COUNT_IN_TICKS = 3
+/* Without a tempo: two seconds in all, enough to breathe in */
+const PLAIN_TICK_SECONDS = 2 / COUNT_IN_TICKS
 /* So the first tick isn't scheduled in the past */
 const SCHEDULE_AHEAD_SECONDS = 0.1
 
@@ -117,25 +119,27 @@ export function useLayerRecording({
 }: LayerRecordingOptions) {
   /* The slot being recorded, or about to be */
   const slot = ref<number | null>(null)
-  /* 4 to 1 with a tempo, 2 to 1 without, then null */
+  /* 3 to 1, then null */
   const countIn = ref<number | null>(null)
-  /* 1–4 from the count-in on, null without a tempo */
+  /* 1–4 from the count-in on, which starts on 2 so the take starts on 1. Null
+   * without a tempo. */
   const beat = ref<number | null>(null)
   const positionMs = ref(0)
 
   /* Where the singer is on the timeline, by ear. Below 0 in the count-in. */
   let readSeconds: (() => number) | null = null
   let takeBpm = NO_BEAT
-  let countInPlan = PLAIN_COUNT_IN
+  let tickSeconds = PLAIN_TICK_SECONDS
 
   const loop = useRafFn(
     () => {
       const seconds = readSeconds?.() ?? 0
-      const { ticks, tickSeconds } = countInPlan
       countIn.value =
-        seconds < 0 ? Math.min(ticks, Math.ceil(-seconds / tickSeconds)) : null
+        seconds < 0
+          ? Math.min(COUNT_IN_TICKS, Math.ceil(-seconds / tickSeconds))
+          : null
       const hasBeat =
-        takeBpm !== NO_BEAT && seconds >= -countInPlan.ticks * tickSeconds
+        takeBpm !== NO_BEAT && seconds >= -COUNT_IN_TICKS * tickSeconds
       beat.value = hasBeat ? beatInBar(seconds, takeBpm) : null
       positionMs.value = Math.max(0, seconds * 1000)
     },
@@ -144,19 +148,17 @@ export function useLayerRecording({
 
   function createLeadIn(context: AudioContext, stream: MediaStream): LeadIn {
     takeBpm = bpm()
-    countInPlan =
-      takeBpm === NO_BEAT
-        ? PLAIN_COUNT_IN
-        : { ticks: BEATS_PER_BAR, tickSeconds: 60 / takeBpm }
-    const { ticks, tickSeconds } = countInPlan
+    tickSeconds = takeBpm === NO_BEAT ? PLAIN_TICK_SECONDS : 60 / takeBpm
     const startsAt =
-      context.currentTime + SCHEDULE_AHEAD_SECONDS + ticks * tickSeconds
+      context.currentTime +
+      SCHEDULE_AHEAD_SECONDS +
+      COUNT_IN_TICKS * tickSeconds
     const volume = createPlaybackVolumeNode(context)
     /* All at once: the longest take has 160 beats at most, and stopping fades
      * out whatever is left */
     const lastSecond =
       takeBpm !== NO_BEAT && shouldHearBeat() ? MAX_RECORDING_MS / 1000 : 0
-    for (let tick = -ticks; tick * tickSeconds < lastSecond; tick++) {
+    for (let tick = -COUNT_IN_TICKS; tick * tickSeconds < lastSecond; tick++) {
       const beatTick = tick % BEATS_PER_BAR === 0 ? FIRST_BEAT_TICK : BEAT_TICK
       playTick(
         context,
@@ -170,7 +172,7 @@ export function useLayerRecording({
 
     readSeconds = () =>
       context.currentTime - startsAt - readOutputLatencySeconds(context)
-    countIn.value = ticks
+    countIn.value = COUNT_IN_TICKS
     loop.resume()
 
     return {

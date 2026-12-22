@@ -16,7 +16,7 @@ export function isAllowedBpm(bpm: number): boolean {
   return bpm === NO_BEAT || (ALLOWED_BPMS as readonly number[]).includes(bpm)
 }
 
-/* 1–4. Times before 0 are the count-in, which is a whole bar. */
+/* 1–4. Times before 0 are the count-in, which leads up to beat 1. */
 export function beatInBar(seconds: number, bpm: number): number {
   const beat = Math.floor((seconds * bpm) / 60) % BEATS_PER_BAR
 

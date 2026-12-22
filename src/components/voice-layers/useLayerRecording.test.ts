@@ -103,7 +103,7 @@ afterEach(() => {
 })
 
 describe('useLayerRecording', () => {
-  test('should tick once a second and start the tracks on the beat', async () => {
+  test('should tick for two seconds and then start the tracks', async () => {
     const { recording } = setUp()
     await recording.start(1)
 
@@ -111,7 +111,7 @@ describe('useLayerRecording', () => {
 
     expect(
       fakeAudio.oscillators.map(({ startedAt }) => startedAt - startsAt),
-    ).toEqual([expect.closeTo(-2), expect.closeTo(-1)])
+    ).toEqual([-2, -4 / 3, -2 / 3].map((second) => expect.closeTo(second)))
     const [heard, switchedOff] = fakeAudio.sources
     expect(heard.startedAt).toBe(startsAt)
     expect(heard.level).toBeGreaterThan(0)
@@ -124,44 +124,44 @@ describe('useLayerRecording', () => {
 
     openMic()
 
-    expect(fakeAudio.oscillators).toHaveLength(2)
+    expect(fakeAudio.oscillators).toHaveLength(3)
     expect(fakeAudio.sources).toHaveLength(0)
   })
 
-  test('should count 2, 1 and then follow the take', async () => {
+  test('should count 3, 2, 1 and then follow the take', async () => {
     const { recording } = setUp()
     await recording.start(1)
     const { startsAt } = openMic()
 
     const shown: (number | null)[] = []
-    for (const second of [-1.5, -0.5, 0.5]) {
+    for (const second of [-1.9, -1, -0.1, 0.5]) {
       fakeAudio.clock = startsAt + second
       await passFrame()
       shown.push(recording.countIn.value)
     }
 
-    expect(shown).toEqual([2, 1, null])
+    expect(shown).toEqual([3, 2, 1, null])
     expect(recording.positionMs.value).toBeCloseTo(500)
   })
 
-  test('should count in a whole bar at the tempo', async () => {
+  test('should count in three beats at the tempo', async () => {
     const { recording } = setUp({ bpm: 120, shouldHearBeat: false })
     await recording.start(1)
     const { startsAt } = openMic()
 
     expect(
       fakeAudio.oscillators.map(({ startedAt }) => startedAt - startsAt),
-    ).toEqual([-2, -1.5, -1, -0.5].map((second) => expect.closeTo(second)))
+    ).toEqual([-1.5, -1, -0.5].map((second) => expect.closeTo(second)))
 
     const shown: unknown[] = []
-    for (const second of [-1.9, -0.1, 0.1, 0.6]) {
+    for (const second of [-1.4, -0.1, 0.1, 0.6]) {
       fakeAudio.clock = startsAt + second
       await passFrame()
       shown.push([recording.countIn.value, recording.beat.value])
     }
 
     expect(shown).toEqual([
-      [4, 1],
+      [3, 2],
       [1, 4],
       [null, 1],
       [null, 2],
@@ -176,10 +176,10 @@ describe('useLayerRecording', () => {
     const ticks = fakeAudio.oscillators.map(
       ({ startedAt }) => startedAt - startsAt,
     )
-    /* 60 seconds at 120 BPM, after 4 to count in */
-    expect(ticks).toHaveLength(124)
-    expect(ticks[4]).toBeCloseTo(0)
-    expect(ticks[5]).toBeCloseTo(0.5)
+    /* 60 seconds at 120 BPM, after 3 to count in */
+    expect(ticks).toHaveLength(123)
+    expect(ticks[3]).toBeCloseTo(0)
+    expect(ticks[4]).toBeCloseTo(0.5)
     expect(ticks.at(-1)).toBeCloseTo(59.5)
   })
 
