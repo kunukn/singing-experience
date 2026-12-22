@@ -1288,7 +1288,22 @@
     "trackFailed": "Sporet kunne ikke læses. Fjern det, og optag det igen.",
     "downloadFailed": "Filen kunne ikke laves. Prøv igen.",
     "chart": {
-      "hint": "Hver farve er et spor, med de høje toner øverst. Tryk på Afspil for at se, hvad tonerne bliver til sammen. Tryk på diagrammet for at hoppe til det sted. En skrå streg er en glidning mellem toner, og en tynd streg er lyd uden en tydelig tone.",
+      "hint": "Hver farve er et spor, med de høje toner øverst. Tryk på Afspil for at se, hvad tonerne bliver til sammen. Tryk på diagrammet for at hoppe til det sted.",
+      "legend": {
+        "title": "Hvad stregerne betyder",
+        "slide": {
+          "name": "Skrå streg",
+          "meaning": "Stemmen glider fra én tone til en anden."
+        },
+        "unclear": {
+          "name": "Tynd, svag streg",
+          "meaning": "Der er lyd, men ingen tydelig tone. Den kan være luftig, hæs eller et langt “sss”."
+        },
+        "gap": {
+          "name": "Ingenting",
+          "meaning": "Stilhed eller en meget kort lyd."
+        }
+      },
       "silent": "Ingen synger her",
       "unclear": "Ingen tydelig tone her",
       "sameNote": "Samme tone",

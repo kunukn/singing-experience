@@ -1288,7 +1288,22 @@
     "trackFailed": "Diese Spur konnte nicht gelesen werden. Entferne sie und nimm sie neu auf.",
     "downloadFailed": "Die Datei konnte nicht erstellt werden. Versuch es noch einmal.",
     "chart": {
-      "hint": "Jede Farbe ist eine Spur, hohe Töne sind oben. Drück auf Abspielen und sieh, was die Töne zusammen ergeben. Tippe auf das Diagramm, um zu dieser Stelle zu springen. Eine schräge Linie ist ein Gleiten zwischen Tönen, eine dünne Linie ist Klang ohne klaren Ton.",
+      "hint": "Jede Farbe ist eine Spur, hohe Töne sind oben. Drück auf Abspielen und sieh, was die Töne zusammen ergeben. Tippe auf das Diagramm, um zu dieser Stelle zu springen.",
+      "legend": {
+        "title": "Was die Linien bedeuten",
+        "slide": {
+          "name": "Schräge Linie",
+          "meaning": "Die Stimme gleitet von einem Ton zum anderen."
+        },
+        "unclear": {
+          "name": "Dünne, blasse Linie",
+          "meaning": "Da ist Klang, aber kein klarer Ton. Er kann hauchig oder rau sein oder ein langes „sss“."
+        },
+        "gap": {
+          "name": "Nichts",
+          "meaning": "Stille oder ein ganz kurzer Klang."
+        }
+      },
       "silent": "Hier singt niemand",
       "unclear": "Hier ist kein klarer Ton",
       "sameNote": "Gleicher Ton",

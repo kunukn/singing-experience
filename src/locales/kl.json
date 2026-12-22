@@ -1027,7 +1027,22 @@
     "trackFailed": "Failed to read this track. Remove it and record it again.",
     "downloadFailed": "Failed to make the file. Try again.",
     "chart": {
-      "hint": "Each colour is a track, with high notes at the top. Press Play to see what the notes make together. Tap the chart to jump to that moment. A slanted line is a slide between notes, and a thin line is sound with no clear note.",
+      "hint": "Each colour is a track, with high notes at the top. Press Play to see what the notes make together. Tap the chart to jump to that moment.",
+      "legend": {
+        "title": "What the lines mean",
+        "slide": {
+          "name": "Slanted line",
+          "meaning": "The voice slides from one note to another."
+        },
+        "unclear": {
+          "name": "Thin, faint line",
+          "meaning": "There is sound, but no clear note. It can be breathy, raspy or a long “sss”."
+        },
+        "gap": {
+          "name": "Nothing",
+          "meaning": "Silence, or a very short sound."
+        }
+      },
       "silent": "No one sings here",
       "unclear": "No clear note here",
       "sameNote": "Same note",

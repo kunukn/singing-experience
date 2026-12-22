@@ -4,6 +4,7 @@ import { INTERVAL_KEYS } from '@/utils/intervals'
 import { midiToNoteLabel } from '@/utils/noteUtils'
 
 import ChoirChart from './ChoirChart.vue'
+import ChoirChartLegend from './ChoirChartLegend.vue'
 import {
   describeHarmony,
   findHarmonies,
@@ -141,6 +142,9 @@ const emptyLabel = computed(() => {
     data-testid="choir-chart-section"
     :data-finding="isFinding"
   >
+    <template v-if="isOpen" #summary>
+      <ChoirChartLegend />
+    </template>
     <div v-if="isOpen" class="flex flex-col gap-2">
       <div class="flex items-center gap-3">
         <!-- The big Play button is off screen here on a phone -->

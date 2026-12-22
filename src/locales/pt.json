@@ -1288,7 +1288,22 @@
     "trackFailed": "Não deu para ler esta faixa. Remova e grave de novo.",
     "downloadFailed": "Não deu para criar o arquivo. Tente de novo.",
     "chart": {
-      "hint": "Cada cor é uma faixa, com as notas altas em cima. Reproduza para ver o que as notas formam juntas. Toque no gráfico para ir até esse momento. Uma linha inclinada é a voz deslizando entre notas, e uma linha fina é som sem nota clara.",
+      "hint": "Cada cor é uma faixa, com as notas altas em cima. Reproduza para ver o que as notas formam juntas. Toque no gráfico para ir até esse momento.",
+      "legend": {
+        "title": "O que as linhas significam",
+        "slide": {
+          "name": "Linha inclinada",
+          "meaning": "A voz desliza de uma nota para outra."
+        },
+        "unclear": {
+          "name": "Linha fina e clara",
+          "meaning": "Há som, mas nenhuma nota clara. Pode ser uma voz com ar, rouca ou um “sss” longo."
+        },
+        "gap": {
+          "name": "Nada",
+          "meaning": "Silêncio ou um som muito curto."
+        }
+      },
       "silent": "Ninguém canta aqui",
       "unclear": "Nenhuma nota clara aqui",
       "sameNote": "Mesma nota",

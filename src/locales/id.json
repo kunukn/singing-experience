@@ -1288,7 +1288,22 @@
     "trackFailed": "Trek ini tidak bisa dibaca. Hapus lalu rekam lagi.",
     "downloadFailed": "File tidak bisa dibuat. Coba lagi.",
     "chart": {
-      "hint": "Setiap warna adalah satu trek, dengan nada tinggi di atas. Putar untuk melihat apa yang dibentuk nada-nada itu bersama. Ketuk grafik untuk melompat ke saat itu. Garis miring adalah suara yang meluncur antar nada, dan garis tipis adalah suara tanpa nada yang jelas.",
+      "hint": "Setiap warna adalah satu trek, dengan nada tinggi di atas. Putar untuk melihat apa yang dibentuk nada-nada itu bersama. Ketuk grafik untuk melompat ke saat itu.",
+      "legend": {
+        "title": "Arti garis-garisnya",
+        "slide": {
+          "name": "Garis miring",
+          "meaning": "Suara meluncur dari satu nada ke nada lain."
+        },
+        "unclear": {
+          "name": "Garis tipis dan samar",
+          "meaning": "Ada suara, tapi tidak ada nada yang jelas. Bisa berupa suara berdesah, serak, atau “sss” yang panjang."
+        },
+        "gap": {
+          "name": "Kosong",
+          "meaning": "Hening, atau suara yang sangat pendek."
+        }
+      },
       "silent": "Tidak ada yang bernyanyi di sini",
       "unclear": "Tidak ada nada yang jelas di sini",
       "sameNote": "Nada yang sama",

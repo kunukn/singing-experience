@@ -331,6 +331,13 @@ test('the harmony chart follows the tracks it is drawn from', async ({
   /* Both made-up takes start on the same note */
   await expect(now).toContainText('Same note')
 
+  await page.getByRole('button', { name: 'What the lines mean' }).click()
+  await expect(page.getByTestId('choir-chart-legend')).toContainText(
+    'Slanted line',
+  )
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('choir-chart-legend')).toBeHidden()
+
   await row(page, 1).getByRole('switch').click()
   await expect(now).not.toContainText('Same note')
   await expect(now).toContainText('C4')

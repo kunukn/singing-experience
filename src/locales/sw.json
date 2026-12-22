@@ -1288,7 +1288,22 @@
     "trackFailed": "Imeshindwa kusoma rekodi hii. Iondoe kisha urekodi tena.",
     "downloadFailed": "Imeshindwa kutengeneza faili. Jaribu tena.",
     "chart": {
-      "hint": "Kila rangi ni rekodi moja, noti za juu ziko juu. Cheza uone noti zinaunda nini pamoja. Gusa chati kuruka hadi wakati huo. Mstari ulioinama ni sauti inayoteleza kati ya noti, na mstari mwembamba ni sauti isiyo na noti wazi.",
+      "hint": "Kila rangi ni rekodi moja, noti za juu ziko juu. Cheza uone noti zinaunda nini pamoja. Gusa chati kuruka hadi wakati huo.",
+      "legend": {
+        "title": "Maana ya mistari",
+        "slide": {
+          "name": "Mstari ulioinama",
+          "meaning": "Sauti inateleza kutoka noti moja hadi nyingine."
+        },
+        "unclear": {
+          "name": "Mstari mwembamba uliofifia",
+          "meaning": "Kuna sauti, lakini hakuna noti wazi. Inaweza kuwa sauti ya pumzi, ya kukwaruza au “sss” ndefu."
+        },
+        "gap": {
+          "name": "Hakuna kitu",
+          "meaning": "Kimya, au sauti fupi sana."
+        }
+      },
       "silent": "Hakuna anayeimba hapa",
       "unclear": "Hakuna noti wazi hapa",
       "sameNote": "Noti ileile",

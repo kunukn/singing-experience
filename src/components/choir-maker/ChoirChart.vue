@@ -12,6 +12,11 @@ import { midiToNoteLabel } from '@/utils/noteUtils'
 
 import { NO_BEAT } from './beat'
 import BeatGridLines from './BeatGridLines.vue'
+import {
+  SLIDE_WIDTH_PX,
+  UNCLEAR_OPACITY,
+  UNCLEAR_WIDTH_PX,
+} from './choirChartLines'
 import type { PlacedSlide, PlacedUnclear, StripedNote } from './choirHarmony'
 
 /*
@@ -51,10 +56,6 @@ const PLOT_HEIGHT_PX = 280
 const BLOCK_FILL = 0.85
 const HEARD_OPACITY = 0.9
 const SILENT_OPACITY = 0.2
-/* Sound with no clear pitch, compared with a note of the same track */
-const UNCLEAR_OPACITY = 0.5
-const SLIDE_WIDTH_PX = 4
-const UNCLEAR_WIDTH_PX = 2
 /* Turning the page leaves this share of it behind the playhead */
 const PAGE_LEAD_IN = 1 / 8
 

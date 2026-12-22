@@ -1288,7 +1288,22 @@
     "trackFailed": "Impossible de lire cette piste. Supprime-la et enregistre-la à nouveau.",
     "downloadFailed": "Impossible de créer le fichier. Réessaie.",
     "chart": {
-      "hint": "Chaque couleur est une piste, avec les notes hautes en haut. Lance la lecture pour voir ce que les notes forment ensemble. Touche le graphique pour aller à ce moment. Une ligne penchée, c’est la voix qui glisse entre deux notes, et une ligne fine, un son sans note claire.",
+      "hint": "Chaque couleur est une piste, avec les notes hautes en haut. Lance la lecture pour voir ce que les notes forment ensemble. Touche le graphique pour aller à ce moment.",
+      "legend": {
+        "title": "Ce que veulent dire les lignes",
+        "slide": {
+          "name": "Ligne penchée",
+          "meaning": "La voix glisse d’une note à une autre."
+        },
+        "unclear": {
+          "name": "Ligne fine et pâle",
+          "meaning": "Il y a du son, mais pas de note claire. La voix peut être soufflée, rauque, ou faire un long « sss »."
+        },
+        "gap": {
+          "name": "Rien",
+          "meaning": "Du silence, ou un son très court."
+        }
+      },
       "silent": "Personne ne chante ici",
       "unclear": "Pas de note claire ici",
       "sameNote": "Même note",
