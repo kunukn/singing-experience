@@ -25,6 +25,12 @@ const UNVOICED_PERIOD_SECONDS = 0.01
  * right between two from flipping back and forth every frame. */
 const KEEP_TARGET_SEMITONES = 0.6
 
+/* About an octave down, the grains are laid so far apart that they no longer
+ * overlap (see grainGap). It comes in from just past 11 semitones down, so
+ * every whole key above the octave is left as it is, to a full octave. */
+const GAP_START_RATIO = 2 ** (-11.1 / 12)
+const GAP_FULL_RATIO = 0.5
+
 /* How each pitch-track frame should be retuned: a period in seconds and a
  * pitch ratio, 1 where nothing is sung. */
 type Retune = { periodSeconds: Float32Array; ratio: Float32Array }
@@ -139,6 +145,45 @@ function createHannWindow(length: number): Float32Array {
 }
 
 /*
+ * 0 where grains overlap, up to 1 where they only meet end to end. Evening out
+ * the loudness there would undo the very fades that keep the grains apart, and
+ * give back the take as it was sung.
+ */
+function grainGap(ratio: number): number {
+  const gap = (GAP_START_RATIO - ratio) / (GAP_START_RATIO - GAP_FULL_RATIO)
+
+  return Math.min(1, Math.max(0, gap))
+}
+
+/* The middle of the loudest eighth of a period around a sample: the pulse of
+ * the voice, which every period has one of */
+function findPulse(
+  samples: Float32Array,
+  around: number,
+  period: number,
+): number {
+  const reach = Math.round(period / 2)
+  const halfWidth = Math.max(1, Math.round(period / 16))
+  const energyAt = (sample: number) => (samples[sample] ?? 0) ** 2
+  let energy = 0
+  for (let i = -halfWidth; i <= halfWidth; i++) {
+    energy += energyAt(around - reach + i)
+  }
+
+  let loudest = energy
+  let pulse = around - reach
+  for (let sample = around - reach + 1; sample < around + reach; sample++) {
+    energy += energyAt(sample + halfWidth) - energyAt(sample - halfWidth - 1)
+    if (energy > loudest) {
+      loudest = energy
+      pulse = sample
+    }
+  }
+
+  return pulse
+}
+
+/*
  * Pitch-synchronous overlap-add (TD-PSOLA). The take is cut into grains two
  * voice periods long, one per period. Laying them down closer together than
  * they were cut raises the pitch, further apart lowers it, and each grain
@@ -199,8 +244,12 @@ export function applyRetune(
       nearestCut++
     }
 
-    const cut = cutMarks[nearestCut]
-    const halfLength = Math.max(1, Math.round(periodAt(cut)))
+    const mid = cutMarks[nearestCut]
+    const halfLength = Math.max(1, Math.round(periodAt(mid)))
+    /* With no other grain on top, one cut between two pulses would keep both,
+     * and with them the note as sung. In the middle, only one is left. */
+    const cut =
+      grainGap(ratioAt(mark)) > 0 ? findPulse(samples, mid, periodAt(mid)) : mid
     const window = windowOfLength(2 * halfLength)
     const place = Math.round(mark)
 
@@ -218,7 +267,11 @@ export function applyRetune(
   /* Divided by how much window covers each sample, so grains laid closer
    * together don't come out louder */
   for (let i = 0; i < output.length; i++) {
-    output[i] = weight[i] > 0 ? output[i] / weight[i] : samples[i]
+    const covered = Math.max(
+      weight[i],
+      weight[i] < 1 ? grainGap(ratioAt(i)) : 0,
+    )
+    output[i] = covered > 0 ? output[i] / covered : samples[i]
   }
 
   return output

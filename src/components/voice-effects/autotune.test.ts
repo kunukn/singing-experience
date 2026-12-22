@@ -54,6 +54,16 @@ function measureHz(samples: Float32Array, sampleRate: number) {
   return loudestHz
 }
 
+/* The loudest sample within `length` from `start` */
+function findLoudest(samples: Float32Array, start: number, length: number) {
+  let loudest = start
+  for (let i = start; i < start + length; i++) {
+    if (Math.abs(samples[i]) > Math.abs(samples[loudest])) loudest = i
+  }
+
+  return loudest
+}
+
 const AUTOTUNE: RetuneOptions = { isAutotuneOn: true, transpose: 0 }
 
 function retuneTone(hz: number, options: RetuneOptions = AUTOTUNE) {
@@ -182,6 +192,45 @@ describe('retune - transpose', () => {
       expect(Math.abs(measureHz(moved, SOURCE_RATE) - expectedHz)).toBeLessThan(
         2,
       )
+    },
+  )
+
+  /* A voice is a pulse for every period, not a sine: an octave down leaves out
+   * every other one. Wherever in the period the take starts, or both could
+   * stay. */
+  test.each([0, 0.25, 0.5, 0.75])(
+    'moves a voice an octave down from %f into a period',
+    (start) => {
+      const sungHz = 220
+      const createVoice = (sampleRate: number) => ({
+        samples: Float32Array.from({ length: sampleRate }, (_, i) => {
+          const phase = 2 * Math.PI * ((sungHz * i) / sampleRate + start)
+          let sample = 0
+          for (let harmonic = 1; harmonic <= 12; harmonic++) {
+            sample += Math.cos(harmonic * phase) / 24
+          }
+
+          return sample
+        }),
+        sampleRate,
+      })
+
+      const moved = retune(
+        createVoice(SOURCE_RATE),
+        findPitchTrack(createVoice(TRACK_RATE)),
+        { isAutotuneOn: false, transpose: -12 },
+      )
+
+      /* Half as many pulses: as sung, one of these two halves of the new
+       * period would be as loud as the other */
+      const period = SOURCE_RATE / (sungHz / 2)
+      const loudness = [0, 0]
+      const from = findLoudest(moved, SOURCE_RATE / 2, period) - period / 4
+      for (let i = 0; i < 20 * period; i++) {
+        const half = i % period < period / 2 ? 0 : 1
+        loudness[half] += moved[Math.round(from + i)] ** 2
+      }
+      expect(loudness[1]).toBeLessThan(loudness[0] / 10)
     },
   )
 
