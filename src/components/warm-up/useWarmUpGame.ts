@@ -87,12 +87,12 @@ export const WARM_UP_PATTERNS: ReadonlyArray<{
   group: WarmUpPatternGroup
   intervals: readonly number[]
 }> = [
+  { id: 'threeNoteMajor', group: 'basic', intervals: [0, 2, 4, 2, 0] },
   {
     id: 'fiveNoteMajor',
     group: 'basic',
     intervals: [0, 2, 4, 5, 7, 5, 4, 2, 0],
   },
-  { id: 'threeNoteMajor', group: 'basic', intervals: [0, 2, 4, 2, 0] },
   { id: 'majorTriad', group: 'basic', intervals: [0, 4, 7, 4, 0] },
   { id: 'descendingFiveNote', group: 'basic', intervals: [7, 5, 4, 2, 0] },
   {
