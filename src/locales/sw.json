@@ -245,6 +245,7 @@
       "threeNoteMinor": "Noti tatu ndogo (1-2-♭3-2-1)",
       "fiveNoteMinor": "Noti tano ndogo (1-2-♭3-4-5-4-♭3-2-1)",
       "minorTriad": "Tatuano ndogo (1-♭3-5-♭3-1)",
+      "majorToMinor": "Kutoka kuu hadi ndogo (1-3-5-3-1-♭3-5-♭3-1)",
       "octaveArpeggio": "Arpeggio ya oktavo (1-3-5-8-5-3-1)",
       "octaveLeap": "Ruka la oktavo (1-8-1)",
       "fullOctaveScale": "Skeli kamili ya oktavo (1-2-3-4-5-6-7-8-7-6-5-4-3-2-1)",
