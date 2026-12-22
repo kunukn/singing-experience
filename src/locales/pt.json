@@ -874,7 +874,7 @@
     "voiceEffects": {
       "step1": "Aperte Gravar e cante, ou abra uma gravação.",
       "step2": "Aperte Parar e escolha um efeito. Mexa o controle para ter mais ou menos. Adicione eco ou uma sala por cima.",
-      "step3": "Tom, Voz, Graves, Agudos e Velocidade funcionam com qualquer efeito. Velocidade toca mais devagar ou mais rápido, com as mesmas notas.",
+      "step3": "Tom, Ajuste fino, Voz, Graves, Agudos e Velocidade funcionam com qualquer efeito. Velocidade toca mais devagar ou mais rápido, com as mesmas notas.",
       "step4": "Mexa as pontas de Parte para manter para cortar o que você não precisa. Ouça para saber como ficou e baixe os que você gostar.",
       "step5": "Guarde até 3 gravações: escolha um + antes de gravar de novo, ou toque em Ficar com as duas depois."
     },
@@ -1234,6 +1234,10 @@
       "majorSeventh": "Sétima maior",
       "octave": "Oitava"
     },
+    "fineTune": "Ajuste fino",
+    "fineTuneLower": "Um pouco mais grave",
+    "fineTuneHigher": "Um pouco mais agudo",
+    "fineTuneCents": "{count} cent | {count} cents",
     "voiceColour": "Voz",
     "voiceHeavier": "Mais grave",
     "voiceLighter": "Mais leve",

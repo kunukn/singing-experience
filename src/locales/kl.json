@@ -726,7 +726,7 @@
     "voiceEffects": {
       "step1": "Press Record and sing, or open a recording.",
       "step2": "Press Stop, then pick an effect. Move the slider for more or less of it. Add echo or a room on top.",
-      "step3": "Key, Voice, Bass, Treble and Speed work with any effect. Speed plays it slower or faster, on the same notes.",
+      "step3": "Key, Fine tune, Voice, Bass, Treble and Speed work with any effect. Speed plays it slower or faster, on the same notes.",
       "step4": "Move the ends of Part to keep to cut what you don't need. Play it to hear how it sounds, and download the ones you like.",
       "step5": "Keep up to 3 recordings: pick a + before you record again, or tap Keep both after."
     },
@@ -973,6 +973,10 @@
       "majorSeventh": "Major seventh",
       "octave": "Octave"
     },
+    "fineTune": "Fine tune",
+    "fineTuneLower": "Flatter",
+    "fineTuneHigher": "Sharper",
+    "fineTuneCents": "{count} cent | {count} cents",
     "voiceColour": "Voice",
     "voiceHeavier": "Heavier",
     "voiceLighter": "Lighter",

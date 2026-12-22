@@ -74,6 +74,7 @@ function setUp(
     roomAmount: DEFAULT_AMOUNT,
     isAutotuneOn,
     transpose,
+    fineTune: 0,
     isCartoonOn,
     voiceColour: 0,
     bass: 0,

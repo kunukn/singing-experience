@@ -35,6 +35,7 @@ import { INTERVAL_KEYS } from '@/utils/intervals'
 import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
 import { findSungNote } from './autotuneNotes'
+import FineTuneSlider from './FineTuneSlider.vue'
 import SliderTicks from './SliderTicks.vue'
 import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
@@ -133,6 +134,7 @@ const room = defineModel<Room>('room', { required: true })
 const roomAmount = defineModel<number>('roomAmount', { required: true })
 const isAutotuneOn = defineModel<boolean>('isAutotuneOn', { required: true })
 const transpose = defineModel<number>('transpose', { required: true })
+const fineTune = defineModel<number>('fineTune', { required: true })
 const isCartoonOn = defineModel<boolean>('isCartoonOn', { required: true })
 const voiceColour = defineModel<number>('voiceColour', { required: true })
 const bass = defineModel<number>('bass', { required: true })
@@ -186,6 +188,7 @@ function useSettledDraft(model: Ref<number>) {
 const draftAmount = useSettledDraft(amount)
 const draftRoomAmount = useSettledDraft(roomAmount)
 const draftTranspose = useSettledDraft(transpose)
+const draftFineTune = useSettledDraft(fineTune)
 const draftVoiceColour = useSettledDraft(voiceColour)
 const draftBass = useSettledDraft(bass)
 const draftTreble = useSettledDraft(treble)
@@ -303,7 +306,8 @@ const speedSliderPt = computed(() => ({
 }))
 
 /* Follows the sliders at once, like the readout: a hint, nothing is held
- * back. The retune is what turns rough, and Voice adds to it. */
+ * back. The retune is what turns rough, and Voice adds to it. Fine tune is
+ * too little to hear in that, and would show the hint right at the limit. */
 const isOwnVoiceStretched = computed(
   () =>
     !isCartoonOn.value &&
@@ -311,6 +315,7 @@ const isOwnVoiceStretched = computed(
       retuneTranspose({
         isCartoonOn: isCartoonOn.value,
         transpose: draftTranspose.value,
+        fineTune: 0,
         voiceColour: draftVoiceColour.value,
       }),
     ) > OWN_VOICE_TRANSPOSE_LIMIT,
@@ -347,6 +352,7 @@ const isSoundAsSung = computed(() =>
     roomAmount: draftRoomAmount.value,
     isAutotuneOn: isAutotuneOn.value,
     transpose: draftTranspose.value,
+    fineTune: draftFineTune.value,
     isCartoonOn: isCartoonOn.value,
     voiceColour: draftVoiceColour.value,
     bass: draftBass.value,
@@ -369,6 +375,7 @@ function resetSound() {
   roomAmount.value = draftRoomAmount.value = SOUND_AS_SUNG.roomAmount
   isAutotuneOn.value = SOUND_AS_SUNG.isAutotuneOn
   transpose.value = draftTranspose.value = SOUND_AS_SUNG.transpose
+  fineTune.value = draftFineTune.value = SOUND_AS_SUNG.fineTune
   isCartoonOn.value = SOUND_AS_SUNG.isCartoonOn
   voiceColour.value = draftVoiceColour.value = SOUND_AS_SUNG.voiceColour
   bass.value = draftBass.value = SOUND_AS_SUNG.bass
@@ -600,7 +607,8 @@ const notesMapTargetLine = computed(() =>
 )
 /* The take's note, and with autotune on, the note it is moved to. Both in the
  * key the sliders set, like the note names down the map's side, so a note
- * reads the same as the line it sits on. "Note", not "you sang": the key may
+ * reads the same as the line it sits on. Fine tune moves no names: an A is
+ * still an A at 432 Hz. "Note", not "you sang": the key may
  * be moved, and an uploaded take may not be the singer's. */
 function describeNote(note: MapNote): string {
   const sung = findSungNote(note)
@@ -1148,6 +1156,11 @@ function handleNotesMapSeek(timeMs: number) {
               {{ ownVoiceHint }}
             </p>
           </div>
+
+          <FineTuneSlider
+            v-model="draftFineTune"
+            data-testid="effect-fine-tune"
+          />
         </div>
 
         <!-- Box: the room. Stacks on any effect, Original included, as

@@ -57,6 +57,7 @@ declare module 'vue' {
     DoReMiTestPage: typeof import('./components/do-re-mi/DoReMiTestPage.vue')['default']
     EdgeFadeScroller: typeof import('./components/generic/EdgeFadeScroller.vue')['default']
     ErrorToast: typeof import('./components/generic/ErrorToast.vue')['default']
+    FineTuneSlider: typeof import('./components/voice-effects/FineTuneSlider.vue')['default']
     FocusLevelIcon: typeof import('./components/pitch-detector/FocusLevelIcon.vue')['default']
     FullscreenToggle: typeof import('./components/generic/FullscreenToggle.vue')['default']
     GameEndActions: typeof import('./components/generic/GameEndActions.vue')['default']

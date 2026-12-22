@@ -23,6 +23,8 @@ import type { AutotuneMap } from './useAutotuneMap'
 import {
   DEFAULT_AMOUNT,
   MIN_TRIM_MS,
+  FINE_TUNE_MAX,
+  FINE_TUNE_MIN,
   OWN_VOICE_TRANSPOSE_LIMIT,
   TRANSPOSE_MAX,
   TRANSPOSE_MIN,
@@ -54,6 +56,7 @@ function mountDisplay() {
       roomAmount: DEFAULT_AMOUNT,
       isAutotuneOn: false,
       transpose: 0,
+      fineTune: 0,
       isCartoonOn: false,
       voiceColour: 0,
       bass: 0,
@@ -512,6 +515,7 @@ describe('VoiceEffectsDisplay - slider ticks', () => {
   /* Taller ticks, named above the track, so a stop needs no counting */
   test.each([
     { slider: 'effect-transpose', labels: ['-12', '-7', '0', '+7', '+12'] },
+    { slider: 'effect-fine-tune', labels: ['-50', '0', '+50'] },
     { slider: 'effect-amount', labels: ['1', '5', '10'] },
     { slider: 'room-amount', labels: ['1', '5', '10'] },
     { slider: 'effect-voice-colour', labels: [] },
@@ -592,6 +596,7 @@ describe('VoiceEffectsDisplay - back to original', () => {
     { room: 'echo' },
     { isAutotuneOn: true },
     { transpose: -2 },
+    { fineTune: -1 },
     { speed: 150 },
   ])('should be ready once $0 changes the sound', async (change) => {
     await mountWithTake(null)
@@ -609,6 +614,7 @@ describe('VoiceEffectsDisplay - back to original', () => {
       roomAmount: 90,
       isAutotuneOn: true,
       transpose: 3,
+      fineTune: -32,
       isCartoonOn: true,
       voiceColour: -2,
       bass: 6,
@@ -626,6 +632,7 @@ describe('VoiceEffectsDisplay - back to original', () => {
     ])
     expect(wrapper.emitted('update:isAutotuneOn')?.at(-1)).toEqual([false])
     expect(wrapper.emitted('update:transpose')?.at(-1)).toEqual([0])
+    expect(wrapper.emitted('update:fineTune')?.at(-1)).toEqual([0])
     expect(wrapper.emitted('update:isCartoonOn')?.at(-1)).toEqual([false])
     expect(wrapper.emitted('update:voiceColour')?.at(-1)).toEqual([0])
     expect(wrapper.emitted('update:bass')?.at(-1)).toEqual([0])
@@ -869,6 +876,112 @@ describe('VoiceEffectsDisplay - transpose', () => {
 
     expect(transposeSteps()).toBe(chipmunkSteps)
     expect(wrapper.emitted('update:transpose')!.at(-1)).toEqual([chipmunkKey])
+  })
+})
+
+describe('VoiceEffectsDisplay - fine tune', () => {
+  const handle = () =>
+    wrapper.get('[data-testid="effect-fine-tune"] [role="slider"]')
+  const cents = () =>
+    wrapper.get('[data-testid="effect-fine-tune-cents"]').text()
+  const reference = () =>
+    wrapper.get('[data-testid="effect-fine-tune-reference"]').text()
+  const tap = (button: string) =>
+    wrapper.get(`[data-testid="${button}"]`).trigger('click')
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test.each([
+    { fineTune: 0, shown: 'Normal', hz: '', spoken: 'Normal' },
+    {
+      fineTune: 1,
+      shown: '+1 cent',
+      hz: 'A4 ≈ 440 Hz',
+      spoken: '+1 cent, A4 ≈ 440 Hz',
+    },
+    {
+      fineTune: -32,
+      shown: '-32 cents',
+      hz: 'A4 ≈ 432 Hz',
+      spoken: '-32 cents, A4 ≈ 432 Hz',
+    },
+  ])(
+    'should show a fine tune of $fineTune as $shown, $hz',
+    async ({ fineTune, shown, hz, spoken }) => {
+      await mountWithTake(null)
+      await wrapper.setProps({ fineTune })
+
+      expect(cents()).toBe(shown)
+      expect(reference()).toBe(hz)
+      expect(handle().attributes('aria-valuetext')).toBe(spoken)
+    },
+  )
+
+  test.each([
+    { button: 'effects-fine-tune-up', shown: '+3 cents', expected: 3 },
+    { button: 'effects-fine-tune-down', shown: '-3 cents', expected: -3 },
+  ])(
+    'should step a cent a tap with $button and render once for quick taps',
+    async ({ button, shown, expected }) => {
+      await mountWithTake(null)
+
+      for (let count = 0; count < 3; count++) await tap(button)
+      expect(cents()).toBe(shown)
+      expect(wrapper.emitted('update:fineTune')).toBeUndefined()
+      await vi.runAllTimersAsync()
+
+      expect(wrapper.emitted('update:fineTune')).toEqual([[expected]])
+    },
+  )
+
+  test.each([
+    { fineTune: FINE_TUNE_MIN, canStepDown: false, canStepUp: true },
+    { fineTune: FINE_TUNE_MAX, canStepDown: true, canStepUp: false },
+  ])(
+    'should only offer the step back from the end at $fineTune',
+    async ({ fineTune, canStepDown, canStepUp }) => {
+      const isEnabled = (button: string) =>
+        wrapper.get(`[data-testid="${button}"]`).attributes('disabled') ===
+        undefined
+      await mountWithTake(null)
+      await wrapper.setProps({ fineTune })
+
+      expect(isEnabled('effects-fine-tune-down')).toBe(canStepDown)
+      expect(isEnabled('effects-fine-tune-up')).toBe(canStepUp)
+    },
+  )
+
+  test('should tune down to 432 Hz in one tap and leave the key alone', async () => {
+    await mountWithTake(null)
+    await wrapper.setProps({ transpose: 3, fineTune: 10 })
+
+    await tap('effects-fine-tune-432')
+    await vi.runAllTimersAsync()
+
+    expect(wrapper.emitted('update:fineTune')).toEqual([[-32]])
+    expect(wrapper.emitted('update:transpose')).toBeUndefined()
+    expect(wrapper.emitted('update:isCartoonOn')).toBeUndefined()
+  })
+
+  /* A few cents can't be heard as rough, so the limit is the key's alone */
+  test('should not point to Cartoon voice for a few cents past the limit', async () => {
+    await mountWithTake(null)
+    await wrapper.setProps({
+      transpose: OWN_VOICE_TRANSPOSE_LIMIT,
+      fineTune: 10,
+    })
+
+    expect(
+      wrapper
+        .get('[data-testid="effect-transpose-hint"]')
+        .attributes('data-shown'),
+    ).toBe('false')
   })
 })
 

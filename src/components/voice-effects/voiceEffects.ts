@@ -72,6 +72,17 @@ export const TRANSPOSE_LANDMARKS = [
   TRANSPOSE_MAX,
 ] as const
 
+/* Less than a semitone, on top of the key, in cents (100 to a semitone): half
+ * a semitone either way, so with the key every pitch can be reached. Records
+ * sit this far off when the tape ran slow, or were tuned to 432 Hz. Whole
+ * cents, so a cache key never holds a float. */
+export const FINE_TUNE_MIN = -50
+export const FINE_TUNE_MAX = 50
+/* A tick every 10 cents: one per cent would run together */
+export const FINE_TUNE_TICK_STEP = 10
+/* Marked on the Fine tune slider: the ends and the tuning as sung */
+export const FINE_TUNE_LANDMARKS = [FINE_TUNE_MIN, 0, FINE_TUNE_MAX] as const
+
 /* One tap to a cartoon voice: each sets the key and turns Cartoon voice on,
  * and is forgotten after, so moving the slider on is no conflict. Far enough
  * from the key sung that the vowels clearly move, unlike a plain key change. */
@@ -122,6 +133,8 @@ export type EffectSettings = {
   isAutotuneOn: boolean
   /* Semitones up (positive) or down (negative); 0 keeps the key sung */
   transpose: number
+  /* Cents on top of the key, sharper (positive) or flatter (negative) */
+  fineTune: number
   /* How the key moves: the vowels move with it, a chipmunk or a monster, or
    * (off) the singer keeps their own voice */
   isCartoonOn: boolean
@@ -149,6 +162,7 @@ export const SOUND_AS_SUNG = {
   roomAmount: DEFAULT_AMOUNT,
   isAutotuneOn: false,
   transpose: 0,
+  fineTune: 0,
   isCartoonOn: false,
   voiceColour: 0,
   bass: 0,
@@ -162,6 +176,7 @@ export function isUnchanged({
   room,
   isAutotuneOn,
   transpose,
+  fineTune,
   voiceColour,
   bass,
   treble,
@@ -173,6 +188,7 @@ export function isUnchanged({
     room === 'none' &&
     !isAutotuneOn &&
     transpose === 0 &&
+    fineTune === 0 &&
     voiceColour === 0 &&
     bass === 0 &&
     treble === 0 &&
@@ -193,13 +209,21 @@ export function isUnchanged({
 
 type PitchSettings = Pick<
   EffectSettings,
-  'transpose' | 'isCartoonOn' | 'voiceColour'
+  'transpose' | 'fineTune' | 'isCartoonOn' | 'voiceColour'
 >
+
+/* Summed in whole cents before the division, so settings that move the pitch
+ * equally far give the very same number */
+function toSemitones(semitones: number, cents: number): number {
+  return (semitones * 100 + cents) / 100
+}
 
 /* The semitones the cartoon shifter moves all of the take, after the
  * retune; Voice comes on top, on sung notes only */
 export function cartoonKeyShift(settings: PitchSettings): number {
-  return settings.isCartoonOn ? settings.transpose : 0
+  return settings.isCartoonOn
+    ? toSemitones(settings.transpose, settings.fineTune)
+    : 0
 }
 
 export function isCartoonShift(settings: PitchSettings) {
@@ -208,12 +232,17 @@ export function isCartoonShift(settings: PitchSettings) {
 
 /* The semitones the retune moves the take, keeping the vowels */
 export function retuneTranspose(settings: PitchSettings): number {
-  return (settings.isCartoonOn ? 0 : settings.transpose) - settings.voiceColour
+  const { transpose, fineTune, isCartoonOn, voiceColour } = settings
+
+  return toSemitones(
+    (isCartoonOn ? 0 : transpose) - voiceColour,
+    isCartoonOn ? 0 : fineTune,
+  )
 }
 
 /* A key change that moves the vowels too: a chipmunk or a monster */
-function isCartoonKey({ transpose, isCartoonOn }: EffectSettings) {
-  return isCartoonOn && transpose !== 0
+function isCartoonKey(settings: EffectSettings) {
+  return cartoonKeyShift(settings) !== 0
 }
 
 /* Autotune and a voice-keeping key change are one pass over the take, both
@@ -222,7 +251,7 @@ export function isRetuned(settings: EffectSettings) {
   return settings.isAutotuneOn || retuneTranspose(settings) !== 0
 }
 
-/* For file names: up3, down5; with a prefix, bassup6, trebledown3 */
+/* For file names: up3, down5; with a prefix, tunedown32, bassup6 */
 function stepName(steps: number, prefix = ''): string | null {
   if (steps === 0) return null
 
@@ -233,7 +262,8 @@ function stepName(steps: number, prefix = ''): string | null {
  * room amount to no room, and Cartoon voice nothing to the key sung: the
  * retune, the cartoon key shift and Voice say all the pitch passes do. A
  * cached render keeps its download name, so two settings may share a key
- * only if they share a name too. */
+ * only if they share a name too: Fine tune has its own part, as a key up
+ * with 50 cents down sounds like the key sung with 50 cents up. */
 export function renderKey(settings: EffectSettings): string {
   const amount = settings.effect === 'original' ? 0 : settings.amount
   const roomAmount = settings.room === 'none' ? 0 : settings.roomAmount
@@ -245,6 +275,7 @@ export function renderKey(settings: EffectSettings): string {
     settings.isAutotuneOn ? 'autotune' : 'plain',
     retuneTranspose(settings),
     cartoonKeyShift(settings),
+    settings.fineTune,
     settings.voiceColour,
     settings.bass,
     settings.treble,
@@ -267,12 +298,13 @@ function voiceColourName(voiceColour: number): string | null {
 }
 
 /* For download names:
- * voice-recording-…-autotune-cartoon-up8-lighter2-bassup6-speed75-choir-hall.wav */
+ * voice-recording-…-autotune-cartoon-up8-tunedown32-lighter2-bassup6-speed75-choir-hall.wav */
 export function fileNameSuffix(settings: EffectSettings): string | undefined {
   const parts = [
     settings.isAutotuneOn ? 'autotune' : null,
     isCartoonKey(settings) ? 'cartoon' : null,
     stepName(settings.transpose),
+    stepName(settings.fineTune, 'tune'),
     voiceColourName(settings.voiceColour),
     stepName(settings.bass, 'bass'),
     stepName(settings.treble, 'treble'),

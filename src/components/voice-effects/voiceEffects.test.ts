@@ -21,6 +21,7 @@ const AS_SUNG: EffectSettings = {
   roomAmount: DEFAULT_AMOUNT,
   isAutotuneOn: false,
   transpose: 0,
+  fineTune: 0,
   isCartoonOn: false,
   voiceColour: 0,
   bass: 0,
@@ -154,25 +155,55 @@ describe('Voice', () => {
   })
 })
 
+describe('Fine tune', () => {
+  /* It moves the pitch with the key, whichever pass that takes */
+  test.each([
+    { isCartoonOn: false, retune: 2.68, keyShift: 0 },
+    { isCartoonOn: true, retune: 0, keyShift: 2.68 },
+  ])(
+    'should move key +3 on to $retune retuned and $keyShift shifted, 32 cents down with cartoon $isCartoonOn',
+    ({ isCartoonOn, retune, keyShift }) => {
+      const settings = { ...AS_SUNG, transpose: 3, fineTune: -32, isCartoonOn }
+
+      expect(retuneTranspose(settings)).toBeCloseTo(retune)
+      expect(cartoonKeyShift(settings)).toBeCloseTo(keyShift)
+    },
+  )
+
+  test('should change the take on its own, in the key sung', () => {
+    expect(isUnchanged({ ...AS_SUNG, fineTune: 1 })).toBe(false)
+  })
+
+  test('should name the cents in the download, and Cartoon voice when it moves them', () => {
+    expect(fileNameSuffix({ ...AS_SUNG, fineTune: -32 })).toBe('tunedown32')
+    expect(fileNameSuffix({ ...AS_SUNG, fineTune: 5, isCartoonOn: true })).toBe(
+      'cartoon-tuneup5',
+    )
+  })
+})
+
 /* A cached render is played under the name of the settings that rendered
  * it, so a shared key with a different name would download misnamed */
+/* A key up with 50 cents down sounds like the key sung with 50 cents up */
 test('should give settings that share a render the same download name', () => {
   const nameByKey = new Map<string, string | undefined>()
   for (const isCartoonOn of [false, true])
-    for (const transpose of [-3, 0, 2, 3])
-      for (const voiceColour of [-3, 0, 2])
-        for (const isAutotuneOn of [false, true]) {
-          const settings = {
-            ...AS_SUNG,
-            effect: 'choir' as const,
-            isCartoonOn,
-            transpose,
-            voiceColour,
-            isAutotuneOn,
+    for (const transpose of [-3, 0, 1, 2, 3])
+      for (const fineTune of [-50, 0, 50])
+        for (const voiceColour of [-3, 0, 2])
+          for (const isAutotuneOn of [false, true]) {
+            const settings = {
+              ...AS_SUNG,
+              effect: 'choir' as const,
+              isCartoonOn,
+              transpose,
+              fineTune,
+              voiceColour,
+              isAutotuneOn,
+            }
+            const key = renderKey(settings)
+            const name = fileNameSuffix(settings)
+            if (nameByKey.has(key)) expect(nameByKey.get(key)).toBe(name)
+            nameByKey.set(key, name)
           }
-          const key = renderKey(settings)
-          const name = fileNameSuffix(settings)
-          if (nameByKey.has(key)) expect(nameByKey.get(key)).toBe(name)
-          nameByKey.set(key, name)
-        }
 })

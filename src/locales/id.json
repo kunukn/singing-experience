@@ -874,7 +874,7 @@
     "voiceEffects": {
       "step1": "Tekan Rekam lalu bernyanyi, atau buka rekaman.",
       "step2": "Tekan Berhenti, lalu pilih efek. Geser penggeser untuk menambah atau mengurangi efeknya. Tambahkan gema atau ruangan di atasnya.",
-      "step3": "Nada dasar, Suara, Bas, Treble, dan Kecepatan bisa dipakai dengan efek apa pun. Kecepatan memutarnya lebih lambat atau lebih cepat, dengan nada yang sama.",
+      "step3": "Nada dasar, Setelan halus, Suara, Bas, Treble, dan Kecepatan bisa dipakai dengan efek apa pun. Kecepatan memutarnya lebih lambat atau lebih cepat, dengan nada yang sama.",
       "step4": "Geser ujung Bagian yang disimpan untuk memotong yang tidak kamu perlukan. Putar untuk mendengar hasilnya, lalu unduh yang kamu suka.",
       "step5": "Simpan sampai 3 rekaman: pilih + sebelum merekam lagi, atau ketuk Simpan keduanya setelahnya."
     },
@@ -1234,6 +1234,10 @@
       "majorSeventh": "Septim mayor",
       "octave": "Oktaf"
     },
+    "fineTune": "Setelan halus",
+    "fineTuneLower": "Sedikit lebih rendah",
+    "fineTuneHigher": "Sedikit lebih tinggi",
+    "fineTuneCents": "{count} sen",
     "voiceColour": "Suara",
     "voiceHeavier": "Lebih berat",
     "voiceLighter": "Lebih ringan",

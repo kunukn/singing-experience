@@ -23,6 +23,7 @@ const {
   roomAmount,
   isAutotuneOn,
   transpose,
+  fineTune,
   isCartoonOn,
   voiceColour,
   bass,
@@ -132,6 +133,7 @@ async function handleUpload(file: File) {
     v-model:roomAmount="roomAmount"
     v-model:isAutotuneOn="isAutotuneOn"
     v-model:transpose="transpose"
+    v-model:fineTune="fineTune"
     v-model:isCartoonOn="isCartoonOn"
     v-model:voiceColour="voiceColour"
     v-model:bass="bass"

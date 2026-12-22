@@ -874,7 +874,7 @@
     "voiceEffects": {
       "step1": "Bonyeza Rekodi na uimbe, au fungua rekodi.",
       "step2": "Bonyeza Simamisha, kisha chagua doido. Sogeza kitelezi ili kuongeza au kupunguza. Ongeza mwangwi au chumba juu yake.",
-      "step3": "Ufunguo, Sauti, Besi, Sauti za juu na Kasi zinafanya kazi na doido lolote. Kasi huicheza polepole au haraka zaidi, kwa noti zile zile.",
+      "step3": "Ufunguo, Urekebishaji mdogo, Sauti, Besi, Sauti za juu na Kasi zinafanya kazi na doido lolote. Kasi huicheza polepole au haraka zaidi, kwa noti zile zile.",
       "step4": "Sogeza ncha za Sehemu ya kubaki ili kukata usichohitaji. Icheze usikie inavyosikika, na upakue zile unazopenda.",
       "step5": "Weka hadi rekodi 3: chagua + kabla ya kurekodi tena, au gusa Weka zote mbili baadaye."
     },
@@ -1234,6 +1234,10 @@
       "majorSeventh": "Saba kubwa",
       "octave": "Oktava"
     },
+    "fineTune": "Urekebishaji mdogo",
+    "fineTuneLower": "Chini kidogo",
+    "fineTuneHigher": "Juu kidogo",
+    "fineTuneCents": "Senti {count}",
     "voiceColour": "Sauti",
     "voiceHeavier": "Nzito zaidi",
     "voiceLighter": "Nyepesi zaidi",

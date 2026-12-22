@@ -408,6 +408,7 @@ describe('useVoiceEffectsStore - effect settings', () => {
     store.roomAmount = 40
     store.isAutotuneOn = true
     store.transpose = -3
+    store.fineTune = -32
     store.isCartoonOn = true
     store.isNotesMapOpen = true
     await nextTick()
@@ -422,6 +423,7 @@ describe('useVoiceEffectsStore - effect settings', () => {
     expect(reloaded.roomAmount).toBe(40)
     expect(reloaded.isAutotuneOn).toBe(true)
     expect(reloaded.transpose).toBe(-3)
+    expect(reloaded.fineTune).toBe(-32)
     expect(reloaded.isCartoonOn).toBe(true)
     expect(reloaded.isNotesMapOpen).toBe(true)
   })
@@ -448,6 +450,8 @@ describe('useVoiceEffectsStore - effect settings', () => {
     { key: 'syng.voiceEffectsAmount', stored: '500' },
     { key: 'syng.voiceEffectsTranspose', stored: '13' },
     { key: 'syng.voiceEffectsTranspose', stored: '1.5' },
+    { key: 'syng.voiceEffectsFineTune', stored: '51' },
+    { key: 'syng.voiceEffectsFineTune', stored: '1.5' },
     { key: 'syng.voiceEffectsRoom', stored: 'canyon' },
     { key: 'syng.voiceEffectsRoomAmount', stored: '55' },
     { key: 'syng.voiceEffectsSpeed', stored: '110' },
@@ -468,6 +472,7 @@ describe('useVoiceEffectsStore - effect settings', () => {
       expect(store.room).toBe(defaults.room)
       expect(store.roomAmount).toBe(DEFAULT_AMOUNT)
       expect(store.transpose).toBe(0)
+      expect(store.fineTune).toBe(0)
       expect(store.speed).toBe(SPEED_AS_SUNG)
     },
   )

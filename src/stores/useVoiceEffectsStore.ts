@@ -13,6 +13,8 @@ import {
   AMOUNT_STEP,
   DEFAULT_AMOUNT,
   type EffectSettings,
+  FINE_TUNE_MAX,
+  FINE_TUNE_MIN,
   type Room,
   ROOMS,
   SPEED_AS_SUNG,
@@ -50,6 +52,12 @@ function isTranspose(value: number) {
   )
 }
 
+function isFineTune(value: number) {
+  return (
+    Number.isInteger(value) && value >= FINE_TUNE_MIN && value <= FINE_TUNE_MAX
+  )
+}
+
 function isVoiceColour(value: number) {
   return (
     Number.isInteger(value) &&
@@ -80,7 +88,7 @@ function isSpeed(value: number) {
  * Voice Effects' takes, each with its trim (see useTakeSpots), and the effect
  * on them.
  *
- * The effect, its amount, the room and its amount, autotune, the key and its Cartoon voice, Voice,
+ * The effect, its amount, the room and its amount, autotune, the key with its Fine tune and Cartoon voice, Voice,
  * bass and treble, speed, and "See your notes" are the singer's
  * choices, kept across takes, so they are stored as settings instead: a
  * reload keeps them whatever Save recordings says, and "Reset to defaults"
@@ -122,6 +130,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   )
   const isAutotuneOn = useLocalStorage('syng.voiceEffectsAutotune', false)
   const transpose = useLocalStorage('syng.voiceEffectsTranspose', 0)
+  const fineTune = useLocalStorage('syng.voiceEffectsFineTune', 0)
   const isCartoonOn = useLocalStorage('syng.voiceEffectsCartoon', false)
   const voiceColour = useLocalStorage('syng.voiceEffectsVoiceColour', 0)
   const bass = useLocalStorage('syng.voiceEffectsBass', 0)
@@ -151,6 +160,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   if (!ROOMS.includes(room.value)) room.value = DEFAULT_ROOM
   if (!isAmount(roomAmount.value)) roomAmount.value = DEFAULT_AMOUNT
   if (!isTranspose(transpose.value)) transpose.value = 0
+  if (!isFineTune(fineTune.value)) fineTune.value = 0
   if (!isVoiceColour(voiceColour.value)) voiceColour.value = 0
   if (!isTone(bass.value)) bass.value = 0
   if (!isTone(treble.value)) treble.value = 0
@@ -177,6 +187,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     roomAmount: roomAmount.value,
     isAutotuneOn: isAutotuneOn.value,
     transpose: transpose.value,
+    fineTune: fineTune.value,
     isCartoonOn: isCartoonOn.value,
     voiceColour: voiceColour.value,
     bass: bass.value,
@@ -196,6 +207,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     roomAmount,
     isAutotuneOn,
     transpose,
+    fineTune,
     isCartoonOn,
     voiceColour,
     bass,

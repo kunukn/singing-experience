@@ -28,6 +28,7 @@ const room = ref<Room>('none')
 const roomAmount = ref(DEFAULT_AMOUNT)
 const isAutotuneOn = ref(false)
 const transpose = ref(0)
+const fineTune = ref(0)
 const isCartoonOn = ref(false)
 const voiceColour = ref(0)
 const bass = ref(0)
@@ -41,6 +42,7 @@ const settings = computed<EffectSettings>(() => ({
   roomAmount: roomAmount.value,
   isAutotuneOn: isAutotuneOn.value,
   transpose: transpose.value,
+  fineTune: fineTune.value,
   isCartoonOn: isCartoonOn.value,
   voiceColour: voiceColour.value,
   bass: bass.value,
@@ -112,6 +114,7 @@ watch(presetName, loadPreset, { immediate: true })
       v-model:roomAmount="roomAmount"
       v-model:isAutotuneOn="isAutotuneOn"
       v-model:transpose="transpose"
+      v-model:fineTune="fineTune"
       v-model:isCartoonOn="isCartoonOn"
       v-model:voiceColour="voiceColour"
       v-model:bass="bass"

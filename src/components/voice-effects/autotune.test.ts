@@ -200,6 +200,22 @@ describe('retune - transpose', () => {
   })
 })
 
+/* 32 cents down turns A4 from 440 Hz into 432 */
+describe('retune - fine tune', () => {
+  test.each([
+    { sungHz: 440, isAutotuneOn: false },
+    /* Snapped to A4 first, then moved: Autotune in 432 Hz tuning */
+    { sungHz: 452, isAutotuneOn: true },
+  ])(
+    'lands $sungHz Hz on 432 Hz, 32 cents down with autotune $isAutotuneOn',
+    ({ sungHz, isAutotuneOn }) => {
+      const moved = retuneTone(sungHz, { isAutotuneOn, transpose: -0.32 })
+
+      expect(Math.abs(measureHz(moved, SOURCE_RATE) - 432)).toBeLessThan(2)
+    },
+  )
+})
+
 describe('findRetuneTargets', () => {
   /* 452 Hz is A4 (MIDI 69) about 47 cents sharp */
   test('pairs each sung frame with the semitone it is snapped to', () => {

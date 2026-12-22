@@ -874,7 +874,7 @@
     "voiceEffects": {
       "step1": "Drück auf Aufnehmen und sing, oder öffne eine Aufnahme.",
       "step2": "Drück auf Stopp und wähl einen Effekt. Schieb den Regler für mehr oder weniger davon. Füg obendrauf Echo oder einen Raum hinzu.",
-      "step3": "Tonart, Stimme, Bass, Höhen und Tempo gehen mit jedem Effekt. Tempo spielt es langsamer oder schneller ab, mit denselben Tönen.",
+      "step3": "Tonart, Feinstimmung, Stimme, Bass, Höhen und Tempo gehen mit jedem Effekt. Tempo spielt es langsamer oder schneller ab, mit denselben Tönen.",
       "step4": "Schieb die Enden von „Teil zum Behalten“, um wegzuschneiden, was du nicht brauchst. Spiel es ab, um zu hören, wie es klingt, und lade die herunter, die dir gefallen.",
       "step5": "Behalte bis zu 3 Aufnahmen: Wähl ein +, bevor du nochmal aufnimmst, oder tipp danach auf „Beide behalten“."
     },
@@ -1234,6 +1234,10 @@
       "majorSeventh": "Große Septime",
       "octave": "Oktave"
     },
+    "fineTune": "Feinstimmung",
+    "fineTuneLower": "Etwas tiefer",
+    "fineTuneHigher": "Etwas höher",
+    "fineTuneCents": "{count} Cent",
     "voiceColour": "Stimme",
     "voiceHeavier": "Tiefer",
     "voiceLighter": "Heller",

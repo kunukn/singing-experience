@@ -113,6 +113,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   es: [
+    'voiceEffects.fineTuneCents',
     'voiceEffects.effects.robot',
     'voiceEffects.effects.vibrato',
     'voiceEffects.effects.distortion',
@@ -134,6 +135,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   fr: [
+    'voiceEffects.fineTuneCents',
     'voiceEffects.autotune',
     'voiceEffects.intervals.octave',
     'voiceEffects.effects.robot',
@@ -214,6 +216,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   pt: [
+    'voiceEffects.fineTuneCents',
     'choirMaker.volume',
     'voiceEffects.effects.vibrato',
     'voiceEffects.effects.distortion',
