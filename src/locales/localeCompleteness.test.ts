@@ -213,6 +213,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   pt: [
+    'voiceLayers.volume',
     'voiceEffects.effects.vibrato',
     'voiceEffects.effects.distortion',
     'voiceEffects.toneNormal',

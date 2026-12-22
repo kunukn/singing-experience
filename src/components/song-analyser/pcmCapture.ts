@@ -9,13 +9,20 @@ export const PCM_CAPTURE_PROCESSOR = 'pcm-capture'
 /*
  * Plain JavaScript loaded from a Blob URL, as Tone.js loads its worklets, so
  * the bundler needs no worklet setup. The copy's buffer is transferred, not
- * cloned.
+ * cloned. The first message is a number: where on the context's clock the
+ * samples begin, counted in samples.
  */
 const PROCESSOR_SOURCE = `
 class PcmCaptureProcessor extends AudioWorkletProcessor {
+  hasStarted = false
+
   process(inputs) {
     const channel = inputs[0]?.[0]
     if (channel) {
+      if (!this.hasStarted) {
+        this.hasStarted = true
+        this.port.postMessage(currentFrame)
+      }
       const copy = channel.slice()
       this.port.postMessage(copy, [copy.buffer])
     }
@@ -44,6 +51,8 @@ export async function loadPcmCaptureProcessor(
 export type SampleCollector = {
   /* False once the limit is reached; samples past it are dropped. */
   append: (chunk: Float32Array) => boolean
+  /* Drops the next `count` samples, for sound from before the take began. */
+  skip: (count: number) => void
   join: () => Float32Array
 }
 
@@ -52,13 +61,21 @@ export type SampleCollector = {
 export function createSampleCollector(maxSamples: number): SampleCollector {
   const chunks: Float32Array[] = []
   let length = 0
+  let samplesToSkip = 0
 
   return {
+    skip(count) {
+      samplesToSkip = Math.max(0, count)
+    },
     append(chunk) {
       const room = maxSamples - length
       if (room <= 0) return false
 
-      const kept = chunk.length > room ? chunk.subarray(0, room) : chunk
+      const skipped = Math.min(samplesToSkip, chunk.length)
+      samplesToSkip -= skipped
+      if (skipped === chunk.length) return true
+
+      const kept = chunk.subarray(skipped, skipped + room)
       chunks.push(kept)
       length += kept.length
 

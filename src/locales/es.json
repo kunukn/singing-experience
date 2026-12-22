@@ -200,6 +200,10 @@
       "voiceEffects": {
         "name": "Efectos de voz",
         "description": "Graba una canción y ponle efectos divertidos como eco, robot o ardilla. Descárgala para guardarla."
+      },
+      "voiceLayers": {
+        "name": "Capas de voz",
+        "description": "Graba hasta 4 pistas una a una y escúchalas juntas, como tu propio coro."
       }
     },
     "privacy": "Tu privacidad está segura — esta aplicación funciona 100% en tu navegador. Tu voz nunca se envía a ningún sitio. Tus grabaciones se quedan en tu dispositivo."
@@ -869,6 +873,13 @@
       "step3": "Tono, Voz, Graves, Agudos y Velocidad funcionan con cualquier efecto. Velocidad la reproduce más lenta o más rápida, con las mismas notas.",
       "step4": "Mueve los extremos de Parte que guardas para cortar lo que no necesitas. Reprodúcela para oír cómo suena y descarga las que te gusten.",
       "step5": "Guarda hasta 3 grabaciones: elige un + antes de grabar otra vez, o pulsa Quedarte con las dos después."
+    },
+    "voiceLayers": {
+      "step1": "Pulsa Grabar en una pista y canta después de la cuenta atrás. Caben 4 pistas.",
+      "step2": "Graba la siguiente mientras escuchas las demás. Usa auriculares para que el micrófono no las capte.",
+      "step3": "Arrastra una pista para moverla, o arrastra sus extremos para recortarla. Los botones − y + la mueven un poquito.",
+      "step4": "Activa o desactiva pistas y baja la que suene demasiado fuerte.",
+      "step5": "Pulsa Reproducir para oírlas juntas y luego descarga el resultado."
     }
   },
   "glossary": {
@@ -1031,6 +1042,9 @@
     },
     "cartoon": {
       "description": "Cambia el tono como en los dibujos animados: más agudo suena pequeño como una ardilla, más grave suena grande como un monstruo. Úsalo con Tono."
+    },
+    "hearTracks": {
+      "description": "Reproduce las pistas activadas mientras grabas una nueva, para que cantes con ellas. Desactívalo si no tienes auriculares."
     }
   },
   "songAnalyser": {
@@ -1244,6 +1258,22 @@
       "sungNote": "Nota: {note}",
       "autotuneNote": "Autoafinación: {note}"
     }
+  },
+  "voiceLayers": {
+    "hearTracks": "Oír mis pistas",
+    "hint": "Graba hasta {count} pistas, una a una, y escúchalas juntas. Cada una puede durar {seconds} segundos.",
+    "saved": "Tus pistas se quedan en este dispositivo hasta que las quites.",
+    "memoryOnly": "Tus pistas solo se guardan hasta que cierres o recargues la página.",
+    "headphones": "Usa auriculares para que el micrófono no capte tus otras pistas.",
+    "moveHint": "Arrastra una pista para moverla. Arrastra sus extremos para recortarla.",
+    "track": "Pista {number}",
+    "volume": "{track}: volumen",
+    "move": "{track}: mover",
+    "earlier": "{track}: un poco antes",
+    "later": "{track}: un poco después",
+    "remove": "{track}: quitar",
+    "trackFailed": "No se pudo leer esta pista. Quítala y grábala otra vez.",
+    "downloadFailed": "No se pudo crear el archivo. Inténtalo otra vez."
   },
   "records": {
     "title": "Mejores puntuaciones",

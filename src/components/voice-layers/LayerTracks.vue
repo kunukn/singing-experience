@@ -1,0 +1,146 @@
+<script setup lang="ts">
+import { formatClock } from '@/components/song-analyser/recorderFormat'
+import { voiceTypeColor } from '@/utils/pitchColors'
+
+import LayerRow, { type LayerRecordingState } from './LayerRow.vue'
+import { TIMELINE_PARTS, timelineLengthMs } from './layerTiming'
+import type { Layer, LayerSettings } from './layers'
+import type { LayerSound } from './useLayerSounds'
+
+/*
+ * The tracks under one ruler. They share a time scale, so sounds that line up
+ * on screen are heard together, and one playhead runs through all of them.
+ */
+type Props = {
+  layers: readonly (Layer | null)[]
+  sounds: readonly (LayerSound | null)[]
+  failedSlots: readonly boolean[]
+  /* Where the last sound ends */
+  endMs: number
+  playheadMs: number
+  recordingSlot: number | null
+  recordingState: LayerRecordingState
+  countIn: number | null
+  elapsedMs: number
+}
+
+const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  record: [slotIndex: number]
+  stop: []
+  update: [slotIndex: number, changes: Partial<LayerSettings>]
+  remove: [slotIndex: number]
+  seek: [ms: number]
+}>()
+
+/* Stops of the voice palette, far enough apart to tell four
+ * tracks apart. Not red, which means recording here. */
+const TRACK_COLOR_INDEXES = [5, 1, 3, 2]
+const SEEK_STEP_MS = 100
+
+const { t } = useI18n()
+const { isDark } = useDarkMode()
+
+const isLocked = computed(() => props.recordingState !== 'idle')
+const timelineMs = computed(() =>
+  timelineLengthMs(
+    Math.max(props.endMs, isLocked.value ? props.playheadMs : 0),
+  ),
+)
+const ticks = computed(() =>
+  Array.from({ length: TIMELINE_PARTS + 1 }, (_, index) => ({
+    percent: (index / TIMELINE_PARTS) * 100,
+    label: formatClock((index / TIMELINE_PARTS) * timelineMs.value),
+  })),
+)
+
+/* As in TakePlayer: the sound jumps once, when the handle is let go */
+const heldMs = ref<number | null>(null)
+let isHoldingSlider = false
+const shownMs = computed(() => heldMs.value ?? props.playheadMs)
+const seekSliderPt = computed(() => ({
+  handle: { 'aria-valuetext': formatClock(shownMs.value) },
+}))
+
+function handleSlide(ms: number) {
+  const target = Math.min(ms, props.endMs)
+  if (isHoldingSlider) heldMs.value = target
+  else emit('seek', target)
+}
+
+function holdSlider() {
+  isHoldingSlider = true
+}
+
+function releaseSlider() {
+  isHoldingSlider = false
+  if (heldMs.value === null) return
+
+  emit('seek', heldMs.value)
+  heldMs.value = null
+}
+</script>
+
+<template>
+  <!-- Rows are subgrids, so every lane starts and ends under the ruler. Below
+       md the controls go above their lane, which gets the full width. -->
+  <div
+    class="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-[auto_minmax(0,1fr)] md:gap-y-2"
+    data-testid="layer-tracks"
+    :data-timeline-ms="timelineMs"
+  >
+    <div class="px-3 pb-1 md:col-start-2">
+      <div
+        class="relative mb-2 h-4 text-xs text-(--p-text-muted-color) tabular-nums"
+        aria-hidden="true"
+      >
+        <span
+          v-for="tick in ticks"
+          :key="tick.percent"
+          class="absolute -translate-x-1/2 rtl:translate-x-1/2"
+          :style="{ insetInlineStart: `${tick.percent}%` }"
+          >{{ tick.label }}</span
+        >
+      </div>
+      <div
+        @pointerdown="holdSlider"
+        @pointerup="releaseSlider"
+        @pointercancel="releaseSlider"
+        @lostpointercapture="releaseSlider"
+      >
+        <SteppedSlider
+          :modelValue="shownMs"
+          :min="0"
+          :max="timelineMs"
+          :step="SEEK_STEP_MS"
+          :disabled="isLocked || endMs === 0"
+          :ariaLabel="t('songAnalyser.playbackPosition')"
+          :pt="seekSliderPt"
+          data-testid="layers-position"
+          @update:modelValue="handleSlide"
+        />
+      </div>
+    </div>
+
+    <LayerRow
+      v-for="(layer, slotIndex) in layers"
+      :key="slotIndex"
+      :slotIndex="slotIndex"
+      :layer="layer"
+      :sound="sounds[slotIndex]"
+      :hasFailed="failedSlots[slotIndex]"
+      :timelineMs="timelineMs"
+      :playheadMs="shownMs"
+      :color="voiceTypeColor(TRACK_COLOR_INDEXES[slotIndex], isDark)"
+      :recordingState="recordingSlot === slotIndex ? recordingState : 'idle'"
+      :countIn="countIn"
+      :elapsedMs="elapsedMs"
+      :isLocked="isLocked"
+      @record="emit('record', slotIndex)"
+      @stop="emit('stop')"
+      @update="emit('update', slotIndex, $event)"
+      @remove="emit('remove', slotIndex)"
+    />
+  </div>
+</template>

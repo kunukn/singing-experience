@@ -200,6 +200,10 @@
       "voiceEffects": {
         "name": "Effets de voix",
         "description": "Enregistre une chanson et ajoute des effets rigolos comme l’écho, le robot ou le tamia. Télécharge-la pour la garder."
+      },
+      "voiceLayers": {
+        "name": "Voix superposées",
+        "description": "Enregistre jusqu'à 4 pistes une par une, puis écoute-les ensemble, comme ta propre chorale."
       }
     },
     "privacy": "Ta vie privée est protégée — cette appli fonctionne à 100 % dans ton navigateur. Ta voix n'est jamais envoyée nulle part. Tes enregistrements restent sur ton appareil."
@@ -869,6 +873,13 @@
       "step3": "Tonalité, Voix, Graves, Aigus et Vitesse marchent avec n’importe quel effet. Vitesse le joue plus lentement ou plus vite, sur les mêmes notes.",
       "step4": "Déplace les bords de Partie à garder pour couper ce dont tu n’as pas besoin. Écoute-le pour entendre le résultat, et télécharge ceux que tu aimes.",
       "step5": "Garde jusqu’à 3 enregistrements : choisis un + avant d’enregistrer encore, ou appuie sur Garder les deux après."
+    },
+    "voiceLayers": {
+      "step1": "Appuie sur Enregistrer sur une piste et chante après le compte à rebours. Il y a de la place pour 4 pistes.",
+      "step2": "Enregistre la suivante en écoutant les autres. Mets un casque pour que le micro ne les capte pas.",
+      "step3": "Fais glisser une piste pour la déplacer, ou ses bords pour la couper. Les boutons − et + la déplacent un tout petit peu.",
+      "step4": "Active ou désactive des pistes, et baisse celle qui est trop forte.",
+      "step5": "Appuie sur Lire pour les entendre ensemble, puis télécharge le résultat."
     }
   },
   "glossary": {
@@ -1031,6 +1042,9 @@
     },
     "cartoon": {
       "description": "Change la tonalité comme dans un dessin animé : plus aigu, ça sonne petit comme un tamia ; plus grave, grand comme un monstre. Utilise-le avec Tonalité."
+    },
+    "hearTracks": {
+      "description": "Joue les pistes activées pendant que tu en enregistres une nouvelle, pour chanter avec. Désactive-le si tu n'as pas de casque."
     }
   },
   "songAnalyser": {
@@ -1244,6 +1258,22 @@
       "sungNote": "Note : {note}",
       "autotuneNote": "Autotune : {note}"
     }
+  },
+  "voiceLayers": {
+    "hearTracks": "Entendre mes pistes",
+    "hint": "Enregistre jusqu'à {count} pistes, une par une, et écoute-les ensemble. Chacune peut durer {seconds} secondes.",
+    "saved": "Tes pistes restent sur cet appareil jusqu'à ce que tu les supprimes.",
+    "memoryOnly": "Tes pistes sont gardées seulement jusqu'à ce que tu fermes ou recharges la page.",
+    "headphones": "Mets un casque pour que le micro ne capte pas tes autres pistes.",
+    "moveHint": "Fais glisser une piste pour la déplacer. Fais glisser ses bords pour la couper.",
+    "track": "Piste {number}",
+    "volume": "{track} : volume",
+    "move": "{track} : déplacer",
+    "earlier": "{track} : un peu plus tôt",
+    "later": "{track} : un peu plus tard",
+    "remove": "{track} : supprimer",
+    "trackFailed": "Impossible de lire cette piste. Supprime-la et enregistre-la à nouveau.",
+    "downloadFailed": "Impossible de créer le fichier. Réessaie."
   },
   "records": {
     "title": "Meilleurs scores",

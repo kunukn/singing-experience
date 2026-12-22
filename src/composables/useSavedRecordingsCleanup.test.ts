@@ -5,6 +5,7 @@ import { effectScope, nextTick, type EffectScope } from 'vue'
 import { deleteSavedPitchTake } from '@/components/pitch-detector/pitchTakePersistence'
 import { deleteAllSavedTakes } from '@/components/song-analyser/takePersistence'
 import { deleteAllSavedEffectsTakes } from '@/components/voice-effects/effectsTakePersistence'
+import { deleteAllSavedLayers } from '@/components/voice-layers/layersPersistence'
 
 import { DEFAULT_SAVE_RECORDINGS, useSettings } from './useSettings'
 import { useSavedRecordingsCleanup } from './useSavedRecordingsCleanup'
@@ -17,6 +18,9 @@ vi.mock('@/components/pitch-detector/pitchTakePersistence', () => ({
 }))
 vi.mock('@/components/voice-effects/effectsTakePersistence', () => ({
   deleteAllSavedEffectsTakes: vi.fn(),
+}))
+vi.mock('@/components/voice-layers/layersPersistence', () => ({
+  deleteAllSavedLayers: vi.fn(),
 }))
 
 const { isSaveRecordingsEnabled } = useSettings()
@@ -34,6 +38,7 @@ beforeEach(() => {
   vi.mocked(deleteAllSavedTakes).mockReset().mockResolvedValue()
   vi.mocked(deleteSavedPitchTake).mockReset().mockResolvedValue()
   vi.mocked(deleteAllSavedEffectsTakes).mockReset().mockResolvedValue()
+  vi.mocked(deleteAllSavedLayers).mockReset().mockResolvedValue()
 })
 
 afterEach(() => {
@@ -49,6 +54,7 @@ describe('useSavedRecordingsCleanup', () => {
     expect(deleteAllSavedTakes).not.toHaveBeenCalled()
     expect(deleteSavedPitchTake).not.toHaveBeenCalled()
     expect(deleteAllSavedEffectsTakes).not.toHaveBeenCalled()
+    expect(deleteAllSavedLayers).not.toHaveBeenCalled()
   })
 
   test('should delete every saved recording when the app starts with saving off', () => {
@@ -59,6 +65,7 @@ describe('useSavedRecordingsCleanup', () => {
     expect(deleteAllSavedTakes).toHaveBeenCalledOnce()
     expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
     expect(deleteAllSavedEffectsTakes).toHaveBeenCalledOnce()
+    expect(deleteAllSavedLayers).toHaveBeenCalledOnce()
   })
 
   test('should delete every saved recording when switched off, with no program open', async () => {
@@ -70,5 +77,6 @@ describe('useSavedRecordingsCleanup', () => {
     expect(deleteAllSavedTakes).toHaveBeenCalledOnce()
     expect(deleteSavedPitchTake).toHaveBeenCalledOnce()
     expect(deleteAllSavedEffectsTakes).toHaveBeenCalledOnce()
+    expect(deleteAllSavedLayers).toHaveBeenCalledOnce()
   })
 })

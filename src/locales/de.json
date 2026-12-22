@@ -200,6 +200,10 @@
       "voiceEffects": {
         "name": "Stimmeffekte",
         "description": "Nimm ein Lied auf und gib ihm lustige Effekte wie Echo, Roboter oder Streifenhörnchen. Lade es herunter, um es zu behalten."
+      },
+      "voiceLayers": {
+        "name": "Stimmen-Schichten",
+        "description": "Nimm bis zu 4 Spuren nacheinander auf und spiel sie zusammen ab, wie dein eigener Chor."
       }
     },
     "privacy": "Deine Privatsphäre ist geschützt – diese App läuft vollständig im Browser. Deine Stimme wird nirgendwohin gesendet. Aufnahmen, die du machst, bleiben auf deinem Gerät."
@@ -869,6 +873,13 @@
       "step3": "Tonart, Stimme, Bass, Höhen und Tempo gehen mit jedem Effekt. Tempo spielt es langsamer oder schneller ab, mit denselben Tönen.",
       "step4": "Schieb die Enden von „Teil zum Behalten“, um wegzuschneiden, was du nicht brauchst. Spiel es ab, um zu hören, wie es klingt, und lade die herunter, die dir gefallen.",
       "step5": "Behalte bis zu 3 Aufnahmen: Wähl ein +, bevor du nochmal aufnimmst, oder tipp danach auf „Beide behalten“."
+    },
+    "voiceLayers": {
+      "step1": "Drück bei einer Spur auf Aufnehmen und sing nach dem Countdown. Es gibt Platz für 4 Spuren.",
+      "step2": "Nimm die nächste auf, während du die anderen hörst. Trag Kopfhörer, damit das Mikrofon sie nicht mit aufnimmt.",
+      "step3": "Zieh eine Spur, um sie zu verschieben, oder zieh an den Enden, um sie zu kürzen. Die Tasten − und + verschieben sie ein kleines bisschen.",
+      "step4": "Schalte Spuren ein oder aus und mach eine leiser, die zu laut ist.",
+      "step5": "Drück auf Abspielen, um sie zusammen zu hören, und lade dann das Ergebnis herunter."
     }
   },
   "glossary": {
@@ -1031,6 +1042,9 @@
     },
     "cartoon": {
       "description": "Ändert die Tonart wie im Zeichentrickfilm: höher klingt klein wie ein Streifenhörnchen, tiefer groß wie ein Monster. Benutz es mit Tonart."
+    },
+    "hearTracks": {
+      "description": "Spielt die eingeschalteten Spuren ab, während du eine neue aufnimmst, damit du mitsingen kannst. Schalte es aus, wenn du keine Kopfhörer hast."
     }
   },
   "songAnalyser": {
@@ -1244,6 +1258,22 @@
       "sungNote": "Ton: {note}",
       "autotuneNote": "Autotune: {note}"
     }
+  },
+  "voiceLayers": {
+    "hearTracks": "Meine Spuren hören",
+    "hint": "Nimm bis zu {count} Spuren nacheinander auf und spiel sie zusammen ab. Jede kann {seconds} Sekunden lang sein.",
+    "saved": "Deine Spuren bleiben auf diesem Gerät, bis du sie entfernst.",
+    "memoryOnly": "Deine Spuren bleiben nur, bis du die Seite schließt oder neu lädst.",
+    "headphones": "Trag Kopfhörer, damit das Mikrofon deine anderen Spuren nicht mit aufnimmt.",
+    "moveHint": "Zieh eine Spur, um sie zu verschieben. Zieh an den Enden, um sie zu kürzen.",
+    "track": "Spur {number}",
+    "volume": "{track}: Lautstärke",
+    "move": "{track}: verschieben",
+    "earlier": "{track}: etwas früher",
+    "later": "{track}: etwas später",
+    "remove": "{track}: entfernen",
+    "trackFailed": "Diese Spur konnte nicht gelesen werden. Entferne sie und nimm sie neu auf.",
+    "downloadFailed": "Die Datei konnte nicht erstellt werden. Versuch es noch einmal."
   },
   "records": {
     "title": "Bestleistungen",

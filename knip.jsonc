@@ -10,6 +10,7 @@
     /* Test-only helpers, so they are outside the production graph. */
     "e2e/toneWav.ts",
     "src/composables/toneEngine.mock.ts",
+    "src/components/voice-layers/fakeAudio.mock.ts",
     "src/components/icons/program/programIconExport.ts",
     /* Imported only by vite.config.ts, which knip treats as non-production. */
     "src/constants/sampleManifest.ts",

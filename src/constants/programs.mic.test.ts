@@ -15,7 +15,7 @@ import {
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { routes } from 'vue-router/auto-routes'
 import { i18n } from '@/i18n'
-import { games, tools } from './programs'
+import { games, hiddenPrograms, tools } from './programs'
 
 /*
  * Every program that opens the mic from a button, on its real page. A new
@@ -45,6 +45,7 @@ const MIC_STARTS: Record<string, MicStart> = {
   scaleDetector: { button: 'Start', isPlayableWithoutMic: true },
   voiceEffects: { button: 'Record' },
   songAnalyser: { button: 'Record' },
+  voiceLayers: { button: 'Record' },
   melodyWriter: { button: { testId: 'melody-writer-record' } },
   toneDetector: { button: 'Start' },
   tuner: { button: 'Start' },
@@ -69,6 +70,7 @@ vi.mock('@/composables/useGuitarSampler', async (importOriginal) => ({
 class SilentAudioContext {
   sampleRate = 48000
   state = 'running'
+  currentTime = 0
   destination = {}
   private createNode = () => ({
     connect: (target: unknown) => target,
@@ -77,7 +79,15 @@ class SilentAudioContext {
     frequencyBinCount: 1024,
     frequency: { value: 0 },
     Q: { value: 0 },
-    gain: { value: 1 },
+    gain: {
+      value: 1,
+      setValueAtTime: () => {},
+      setTargetAtTime: () => {},
+      linearRampToValueAtTime: () => {},
+      exponentialRampToValueAtTime: () => {},
+    },
+    start: () => {},
+    stop: () => {},
     getFloatTimeDomainData: () => {},
     getFloatFrequencyData: (levels: Float32Array) => levels.fill(-Infinity),
   })
@@ -85,6 +95,7 @@ class SilentAudioContext {
   createBiquadFilter = this.createNode
   createGain = this.createNode
   createMediaStreamSource = this.createNode
+  createOscillator = this.createNode
   audioWorklet = { addModule: async () => {} }
   addEventListener = () => {}
   removeEventListener = () => {}
@@ -188,11 +199,11 @@ test('every program should be listed as opening the mic or not', () => {
   const listed = [...Object.keys(MIC_STARTS), ...PREVIEW_ONLY]
 
   expect(listed.toSorted()).toEqual(
-    [...games, ...tools].map(({ key }) => key).toSorted(),
+    [...games, ...tools, ...hiddenPrograms].map(({ key }) => key).toSorted(),
   )
 })
 
-const programs = [...games, ...tools].filter(
+const programs = [...games, ...tools, ...hiddenPrograms].filter(
   ({ key }) => !PREVIEW_ONLY.includes(key),
 )
 

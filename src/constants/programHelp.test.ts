@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { programControls } from './programControls'
 import { programHelpByKey } from './programHelp'
-import { games, programs, tools } from './programs'
+import { games, hiddenPrograms, programs, tools } from './programs'
 
 /* Eager-load every locale so a missing help string fails here, not on screen */
 const localeModules = import.meta.glob<{ default: Record<string, unknown> }>(
@@ -55,9 +55,12 @@ function requiredHelpKeys() {
 
 describe('program help', () => {
   test('should have a guide for every program', () => {
-    const programKeys = [...programs, ...games, ...tools].map(
-      (program) => program.key,
-    )
+    const programKeys = [
+      ...programs,
+      ...games,
+      ...tools,
+      ...hiddenPrograms,
+    ].map((program) => program.key)
 
     /* `home` and `records` are guides for pages that aren't programs */
     expect(Object.keys(programHelpByKey).toSorted()).toEqual(

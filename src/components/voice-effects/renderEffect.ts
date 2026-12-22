@@ -621,15 +621,19 @@ async function renderGraph(
   return rendered.getChannelData(0)
 }
 
-/* Never changes `samples`: the raw take is kept for the next effect. */
-export function limitPeak(samples: Float32Array): Float32Array {
+/* What to turn `samples` down by so they can't clip: 1 when they don't */
+export function peakLimitGain(samples: Float32Array): number {
   let peak = 0
   for (const sample of samples) peak = Math.max(peak, Math.abs(sample))
-  if (peak <= PEAK_LIMIT) return samples
 
-  const scale = PEAK_LIMIT / peak
+  return peak <= PEAK_LIMIT ? 1 : PEAK_LIMIT / peak
+}
 
-  return samples.map((sample) => sample * scale)
+/* Never changes `samples`: the raw take is kept for the next effect. */
+export function limitPeak(samples: Float32Array): Float32Array {
+  const gain = peakLimitGain(samples)
+
+  return gain === 1 ? samples : samples.map((sample) => sample * gain)
 }
 
 /* The take with the effect, the room and the tone on it, at the take's own

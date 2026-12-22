@@ -173,6 +173,7 @@ declare global {
   const useToneModeStore: typeof import('./stores/useToneModeStore').useToneModeStore
   const useTonePlayer: typeof import('./composables/useTonePlayer').useTonePlayer
   const useVoiceEffectsStore: typeof import('./stores/useVoiceEffectsStore').useVoiceEffectsStore
+  const useVoiceLayersStore: typeof import('./stores/useVoiceLayersStore').useVoiceLayersStore
   const useVoiceRangeGroups: typeof import('./composables/useVoiceRangeGroups').useVoiceRangeGroups
   const useVoiceRangeIndex: typeof import('./composables/useVoiceRangeIndex').useVoiceRangeIndex
   const useVoiceTakeStore: typeof import('./stores/useVoiceTakeStore').useVoiceTakeStore
@@ -396,6 +397,7 @@ declare module 'vue' {
     readonly useToneModeStore: UnwrapRef<typeof import('./stores/useToneModeStore')['useToneModeStore']>
     readonly useTonePlayer: UnwrapRef<typeof import('./composables/useTonePlayer')['useTonePlayer']>
     readonly useVoiceEffectsStore: UnwrapRef<typeof import('./stores/useVoiceEffectsStore')['useVoiceEffectsStore']>
+    readonly useVoiceLayersStore: UnwrapRef<typeof import('./stores/useVoiceLayersStore')['useVoiceLayersStore']>
     readonly useVoiceRangeGroups: UnwrapRef<typeof import('./composables/useVoiceRangeGroups')['useVoiceRangeGroups']>
     readonly useVoiceRangeIndex: UnwrapRef<typeof import('./composables/useVoiceRangeIndex')['useVoiceRangeIndex']>
     readonly useVoiceTakeStore: UnwrapRef<typeof import('./stores/useVoiceTakeStore')['useVoiceTakeStore']>

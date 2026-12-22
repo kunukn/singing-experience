@@ -91,10 +91,12 @@ export function spotKey(name: string, spot: number) {
  * appear for anyone who already has that database.
  *
  * `extraNames` are what the program saves beside a take, deleted with it.
+ * `spotCount` is for a program that keeps another number of takes.
  */
 export function createTakeStorage(
   databaseName: string,
   extraNames: string[] = [],
+  spotCount = MAX_TAKES,
 ) {
   /* Opens nothing until first used, so a browser without IndexedDB fails inside
    * attempt below instead of at import. */
@@ -153,7 +155,7 @@ export function createTakeStorage(
       attempt(() => deleteSpots([spot]), undefined),
     deleteAllTakes: (): Promise<void> =>
       attempt(
-        () => deleteSpots(Array.from({ length: MAX_TAKES }, (_, spot) => spot)),
+        () => deleteSpots(Array.from({ length: spotCount }, (_, spot) => spot)),
         undefined,
       ),
   }

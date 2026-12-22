@@ -19,6 +19,7 @@ import ProgramSongAnalyserIcon from '@/components/icons/program/ProgramSongAnaly
 import ProgramToneDetectorIcon from '@/components/icons/program/ProgramToneDetectorIcon.vue'
 import ProgramTunerIcon from '@/components/icons/program/ProgramTunerIcon.vue'
 import ProgramVoiceEffectsIcon from '@/components/icons/program/ProgramVoiceEffectsIcon.vue'
+import ProgramVoiceLayersIcon from '@/components/icons/program/ProgramVoiceLayersIcon.vue'
 import ProgramVoiceRangeFinderIcon from '@/components/icons/program/ProgramVoiceRangeFinderIcon.vue'
 import ProgramVoiceTunerIcon from '@/components/icons/program/ProgramVoiceTunerIcon.vue'
 import ProgramWarmUpIcon from '@/components/icons/program/ProgramWarmUpIcon.vue'
@@ -188,6 +189,18 @@ export const tools: Program[] = [
   },
 ]
 
+/* Reached only by URL: on no catalogue page, in no sitemap and hidden from
+ * search engines. Move one to games or tools to launch it. */
+export const hiddenPrograms: Program[] = [
+  {
+    key: 'voiceLayers',
+    icon: ProgramVoiceLayersIcon,
+    route: '/voice-layers',
+    section: 'seeYourVoice',
+    stage: 'alpha',
+  },
+]
+
 export const programs: Program[] = [
   {
     key: 'singingTools',
@@ -202,7 +215,7 @@ export const programs: Program[] = [
 ]
 
 export const programStageByRoute = new Map(
-  [...games, ...tools].flatMap((program) =>
+  [...games, ...tools, ...hiddenPrograms].flatMap((program) =>
     program.stage ? [[program.route, program.stage] as const] : [],
   ),
 )
@@ -218,7 +231,7 @@ export function isGameRoute(path: string): boolean {
 }
 
 export const programByRoute = new Map(
-  [...programs, ...games, ...tools].map(
+  [...programs, ...games, ...tools, ...hiddenPrograms].map(
     (program) => [program.route, program] as const,
   ),
 )

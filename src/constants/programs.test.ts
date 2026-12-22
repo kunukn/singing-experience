@@ -5,7 +5,9 @@ import {
   gameSections,
   games,
   groupProgramsBySection,
+  hiddenPrograms,
   isGameRoute,
+  programs,
   startHerePrograms,
   dailyWarmUpPrograms,
   toolSections,
@@ -14,6 +16,7 @@ import {
   type ProgramSection,
   type ProgramStage,
 } from './programs'
+import { ROUTE_META } from './routeMeta'
 
 const listKeys = (groups: ReturnType<typeof groupProgramsBySection>) =>
   groups.flatMap((group) => group.programs.map((program) => program.key))
@@ -97,6 +100,22 @@ describe('programs', () => {
     )
 
     expect(groups.map((group) => group.key)).toEqual(['instruments'])
+  })
+
+  /* Found only by those who know the URL. A page that lists it gives it away,
+   * and so does ROUTE_META, which the sitemap is built from. */
+  test('should keep hidden programs off every listing and the sitemap', () => {
+    const listedRoutes = new Set([
+      ...[...games, ...tools, ...programs, ...startHerePrograms].map(
+        (program) => program.route,
+      ),
+      ...Object.keys(ROUTE_META),
+    ])
+
+    expect(hiddenPrograms.length).toBeGreaterThan(0)
+    expect(
+      hiddenPrograms.filter((program) => listedRoutes.has(program.route)),
+    ).toEqual([])
   })
 
   test('resolves every start-here program', () => {

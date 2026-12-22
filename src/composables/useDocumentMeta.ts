@@ -1,5 +1,6 @@
 import { useHead } from '@unhead/vue'
 
+import { hiddenPrograms } from '@/constants/programs'
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
@@ -63,13 +64,16 @@ export function useDocumentMeta() {
     ],
   })
 
-  /* Debug pages are unlinked and left out of sitemap.xml; noindex keeps one
-   * out of search results if a crawler finds it anyway. */
+  /* Debug pages and hidden programs are unlinked and left out of sitemap.xml;
+   * noindex keeps one out of search results if a crawler finds it anyway. */
+  const isUnlisted = computed(
+    () =>
+      route.path.startsWith('/_debug') ||
+      hiddenPrograms.some((program) => program.route === route.path),
+  )
   useHead(
     computed(() => ({
-      meta: route.path.startsWith('/_debug')
-        ? [{ name: 'robots', content: 'noindex' }]
-        : [],
+      meta: isUnlisted.value ? [{ name: 'robots', content: 'noindex' }] : [],
     })),
   )
 }

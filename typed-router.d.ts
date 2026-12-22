@@ -178,6 +178,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/_debug/voice-layers': RouteRecordInfo<
+      '/_debug/voice-layers',
+      '/_debug/voice-layers',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/_debug/voice-range-finder': RouteRecordInfo<
       '/_debug/voice-range-finder',
       '/_debug/voice-range-finder',
@@ -349,6 +356,13 @@ declare module 'vue-router/auto-routes' {
     '/voice-effects': RouteRecordInfo<
       '/voice-effects',
       '/voice-effects',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/voice-layers': RouteRecordInfo<
+      '/voice-layers',
+      '/voice-layers',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -555,6 +569,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/_debug/voice-layers.vue': {
+      routes:
+        | '/_debug/voice-layers'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/_debug/voice-range-finder.vue': {
       routes:
         | '/_debug/voice-range-finder'
@@ -750,6 +772,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/voice-effects.vue': {
       routes:
         | '/voice-effects'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/voice-layers.vue': {
+      routes:
+        | '/voice-layers'
       views:
         | never
       pathParamNames:

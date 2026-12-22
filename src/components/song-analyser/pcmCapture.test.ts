@@ -20,4 +20,14 @@ describe('pcmCapture - createSampleCollector', () => {
     expect(collector.append(Float32Array.from([5]))).toBe(false)
     expect([...collector.join()]).toEqual([1, 2, 3])
   })
+
+  test('should drop skipped samples across blocks and not count them', () => {
+    const collector = createSampleCollector(3)
+    collector.skip(3)
+
+    expect(collector.append(Float32Array.from([9, 9]))).toBe(true)
+    expect(collector.append(Float32Array.from([9, 1]))).toBe(true)
+    expect(collector.append(Float32Array.from([2, 3, 4]))).toBe(false)
+    expect([...collector.join()]).toEqual([1, 2, 3])
+  })
 })

@@ -46,6 +46,7 @@ class FakeAudioContext extends EventTarget {
   static latest: FakeAudioContext
 
   sampleRate = SAMPLE_RATE
+  currentTime = 0
   state: AudioContextState = 'running'
   destination = {}
 
@@ -96,7 +97,7 @@ class FakeAudioWorkletNode extends EventTarget {
     FakeAudioWorkletNode.latest = this
   }
 
-  deliver(samples: Float32Array) {
+  deliver(samples: Float32Array | number) {
     if (!this.port.isStarted) return
 
     this.port.dispatchEvent(new MessageEvent('message', { data: samples }))
@@ -351,5 +352,84 @@ describe('useVoiceRecorder', () => {
 
     expect(recorder.status.value).toBe('idle')
     expect(onTake).not.toHaveBeenCalled()
+  })
+})
+
+describe('useVoiceRecorder - lead-in', () => {
+  /* The take begins 3 s in, with the context's clock at 0 */
+  const STARTS_AT = 3
+
+  function createLeadInRecorder({ latencySeconds = 0 } = {}) {
+    const onTake = vi.fn()
+    const stopLeadIn = vi.fn()
+    scope = effectScope()
+    const recorder = scope.run(() =>
+      useVoiceRecorder({
+        onTake,
+        shouldKeepSilence: true,
+        createLeadIn: () => ({
+          startsAt: STARTS_AT,
+          readLatencySeconds: () => latencySeconds,
+          stop: stopLeadIn,
+        }),
+      }),
+    )!
+
+    return { recorder, onTake, stopLeadIn }
+  }
+
+  test('should start the take on the lead-in time, minus the latency', async () => {
+    const { recorder, onTake } = createLeadInRecorder({ latencySeconds: 0.25 })
+
+    await recorder.start()
+    expect(recorder.status.value).toBe('starting')
+    /* The first sample was captured 1 s in, so 2 s of it is count-in */
+    FakeAudioWorkletNode.latest.deliver(1 * SAMPLE_RATE)
+    FakeAudioWorkletNode.latest.deliver(createTone(2))
+    vi.advanceTimersByTime(STARTS_AT * 1000)
+    expect(recorder.status.value).toBe('recording')
+
+    FakeAudioWorkletNode.latest.deliver(createSilence(1))
+    FakeAudioWorkletNode.latest.deliver(createTone(1))
+    recorder.stop()
+
+    /* The quiet second stays: it holds the timing */
+    const [take, sound] = onTake.mock.calls[0]
+    const wav = await readWavHeader(take.blob)
+    expect(wav.sampleCount).toBe(1.75 * SAMPLE_RATE)
+    expect(sound.samples).toHaveLength(1.75 * SAMPLE_RATE)
+    expect(sound.samples.slice(0, 0.75 * SAMPLE_RATE)).toEqual(
+      createSilence(0.75),
+    )
+  })
+
+  test.each([
+    ['stop', () => {}],
+    ['the mic going away', () => track.dispatchEvent(new Event('ended'))],
+  ])('should hand over no take after %s in the lead-in', async (how, act) => {
+    const { recorder, onTake, stopLeadIn } = createLeadInRecorder()
+
+    await recorder.start()
+    FakeAudioWorkletNode.latest.deliver(createTone(1))
+    if (how === 'stop') recorder.stop()
+    else act()
+    vi.advanceTimersByTime(STARTS_AT * 1000)
+
+    expect(recorder.status.value).toBe('idle')
+    expect(recorder.errorKey.value).toBeNull()
+    expect(onTake).not.toHaveBeenCalled()
+    expect(stopLeadIn).toHaveBeenCalledOnce()
+    expect(releaseMicStream).toHaveBeenCalledWith(stream)
+  })
+
+  test('should let the lead-in fade before closing the context', async () => {
+    const { recorder } = createLeadInRecorder()
+    await recorder.start()
+
+    recorder.stop()
+    expect(FakeAudioContext.latest.state).toBe('running')
+
+    vi.advanceTimersByTime(100)
+    expect(FakeAudioContext.latest.state).toBe('closed')
   })
 })

@@ -200,6 +200,10 @@
       "voiceEffects": {
         "name": "Voice Effects",
         "description": "Record a song, then add fun effects like echo, robot or chipmunk. Download it to keep."
+      },
+      "voiceLayers": {
+        "name": "Voice Layers",
+        "description": "Record up to 4 tracks one by one, then play them together like your own choir."
       }
     },
     "privacy": "Your privacy is safe — this app runs 100% in your browser. Your voice is never sent anywhere. Recordings you make stay on your device."
@@ -869,6 +873,13 @@
       "step3": "Key, Voice, Bass, Treble and Speed work with any effect. Speed plays it slower or faster, on the same notes.",
       "step4": "Move the ends of Part to keep to cut what you don't need. Play it to hear how it sounds, and download the ones you like.",
       "step5": "Keep up to 3 recordings: pick a + before you record again, or tap Keep both after."
+    },
+    "voiceLayers": {
+      "step1": "Press Record on a track and sing after the countdown. There is room for 4 tracks.",
+      "step2": "Record the next one while you listen to the others. Wear headphones, so the mic doesn't pick them up.",
+      "step3": "Drag a track to move it, or drag its ends to trim it. The − and + buttons move it a tiny bit.",
+      "step4": "Switch tracks on or off, and turn down one that is too loud.",
+      "step5": "Press Play to hear them together, then download the result."
     }
   },
   "glossary": {
@@ -1031,6 +1042,9 @@
     },
     "cartoon": {
       "description": "Changes the key the cartoon way: higher sounds small like a chipmunk, lower sounds big like a monster. Use it with Key."
+    },
+    "hearTracks": {
+      "description": "Plays the tracks that are on while you record a new one, so you can sing along. Turn it off if you don't have headphones."
     }
   },
   "songAnalyser": {
@@ -1244,6 +1258,22 @@
       "sungNote": "Note: {note}",
       "autotuneNote": "Autotune: {note}"
     }
+  },
+  "voiceLayers": {
+    "hearTracks": "Hear my tracks",
+    "hint": "Record up to {count} tracks, one by one, and play them together. Each can last {seconds} seconds.",
+    "saved": "Your tracks stay on this device until you remove them.",
+    "memoryOnly": "Your tracks are kept only until you close or reload the page.",
+    "headphones": "Wear headphones, so the mic doesn't pick up your other tracks.",
+    "moveHint": "Drag a track to move it. Drag its ends to trim it.",
+    "track": "Track {number}",
+    "volume": "{track}: volume",
+    "move": "{track}: move",
+    "earlier": "{track}: a bit earlier",
+    "later": "{track}: a bit later",
+    "remove": "{track}: remove",
+    "trackFailed": "Failed to read this track. Remove it and record it again.",
+    "downloadFailed": "Failed to make the file. Try again."
   },
   "records": {
     "title": "Best scores",

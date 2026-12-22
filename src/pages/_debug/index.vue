@@ -5,7 +5,7 @@
   only developers see it.
 -->
 <script setup lang="ts">
-import { games, tools } from '@/constants/programs'
+import { games, hiddenPrograms, tools } from '@/constants/programs'
 
 const DEBUG_PREFIX = '/_debug/'
 
@@ -45,7 +45,7 @@ function pagesOf(programList: { route: string }[]) {
   )
 }
 
-const toolPages = pagesOf(tools)
+const toolPages = pagesOf([...tools, ...hiddenPrograms])
 const gamePages = pagesOf(games)
 const iconPages = pages.filter(
   (page) => page.path.endsWith('/icons') || page.path.endsWith('-icons'),

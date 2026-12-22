@@ -121,6 +121,12 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
     terms: ['recordingQuality', 'smallFile'],
     controls: ['seeMyVoice', 'liveNotes', 'autotune', 'cartoon'],
   },
+  voiceLayers: {
+    /* Step 1 names how many tracks fit: MAX_LAYERS */
+    stepCount: 5,
+    terms: ['harmony', 'smallFile'],
+    controls: ['hearTracks'],
+  },
   toneDetector: { stepCount: 3, terms: ['note', 'octave', 'chord', 'harmony'] },
   voiceTuner: {
     /* Steps 4 and 5 are its limits: Two singers needs one voice either side

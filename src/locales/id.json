@@ -200,6 +200,10 @@
       "voiceEffects": {
         "name": "Efek Suara",
         "description": "Rekam lagu, lalu tambahkan efek seru seperti gema, robot, atau tupai. Unduh untuk menyimpannya."
+      },
+      "voiceLayers": {
+        "name": "Lapisan Suara",
+        "description": "Rekam sampai 4 trek satu per satu, lalu putar bersama seperti paduan suaramu sendiri."
       }
     },
     "privacy": "Privasimu aman — aplikasi ini berjalan 100% di browser-mu. Suaramu tidak pernah dikirim ke mana pun. Rekaman yang kamu buat tetap di perangkatmu."
@@ -869,6 +873,13 @@
       "step3": "Nada dasar, Suara, Bas, Treble, dan Kecepatan bisa dipakai dengan efek apa pun. Kecepatan memutarnya lebih lambat atau lebih cepat, dengan nada yang sama.",
       "step4": "Geser ujung Bagian yang disimpan untuk memotong yang tidak kamu perlukan. Putar untuk mendengar hasilnya, lalu unduh yang kamu suka.",
       "step5": "Simpan sampai 3 rekaman: pilih + sebelum merekam lagi, atau ketuk Simpan keduanya setelahnya."
+    },
+    "voiceLayers": {
+      "step1": "Tekan Rekam di sebuah trek dan bernyanyilah setelah hitungan mundur. Ada tempat untuk 4 trek.",
+      "step2": "Rekam yang berikutnya sambil mendengar yang lain. Pakai headphone supaya mikrofon tidak ikut merekamnya.",
+      "step3": "Geser trek untuk memindahkannya, atau geser ujungnya untuk memotongnya. Tombol − dan + memindahkannya sedikit saja.",
+      "step4": "Nyalakan atau matikan trek, dan kecilkan yang terlalu keras.",
+      "step5": "Tekan Putar untuk mendengar semuanya bersama, lalu unduh hasilnya."
     }
   },
   "glossary": {
@@ -1031,6 +1042,9 @@
     },
     "cartoon": {
       "description": "Mengubah nada dasar ala kartun: lebih tinggi terdengar kecil seperti tupai, lebih rendah terdengar besar seperti monster. Pakai bersama Nada dasar."
+    },
+    "hearTracks": {
+      "description": "Memutar trek yang menyala saat kamu merekam yang baru, supaya kamu bisa ikut bernyanyi. Matikan kalau kamu tidak punya headphone."
     }
   },
   "songAnalyser": {
@@ -1244,6 +1258,22 @@
       "sungNote": "Nada: {note}",
       "autotuneNote": "Autotune: {note}"
     }
+  },
+  "voiceLayers": {
+    "hearTracks": "Dengar trekku",
+    "hint": "Rekam sampai {count} trek, satu per satu, lalu putar bersama. Tiap trek bisa sampai {seconds} detik.",
+    "saved": "Trekmu tetap di perangkat ini sampai kamu menghapusnya.",
+    "memoryOnly": "Trekmu hanya disimpan sampai kamu menutup atau memuat ulang halaman.",
+    "headphones": "Pakai headphone supaya mikrofon tidak ikut merekam trekmu yang lain.",
+    "moveHint": "Geser trek untuk memindahkannya. Geser ujungnya untuk memotongnya.",
+    "track": "Trek {number}",
+    "volume": "{track}: volume suara",
+    "move": "{track}: pindahkan",
+    "earlier": "{track}: sedikit lebih awal",
+    "later": "{track}: sedikit lebih lambat",
+    "remove": "{track}: hapus",
+    "trackFailed": "Trek ini tidak bisa dibaca. Hapus lalu rekam lagi.",
+    "downloadFailed": "File tidak bisa dibuat. Coba lagi."
   },
   "records": {
     "title": "Skor terbaik",

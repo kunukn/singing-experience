@@ -200,6 +200,10 @@
       "voiceEffects": {
         "name": "Efeitos de voz",
         "description": "Grave uma música e coloque efeitos divertidos como eco, robô ou esquilo. Baixe para guardar."
+      },
+      "voiceLayers": {
+        "name": "Camadas de voz",
+        "description": "Grave até 4 faixas, uma a uma, e ouça todas juntas, como o seu próprio coral."
       }
     },
     "privacy": "Sua privacidade está segura — este aplicativo funciona 100% no seu navegador. Sua voz nunca é enviada a lugar nenhum. As gravações que você faz ficam no seu aparelho."
@@ -869,6 +873,13 @@
       "step3": "Tom, Voz, Graves, Agudos e Velocidade funcionam com qualquer efeito. Velocidade toca mais devagar ou mais rápido, com as mesmas notas.",
       "step4": "Mexa as pontas de Parte para manter para cortar o que você não precisa. Ouça para saber como ficou e baixe os que você gostar.",
       "step5": "Guarde até 3 gravações: escolha um + antes de gravar de novo, ou toque em Ficar com as duas depois."
+    },
+    "voiceLayers": {
+      "step1": "Toque em Gravar em uma faixa e cante depois da contagem regressiva. Cabem 4 faixas.",
+      "step2": "Grave a próxima enquanto ouve as outras. Use fones de ouvido para o microfone não captar as outras.",
+      "step3": "Arraste uma faixa para mover, ou arraste as pontas para cortar. Os botões − e + movem só um pouquinho.",
+      "step4": "Ligue ou desligue faixas e abaixe a que estiver alta demais.",
+      "step5": "Toque em Tocar para ouvir todas juntas e depois baixe o resultado."
     }
   },
   "glossary": {
@@ -1031,6 +1042,9 @@
     },
     "cartoon": {
       "description": "Muda o tom como num desenho animado: mais agudo soa pequeno como um esquilo, mais grave soa grande como um monstro. Use com Tom."
+    },
+    "hearTracks": {
+      "description": "Toca as faixas ligadas enquanto você grava uma nova, para você cantar junto. Desligue se não tiver fones de ouvido."
     }
   },
   "songAnalyser": {
@@ -1244,6 +1258,22 @@
       "sungNote": "Nota: {note}",
       "autotuneNote": "Afinação automática: {note}"
     }
+  },
+  "voiceLayers": {
+    "hearTracks": "Ouvir minhas faixas",
+    "hint": "Grave até {count} faixas, uma a uma, e ouça todas juntas. Cada uma pode ter {seconds} segundos.",
+    "saved": "Suas faixas ficam neste aparelho até você remover.",
+    "memoryOnly": "Suas faixas ficam guardadas só até você fechar ou recarregar a página.",
+    "headphones": "Use fones de ouvido para o microfone não captar suas outras faixas.",
+    "moveHint": "Arraste uma faixa para mover. Arraste as pontas para cortar.",
+    "track": "Faixa {number}",
+    "volume": "{track}: volume",
+    "move": "{track}: mover",
+    "earlier": "{track}: um pouco antes",
+    "later": "{track}: um pouco depois",
+    "remove": "{track}: remover",
+    "trackFailed": "Não deu para ler esta faixa. Remova e grave de novo.",
+    "downloadFailed": "Não deu para criar o arquivo. Tente de novo."
   },
   "records": {
     "title": "Melhores pontuações",
