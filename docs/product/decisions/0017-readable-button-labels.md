@@ -1,6 +1,6 @@
 # 0017 — Readable button labels
 
-- **Status:** Accepted
+- **Status:** Superseded by [0018](0018-white-label-on-green-buttons.md)
 - **Date:** 2026-12-22
 
 ## Context

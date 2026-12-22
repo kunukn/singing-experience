@@ -22,7 +22,8 @@ Records are append-only. To change a decision, add a new record and mark the old
 | [0014](0014-readable-coloured-text.md)                | Readable coloured text                | Accepted           |
 | [0015](0015-readable-live-voice-text.md)              | Readable live-voice text              | Accepted           |
 | [0016](0016-pitch-text-darker-than-its-line.md)       | Pitch text darker than its line       | Accepted           |
-| [0017](0017-readable-button-labels.md)                | Readable button labels                | Accepted           |
+| [0017](0017-readable-button-labels.md)                | Readable button labels                | Superseded by 0018 |
+| [0018](0018-white-label-on-green-buttons.md)          | White label on green buttons          | Accepted           |
 
 ## Template
 

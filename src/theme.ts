@@ -18,21 +18,21 @@ const READABLE_BUTTON_TEXT = {
 }
 
 /* Filled buttons on light surfaces, where Aura's white label is too faint on
- * the 500s. Green and orange are bright, so they keep their fill and take a
- * dark label, as in dark mode. Red and purple are darker: they keep the white
- * label, one step further down. No state may go where its label stops being readable,
- * which is why green stops at 600 and orange gets lighter instead. */
-const GREEN_LABEL = {
-  color: '{green.950}',
-  hoverColor: '{green.950}',
-  activeColor: '{green.950}',
-  activeBackground: '{green.600}',
-  activeBorderColor: '{green.600}',
+ * the 500s. Green, red and purple keep the white label on the first shade dark
+ * enough for it. Orange keeps its fill and takes a dark label, as in dark mode;
+ * it gets lighter on hover, because that label is too faint on orange-600. */
+const GREEN_FILL = {
+  background: '{green.700}',
+  borderColor: '{green.700}',
+  hoverBackground: '{green.800}',
+  hoverBorderColor: '{green.800}',
+  activeBackground: '{green.900}',
+  activeBorderColor: '{green.900}',
 }
 
 const READABLE_FILLED_BUTTONS = {
-  primary: GREEN_LABEL,
-  success: GREEN_LABEL,
+  primary: GREEN_FILL,
+  success: GREEN_FILL,
   warn: {
     color: '{orange.950}',
     hoverColor: '{orange.950}',
