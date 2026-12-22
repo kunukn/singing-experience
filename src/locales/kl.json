@@ -727,11 +727,12 @@
       "step5": "Keep up to 3 recordings: pick a + before you record again, or tap Keep both after."
     },
     "voiceLayers": {
-      "step1": "Press Record on a track and sing after the countdown. There is room for 4 tracks.",
-      "step2": "Record the next one while you listen to the others. Wear headphones, so the mic doesn't pick them up.",
-      "step3": "Drag a track to move it, or drag its ends to trim it. The − and + buttons move it a tiny bit.",
-      "step4": "Switch tracks on or off, and turn down one that is too loud.",
-      "step5": "Press Play to hear them together, then download the result."
+      "step1": "Pick a tempo first if you want a beat to follow. The dots show it, and the Beat button lets you hear it.",
+      "step2": "Press Record on a track and sing after the countdown. There is room for 4 tracks.",
+      "step3": "Record the next one while you listen to the others. Wear headphones, so the mic doesn't pick them up.",
+      "step4": "Drag a track to move it, or drag its ends to trim it. The − and + buttons move it a tiny bit.",
+      "step5": "Switch tracks on or off, and turn down one that is too loud.",
+      "step6": "Press Play to hear them together, then download the result."
     }
   },
   "glossary": {
@@ -1003,8 +1004,10 @@
     "hint": "Record up to {count} tracks, one by one, and play them together. Each can last {seconds} seconds.",
     "saved": "Your tracks stay on this device until you remove them.",
     "memoryOnly": "Your tracks are kept only until you close or reload the page.",
-    "headphones": "Wear headphones, so the mic doesn't pick up your other tracks.",
+    "noBeat": "No beat",
+    "headphones": "Wear headphones, so the mic only picks up your voice.",
     "moveHint": "Drag a track to move it. Drag its ends to trim it.",
+    "tempoHint": "Remove your tracks to change the tempo.",
     "track": "Track {number}",
     "volume": "{track}: volume",
     "move": "{track}: move",

@@ -1,6 +1,7 @@
 import { useDebounceFn, useLocalStorage } from '@vueuse/core'
 
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import { isAllowedBpm, NO_BEAT } from '@/components/voice-layers/beat'
 import {
   DEFAULT_LAYER_SETTINGS,
   type Layer,
@@ -29,6 +30,10 @@ export const useVoiceLayersStore = defineStore('voiceLayers', () => {
 
   /* Whether the other tracks play while a new one is recorded */
   const shouldHearTracks = useLocalStorage('syng.voiceLayersHearTracks', true)
+  /* One tempo for all tracks. NO_BEAT for none. */
+  const bpm = useLocalStorage('syng.voiceLayersBpm', NO_BEAT)
+  if (!isAllowedBpm(bpm.value)) bpm.value = NO_BEAT
+  const shouldHearBeat = useLocalStorage('syng.voiceLayersHearBeat', true)
 
   /* Shallow: a Blob has nothing to gain from a deep proxy. Replaced whole on
    * every change. */
@@ -108,6 +113,8 @@ export const useVoiceLayersStore = defineStore('voiceLayers', () => {
   return {
     layers,
     shouldHearTracks,
+    bpm,
+    shouldHearBeat,
     setTake,
     updateLayer,
     removeLayer,

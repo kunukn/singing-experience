@@ -101,6 +101,8 @@ const STORAGE_KEYS = [
   'syng.voiceEffectsTranspose',
   'syng.voiceEffectsTreble',
   'syng.voiceEffectsVoiceColour',
+  'syng.voiceLayersBpm',
+  'syng.voiceLayersHearBeat',
   'syng.voiceLayersHearTracks',
   'syng.voiceRangeFamousSingers',
   'syng.voiceRangeSlots',

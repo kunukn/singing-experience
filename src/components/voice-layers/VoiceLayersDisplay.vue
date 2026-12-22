@@ -11,6 +11,7 @@ import {
   type RecordingStopReason,
 } from '@/components/song-analyser/useVoiceRecorder'
 
+import { ALLOWED_BPMS, NO_BEAT } from './beat'
 import type { LayerRecordingState } from './LayerRow.vue'
 import { type Layer, type LayerSettings, MAX_LAYERS } from './layers'
 import LayerTracks from './LayerTracks.vue'
@@ -36,6 +37,10 @@ const emit = defineEmits<{
 }>()
 
 const shouldHearTracks = defineModel<boolean>('shouldHearTracks', {
+  required: true,
+})
+const bpm = defineModel<number>('bpm', { required: true })
+const shouldHearBeat = defineModel<boolean>('shouldHearBeat', {
   required: true,
 })
 
@@ -64,6 +69,20 @@ const playheadMs = computed(() =>
   isBusy.value ? recording!.positionMs.value : player.positionMs.value,
 )
 const hasTracks = computed(() => props.layers.some((layer) => layer !== null))
+/* Recorded tracks can't follow a new tempo */
+const isTempoLocked = computed(() => isBusy.value || hasTracks.value)
+/* Fastest at the top, and no beat last */
+const tempoOptions = computed(() =>
+  [...ALLOWED_BPMS.toReversed(), NO_BEAT].map((value) => ({
+    value,
+    label: value === NO_BEAT ? t('voiceLayers.noBeat') : `${value} BPM`,
+  })),
+)
+/* Without a tempo the toggle has nothing to switch, so it shows as off */
+const isBeatOn = computed({
+  get: () => bpm.value !== NO_BEAT && shouldHearBeat.value,
+  set: (isOn) => (shouldHearBeat.value = isOn),
+})
 const canPlay = computed(
   () => player.endMs.value > 0 && !player.isReading.value && !isBusy.value,
 )
@@ -173,6 +192,44 @@ const downloadItems = computed<MenuItem[]>(() => [
         data-testid="layers-time"
         >{{ timeLabel }}</span
       >
+      <PrimeSelect
+        v-model="bpm"
+        :options="tempoOptions"
+        optionLabel="label"
+        optionValue="value"
+        size="small"
+        :disabled="isTempoLocked"
+        :ariaLabel="t('generic.tempo')"
+        data-testid="layers-tempo"
+      >
+        <template #header>
+          <div
+            class="px-3 py-2 text-xs font-medium text-(--p-text-muted-color)"
+          >
+            {{ t('generic.tempo') }}
+          </div>
+        </template>
+        <!-- As wide as the widest option, so a pick moves nothing -->
+        <template #value="{ value }">
+          <span class="grid">
+            <span
+              v-for="option in tempoOptions"
+              :key="option.value"
+              class="[grid-area:1/1]"
+              :class="{ invisible: option.value !== value }"
+              :aria-hidden="option.value !== value"
+              >{{ option.label }}</span
+            >
+          </span>
+        </template>
+      </PrimeSelect>
+      <ToggleIconButton
+        v-model="isBeatOn"
+        control="beat"
+        labelFrom="always"
+        :disabled="isBusy || bpm === NO_BEAT"
+        data-testid="layers-hear-beat"
+      />
       <ToggleIconButton
         v-model="shouldHearTracks"
         control="hearTracks"
@@ -198,7 +255,7 @@ const downloadItems = computed<MenuItem[]>(() => [
     <!-- Kept in place when hidden, so the toggle doesn't move the tracks -->
     <p
       class="-mt-3 text-xs text-(--p-text-muted-color)"
-      :class="{ invisible: !shouldHearTracks }"
+      :class="{ invisible: !shouldHearTracks && !isBeatOn }"
     >
       {{ t('voiceLayers.headphones') }}
     </p>
@@ -236,6 +293,8 @@ const downloadItems = computed<MenuItem[]>(() => [
       :recordingSlot="recording?.slot.value ?? null"
       :recordingState="recordingState"
       :countIn="recording?.countIn.value ?? null"
+      :bpm="bpm"
+      :beat="recording?.beat.value ?? null"
       :elapsedMs="recording?.elapsedMs.value ?? 0"
       @record="emit('record', $event)"
       @stop="recording?.stop()"
@@ -251,7 +310,7 @@ const downloadItems = computed<MenuItem[]>(() => [
       :showNotes="false"
     />
     <p v-else-if="hasTracks" class="text-xs text-(--p-text-muted-color)">
-      {{ t('voiceLayers.moveHint') }}
+      {{ t('voiceLayers.moveHint') }} {{ t('voiceLayers.tempoHint') }}
     </p>
   </div>
 </template>

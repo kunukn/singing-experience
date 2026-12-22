@@ -23,6 +23,8 @@ const layers = shallowRef<readonly (Layer | null)[]>(
   Array.from({ length: MAX_LAYERS }, () => null),
 )
 const shouldHearTracks = ref(true)
+const bpm = ref(90)
+const shouldHearBeat = ref(true)
 const player = useLayersPlayer(() => layers.value)
 
 function createLayer(slotIndex: number): Layer {
@@ -61,6 +63,8 @@ setLayer(1, createLayer(1))
     </p>
     <VoiceLayersDisplay
       v-model:shouldHearTracks="shouldHearTracks"
+      v-model:bpm="bpm"
+      v-model:shouldHearBeat="shouldHearBeat"
       :layers="layers"
       :player="player"
       @record="(slotIndex) => setLayer(slotIndex, createLayer(slotIndex))"

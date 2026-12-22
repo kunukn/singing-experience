@@ -17,6 +17,8 @@ declare module 'vue' {
     ArrowUpIcon: typeof import('./components/icons/ArrowUpIcon.vue')['default']
     ArrowUpRightIcon: typeof import('./components/icons/ArrowUpRightIcon.vue')['default']
     BackIcon: typeof import('./components/icons/BackIcon.vue')['default']
+    BeatDots: typeof import('./components/voice-layers/BeatDots.vue')['default']
+    BeatGridLines: typeof import('./components/voice-layers/BeatGridLines.vue')['default']
     BrandMarkIcon: typeof import('./components/icons/BrandMarkIcon.vue')['default']
     CardLink: typeof import('./components/generic/CardLink.vue')['default']
     CentsDeviationBar: typeof import('./components/generic/CentsDeviationBar.vue')['default']

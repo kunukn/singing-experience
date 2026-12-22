@@ -9,6 +9,7 @@ import {
   useVoiceRecorder,
 } from '@/components/song-analyser/useVoiceRecorder'
 
+import { NO_BEAT } from './beat'
 import {
   createFakeBuffer,
   fakeAudio,
@@ -36,13 +37,19 @@ const track: MixTrack = {
   buffer: createFakeBuffer(5),
 }
 
-function setUp({ shouldHearTracks = true } = {}) {
+function setUp({
+  shouldHearTracks = true,
+  bpm = NO_BEAT,
+  shouldHearBeat = true,
+} = {}) {
   const onTake = vi.fn()
   scope = effectScope()
   const recording = scope.run(() =>
     useLayerRecording({
       tracks: () => [track, null, { ...track, isOn: false }, null],
       shouldHearTracks: () => shouldHearTracks,
+      bpm: () => bpm,
+      shouldHearBeat: () => shouldHearBeat,
       onTake,
     }),
   )!
@@ -135,6 +142,72 @@ describe('useLayerRecording', () => {
 
     expect(shown).toEqual([2, 1, null])
     expect(recording.positionMs.value).toBeCloseTo(500)
+  })
+
+  test('should count in a whole bar at the tempo', async () => {
+    const { recording } = setUp({ bpm: 120, shouldHearBeat: false })
+    await recording.start(1)
+    const { startsAt } = openMic()
+
+    expect(
+      fakeAudio.oscillators.map(({ startedAt }) => startedAt - startsAt),
+    ).toEqual([-2, -1.5, -1, -0.5].map((second) => expect.closeTo(second)))
+
+    const shown: unknown[] = []
+    for (const second of [-1.9, -0.1, 0.1, 0.6]) {
+      fakeAudio.clock = startsAt + second
+      await passFrame()
+      shown.push([recording.countIn.value, recording.beat.value])
+    }
+
+    expect(shown).toEqual([
+      [4, 1],
+      [1, 4],
+      [null, 1],
+      [null, 2],
+    ])
+  })
+
+  test('should tick on every beat until the longest take ends', async () => {
+    const { recording } = setUp({ bpm: 120 })
+    await recording.start(1)
+    const { startsAt } = openMic()
+
+    const ticks = fakeAudio.oscillators.map(
+      ({ startedAt }) => startedAt - startsAt,
+    )
+    /* 60 seconds at 120 BPM, after 4 to count in */
+    expect(ticks).toHaveLength(124)
+    expect(ticks[4]).toBeCloseTo(0)
+    expect(ticks[5]).toBeCloseTo(0.5)
+    expect(ticks.at(-1)).toBeCloseTo(59.5)
+  })
+
+  test('should show the beat when it is heard, not when it is sent out', async () => {
+    const { recording } = setUp({ bpm: 120 })
+    await recording.start(1)
+    const { startsAt } = openMic({ outputLatency: 0.2 })
+
+    fakeAudio.clock = startsAt + 0.1
+    await passFrame()
+    expect([recording.countIn.value, recording.beat.value]).toEqual([1, 4])
+
+    fakeAudio.clock = startsAt + 0.3
+    await passFrame()
+    expect([recording.countIn.value, recording.beat.value]).toEqual([null, 1])
+    expect(recording.positionMs.value).toBeCloseTo(100)
+  })
+
+  test('should show no beat without a tempo', async () => {
+    const { recording } = setUp()
+    await recording.start(1)
+    const { startsAt } = openMic()
+
+    fakeAudio.clock = startsAt + 0.5
+    await passFrame()
+
+    expect(recording.positionMs.value).toBeCloseTo(500)
+    expect(recording.beat.value).toBeNull()
   })
 
   test('should add up the delays the browser reports, within reason', async () => {

@@ -875,11 +875,12 @@
       "step5": "Behalte bis zu 3 Aufnahmen: Wähl ein +, bevor du nochmal aufnimmst, oder tipp danach auf „Beide behalten“."
     },
     "voiceLayers": {
-      "step1": "Drück bei einer Spur auf Aufnehmen und sing nach dem Countdown. Es gibt Platz für 4 Spuren.",
-      "step2": "Nimm die nächste auf, während du die anderen hörst. Trag Kopfhörer, damit das Mikrofon sie nicht mit aufnimmt.",
-      "step3": "Zieh eine Spur, um sie zu verschieben, oder zieh an den Enden, um sie zu kürzen. Die Tasten − und + verschieben sie ein kleines bisschen.",
-      "step4": "Schalte Spuren ein oder aus und mach eine leiser, die zu laut ist.",
-      "step5": "Drück auf Abspielen, um sie zusammen zu hören, und lade dann das Ergebnis herunter."
+      "step1": "Wähl zuerst ein Tempo, wenn du einem Takt folgen willst. Die Punkte zeigen ihn, und mit der Taste Takt kannst du ihn hören.",
+      "step2": "Drück bei einer Spur auf Aufnehmen und sing nach dem Countdown. Es gibt Platz für 4 Spuren.",
+      "step3": "Nimm die nächste auf, während du die anderen hörst. Trag Kopfhörer, damit das Mikrofon sie nicht mit aufnimmt.",
+      "step4": "Zieh eine Spur, um sie zu verschieben, oder zieh an den Enden, um sie zu kürzen. Die Tasten − und + verschieben sie ein kleines bisschen.",
+      "step5": "Schalte Spuren ein oder aus und mach eine leiser, die zu laut ist.",
+      "step6": "Drück auf Abspielen, um sie zusammen zu hören, und lade dann das Ergebnis herunter."
     }
   },
   "glossary": {
@@ -1264,8 +1265,10 @@
     "hint": "Nimm bis zu {count} Spuren nacheinander auf und spiel sie zusammen ab. Jede kann {seconds} Sekunden lang sein.",
     "saved": "Deine Spuren bleiben auf diesem Gerät, bis du sie entfernst.",
     "memoryOnly": "Deine Spuren bleiben nur, bis du die Seite schließt oder neu lädst.",
-    "headphones": "Trag Kopfhörer, damit das Mikrofon deine anderen Spuren nicht mit aufnimmt.",
+    "noBeat": "Ohne Takt",
+    "headphones": "Trag Kopfhörer, damit das Mikrofon nur deine Stimme aufnimmt.",
     "moveHint": "Zieh eine Spur, um sie zu verschieben. Zieh an den Enden, um sie zu kürzen.",
+    "tempoHint": "Entferne deine Spuren, um das Tempo zu ändern.",
     "track": "Spur {number}",
     "volume": "{track}: Lautstärke",
     "move": "{track}: verschieben",

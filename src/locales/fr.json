@@ -875,11 +875,12 @@
       "step5": "Garde jusqu’à 3 enregistrements : choisis un + avant d’enregistrer encore, ou appuie sur Garder les deux après."
     },
     "voiceLayers": {
-      "step1": "Appuie sur Enregistrer sur une piste et chante après le compte à rebours. Il y a de la place pour 4 pistes.",
-      "step2": "Enregistre la suivante en écoutant les autres. Mets un casque pour que le micro ne les capte pas.",
-      "step3": "Fais glisser une piste pour la déplacer, ou ses bords pour la couper. Les boutons − et + la déplacent un tout petit peu.",
-      "step4": "Active ou désactive des pistes, et baisse celle qui est trop forte.",
-      "step5": "Appuie sur Lire pour les entendre ensemble, puis télécharge le résultat."
+      "step1": "Choisis d'abord un tempo si tu veux suivre un rythme. Les points le montrent, et le bouton Rythme te le fait entendre.",
+      "step2": "Appuie sur Enregistrer sur une piste et chante après le compte à rebours. Il y a de la place pour 4 pistes.",
+      "step3": "Enregistre la suivante en écoutant les autres. Mets un casque pour que le micro ne les capte pas.",
+      "step4": "Fais glisser une piste pour la déplacer, ou ses bords pour la couper. Les boutons − et + la déplacent un tout petit peu.",
+      "step5": "Active ou désactive des pistes, et baisse celle qui est trop forte.",
+      "step6": "Appuie sur Lire pour les entendre ensemble, puis télécharge le résultat."
     }
   },
   "glossary": {
@@ -1264,8 +1265,10 @@
     "hint": "Enregistre jusqu'à {count} pistes, une par une, et écoute-les ensemble. Chacune peut durer {seconds} secondes.",
     "saved": "Tes pistes restent sur cet appareil jusqu'à ce que tu les supprimes.",
     "memoryOnly": "Tes pistes sont gardées seulement jusqu'à ce que tu fermes ou recharges la page.",
-    "headphones": "Mets un casque pour que le micro ne capte pas tes autres pistes.",
+    "noBeat": "Sans rythme",
+    "headphones": "Mets un casque pour que le micro ne capte que ta voix.",
     "moveHint": "Fais glisser une piste pour la déplacer. Fais glisser ses bords pour la couper.",
+    "tempoHint": "Supprime tes pistes pour changer le tempo.",
     "track": "Piste {number}",
     "volume": "{track} : volume",
     "move": "{track} : déplacer",

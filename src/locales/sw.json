@@ -875,11 +875,12 @@
       "step5": "Weka hadi rekodi 3: chagua + kabla ya kurekodi tena, au gusa Weka zote mbili baadaye."
     },
     "voiceLayers": {
-      "step1": "Bonyeza Rekodi kwenye nafasi moja kisha uimbe baada ya hesabu ya kurudi nyuma. Kuna nafasi 4.",
-      "step2": "Rekodi inayofuata huku ukisikiliza nyingine. Vaa vipokea sauti vya masikioni ili maikrofoni isizinase.",
-      "step3": "Buruta rekodi ili kuisogeza, au buruta ncha zake ili kuikata. Vitufe vya − na + huisogeza kidogo tu.",
-      "step4": "Washa au zima rekodi, na upunguze sauti ya ile iliyo kubwa mno.",
-      "step5": "Bonyeza Cheza ili uzisikie pamoja, kisha upakue matokeo."
+      "step1": "Chagua tempo kwanza ukitaka mdundo wa kufuata. Nukta huuonyesha, na kitufe cha Mdundo hukuwezesha kuusikia.",
+      "step2": "Bonyeza Rekodi kwenye nafasi moja kisha uimbe baada ya hesabu ya kurudi nyuma. Kuna nafasi 4.",
+      "step3": "Rekodi inayofuata huku ukisikiliza nyingine. Vaa vipokea sauti vya masikioni ili maikrofoni isizinase.",
+      "step4": "Buruta rekodi ili kuisogeza, au buruta ncha zake ili kuikata. Vitufe vya − na + huisogeza kidogo tu.",
+      "step5": "Washa au zima rekodi, na upunguze sauti ya ile iliyo kubwa mno.",
+      "step6": "Bonyeza Cheza ili uzisikie pamoja, kisha upakue matokeo."
     }
   },
   "glossary": {
@@ -1264,8 +1265,10 @@
     "hint": "Rekodi hadi mara {count}, moja baada ya nyingine, na uzicheze pamoja. Kila moja inaweza kuwa ya sekunde {seconds}.",
     "saved": "Rekodi zako hubaki kwenye kifaa hiki hadi uziondoe.",
     "memoryOnly": "Rekodi zako huhifadhiwa tu hadi ufunge au upakie upya ukurasa.",
-    "headphones": "Vaa vipokea sauti vya masikioni ili maikrofoni isinase rekodi zako nyingine.",
+    "noBeat": "Bila mdundo",
+    "headphones": "Vaa vipokea sauti vya masikioni ili maikrofoni inase sauti yako tu.",
     "moveHint": "Buruta rekodi ili kuisogeza. Buruta ncha zake ili kuikata.",
+    "tempoHint": "Ondoa rekodi zako ili kubadilisha tempo.",
     "track": "Rekodi ya {number}",
     "volume": "{track}: kiwango cha sauti",
     "move": "{track}: sogeza",

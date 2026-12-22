@@ -2,6 +2,9 @@
 import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
 import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
 
+import { NO_BEAT } from './beat'
+import BeatDots from './BeatDots.vue'
+import BeatGridLines from './BeatGridLines.vue'
 import LayerLane from './LayerLane.vue'
 import { moveLayer, NUDGE_MS } from './layerTiming'
 import {
@@ -12,7 +15,8 @@ import {
 } from './layers'
 import type { LayerSound } from './useLayerSounds'
 
-/* 'opening': waiting for the mic; 'countIn': 2, 1 */
+/* 'opening': waiting for the mic; 'countIn': the numbers before
+ * the singing */
 export type LayerRecordingState = 'idle' | 'opening' | 'countIn' | 'recording'
 
 type Props = {
@@ -25,6 +29,8 @@ type Props = {
   color: string
   recordingState: LayerRecordingState
   countIn: number | null
+  bpm: number
+  beat: number | null
   elapsedMs: number
   /* Something is being recorded, here or in another row */
   isLocked: boolean
@@ -246,7 +252,7 @@ watch(
 
       <div
         v-if="!layer"
-        class="col-start-1 row-start-1 flex items-center gap-3"
+        class="col-start-1 row-start-1 flex items-center gap-3 max-xs:gap-2"
       >
         <span class="text-sm tabular-nums" aria-hidden="true">{{
           number
@@ -273,6 +279,7 @@ watch(
           v-if="recordingState === 'recording'"
           :elapsedMs="elapsedMs"
         />
+        <BeatDots v-if="isRecordingHere && bpm !== NO_BEAT" :beat="beat" />
       </div>
     </div>
 
@@ -282,6 +289,11 @@ watch(
       data-testid="layer-lane"
     >
       <div class="relative h-full">
+        <BeatGridLines
+          v-if="bpm !== NO_BEAT"
+          :bpm="bpm"
+          :timelineMs="timelineMs"
+        />
         <LayerLane
           v-if="layer && sound"
           :timing="timing"

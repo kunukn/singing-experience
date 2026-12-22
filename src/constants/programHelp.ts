@@ -122,10 +122,10 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
     controls: ['seeMyVoice', 'liveNotes', 'autotune', 'cartoon'],
   },
   voiceLayers: {
-    /* Step 1 names how many tracks fit: MAX_LAYERS */
-    stepCount: 5,
-    terms: ['harmony', 'smallFile'],
-    controls: ['hearTracks'],
+    /* Step 2 names how many tracks fit: MAX_LAYERS */
+    stepCount: 6,
+    terms: ['bpm', 'harmony', 'smallFile'],
+    controls: ['beat', 'hearTracks'],
   },
   toneDetector: { stepCount: 3, terms: ['note', 'octave', 'chord', 'harmony'] },
   voiceTuner: {

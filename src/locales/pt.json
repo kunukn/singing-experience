@@ -875,11 +875,12 @@
       "step5": "Guarde até 3 gravações: escolha um + antes de gravar de novo, ou toque em Ficar com as duas depois."
     },
     "voiceLayers": {
-      "step1": "Toque em Gravar em uma faixa e cante depois da contagem regressiva. Cabem 4 faixas.",
-      "step2": "Grave a próxima enquanto ouve as outras. Use fones de ouvido para o microfone não captar as outras.",
-      "step3": "Arraste uma faixa para mover, ou arraste as pontas para cortar. Os botões − e + movem só um pouquinho.",
-      "step4": "Ligue ou desligue faixas e abaixe a que estiver alta demais.",
-      "step5": "Toque em Tocar para ouvir todas juntas e depois baixe o resultado."
+      "step1": "Escolha primeiro um tempo se quiser seguir um ritmo. Os pontos mostram o ritmo, e com o botão Ritmo você também ouve.",
+      "step2": "Toque em Gravar em uma faixa e cante depois da contagem regressiva. Cabem 4 faixas.",
+      "step3": "Grave a próxima enquanto ouve as outras. Use fones de ouvido para o microfone não captar as outras.",
+      "step4": "Arraste uma faixa para mover, ou arraste as pontas para cortar. Os botões − e + movem só um pouquinho.",
+      "step5": "Ligue ou desligue faixas e abaixe a que estiver alta demais.",
+      "step6": "Toque em Tocar para ouvir todas juntas e depois baixe o resultado."
     }
   },
   "glossary": {
@@ -1264,8 +1265,10 @@
     "hint": "Grave até {count} faixas, uma a uma, e ouça todas juntas. Cada uma pode ter {seconds} segundos.",
     "saved": "Suas faixas ficam neste aparelho até você remover.",
     "memoryOnly": "Suas faixas ficam guardadas só até você fechar ou recarregar a página.",
-    "headphones": "Use fones de ouvido para o microfone não captar suas outras faixas.",
+    "noBeat": "Sem ritmo",
+    "headphones": "Use fones de ouvido para o microfone captar só a sua voz.",
     "moveHint": "Arraste uma faixa para mover. Arraste as pontas para cortar.",
+    "tempoHint": "Remova suas faixas para mudar o tempo.",
     "track": "Faixa {number}",
     "volume": "{track}: volume",
     "move": "{track}: mover",

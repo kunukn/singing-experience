@@ -875,11 +875,12 @@
       "step5": "Guarda hasta 3 grabaciones: elige un + antes de grabar otra vez, o pulsa Quedarte con las dos después."
     },
     "voiceLayers": {
-      "step1": "Pulsa Grabar en una pista y canta después de la cuenta atrás. Caben 4 pistas.",
-      "step2": "Graba la siguiente mientras escuchas las demás. Usa auriculares para que el micrófono no las capte.",
-      "step3": "Arrastra una pista para moverla, o arrastra sus extremos para recortarla. Los botones − y + la mueven un poquito.",
-      "step4": "Activa o desactiva pistas y baja la que suene demasiado fuerte.",
-      "step5": "Pulsa Reproducir para oírlas juntas y luego descarga el resultado."
+      "step1": "Elige primero un tempo si quieres seguir un ritmo. Los puntos lo muestran y con el botón Ritmo puedes oírlo.",
+      "step2": "Pulsa Grabar en una pista y canta después de la cuenta atrás. Caben 4 pistas.",
+      "step3": "Graba la siguiente mientras escuchas las demás. Usa auriculares para que el micrófono no las capte.",
+      "step4": "Arrastra una pista para moverla, o arrastra sus extremos para recortarla. Los botones − y + la mueven un poquito.",
+      "step5": "Activa o desactiva pistas y baja la que suene demasiado fuerte.",
+      "step6": "Pulsa Reproducir para oírlas juntas y luego descarga el resultado."
     }
   },
   "glossary": {
@@ -1264,8 +1265,10 @@
     "hint": "Graba hasta {count} pistas, una a una, y escúchalas juntas. Cada una puede durar {seconds} segundos.",
     "saved": "Tus pistas se quedan en este dispositivo hasta que las quites.",
     "memoryOnly": "Tus pistas solo se guardan hasta que cierres o recargues la página.",
-    "headphones": "Usa auriculares para que el micrófono no capte tus otras pistas.",
+    "noBeat": "Sin ritmo",
+    "headphones": "Usa auriculares para que el micrófono solo capte tu voz.",
     "moveHint": "Arrastra una pista para moverla. Arrastra sus extremos para recortarla.",
+    "tempoHint": "Quita tus pistas para cambiar el tempo.",
     "track": "Pista {number}",
     "volume": "{track}: volumen",
     "move": "{track}: mover",

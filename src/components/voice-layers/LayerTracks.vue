@@ -21,6 +21,9 @@ type Props = {
   recordingSlot: number | null
   recordingState: LayerRecordingState
   countIn: number | null
+  bpm: number
+  /* 1–4 while recording to a beat */
+  beat: number | null
   elapsedMs: number
 }
 
@@ -135,6 +138,8 @@ function releaseSlider() {
       :color="voiceTypeColor(TRACK_COLOR_INDEXES[slotIndex], isDark)"
       :recordingState="recordingSlot === slotIndex ? recordingState : 'idle'"
       :countIn="countIn"
+      :bpm="bpm"
+      :beat="beat"
       :elapsedMs="elapsedMs"
       :isLocked="isLocked"
       @record="emit('record', slotIndex)"

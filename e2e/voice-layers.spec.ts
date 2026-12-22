@@ -101,6 +101,23 @@ test('focus stays in the row as a track comes and goes', async ({ page }) => {
   await expect(row(page, 0).getByRole('switch')).toBeFocused()
 })
 
+test('the tempo is locked while there are tracks', async ({ page }) => {
+  await openTracks(page)
+  const tempo = page.getByRole('combobox', { name: 'Tempo' })
+  await expect(tempo).toBeDisabled()
+
+  await row(page, 0).getByTestId('layer-remove').click()
+  await expect(tempo).toBeDisabled()
+  await row(page, 1).getByTestId('layer-remove').click()
+  await expect(tempo).toBeEnabled()
+
+  await expect(page.getByTestId('layer-beat-grid')).toHaveCount(4)
+  await tempo.click()
+  await page.getByRole('option', { name: 'No beat' }).click()
+  await expect(page.getByTestId('layer-beat-grid')).toHaveCount(0)
+  await expect(page.getByTestId('layers-hear-beat')).toBeDisabled()
+})
+
 test('everything fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await openTracks(page)

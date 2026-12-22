@@ -6,7 +6,7 @@ import { useLayersPlayer } from './useLayersPlayer'
 import VoiceLayersDisplay from './VoiceLayersDisplay.vue'
 
 const store = useVoiceLayersStore()
-const { layers, shouldHearTracks } = storeToRefs(store)
+const { layers, shouldHearTracks, bpm, shouldHearBeat } = storeToRefs(store)
 void store.restore()
 
 const stopReason = ref<RecordingStopReason | null>(null)
@@ -14,6 +14,8 @@ const player = useLayersPlayer(() => layers.value)
 const recording = useLayerRecording({
   tracks: () => player.tracks.value,
   shouldHearTracks: () => shouldHearTracks.value,
+  bpm: () => bpm.value,
+  shouldHearBeat: () => shouldHearBeat.value,
   onTake: (slotIndex, take, trim) => {
     stopReason.value = take.stopReason
     store.setTake(slotIndex, take, trim)
@@ -32,6 +34,8 @@ function handleRecord(slotIndex: number) {
 <template>
   <VoiceLayersDisplay
     v-model:shouldHearTracks="shouldHearTracks"
+    v-model:bpm="bpm"
+    v-model:shouldHearBeat="shouldHearBeat"
     :layers="layers"
     :player="player"
     :recording="recording"
