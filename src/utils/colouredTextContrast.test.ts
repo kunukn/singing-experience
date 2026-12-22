@@ -28,6 +28,7 @@ const TEXT_VARIABLES = [
   '--app-red-text',
   '--app-orange-text',
   '--app-violet-text',
+  '--app-purple-text',
   '--voice-low-text',
   '--voice-high-text',
   '--pitch-clean-text',
@@ -38,7 +39,7 @@ const TEXT_VARIABLES = [
 /* Shades too faint for text on white, as a class with its variants (`dark:`,
  * `hover:`) or as a CSS `color`. The primary colour is green-500 there,
  * and the bare --pitch-* variables are for lines and bars. */
-const FAINT_SHADE = String.raw`--(?:p-(?:(?:red|green|orange|violet)-(?:300|400|500)|primary-color|button-[a-z]+-background)|pitch-(?:clean|low|high))`
+const FAINT_SHADE = String.raw`--(?:p-(?:(?:red|green|orange|violet|purple)-(?:300|400|500)|primary-color|button-[a-z]+-background)|pitch-(?:clean|low|high))`
 const FAINT_TEXT = new RegExp(
   String.raw`(?:[\w-]+:)*text-\(${FAINT_SHADE}\)|(?<![\w-])color: var\(${FAINT_SHADE}\)`,
   'g',
@@ -201,7 +202,7 @@ describe('coloured text rule', () => {
   test.each([
     'tabs.tab.activeColor',
     ...['outlined', 'text'].flatMap((variant) =>
-      ['primary', 'success', 'danger', 'warn'].map(
+      ['primary', 'success', 'danger', 'warn', 'help'].map(
         (severity) => `button.colorScheme.light.${variant}.${severity}.color`,
       ),
     ),
@@ -224,7 +225,7 @@ describe('coloured text rule', () => {
   /* The label has to survive every state, not only the resting one */
   test.each(
     (['light', 'dark'] as const).flatMap((scheme) =>
-      ['primary', 'success', 'warn', 'danger'].map((severity) => ({
+      ['primary', 'success', 'warn', 'danger', 'help'].map((severity) => ({
         scheme,
         severity,
       })),

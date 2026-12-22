@@ -53,7 +53,7 @@ const signatureLabel = computed(() => {
       class="max-w-[30cqi] text-[3.2cqi] text-balance text-(--p-text-muted-color)"
       >{{ signatureLabel }}</span
     >
-    <span class="text-[3.2cqi] text-(--p-purple-500)">{{
+    <span class="text-[3.2cqi] text-(--app-purple-text)">{{
       t('circleOfFifths.relativeMinor', { key: key.minorLabel })
     }}</span>
   </div>

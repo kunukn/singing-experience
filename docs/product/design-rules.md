@@ -91,7 +91,7 @@ Why: [0012 — One app green](decisions/0012-one-app-green.md)
 
 ## Coloured Text
 
-Coloured text and icons use a variable from [style.css](../../src/style.css) that is readable at any size (WCAG AA, 4.5:1) in both themes: the 700s on light surfaces, the 400s on dark.
+Coloured text and icons use a variable from [style.css](../../src/style.css) that is readable at any size (WCAG AA, 4.5:1) in both themes: the 700s on light surfaces (purple is dark enough at 600), the 400s on dark.
 
 | Variable            | Use for                                                 |
 | ------------------- | ------------------------------------------------------- |
@@ -99,6 +99,7 @@ Coloured text and icons use a variable from [style.css](../../src/style.css) tha
 | `--app-red-text`    | Errors, misses                                          |
 | `--app-orange-text` | Warnings, notices, a near miss                          |
 | `--app-violet-text` | Streaks and stars in Note Rush                          |
+| `--app-purple-text` | LA and the minor keys in Circle of Fifths               |
 | `--voice-low-text`  | The singer's live voice: the low, or only, one          |
 | `--voice-high-text` | The duet high voice                                     |
 
@@ -134,7 +135,7 @@ Buttons that do the same job look the same in every program, so nobody has to re
 | Download, Copy and similar    | `secondary`              | Matches neighbours | Names the action    |
 | Listen (play it to me)        | `secondary`              | `rounded`          | ♪ (`NoteIcon`)      |
 
-- **Labels are readable on their fill in every state** (4.5:1). On light surfaces green and orange buttons have a dark label, and red ones a white label on `red-600`. Set in [theme.ts](../../src/theme.ts); don't recolour a single button.
+- **Labels are readable on their fill in every state** (4.5:1). On light surfaces green and orange buttons have a dark label, and red and purple ones a white label on the 600s. Set in [theme.ts](../../src/theme.ts); don't recolour a single button.
 - **Main actions have no icon.** The label is enough. Record is the one exception, because the red dot is the universal sign for recording.
 - **Clear always has the bin**, with the `generic.clear` label. Its colour can suit where it sits: `secondary` beside other actions, or `text` in a toolbar or dialog footer.
 - **Listen is always the ♪**, never a loudspeaker, with `generic.listen` as its `aria-label` when it shows no text. The loudspeaker belongs to the Melody guide toggle.

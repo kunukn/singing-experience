@@ -162,6 +162,7 @@
     --app-red-text: var(--p-red-700);
     --app-orange-text: var(--p-orange-700);
     --app-violet-text: var(--p-violet-700);
+    --app-purple-text: var(--p-purple-600);
 
     /*
      * Text naming the singer's live voice: the low (or only) one and the duet
@@ -184,6 +185,7 @@
     --app-red-text: var(--p-red-400);
     --app-orange-text: var(--p-orange-400);
     --app-violet-text: var(--p-violet-400);
+    --app-purple-text: var(--p-purple-400);
     --voice-low-text: var(--p-orange-400);
     --voice-high-text: var(--p-violet-400);
   }

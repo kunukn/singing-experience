@@ -44,9 +44,10 @@ const CHIP_CLASS: Record<LadderTone, { highlighted: string; active: string }> =
         'scale-110 border-(--p-primary-color) bg-(--p-primary-color) text-(--p-green-950)',
     },
     minor: {
-      highlighted: 'border-(--p-purple-500) text-(--p-purple-500)',
+      highlighted:
+        'border-(--p-button-help-background) text-(--app-purple-text)',
       active:
-        'scale-110 border-(--p-purple-500) bg-(--p-purple-500) text-(--p-surface-0)',
+        'scale-110 border-(--p-button-help-background) bg-(--p-button-help-background) text-(--p-button-help-color)',
     },
   }
 const MUTED_CHIP_CLASS =

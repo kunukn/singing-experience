@@ -7,18 +7,20 @@ import Aura from '@primeuix/themes/aura'
 const GREEN_TEXT = 'var(--app-green-text)'
 const RED_TEXT = 'var(--app-red-text)'
 const ORANGE_TEXT = 'var(--app-orange-text)'
+const PURPLE_TEXT = 'var(--app-purple-text)'
 
 const READABLE_BUTTON_TEXT = {
   primary: { color: GREEN_TEXT },
   success: { color: GREEN_TEXT },
   danger: { color: RED_TEXT },
   warn: { color: ORANGE_TEXT },
+  help: { color: PURPLE_TEXT },
 }
 
 /* Filled buttons on light surfaces, where Aura's white label is too faint on
  * the 500s. Green and orange are bright, so they keep their fill and take a
- * dark label, as in dark mode. Red is darker: it keeps the white label, one
- * step further down. No state may go where its label stops being readable,
+ * dark label, as in dark mode. Red and purple are darker: they keep the white
+ * label, one step further down. No state may go where its label stops being readable,
  * which is why green stops at 600 and orange gets lighter instead. */
 const GREEN_LABEL = {
   color: '{green.950}',
@@ -47,6 +49,14 @@ const READABLE_FILLED_BUTTONS = {
     hoverBorderColor: '{red.700}',
     activeBackground: '{red.800}',
     activeBorderColor: '{red.800}',
+  },
+  help: {
+    background: '{purple.600}',
+    borderColor: '{purple.600}',
+    hoverBackground: '{purple.700}',
+    hoverBorderColor: '{purple.700}',
+    activeBackground: '{purple.800}',
+    activeBorderColor: '{purple.800}',
   },
 }
 
