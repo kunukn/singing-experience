@@ -73,7 +73,7 @@ onMounted(() => {
     <!-- Decorative: the score beside it says the same in words. -->
     <div
       v-if="stars > 0"
-      class="flex gap-1 text-2xl text-(--p-violet-400)"
+      class="flex gap-1 text-2xl text-(--app-violet-text)"
       aria-hidden="true"
       data-testid="note-rush-stars"
       :data-stars="stars"
@@ -98,7 +98,7 @@ onMounted(() => {
       </p>
       <p
         v-if="bestStreak >= STREAK_CALLOUT_MIN"
-        class="flex items-baseline gap-1 text-(--p-violet-400) tabular-nums"
+        class="flex items-baseline gap-1 text-(--app-violet-text) tabular-nums"
         data-testid="note-rush-best-streak"
       >
         <i class="pi pi-bolt text-sm" aria-hidden="true" />×{{ bestStreak }}

@@ -727,10 +727,10 @@ function drawBird(
   const isOutOfRange =
     roundedMidi < props.midiMin || roundedMidi > props.midiMax
   /* Orange when the pitch is outside the selected voice range — signals the
-   * note can't score against any pipe. Matches the beak color for palette
-   * consistency. In range: theme-adaptive --p-text-color so the label stays
-   * readable on --p-content-background in both light and dark mode (it sits
-   * beside the bird on the background, not on the amber body). */
+   * note can't score against any pipe. In range: theme-adaptive
+   * --p-text-color so the label stays readable on --p-content-background in
+   * both light and dark mode (it sits beside the bird on the background, not
+   * on the amber body). */
   /* With a pipe ahead, the label says how to get through it instead: blue and
    * an up arrow below the gap, warm and a down arrow above it, green inside.
    * Judged on the bird's own pitch, the one scoring and collision use. */
@@ -742,7 +742,7 @@ function drawBird(
   if (guideSide) {
     labelColor = resolveCssColor(GAP_SIDE_COLOR_VARIABLE[guideSide])
   } else if (isOutOfRange) {
-    labelColor = 'rgb(234, 88, 12)'
+    labelColor = resolveCssColor('--app-orange-text')
   }
   const LABEL_GAP = 10 // px between body edge and label; clears the 4px tail
   /* When out of range, nudge the label further past the chart edge it's

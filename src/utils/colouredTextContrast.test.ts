@@ -23,16 +23,10 @@ const TEXT_VARIABLES = [
   '--app-green-text',
   '--app-red-text',
   '--app-orange-text',
+  '--app-violet-text',
   '--voice-low-text',
   '--voice-high-text',
 ]
-
-/* Note Rush's streak counter, a violet of its own that isn't a voice */
-const STREAK_CLASS = 'text-(--p-violet-400)'
-const STREAK_FILES = new Set([
-  'NoteRushCompletePanel.vue',
-  'NoteRushPlayingPanel.vue',
-])
 
 /* Shades too faint for text on white, as a class with its variants (`dark:`,
  * `hover:`) or as a CSS `color`. The primary colour is green-500 there. */
@@ -139,15 +133,12 @@ describe('coloured text rule', () => {
   )
 
   test('should not use a shade too faint for light mode as a text colour', () => {
-    const offenders = Object.entries(vueSources).flatMap(([path, source]) => {
-      const file = path.split('/').at(-1)!
-
-      return [...source.matchAll(FAINT_TEXT)]
+    const offenders = Object.entries(vueSources).flatMap(([path, source]) =>
+      [...source.matchAll(FAINT_TEXT)]
         .map(([match]) => match)
         .filter((match) => !match.includes('dark:'))
-        .filter((match) => !(match === STREAK_CLASS && STREAK_FILES.has(file)))
-        .map((match) => `${path}: ${match}`)
-    })
+        .map((match) => `${path}: ${match}`),
+    )
 
     expect(Object.keys(vueSources).length).toBeGreaterThan(0)
     expect(offenders).toEqual([])

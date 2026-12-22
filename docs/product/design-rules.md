@@ -98,6 +98,7 @@ Coloured text and icons use a variable from [style.css](../../src/style.css) tha
 | `--app-green-text`  | Success, links, group labels, the current or picked one |
 | `--app-red-text`    | Errors, misses                                          |
 | `--app-orange-text` | Warnings, notices, a near miss                          |
+| `--app-violet-text` | Streaks and stars in Note Rush                          |
 | `--voice-low-text`  | The singer's live voice: the low, or only, one          |
 | `--voice-high-text` | The duet high voice                                     |
 

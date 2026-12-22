@@ -39,7 +39,7 @@ const { t } = useI18n()
            not shift sideways when it appears. -->
       <span
         :key="streak"
-        class="streak-chip ms-2 inline-flex items-center gap-1 font-mono text-(--p-violet-400) tabular-nums"
+        class="streak-chip ms-2 inline-flex items-center gap-1 font-mono text-(--app-violet-text) tabular-nums"
         :class="streak >= STREAK_CALLOUT_MIN ? '' : 'invisible'"
         data-testid="note-rush-streak"
       >
