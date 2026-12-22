@@ -159,8 +159,11 @@ const emptyLabel = computed(() => {
           data-testid="choir-chart-play"
           @click="emit('togglePlay')"
         />
-        <!-- Both lines keep their height when empty, so the chart stays put -->
-        <div class="min-w-0" data-testid="choir-chart-now">
+        <!-- Always as tall as both lines, so the chart stays put -->
+        <div
+          class="flex min-h-11 min-w-0 flex-col justify-center"
+          data-testid="choir-chart-now"
+        >
           <p class="flex min-h-6 items-center gap-2 font-semibold">
             <span
               v-for="{ slot, label } in soundingLabels"
@@ -174,7 +177,11 @@ const emptyLabel = computed(() => {
               >{{ emptyLabel }}</span
             >
           </p>
-          <p class="min-h-5 text-sm" data-testid="choir-chart-harmony">
+          <p
+            v-if="harmonyLabel"
+            class="text-sm"
+            data-testid="choir-chart-harmony"
+          >
             {{ harmonyLabel }}
           </p>
         </div>
