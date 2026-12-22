@@ -19,6 +19,8 @@ type Props = {
   /* Where the last sound ends */
   endMs: number
   playheadMs: number
+  /* The track playing alone */
+  soloSlot: number | null
   recordingSlot: number | null
   recordingState: LayerRecordingState
   canRecord: boolean
@@ -40,6 +42,7 @@ const emit = defineEmits<{
   update: [slotIndex: number, changes: Partial<LayerSettings>]
   remove: [slotIndex: number]
   seek: [ms: number]
+  togglePlay: [slotIndex: number]
 }>()
 
 /* Stops of the voice palette, ordered so neighbouring tracks look different.
@@ -170,6 +173,12 @@ function releaseSlider() {
       :timelineMs="timelineMs"
       :playheadMs="shownMs"
       :color="trackColors[slotIndex]"
+      :isPlayingAlone="soloSlot === slotIndex"
+      :isHeard="
+        soloSlot === null
+          ? (layers[slotIndex]?.isOn ?? false)
+          : soloSlot === slotIndex
+      "
       :recordingState="recordingSlot === slotIndex ? recordingState : 'idle'"
       :canRecord="canRecord"
       :countIn="countIn"
@@ -183,6 +192,7 @@ function releaseSlider() {
       @stop="emit('stop')"
       @update="emit('update', slotIndex, $event)"
       @remove="handleRemove(slotIndex)"
+      @togglePlay="emit('togglePlay', slotIndex)"
     />
   </div>
 </template>

@@ -879,7 +879,7 @@
       "step2": "Tryk på Optag ved et spor, og syng efter nedtællingen. Efter hver optagelse kommer der et nyt spor, op til 6.",
       "step3": "Optag det næste, mens du lytter til de andre. Brug høretelefoner, så mikrofonen ikke hører dem.",
       "step4": "Træk i et spor for at flytte det, eller træk i enderne for at klippe det til. Knapperne − og + flytter det en lille smule.",
-      "step5": "Slå spor til og fra, og skru ned for et, der er for højt.",
+      "step5": "Slå spor til og fra, og skru ned for et, der er for højt. Tryk på afspil ved et spor for kun at høre det.",
       "step6": "Tryk på Afspil for at høre dem sammen, og hent så resultatet."
     }
   },
@@ -1275,6 +1275,8 @@
     "earlier": "{track}: lidt tidligere",
     "later": "{track}: lidt senere",
     "remove": "{track}: fjern",
+    "playAlone": "{track}: afspil kun dette",
+    "pauseAlone": "{track}: pause",
     "trackFailed": "Sporet kunne ikke læses. Fjern det, og optag det igen.",
     "downloadFailed": "Filen kunne ikke laves. Prøv igen."
   },

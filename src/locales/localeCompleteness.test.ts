@@ -60,6 +60,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'generic.start',
     'generic.stop',
     'generic.pause',
+    'voiceLayers.pauseAlone',
     'generic.difficulty_normal',
     'generic.score',
     'generic.tempo',

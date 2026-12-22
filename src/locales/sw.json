@@ -879,7 +879,7 @@
       "step2": "Bonyeza Rekodi kwenye nafasi moja kisha uimbe baada ya hesabu ya kurudi nyuma. Nafasi mpya hutokea baada ya kila rekodi, hadi 6.",
       "step3": "Rekodi inayofuata huku ukisikiliza nyingine. Vaa vipokea sauti vya masikioni ili maikrofoni isizinase.",
       "step4": "Buruta rekodi ili kuisogeza, au buruta ncha zake ili kuikata. Vitufe vya − na + huisogeza kidogo tu.",
-      "step5": "Washa au zima rekodi, na upunguze sauti ya ile iliyo kubwa mno.",
+      "step5": "Washa au zima rekodi, na upunguze sauti ya ile iliyo kubwa mno. Bonyeza cheza kwenye rekodi ili uisikie hiyo tu.",
       "step6": "Bonyeza Cheza ili uzisikie pamoja, kisha upakue matokeo."
     }
   },
@@ -1275,6 +1275,8 @@
     "earlier": "{track}: mapema kidogo",
     "later": "{track}: baadaye kidogo",
     "remove": "{track}: ondoa",
+    "playAlone": "{track}: cheza hii tu",
+    "pauseAlone": "{track}: pumzika",
     "trackFailed": "Imeshindwa kusoma rekodi hii. Iondoe kisha urekodi tena.",
     "downloadFailed": "Imeshindwa kutengeneza faili. Jaribu tena."
   },

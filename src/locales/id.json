@@ -879,7 +879,7 @@
       "step2": "Tekan Rekam di sebuah trek dan bernyanyilah setelah hitungan mundur. Setelah tiap rekaman, muncul trek baru, sampai 6 trek.",
       "step3": "Rekam yang berikutnya sambil mendengar yang lain. Pakai headphone supaya mikrofon tidak ikut merekamnya.",
       "step4": "Geser trek untuk memindahkannya, atau geser ujungnya untuk memotongnya. Tombol − dan + memindahkannya sedikit saja.",
-      "step5": "Nyalakan atau matikan trek, dan kecilkan yang terlalu keras.",
+      "step5": "Nyalakan atau matikan trek, dan kecilkan yang terlalu keras. Tekan putar di sebuah trek untuk mendengar trek itu saja.",
       "step6": "Tekan Putar untuk mendengar semuanya bersama, lalu unduh hasilnya."
     }
   },
@@ -1275,6 +1275,8 @@
     "earlier": "{track}: sedikit lebih awal",
     "later": "{track}: sedikit lebih lambat",
     "remove": "{track}: hapus",
+    "playAlone": "{track}: putar yang ini saja",
+    "pauseAlone": "{track}: jeda",
     "trackFailed": "Trek ini tidak bisa dibaca. Hapus lalu rekam lagi.",
     "downloadFailed": "File tidak bisa dibuat. Coba lagi."
   },

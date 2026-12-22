@@ -2,6 +2,7 @@ import { useRafFn } from '@vueuse/core'
 
 import { preferPlaybackAudioSession } from '@/utils/microphoneStream'
 
+import { keptSpan } from './layerTiming'
 import { createLayerVoices, type LayerVoices } from './layerVoices'
 import { mixEndMs, type MixTrack } from './mixLayers'
 
@@ -9,8 +10,8 @@ import { mixEndMs, type MixTrack } from './mixLayers'
 const CLOSE_DELAY_MS = 40
 
 /*
- * Plays all tracks together, with one position for the whole timeline. Changes
- * to a track are heard while it plays.
+ * Plays all tracks together, or one alone, with one position for the whole
+ * timeline. Changes to a track are heard while it plays.
  *
  * Every Play gets a new AudioContext, for the reason in useTakePlayback: after
  * a switch to another app, iOS can leave the old one dead for good.
@@ -20,6 +21,30 @@ export function useLayersPlayback(tracks: () => readonly (MixTrack | null)[]) {
   const positionMs = ref(0)
   const endMs = computed(() =>
     mixEndMs(tracks().filter((track) => track !== null)),
+  )
+  /* The track playing alone. Forgotten as soon as it stops, so it never
+   * lingers as a second on/off setting. */
+  const soloSlot = ref<number | null>(null)
+  /* One playing alone sounds even when it is switched off */
+  const heardTracks = computed(() =>
+    soloSlot.value === null
+      ? tracks()
+      : tracks().map(
+          (track, slot) => track && { ...track, isOn: slot === soloSlot.value },
+        ),
+  )
+
+  function spanOf(slot: number) {
+    const track = tracks()[slot]
+
+    return track ? keptSpan(track, track.buffer.duration * 1000) : null
+  }
+
+  /* Where the playing stops by itself */
+  const stopMs = computed(() =>
+    soloSlot.value === null
+      ? endMs.value
+      : (spanOf(soloSlot.value)?.endMs ?? endMs.value),
   )
 
   let context: AudioContext | null = null
@@ -37,7 +62,7 @@ export function useLayersPlayback(tracks: () => readonly (MixTrack | null)[]) {
   const positionLoop = useRafFn(
     () => {
       const position = readPosition()
-      if (position < endMs.value) {
+      if (position < stopMs.value) {
         positionMs.value = position
 
         return
@@ -45,6 +70,7 @@ export function useLayersPlayback(tracks: () => readonly (MixTrack | null)[]) {
 
       closeContext()
       isPlaying.value = false
+      soloSlot.value = null
       positionMs.value = 0
     },
     { immediate: false },
@@ -69,13 +95,12 @@ export function useLayersPlayback(tracks: () => readonly (MixTrack | null)[]) {
     voices?.stop()
     voices = createLayerVoices(context, volume.input)
     zeroTime = context.currentTime - startMs / 1000
-    voices.start(tracks(), zeroTime)
+    voices.start(heardTracks.value, zeroTime)
     positionMs.value = startMs
     positionLoop.resume()
   }
 
-  /* Call from a tap or key press: a context only starts in one */
-  function play() {
+  function startPlaying() {
     closeContext()
     if (positionMs.value >= endMs.value) positionMs.value = 0
     isPlaying.value = true
@@ -99,10 +124,29 @@ export function useLayersPlayback(tracks: () => readonly (MixTrack | null)[]) {
     )
   }
 
+  /* Call both from a tap or key press: a context only starts in one. While
+   * something plays they only change what is heard, and the sound runs on. */
+  function play() {
+    soloSlot.value = null
+    if (!isPlaying.value) startPlaying()
+  }
+
+  /* From the playhead, or from the track's own start if it is silent there */
+  function playOnly(slot: number) {
+    const span = spanOf(slot)
+    if (!span) return
+
+    soloSlot.value = slot
+    const position = readPosition()
+    if (position < span.startMs || position >= span.endMs) seekTo(span.startMs)
+    if (!isPlaying.value) startPlaying()
+  }
+
   function pause() {
     positionMs.value = readPosition()
     closeContext()
     isPlaying.value = false
+    soloSlot.value = null
   }
 
   function seekTo(ms: number) {
@@ -111,7 +155,9 @@ export function useLayersPlayback(tracks: () => readonly (MixTrack | null)[]) {
     else positionMs.value = target
   }
 
-  watch(tracks, (current) => {
+  watch(heardTracks, (current) => {
+    const isSoloGone = soloSlot.value !== null && !current[soloSlot.value]
+    if (isSoloGone) pause()
     voices?.update(current)
     /* The end can move in front of the playhead */
     if (!isPlaying.value) {
@@ -125,7 +171,9 @@ export function useLayersPlayback(tracks: () => readonly (MixTrack | null)[]) {
     isPlaying: readonly(isPlaying),
     positionMs: readonly(positionMs),
     endMs,
+    soloSlot: readonly(soloSlot),
     play,
+    playOnly,
     pause,
     seekTo,
   }

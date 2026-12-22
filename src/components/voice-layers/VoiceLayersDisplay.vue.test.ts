@@ -26,15 +26,20 @@ const createLayer = (): Layer => ({
   },
 })
 
-const createPlayer = (isReading: boolean): LayersPlayer => ({
+const createPlayer = (
+  isReading: boolean,
+  soloSlot: number | null,
+): LayersPlayer => ({
   sounds: computed(() => noLayers),
   failedSlots: computed(() => noLayers.map(() => false)),
   isReading: computed(() => isReading),
   tracks: computed(() => noLayers),
-  isPlaying: ref(false),
+  isPlaying: ref(soloSlot !== null),
   positionMs: ref(0),
   endMs: computed(() => 0),
+  soloSlot: ref(soloSlot),
   play: () => {},
+  playOnly: () => {},
   pause: () => {},
   seekTo: () => {},
 })
@@ -44,11 +49,12 @@ function mountDisplay({
   isReading = false,
   isRestoring = false,
   shouldHearTracks = true,
+  soloSlot = null as number | null,
 }) {
   return mount(VoiceLayersDisplay, {
     props: {
       layers,
-      player: createPlayer(isReading),
+      player: createPlayer(isReading, soloSlot),
       isRestoring,
       shouldHearTracks,
       bpm: NO_BEAT,
@@ -132,6 +138,25 @@ describe('VoiceLayersDisplay - which tracks are shown', () => {
 
     expect(rows.map((row) => row.attributes('aria-label'))).toEqual(
       shown.map((number) => `Track ${number}`),
+    )
+  })
+})
+
+describe('VoiceLayersDisplay - one track playing alone', () => {
+  test('should offer Pause on that track and Play for all of them', () => {
+    const wrapper = mountDisplay({
+      layers: [createLayer(), createLayer(), ...noLayers.slice(2)],
+      soloSlot: 1,
+    })
+    const labelOf = (selector: string) =>
+      wrapper.get(selector).attributes('aria-label')
+
+    expect(labelOf('[data-testid="layers-play"]')).toBe('Play')
+    expect(labelOf('[data-testid="layer-0"] [data-testid="layer-play"]')).toBe(
+      'Track 1: play only this one',
+    )
+    expect(labelOf('[data-testid="layer-1"] [data-testid="layer-play"]')).toBe(
+      'Track 2: pause',
     )
   })
 })

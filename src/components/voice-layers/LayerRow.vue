@@ -29,6 +29,9 @@ type Props = {
   timelineMs: number
   playheadMs: number
   color: string
+  isPlayingAlone: boolean
+  /* Not dimmed: switched on, or playing alone */
+  isHeard: boolean
   recordingState: LayerRecordingState
   /* The saved tracks, and those to sing along to, are ready */
   canRecord: boolean
@@ -49,6 +52,7 @@ const emit = defineEmits<{
   stop: []
   update: [changes: Partial<LayerSettings>]
   remove: []
+  togglePlay: []
 }>()
 
 const VOLUME_STEP = 0.05
@@ -85,6 +89,11 @@ const number = computed(() =>
   new Intl.NumberFormat(locale.value).format(props.slotIndex + 1),
 )
 const name = computed(() => t('voiceLayers.track', { number: number.value }))
+const playLabel = computed(() =>
+  t(props.isPlayingAlone ? 'voiceLayers.pauseAlone' : 'voiceLayers.playAlone', {
+    track: name.value,
+  }),
+)
 
 /* Two decimals: a nudge is a hundredth of a second */
 const secondsFormat = computed(
@@ -165,10 +174,22 @@ watch(
             :data-testid="`layer-on-${slotIndex}`"
             @update:modelValue="(isOn: boolean) => emit('update', { isOn })"
           />
-          <span
-            class="size-2.5 shrink-0 rounded-full"
-            :style="{ backgroundColor: color }"
-            aria-hidden="true"
+          <!-- In the track's colour, so it also says which lane is whose. 1px
+               right, as the big Play button. -->
+          <PrimeButton
+            :icon="isPlayingAlone ? 'pi pi-pause' : 'pi pi-play'"
+            :iconClass="isPlayingAlone ? undefined : 'translate-x-px'"
+            severity="secondary"
+            text
+            rounded
+            size="small"
+            :style="{ color }"
+            :disabled="isLocked || !sound"
+            :aria-label="playLabel"
+            :title="playLabel"
+            :data-playing="isPlayingAlone"
+            data-testid="layer-play"
+            @click="emit('togglePlay')"
           />
           <span class="text-sm tabular-nums" aria-hidden="true">{{
             number
@@ -176,9 +197,10 @@ watch(
         </div>
 
         <div class="flex items-center gap-3">
+          <!-- Hidden on phones, where the row only just fits on one line -->
           <VolumeIcon
             :waves="settings.volume === 0 ? 0 : settings.volume > 0.5 ? 2 : 1"
-            class="size-4 shrink-0 text-(--p-text-muted-color)"
+            class="size-4 shrink-0 text-(--p-text-muted-color) max-xs:hidden"
             aria-hidden="true"
           />
           <SteppedSlider
@@ -306,7 +328,7 @@ watch(
           :sound="sound"
           :timelineMs="timelineMs"
           :color="color"
-          :isOn="layer.isOn"
+          :isOn="isHeard"
           :isLocked="isLocked"
           :name="name"
           :formatSeconds="formatSeconds"

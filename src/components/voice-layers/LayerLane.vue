@@ -168,6 +168,7 @@ const edges = [
     class="absolute inset-0"
     :class="{ 'opacity-35': !isOn }"
     :data-on="isOn"
+    data-testid="layer-sound"
   >
     <div class="pointer-events-none absolute inset-y-0" :style="waveStyle">
       <svg

@@ -39,6 +39,10 @@ function setUp(tracks: (MixTrack | null)[]) {
       })
       await nextTick()
     },
+    async remove(slot: number) {
+      current.value = current.value.with(slot, null)
+      await nextTick()
+    },
   }
 }
 
@@ -179,6 +183,104 @@ describe('useLayersPlayback', () => {
     playback.play()
     await flushPromises()
     expect(sounding()[0]).toMatchObject({ startedAt: 9, offset: 2 })
+  })
+
+  test('should play one track alone, even a switched-off one', async () => {
+    const { playback } = setUp([
+      createTrack(5),
+      createTrack(4, { isOn: false }),
+      createTrack(3),
+    ])
+
+    playback.playOnly(1)
+    await flushPromises()
+
+    expect(heard().map(({ duration }) => duration)).toEqual([4])
+  })
+
+  test.each([
+    { given: 'before its sound', playhead: 500, startsAt: 1000 },
+    { given: 'in its sound', playhead: 2000, startsAt: 2000 },
+    { given: 'after its sound', playhead: 4500, startsAt: 1000 },
+  ])(
+    'should start a track alone at $startsAt ms with the playhead $given',
+    async ({ playhead, startsAt }) => {
+      const { playback } = setUp([
+        createTrack(5),
+        createTrack(2, { offsetMs: 1000 }),
+      ])
+      playback.seekTo(playhead)
+
+      playback.playOnly(1)
+      await flushPromises()
+
+      expect(playback.positionMs.value).toBe(startsAt)
+      expect(heard()).toHaveLength(1)
+      expect(heard()[0]).toMatchObject({
+        startedAt: 0,
+        offset: (startsAt - 1000) / 1000,
+      })
+    },
+  )
+
+  test('should go from all to one and back without a restart', async () => {
+    const { playback } = setUp([createTrack(5), createTrack(5)])
+    playback.play()
+    await flushPromises()
+    fakeAudio.clock = 2
+
+    playback.playOnly(1)
+    await flushPromises()
+    expect(heard()).toEqual([fakeAudio.sources[1]])
+
+    playback.play()
+    await flushPromises()
+    expect(heard()).toHaveLength(2)
+    expect(fakeAudio.sources).toHaveLength(2)
+    expect(fakeAudio.contexts).toHaveLength(1)
+
+    await passFrame()
+    expect(playback.positionMs.value).toBe(2000)
+  })
+
+  test('should stop where a track playing alone ends', async () => {
+    const { playback } = setUp([createTrack(5), createTrack(2)])
+    playback.playOnly(1)
+    await flushPromises()
+
+    fakeAudio.clock = 2.1
+    await passFrame()
+    expect(playback.isPlaying.value).toBe(false)
+    expect(playback.positionMs.value).toBe(0)
+
+    playback.play()
+    await flushPromises()
+    expect(heard()).toHaveLength(2)
+  })
+
+  test('should play all tracks after one alone was paused', async () => {
+    const { playback } = setUp([createTrack(5), createTrack(5)])
+    playback.playOnly(1)
+    await flushPromises()
+    fakeAudio.clock = 2
+    playback.pause()
+    expect(playback.soloSlot.value).toBeNull()
+
+    playback.play()
+    await flushPromises()
+
+    expect(heard().map(({ offset }) => offset)).toEqual([2, 2])
+  })
+
+  test('should pause when the track playing alone is removed', async () => {
+    const { playback, remove } = setUp([createTrack(5), createTrack(5)])
+    playback.playOnly(1)
+    await flushPromises()
+
+    await remove(1)
+
+    expect(playback.isPlaying.value).toBe(false)
+    expect(sounding()).toHaveLength(0)
   })
 
   test('should show as paused when a call takes the sound', async () => {

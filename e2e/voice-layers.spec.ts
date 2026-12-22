@@ -98,6 +98,29 @@ test('a track can be placed without dragging', async ({ page }) => {
   expect(await valueOf(start)).toBe(100)
 })
 
+test('playing one track alone leaves the switches as they are', async ({
+  page,
+}) => {
+  await openTracks(page)
+  const play = (slot: number) => row(page, slot).getByTestId('layer-play')
+  const sound = (slot: number) => row(page, slot).getByTestId('layer-sound')
+  const playAll = page.getByTestId('layers-play')
+
+  await play(1).click()
+  await expect(play(1)).toHaveAttribute('data-playing', 'true')
+  await expect(playAll).toHaveAttribute('data-playing', 'false')
+  await expect(sound(0)).toHaveAttribute('data-on', 'false')
+  await expect(sound(1)).toHaveAttribute('data-on', 'true')
+  for (const slot of [0, 1]) {
+    await expect(row(page, slot).getByRole('switch')).toBeChecked()
+  }
+
+  await playAll.click()
+  await expect(playAll).toHaveAttribute('data-playing', 'true')
+  await expect(play(1)).toHaveAttribute('data-playing', 'false')
+  await expect(sound(0)).toHaveAttribute('data-on', 'true')
+})
+
 test('focus stays in the row as a track comes and goes', async ({ page }) => {
   await openTracks(page)
 

@@ -879,7 +879,7 @@
       "step2": "Toque em Gravar em uma faixa e cante depois da contagem regressiva. Depois de cada gravação aparece uma faixa nova, até 6.",
       "step3": "Grave a próxima enquanto ouve as outras. Use fones de ouvido para o microfone não captar as outras.",
       "step4": "Arraste uma faixa para mover, ou arraste as pontas para cortar. Os botões − e + movem só um pouquinho.",
-      "step5": "Ligue ou desligue faixas e abaixe a que estiver alta demais.",
+      "step5": "Ligue ou desligue faixas e abaixe a que estiver alta demais. Toque no play de uma faixa para ouvir só ela.",
       "step6": "Toque em Tocar para ouvir todas juntas e depois baixe o resultado."
     }
   },
@@ -1275,6 +1275,8 @@
     "earlier": "{track}: um pouco antes",
     "later": "{track}: um pouco depois",
     "remove": "{track}: remover",
+    "playAlone": "{track}: tocar só esta",
+    "pauseAlone": "{track}: pausar",
     "trackFailed": "Não deu para ler esta faixa. Remova e grave de novo.",
     "downloadFailed": "Não deu para criar o arquivo. Tente de novo."
   },

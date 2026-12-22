@@ -20,6 +20,8 @@ function mountRow(recordingState: LayerRecordingState, showNotes = true) {
       timelineMs: 10_000,
       playheadMs: 0,
       color: 'red',
+      isPlayingAlone: false,
+      isHeard: true,
       recordingState,
       canRecord: true,
       countIn: recordingState === 'countIn' ? 2 : null,

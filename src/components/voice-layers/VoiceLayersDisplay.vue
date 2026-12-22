@@ -140,16 +140,26 @@ const timeLabel = computed(() =>
     max: formatClock(Math.max(player.endMs.value, playheadMs.value)),
   }),
 )
+/* The big button is for all tracks: while one plays alone, it brings the others
+ * in */
+const isMixPlaying = computed(
+  () => player.isPlaying.value && player.soloSlot.value === null,
+)
 /* The triangle's weight sits left of its box: 1px right looks centred.
  * Physical, not logical: the icon points right in RTL too. */
 const playIconClass = computed(() =>
-  player.isPlaying.value ? undefined : 'translate-x-px',
+  isMixPlaying.value ? undefined : 'translate-x-px',
 )
 
 /* One tap, not a jump then Play: play() must run inside the tap */
 function playFromStart() {
   player.seekTo(0)
-  if (!player.isPlaying.value) player.play()
+  if (!isMixPlaying.value) player.play()
+}
+
+function toggleTrack(slotIndex: number) {
+  if (player.soloSlot.value === slotIndex) player.pause()
+  else player.playOnly(slotIndex)
 }
 
 const downloadMenu = useTemplateRef('downloadMenu')
@@ -181,18 +191,16 @@ const downloadItems = computed<MenuItem[]>(() => [
 
     <div class="flex flex-wrap items-center gap-3">
       <PrimeButton
-        :icon="player.isPlaying.value ? 'pi pi-pause' : 'pi pi-play'"
+        :icon="isMixPlaying ? 'pi pi-pause' : 'pi pi-play'"
         :iconClass="playIconClass"
-        :aria-label="
-          t(player.isPlaying.value ? 'generic.pause' : 'generic.play')
-        "
+        :aria-label="t(isMixPlaying ? 'generic.pause' : 'generic.play')"
         :disabled="!canPlay"
         size="small"
         severity="success"
         rounded
         data-testid="layers-play"
-        :data-playing="player.isPlaying.value"
-        @click="player.isPlaying.value ? player.pause() : player.play()"
+        :data-playing="isMixPlaying"
+        @click="isMixPlaying ? player.pause() : player.play()"
       />
       <PrimeButton
         icon="pi pi-replay"
@@ -330,6 +338,7 @@ const downloadItems = computed<MenuItem[]>(() => [
       :failedSlots="player.failedSlots.value"
       :endMs="player.endMs.value"
       :playheadMs="playheadMs"
+      :soloSlot="player.soloSlot.value"
       :recordingSlot="recording?.slot.value ?? null"
       :recordingState="recordingState"
       :canRecord="canRecord"
@@ -344,6 +353,7 @@ const downloadItems = computed<MenuItem[]>(() => [
       @update="(slotIndex, changes) => emit('update', slotIndex, changes)"
       @remove="emit('remove', $event)"
       @seek="player.seekTo"
+      @togglePlay="toggleTrack"
     />
 
     <!-- Below the tracks, so it moves nothing as it comes and goes. The note

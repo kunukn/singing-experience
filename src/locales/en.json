@@ -879,7 +879,7 @@
       "step2": "Press Record on a track and sing after the countdown. A new track appears after each recording, up to 6.",
       "step3": "Record the next one while you listen to the others. Wear headphones, so the mic doesn't pick them up.",
       "step4": "Drag a track to move it, or drag its ends to trim it. The − and + buttons move it a tiny bit.",
-      "step5": "Switch tracks on or off, and turn down one that is too loud.",
+      "step5": "Switch tracks on or off, and turn down one that is too loud. Press play on a track to hear only that one.",
       "step6": "Press Play to hear them together, then download the result."
     }
   },
@@ -1275,6 +1275,8 @@
     "earlier": "{track}: a bit earlier",
     "later": "{track}: a bit later",
     "remove": "{track}: remove",
+    "playAlone": "{track}: play only this one",
+    "pauseAlone": "{track}: pause",
     "trackFailed": "Failed to read this track. Remove it and record it again.",
     "downloadFailed": "Failed to make the file. Try again."
   },

@@ -87,6 +87,8 @@ async function handOverMic(begin: () => void | Promise<void>) {
 const player: LayersPlayer = {
   ...layersPlayer,
   play: () => void handOverMic(layersPlayer.play),
+  playOnly: (slotIndex) =>
+    void handOverMic(() => layersPlayer.playOnly(slotIndex)),
 }
 
 /* A new take starts at 0:00, so the playhead goes there too */

@@ -879,7 +879,7 @@
       "step2": "Pulsa Grabar en una pista y canta después de la cuenta atrás. Después de cada grabación aparece una pista nueva, hasta 6.",
       "step3": "Graba la siguiente mientras escuchas las demás. Usa auriculares para que el micrófono no las capte.",
       "step4": "Arrastra una pista para moverla, o arrastra sus extremos para recortarla. Los botones − y + la mueven un poquito.",
-      "step5": "Activa o desactiva pistas y baja la que suene demasiado fuerte.",
+      "step5": "Activa o desactiva pistas y baja la que suene demasiado fuerte. Pulsa reproducir en una pista para oír solo esa.",
       "step6": "Pulsa Reproducir para oírlas juntas y luego descarga el resultado."
     }
   },
@@ -1275,6 +1275,8 @@
     "earlier": "{track}: un poco antes",
     "later": "{track}: un poco después",
     "remove": "{track}: quitar",
+    "playAlone": "{track}: reproducir solo esta",
+    "pauseAlone": "{track}: pausar",
     "trackFailed": "No se pudo leer esta pista. Quítala y grábala otra vez.",
     "downloadFailed": "No se pudo crear el archivo. Inténtalo otra vez."
   },
