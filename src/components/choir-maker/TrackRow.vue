@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { MenuItem } from 'primevue/menuitem'
+
 import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
 import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
@@ -8,7 +10,13 @@ import { NO_BEAT } from './beat'
 import BeatDots from './BeatDots.vue'
 import BeatGridLines from './BeatGridLines.vue'
 import TrackLane from './TrackLane.vue'
-import { moveTrack, NUDGE_MS } from './trackTiming'
+import {
+  joinPart,
+  movePart,
+  NUDGE_MS,
+  partPosition,
+  splitTrack,
+} from './trackTiming'
 import {
   DEFAULT_TRACK_SETTINGS,
   type Track,
@@ -67,28 +75,81 @@ const draft = shallowRef<TrackTiming | null>(null)
 const settings = computed(() => props.track ?? DEFAULT_TRACK_SETTINGS)
 const timing = computed<TrackTiming>(() => draft.value ?? settings.value)
 
-function commitTiming({ offsetMs, trim }: TrackTiming) {
+function commitTiming({ offsetMs, trim, splits }: TrackTiming) {
   draft.value = null
-  emit('update', { offsetMs, trim })
+  emit('update', { offsetMs, trim, splits })
 }
 
-/* Through moveTrack, so a nudge stops where a drag does */
+/* The part the buttons move. The first one is the whole track. */
+const pickedPart = ref(0)
+const selectedPart = computed(() =>
+  Math.min(pickedPart.value, timing.value.splits.length),
+)
+watch(
+  () => props.track?.take,
+  () => (pickedPart.value = 0),
+)
+const selectedPosition = computed(() =>
+  partPosition(timing.value, selectedPart.value),
+)
+
+/* Through movePart, so a nudge stops where a drag does */
 function nudge(deltaMs: number) {
   if (!props.sound) return
 
   commitTiming(
-    moveTrack(
+    movePart(
       timing.value,
       props.sound.durationMs,
-      timing.value.offsetMs + deltaMs,
+      selectedPart.value,
+      selectedPosition.value + deltaMs,
     ),
   )
+}
+
+const splitAtPlayhead = () =>
+  props.sound &&
+  splitTrack(timing.value, props.sound.durationMs, props.playheadMs)
+const canSplit = computed(() => splitAtPlayhead() !== null)
+
+function split() {
+  const result = splitAtPlayhead()
+  if (!result) return
+
+  commitTiming(result.timing)
+  pickedPart.value = result.partIndex
+}
+
+function join() {
+  if (!props.sound || selectedPart.value === 0) return
+
+  const joined = joinPart(
+    timing.value,
+    props.sound.durationMs,
+    selectedPart.value,
+  )
+  pickedPart.value = selectedPart.value - 1
+  commitTiming(joined)
 }
 
 const number = computed(() =>
   new Intl.NumberFormat(locale.value).format(props.slotIndex + 1),
 )
 const name = computed(() => t('choirMaker.track', { number: number.value }))
+const partName = (partIndex: number) =>
+  timing.value.splits.length === 0
+    ? name.value
+    : t('choirMaker.part', {
+        track: name.value,
+        number: new Intl.NumberFormat(locale.value).format(partIndex + 1),
+      })
+const earlierLabel = computed(() =>
+  t('choirMaker.earlier', { track: partName(selectedPart.value) }),
+)
+const laterLabel = computed(() =>
+  t('choirMaker.later', { track: partName(selectedPart.value) }),
+)
+const moreLabel = computed(() => t('choirMaker.more', { track: name.value }))
 const playLabel = computed(() =>
   t(props.isPlayingAlone ? 'choirMaker.pauseAlone' : 'choirMaker.playAlone', {
     track: name.value,
@@ -128,6 +189,37 @@ function handleRecordButton() {
   if (isRecordingHere.value) emit('stop')
   else if (props.recordingState === 'idle') emit('record')
 }
+
+/* In a menu: on a phone the row has no room for a button each. It opens outside
+ * the row and doesn't always hand the focus back, which has to be in the row
+ * before the track goes. */
+const menu = useTemplateRef('menu')
+const menuButton = useTemplateRef<HTMLElement>('menuButton')
+const fromMenu = (action: () => void) => () => {
+  menuButton.value?.querySelector('button')?.focus({ preventScroll: true })
+  action()
+}
+const menuItems = computed<MenuItem[]>(() => [
+  {
+    /* Says what to do first: the playhead starts at 0:00, where there is
+     * nothing to split off */
+    label: t(canSplit.value ? 'choirMaker.split' : 'choirMaker.splitWhere'),
+    icon: 'pi pi-arrows-h',
+    disabled: !canSplit.value,
+    command: fromMenu(split),
+  },
+  {
+    label: t('choirMaker.join'),
+    icon: 'pi pi-link',
+    disabled: selectedPart.value === 0,
+    command: fromMenu(join),
+  },
+  {
+    label: t('choirMaker.remove', { track: name.value }),
+    icon: 'pi pi-trash',
+    command: fromMenu(() => emit('remove')),
+  },
+])
 
 /* The button goes as its track arrives, and the track's controls go with
  * Remove. Focus moves to what took their place. */
@@ -219,7 +311,7 @@ watch(
             />
           </div>
 
-          <!-- Together, so on a narrow phone the bin never wraps alone -->
+          <!-- Together, so on a narrow phone the menu never wraps alone -->
           <div class="flex items-center gap-1 md:gap-3">
             <div class="flex items-center">
               <PrimeButton
@@ -229,8 +321,8 @@ watch(
                 rounded
                 size="small"
                 :disabled="isLocked || !sound"
-                :aria-label="t('choirMaker.earlier', { track: name })"
-                :title="t('choirMaker.earlier', { track: name })"
+                :aria-label="earlierLabel"
+                :title="earlierLabel"
                 data-testid="track-earlier"
                 @click="nudge(-NUDGE_MS)"
               />
@@ -248,7 +340,7 @@ watch(
                   class="col-start-1 row-start-1"
                   dir="ltr"
                   data-testid="track-offset"
-                  >{{ formatSeconds(timing.offsetMs) }}</span
+                  >{{ formatSeconds(selectedPosition) }}</span
                 >
               </span>
               <PrimeButton
@@ -258,25 +350,34 @@ watch(
                 rounded
                 size="small"
                 :disabled="isLocked || !sound"
-                :aria-label="t('choirMaker.later', { track: name })"
-                :title="t('choirMaker.later', { track: name })"
+                :aria-label="laterLabel"
+                :title="laterLabel"
                 data-testid="track-later"
                 @click="nudge(NUDGE_MS)"
               />
             </div>
 
-            <PrimeButton
-              icon="pi pi-trash"
-              severity="secondary"
-              text
-              rounded
-              size="small"
-              :pt="LARGE_SMALL_BUTTON_ICON_PT"
-              :disabled="isLocked"
-              :aria-label="t('choirMaker.remove', { track: name })"
-              :title="t('choirMaker.remove', { track: name })"
-              data-testid="track-remove"
-              @click="emit('remove')"
+            <span ref="menuButton" class="flex">
+              <PrimeButton
+                icon="pi pi-ellipsis-v"
+                severity="secondary"
+                text
+                rounded
+                size="small"
+                :pt="LARGE_SMALL_BUTTON_ICON_PT"
+                :disabled="isLocked"
+                :aria-label="moreLabel"
+                :title="moreLabel"
+                aria-haspopup="menu"
+                data-testid="track-menu-button"
+                @click="menu?.toggle($event)"
+              />
+            </span>
+            <PrimeMenu
+              ref="menu"
+              :model="menuItems"
+              popup
+              data-testid="track-menu"
             />
           </div>
         </div>
@@ -331,11 +432,14 @@ watch(
           :color="color"
           :isOn="isHeard"
           :isLocked="isLocked"
+          :selectedPart="selectedPart"
           :name="name"
+          :partName="partName"
           :formatSeconds="formatSeconds"
           @preview="draft = $event"
           @commit="commitTiming"
           @cancel="draft = null"
+          @selectPart="pickedPart = $event"
         />
         <p
           v-else-if="hasFailed"

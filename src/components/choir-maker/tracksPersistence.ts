@@ -11,12 +11,13 @@ import {
   DEFAULT_TRACK_SETTINGS,
   type Track,
   type TrackSettings,
+  type TrackSplit,
   MAX_TRACKS,
 } from './tracks'
 
 /*
  * Keeps Choir Maker's tracks across reloads: the raw take, and beside it where
- * it sits, its trim, its volume and whether it is on.
+ * it sits, its trim, its splits, its volume and whether it is on.
  */
 
 /* Saved apart from the take: every move would otherwise rewrite the audio. */
@@ -30,8 +31,12 @@ const storage = createTakeStorage(
 
 /* Tagged with the take they were made for, so settings left behind by an
  * earlier take are never used for a new one. */
-type SavedSettings = TrackSettings &
-  Pick<Track, 'bpm'> & { recordedAtMs: number }
+type SavedSettings = Omit<TrackSettings, 'splits'> &
+  Pick<Track, 'bpm'> & {
+    recordedAtMs: number
+    /* Missing on tracks saved before they could be split */
+    splits?: readonly TrackSplit[]
+  }
 
 function isTrim(value: unknown): value is TrackSettings['trim'] {
   if (value === null) return true
@@ -47,6 +52,28 @@ function isTrim(value: unknown): value is TrackSettings['trim'] {
   )
 }
 
+/* In order and inside the trim, or they don't belong to this sound */
+function areSplits(
+  value: unknown,
+  trim: TrackSettings['trim'],
+): value is readonly TrackSplit[] {
+  if (!Array.isArray(value)) return false
+
+  let previousMs = trim?.startMs ?? 0
+
+  return value.every((split: Partial<TrackSplit> | null) => {
+    const { takeMs, shiftMs } = split ?? {}
+    const isPlaced =
+      Number.isFinite(takeMs) &&
+      Number.isFinite(shiftMs) &&
+      takeMs! > previousMs &&
+      takeMs! < (trim?.endMs ?? Infinity)
+    previousMs = takeMs!
+
+    return isPlaced
+  })
+}
+
 function isSavedSettings(value: unknown): value is SavedSettings {
   if (typeof value !== 'object' || value === null) return false
 
@@ -59,7 +86,8 @@ function isSavedSettings(value: unknown): value is SavedSettings {
     saved.volume! >= 0 &&
     saved.volume! <= 1 &&
     typeof saved.isOn === 'boolean' &&
-    isTrim(saved.trim)
+    isTrim(saved.trim) &&
+    (saved.splits === undefined || areSplits(saved.splits, saved.trim))
   )
 }
 
@@ -72,6 +100,7 @@ export function saveTrackSettings(slot: number, track: Track): Promise<void> {
   const saved: SavedSettings = {
     offsetMs: track.offsetMs,
     trim: track.trim,
+    splits: track.splits,
     volume: track.volume,
     isOn: track.isOn,
     bpm: track.bpm,
@@ -101,8 +130,8 @@ async function readSettings(
       return { ...DEFAULT_TRACK_SETTINGS }
     }
 
-    const { offsetMs, trim, volume, isOn, bpm } = saved
-    const settings = { offsetMs, trim, volume, isOn }
+    const { offsetMs, trim, splits = [], volume, isOn, bpm } = saved
+    const settings = { offsetMs, trim, splits, volume, isOn }
 
     return bpm !== undefined && isAllowedBpm(bpm)
       ? { ...settings, bpm }

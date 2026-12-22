@@ -9,6 +9,10 @@ import type { TrimWindow } from '@/components/voice-effects/voiceEffects'
  * the whole harmony. */
 export const MAX_TRACKS = 6
 
+/* A place in the take from which on the sound sits `shiftMs` later than the
+ * part before it, or earlier when below 0 */
+export type TrackSplit = { takeMs: number; shiftMs: number }
+
 /*
  * Where a take sits on the shared timeline. The take itself is never cut, so
  * the trim can always open back out.
@@ -19,6 +23,8 @@ export type TrackTiming = {
   offsetMs: number
   /* null keeps the whole take */
   trim: TrimWindow | null
+  /* In the order they come in the take, all inside the trim */
+  splits: readonly TrackSplit[]
 }
 
 export type TrackSettings = TrackTiming & {
@@ -36,6 +42,7 @@ export type Track = TrackSettings & {
 export const DEFAULT_TRACK_SETTINGS: Readonly<TrackSettings> = {
   offsetMs: 0,
   trim: null,
+  splits: [],
   volume: 1,
   isOn: true,
 }

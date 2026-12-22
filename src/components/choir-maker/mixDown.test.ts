@@ -69,6 +69,37 @@ describe('mixDown', () => {
     expect(levelAt(mix, 1)).toBeCloseTo(0.2)
   })
 
+  test('should leave a silence where a part of the track is moved later', () => {
+    const mix = mixDown([
+      createMixTrack(0.2, 4, { splits: [{ takeMs: 2000, shiftMs: 500 }] }),
+    ])
+
+    expect(seconds(mix)).toBe(4.5)
+    expect(levelAt(mix, 1.9)).toBeCloseTo(0.2)
+    expect(levelAt(mix, 2.25)).toBe(0)
+    expect(levelAt(mix, 2.6)).toBeCloseTo(0.2)
+  })
+
+  /* Heard on top of each other, they would be twice as loud */
+  test('should cut what a part moved earlier covers', () => {
+    const mix = mixDown([
+      createMixTrack(0.2, 4, { splits: [{ takeMs: 2000, shiftMs: -500 }] }),
+    ])
+
+    expect(seconds(mix)).toBe(3.5)
+    expect(levelAt(mix, 1.4)).toBeCloseTo(0.2)
+    expect(levelAt(mix, 1.75)).toBeCloseTo(0.2)
+  })
+
+  test('should not be heard where a split has not been moved', () => {
+    const whole = mixDown([createMixTrack(0.2, 4)])
+    const split = mixDown([
+      createMixTrack(0.2, 4, { splits: [{ takeMs: 2000, shiftMs: 0 }] }),
+    ])
+
+    expect(levelAt(split, 2)).toBe(levelAt(whole, 2))
+  })
+
   test('should leave out a switched-off track', () => {
     const mix = mixDown([
       createMixTrack(0.2, 1),

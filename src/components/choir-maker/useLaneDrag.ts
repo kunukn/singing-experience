@@ -5,6 +5,8 @@ const DRAG_THRESHOLD_PX = 3
 type LaneDragOptions = {
   /* The element whose width is the whole timeline */
   lane: () => HTMLElement | null
+  /* The finger is down on this element, and may be about to drag it */
+  onPress?: (target: HTMLElement) => void
   /* The distance from where the drag began, as a share of the lane, positive
    * towards later */
   onDrag: (share: number) => void
@@ -23,6 +25,7 @@ type LaneDragOptions = {
  */
 export function useLaneDrag({
   lane,
+  onPress,
   onDrag,
   onDrop,
   onCancel,
@@ -39,6 +42,7 @@ export function useLaneDrag({
     pointerId = event.pointerId
     startX = event.clientX
     hasMoved = false
+    onPress?.(target)
   }
 
   function handlePointerMove(event: PointerEvent) {

@@ -47,6 +47,10 @@ async function save(slot: number, track: Track) {
 const changed = {
   offsetMs: -250,
   trim: { startMs: 300, endMs: 1400 },
+  splits: [
+    { takeMs: 600, shiftMs: -80 },
+    { takeMs: 900, shiftMs: 40 },
+  ],
   volume: 0.4,
   isOn: false,
 }
@@ -95,6 +99,13 @@ describe('tracksPersistence', () => {
     }
   })
 
+  test('should open a track saved before it could be split', async () => {
+    const { splits: _, ...older } = createTrack(changed)
+    await save(0, older as Track)
+
+    expect(await loadTrack(0)).toMatchObject({ ...changed, splits: [] })
+  })
+
   test('should not use the settings of an earlier take', async () => {
     await save(0, createTrack(changed))
     await saveTrackTake(0, createTrack().take)
@@ -107,6 +118,18 @@ describe('tracksPersistence', () => {
     { offsetMs: Number.NaN },
     { trim: { startMs: 900, endMs: 100 } },
     { isOn: 'yes' },
+    { splits: 'none' },
+    { splits: [null] },
+    { splits: [{ takeMs: 600, shiftMs: Number.NaN }] },
+    /* Out of order, then outside the trim */
+    {
+      splits: [
+        { takeMs: 900, shiftMs: 0 },
+        { takeMs: 600, shiftMs: 0 },
+      ],
+    },
+    { splits: [{ takeMs: 200, shiftMs: 0 }] },
+    { splits: [{ takeMs: 1500, shiftMs: 0 }] },
   ])('should open the take as recorded when settings hold %o', async (bad) => {
     const track = createTrack(changed)
     await save(0, { ...track, ...bad } as Track)

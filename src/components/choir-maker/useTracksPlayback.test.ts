@@ -91,6 +91,61 @@ describe('useTracksPlayback', () => {
     ])
   })
 
+  test('should start each part of a split track at its own place', async () => {
+    const { playback } = setUp([
+      createMixTrack(6, {
+        offsetMs: 1000,
+        splits: [
+          { takeMs: 2000, shiftMs: -500 },
+          { takeMs: 4000, shiftMs: 1500 },
+        ],
+      }),
+    ])
+    fakeAudio.clock = 10
+
+    playback.play()
+    await flushPromises()
+
+    expect(
+      sounding().map(({ startedAt, offset, duration }) => ({
+        startedAt,
+        offset,
+        duration,
+      })),
+    ).toEqual([
+      { startedAt: 11, offset: 0, duration: 1.5 },
+      { startedAt: 12.5, offset: 2, duration: 2 },
+      { startedAt: 16, offset: 4, duration: 2 },
+    ])
+  })
+
+  test('should skip the parts before the playhead', async () => {
+    const { playback } = setUp([
+      createMixTrack(5, { splits: [{ takeMs: 2000, shiftMs: 1000 }] }),
+    ])
+    playback.seekTo(4000)
+
+    playback.play()
+    await flushPromises()
+
+    expect(sounding()).toHaveLength(1)
+    expect(sounding()[0]).toMatchObject({ offset: 3, duration: 2 })
+  })
+
+  test('should stop every part when one is moved while playing', async () => {
+    const { playback, change } = setUp([
+      createMixTrack(5, { splits: [{ takeMs: 2000, shiftMs: 1000 }] }),
+    ])
+    playback.play()
+    await flushPromises()
+    const before = sounding()
+
+    await change(0, { splits: [{ takeMs: 2000, shiftMs: 1010 }] })
+
+    expect(before.every((source) => source.isStopped)).toBe(true)
+    expect(sounding().map(({ startedAt }) => startedAt)).toEqual([0, 3.01])
+  })
+
   /* In floating point, a start time minus the same time can land just below 0 */
   test('should play a track wherever it is moved to', async () => {
     const tracks = Array.from({ length: 100 }, (_, nudges) =>

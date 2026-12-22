@@ -4,7 +4,7 @@ import {
 } from '@/components/voice-effects/renderEffect'
 
 import type { TrackSettings } from './tracks'
-import { keptSpan, keptWindow } from './trackTiming'
+import { keptSpan, soundingParts } from './trackTiming'
 
 /* Every track is decoded at this rate, so they add up sample by sample. What
  * most mics record at. */
@@ -39,18 +39,19 @@ function addUp(tracks: readonly MixTrack[]): Float32Array {
     /* Read each time, never kept: a browser may detach the array once the
      * buffer has been played. */
     const samples = track.buffer.getChannelData(0)
-    const { startMs, endMs } = keptWindow(track.trim, durationMsOf(track))
-    const from = toSamples(startMs)
-    const count = Math.min(toSamples(endMs), samples.length) - from
-    const mixStart = toSamples(track.offsetMs + startMs)
-    const fadeSamples = Math.max(
-      1,
-      Math.min(EDGE_FADE_SECONDS * MIX_SAMPLE_RATE, Math.floor(count / 2)),
-    )
+    for (const part of soundingParts(track, durationMsOf(track))) {
+      const from = toSamples(part.startMs)
+      const count = Math.min(toSamples(part.endMs), samples.length) - from
+      const mixStart = toSamples(part.offsetMs + part.startMs)
+      const fadeSamples = Math.max(
+        1,
+        Math.min(EDGE_FADE_SECONDS * MIX_SAMPLE_RATE, Math.floor(count / 2)),
+      )
 
-    for (let i = 0; i < count && mixStart + i < mix.length; i++) {
-      const fade = Math.min(1, i / fadeSamples, (count - 1 - i) / fadeSamples)
-      mix[mixStart + i] += samples[from + i] * gain * fade
+      for (let i = 0; i < count && mixStart + i < mix.length; i++) {
+        const fade = Math.min(1, i / fadeSamples, (count - 1 - i) / fadeSamples)
+        mix[mixStart + i] += samples[from + i] * gain * fade
+      }
     }
   }
 

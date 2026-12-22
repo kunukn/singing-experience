@@ -31,6 +31,19 @@ async function drag(page: Page, target: Locator, distance: number) {
   await page.mouse.up()
 }
 
+async function pickInMenu(page: Page, slot: number, item: string) {
+  await row(page, slot).getByTestId('track-menu-button').click()
+  await page.getByRole('menuitem', { name: item }).click()
+  await expect(page.getByRole('menuitem')).toHaveCount(0)
+}
+
+/* Moves the playhead to a share of the timeline */
+async function seekTo(page: Page, share: number) {
+  const slider = page.getByTestId('choir-maker-position')
+  const { width, height } = (await slider.boundingBox())!
+  await slider.click({ position: { x: width * share, y: height / 2 } })
+}
+
 const valueOf = async (slider: Locator) =>
   Number(await slider.getAttribute('aria-valuenow'))
 
@@ -98,6 +111,78 @@ test('a track can be placed without dragging', async ({ page }) => {
   expect(await valueOf(start)).toBe(100)
 })
 
+test('a part after a split moves by itself', async ({ page }) => {
+  await openTracks(page)
+  const blocks = row(page, 0).getByTestId('track-block')
+  const offset = row(page, 0).getByTestId('track-offset')
+  const whole = (await blocks.first().boundingBox())!
+  await seekTo(page, 0.3)
+
+  await pickInMenu(page, 0, 'Split here')
+
+  await expect(blocks).toHaveCount(2)
+  await expect(blocks.nth(1)).toHaveAttribute('aria-current', 'true')
+  const first = (await blocks.nth(0).boundingBox())!
+  const second = (await blocks.nth(1).boundingBox())!
+  expect(second.x).toBeCloseTo(first.x + first.width, 0)
+  expect(first.width + second.width).toBeCloseTo(whole.width, 0)
+
+  /* Later leaves the first part as it was */
+  await drag(page, blocks.nth(1), 60)
+  expect((await blocks.nth(1).boundingBox())!.x).toBeGreaterThan(second.x + 40)
+  expect(await blocks.nth(0).boundingBox()).toEqual(first)
+  await expect(offset).toHaveText(/^\+/)
+
+  /* Earlier than it was covers the end of the first part */
+  await drag(page, blocks.nth(1), -120)
+  const cut = (await blocks.nth(0).boundingBox())!
+  expect(cut.x).toBe(first.x)
+  expect(cut.width).toBeLessThan(first.width - 40)
+
+  await pickInMenu(page, 0, 'Join with the part before')
+
+  await expect(blocks).toHaveCount(1)
+  expect(await blocks.first().boundingBox()).toEqual(whole)
+})
+
+test('the buttons move the part that was tapped', async ({ page }) => {
+  await openTracks(page)
+  const blocks = row(page, 0).getByTestId('track-block')
+  const later = row(page, 0).getByTestId('track-later')
+  await seekTo(page, 0.3)
+  await pickInMenu(page, 0, 'Split here')
+
+  await later.click()
+  expect(await valueOf(blocks.nth(1))).toBe(10)
+  expect(await valueOf(blocks.nth(0))).toBe(0)
+
+  await blocks.nth(0).click()
+  await expect(blocks.nth(0)).toHaveAttribute('aria-current', 'true')
+  await later.click()
+  await later.click()
+  expect(await valueOf(blocks.nth(0))).toBe(20)
+  expect(await valueOf(blocks.nth(1))).toBe(10)
+})
+
+test('a track can only be split where it sounds', async ({ page }) => {
+  await openTracks(page)
+  const openMenu = () => row(page, 0).getByTestId('track-menu-button').click()
+
+  /* The playhead is at the very start: the menu says to move it */
+  await openMenu()
+  await expect(
+    page.getByRole('menuitem', { name: 'slide the play position' }),
+  ).toHaveAttribute('aria-disabled', 'true')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menuitem')).toHaveCount(0)
+
+  await seekTo(page, 0.3)
+  await openMenu()
+  await expect(
+    page.getByRole('menuitem', { name: 'Split here' }),
+  ).not.toHaveAttribute('aria-disabled', 'true')
+})
+
 test('playing one track alone leaves the switches as they are', async ({
   page,
 }) => {
@@ -124,7 +209,7 @@ test('playing one track alone leaves the switches as they are', async ({
 test('focus stays in the row as a track comes and goes', async ({ page }) => {
   await openTracks(page)
 
-  await row(page, 0).getByTestId('track-remove').click()
+  await pickInMenu(page, 0, 'remove')
   await expect(row(page, 0).getByTestId('track-record')).toBeFocused()
 
   await page.keyboard.press('Enter')
@@ -136,8 +221,8 @@ test('focus moves to the empty track when a removed one goes', async ({
 }) => {
   await openTracks(page)
 
-  await row(page, 0).getByTestId('track-remove').click()
-  await row(page, 1).getByTestId('track-remove').click()
+  await pickInMenu(page, 0, 'remove')
+  await pickInMenu(page, 1, 'remove')
 
   await expect(row(page, 1)).toHaveCount(0)
   await expect(row(page, 0).getByTestId('track-record')).toBeFocused()
@@ -153,8 +238,8 @@ test('the tempo is locked while there are tracks', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(faster).toHaveCount(0)
 
-  await row(page, 0).getByTestId('track-remove').click()
-  await row(page, 1).getByTestId('track-remove').click()
+  await pickInMenu(page, 0, 'remove')
+  await pickInMenu(page, 1, 'remove')
   await expect(page.getByTestId('track-beat-grid')).toHaveCount(1)
   await tempo.click()
   await expect(faster).toBeEnabled()
@@ -168,8 +253,8 @@ test('an exact tempo can be picked and heard before recording', async ({
   page,
 }) => {
   await openTracks(page)
-  await row(page, 0).getByTestId('track-remove').click()
-  await row(page, 1).getByTestId('track-remove').click()
+  await pickInMenu(page, 0, 'remove')
+  await pickInMenu(page, 1, 'remove')
   const tempo = page.getByTestId('choir-maker-tempo')
   const listen = page.getByTestId('tempo-listen')
   const dots = page.getByTestId('tempo-panel').getByTestId('track-beat')
@@ -221,4 +306,17 @@ test('the timeline runs from right to left in Arabic', async ({ page }) => {
   /* Left is later here, for the keyboard too */
   await block.press('ArrowLeft')
   expect(await valueOf(block)).toBe(moved + 10)
+
+  /* 0.6 from the left is 0.4 into the timeline */
+  await seekTo(page, 0.6)
+  await row(page, 0).getByTestId('track-menu-button').click()
+  await page.getByRole('menuitem').first().click()
+  const blocks = row(page, 0).getByTestId('track-block')
+  await expect(blocks).toHaveCount(2)
+  const first = (await blocks.nth(0).boundingBox())!
+  const second = (await blocks.nth(1).boundingBox())!
+  expect(second.x).toBeLessThan(first.x)
+  await drag(page, blocks.nth(1), -40)
+  expect((await blocks.nth(1).boundingBox())!.x).toBeLessThan(second.x - 30)
+  expect(await blocks.nth(0).boundingBox()).toEqual(first)
 })
