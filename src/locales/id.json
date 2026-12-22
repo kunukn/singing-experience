@@ -201,8 +201,8 @@
         "name": "Efek Suara",
         "description": "Rekam lagu, lalu tambahkan efek seru seperti gema, robot, atau tupai. Unduh untuk menyimpannya."
       },
-      "voiceLayers": {
-        "name": "Lapisan Suara",
+      "choirMaker": {
+        "name": "Pembuat Paduan Suara",
         "description": "Rekam sampai 6 trek satu per satu, lalu putar bersama seperti paduan suaramu sendiri."
       }
     },
@@ -874,7 +874,7 @@
       "step4": "Geser ujung Bagian yang disimpan untuk memotong yang tidak kamu perlukan. Putar untuk mendengar hasilnya, lalu unduh yang kamu suka.",
       "step5": "Simpan sampai 3 rekaman: pilih + sebelum merekam lagi, atau ketuk Simpan keduanya setelahnya."
     },
-    "voiceLayers": {
+    "choirMaker": {
       "step1": "Pilih tempo dulu kalau kamu mau mengikuti ketukan. Titik-titik menunjukkannya, dan tombol Ketukan membuatmu bisa mendengarnya.",
       "step2": "Tekan Rekam di sebuah trek dan bernyanyilah setelah hitungan mundur. Setelah tiap rekaman, muncul trek baru, sampai 6 trek.",
       "step3": "Rekam yang berikutnya sambil mendengar yang lain. Pakai headphone supaya mikrofon tidak ikut merekamnya.",
@@ -1260,7 +1260,7 @@
       "autotuneNote": "Autotune: {note}"
     }
   },
-  "voiceLayers": {
+  "choirMaker": {
     "hearTracks": "Dengar trekku",
     "hint": "Rekam sampai {count} trek, satu per satu, lalu putar bersama. Tiap trek bisa sampai {seconds} detik.",
     "saved": "Trekmu tetap di perangkat ini sampai kamu menghapusnya.",

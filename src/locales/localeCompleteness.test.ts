@@ -60,7 +60,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'generic.start',
     'generic.stop',
     'generic.pause',
-    'voiceLayers.pauseAlone',
+    'choirMaker.pauseAlone',
     'generic.difficulty_normal',
     'generic.score',
     'generic.tempo',
@@ -214,7 +214,7 @@ const COGNATES_BY_LOCALE: Record<string, string[]> = {
     'voiceRanges.mezzoSopranoShort',
   ],
   pt: [
-    'voiceLayers.volume',
+    'choirMaker.volume',
     'voiceEffects.effects.vibrato',
     'voiceEffects.effects.distortion',
     'voiceEffects.toneNormal',

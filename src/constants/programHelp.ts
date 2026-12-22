@@ -121,8 +121,8 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
     terms: ['recordingQuality', 'smallFile'],
     controls: ['seeMyVoice', 'liveNotes', 'autotune', 'cartoon'],
   },
-  voiceLayers: {
-    /* Step 2 names how many tracks fit: MAX_LAYERS */
+  choirMaker: {
+    /* Step 2 names how many tracks fit: MAX_TRACKS */
     stepCount: 6,
     terms: ['bpm', 'cents', 'harmony', 'smallFile'],
     controls: ['beat', 'hearTracks', 'liveNotes', 'seeMyVoice'],

@@ -201,8 +201,8 @@
         "name": "Madoido ya Sauti",
         "description": "Rekodi wimbo, kisha ongeza madoido ya kufurahisha kama mwangwi, roboti au kindi. Upakue ili uutunze."
       },
-      "voiceLayers": {
-        "name": "Tabaka za Sauti",
+      "choirMaker": {
+        "name": "Mtengeneza Kwaya",
         "description": "Rekodi hadi nyimbo 6 moja baada ya nyingine, kisha zicheze pamoja kama kwaya yako mwenyewe."
       }
     },
@@ -874,7 +874,7 @@
       "step4": "Sogeza ncha za Sehemu ya kubaki ili kukata usichohitaji. Icheze usikie inavyosikika, na upakue zile unazopenda.",
       "step5": "Weka hadi rekodi 3: chagua + kabla ya kurekodi tena, au gusa Weka zote mbili baadaye."
     },
-    "voiceLayers": {
+    "choirMaker": {
       "step1": "Chagua tempo kwanza ukitaka mdundo wa kufuata. Nukta huuonyesha, na kitufe cha Mdundo hukuwezesha kuusikia.",
       "step2": "Bonyeza Rekodi kwenye nafasi moja kisha uimbe baada ya hesabu ya kurudi nyuma. Nafasi mpya hutokea baada ya kila rekodi, hadi 6.",
       "step3": "Rekodi inayofuata huku ukisikiliza nyingine. Vaa vipokea sauti vya masikioni ili maikrofoni isizinase.",
@@ -1260,7 +1260,7 @@
       "autotuneNote": "Autotune: {note}"
     }
   },
-  "voiceLayers": {
+  "choirMaker": {
     "hearTracks": "Sikia rekodi zangu",
     "hint": "Rekodi hadi mara {count}, moja baada ya nyingine, na uzicheze pamoja. Kila moja inaweza kuwa ya sekunde {seconds}.",
     "saved": "Rekodi zako hubaki kwenye kifaa hiki hadi uziondoe.",

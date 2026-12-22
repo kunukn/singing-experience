@@ -76,5 +76,5 @@ export const programControls = {
   focusLock: { icon: 'pi pi-lock', labelKey: 'pitchDetector.focus.lock' },
   autotune: { icon: 'pi pi-sliders-v', labelKey: 'voiceEffects.autotune' },
   cartoon: { icon: 'pi pi-face-smile', labelKey: 'voiceEffects.cartoon' },
-  hearTracks: { icon: 'pi pi-headphones', labelKey: 'voiceLayers.hearTracks' },
+  hearTracks: { icon: 'pi pi-headphones', labelKey: 'choirMaker.hearTracks' },
 } as const satisfies Record<ProgramControlKey, ProgramControl>

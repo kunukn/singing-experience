@@ -121,6 +121,7 @@ declare global {
   const unref: typeof import('vue').unref
   const useAccidentalStyle: typeof import('./composables/accidentalStyle').useAccidentalStyle
   const useAttrs: typeof import('vue').useAttrs
+  const useChoirMakerStore: typeof import('./stores/useChoirMakerStore').useChoirMakerStore
   const useConfetti: typeof import('./composables/useConfetti').useConfetti
   const useConfettiStore: typeof import('./stores/useConfettiStore').useConfettiStore
   const useCssModule: typeof import('vue').useCssModule
@@ -173,7 +174,6 @@ declare global {
   const useToneModeStore: typeof import('./stores/useToneModeStore').useToneModeStore
   const useTonePlayer: typeof import('./composables/useTonePlayer').useTonePlayer
   const useVoiceEffectsStore: typeof import('./stores/useVoiceEffectsStore').useVoiceEffectsStore
-  const useVoiceLayersStore: typeof import('./stores/useVoiceLayersStore').useVoiceLayersStore
   const useVoiceRangeGroups: typeof import('./composables/useVoiceRangeGroups').useVoiceRangeGroups
   const useVoiceRangeIndex: typeof import('./composables/useVoiceRangeIndex').useVoiceRangeIndex
   const useVoiceTakeStore: typeof import('./stores/useVoiceTakeStore').useVoiceTakeStore
@@ -345,6 +345,7 @@ declare module 'vue' {
     readonly unref: UnwrapRef<typeof import('vue')['unref']>
     readonly useAccidentalStyle: UnwrapRef<typeof import('./composables/accidentalStyle')['useAccidentalStyle']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>
+    readonly useChoirMakerStore: UnwrapRef<typeof import('./stores/useChoirMakerStore')['useChoirMakerStore']>
     readonly useConfetti: UnwrapRef<typeof import('./composables/useConfetti')['useConfetti']>
     readonly useConfettiStore: UnwrapRef<typeof import('./stores/useConfettiStore')['useConfettiStore']>
     readonly useCssModule: UnwrapRef<typeof import('vue')['useCssModule']>
@@ -397,7 +398,6 @@ declare module 'vue' {
     readonly useToneModeStore: UnwrapRef<typeof import('./stores/useToneModeStore')['useToneModeStore']>
     readonly useTonePlayer: UnwrapRef<typeof import('./composables/useTonePlayer')['useTonePlayer']>
     readonly useVoiceEffectsStore: UnwrapRef<typeof import('./stores/useVoiceEffectsStore')['useVoiceEffectsStore']>
-    readonly useVoiceLayersStore: UnwrapRef<typeof import('./stores/useVoiceLayersStore')['useVoiceLayersStore']>
     readonly useVoiceRangeGroups: UnwrapRef<typeof import('./composables/useVoiceRangeGroups')['useVoiceRangeGroups']>
     readonly useVoiceRangeIndex: UnwrapRef<typeof import('./composables/useVoiceRangeIndex')['useVoiceRangeIndex']>
     readonly useVoiceTakeStore: UnwrapRef<typeof import('./stores/useVoiceTakeStore')['useVoiceTakeStore']>

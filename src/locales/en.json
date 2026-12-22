@@ -201,8 +201,8 @@
         "name": "Voice Effects",
         "description": "Record a song, then add fun effects like echo, robot or chipmunk. Download it to keep."
       },
-      "voiceLayers": {
-        "name": "Voice Layers",
+      "choirMaker": {
+        "name": "Choir Maker",
         "description": "Record up to 6 tracks one by one, then play them together like your own choir."
       }
     },
@@ -874,7 +874,7 @@
       "step4": "Move the ends of Part to keep to cut what you don't need. Play it to hear how it sounds, and download the ones you like.",
       "step5": "Keep up to 3 recordings: pick a + before you record again, or tap Keep both after."
     },
-    "voiceLayers": {
+    "choirMaker": {
       "step1": "Pick a tempo first if you want a beat to follow. The dots show it, and the Beat button lets you hear it.",
       "step2": "Press Record on a track and sing after the countdown. A new track appears after each recording, up to 6.",
       "step3": "Record the next one while you listen to the others. Wear headphones, so the mic doesn't pick them up.",
@@ -1260,7 +1260,7 @@
       "autotuneNote": "Autotune: {note}"
     }
   },
-  "voiceLayers": {
+  "choirMaker": {
     "hearTracks": "Hear my tracks",
     "hint": "Record up to {count} tracks, one by one, and play them together. Each can last {seconds} seconds.",
     "saved": "Your tracks stay on this device until you remove them.",

@@ -201,8 +201,8 @@
         "name": "Stimmeffekte",
         "description": "Nimm ein Lied auf und gib ihm lustige Effekte wie Echo, Roboter oder Streifenhörnchen. Lade es herunter, um es zu behalten."
       },
-      "voiceLayers": {
-        "name": "Stimmen-Schichten",
+      "choirMaker": {
+        "name": "Chor-Baukasten",
         "description": "Nimm bis zu 6 Spuren nacheinander auf und spiel sie zusammen ab, wie dein eigener Chor."
       }
     },
@@ -874,7 +874,7 @@
       "step4": "Schieb die Enden von „Teil zum Behalten“, um wegzuschneiden, was du nicht brauchst. Spiel es ab, um zu hören, wie es klingt, und lade die herunter, die dir gefallen.",
       "step5": "Behalte bis zu 3 Aufnahmen: Wähl ein +, bevor du nochmal aufnimmst, oder tipp danach auf „Beide behalten“."
     },
-    "voiceLayers": {
+    "choirMaker": {
       "step1": "Wähl zuerst ein Tempo, wenn du einem Takt folgen willst. Die Punkte zeigen ihn, und mit der Taste Takt kannst du ihn hören.",
       "step2": "Drück bei einer Spur auf Aufnehmen und sing nach dem Countdown. Nach jeder Aufnahme kommt eine neue Spur dazu, bis zu 6.",
       "step3": "Nimm die nächste auf, während du die anderen hörst. Trag Kopfhörer, damit das Mikrofon sie nicht mit aufnimmt.",
@@ -1260,7 +1260,7 @@
       "autotuneNote": "Autotune: {note}"
     }
   },
-  "voiceLayers": {
+  "choirMaker": {
     "hearTracks": "Meine Spuren hören",
     "hint": "Nimm bis zu {count} Spuren nacheinander auf und spiel sie zusammen ab. Jede kann {seconds} Sekunden lang sein.",
     "saved": "Deine Spuren bleiben auf diesem Gerät, bis du sie entfernst.",

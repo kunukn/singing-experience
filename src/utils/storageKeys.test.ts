@@ -12,6 +12,9 @@ import { DARK_MODE_STORAGE_KEY } from '@/composables/useDarkMode'
  */
 const STORAGE_KEYS = [
   'syng.celebrationsEnabled',
+  'syng.choirMakerBeatSound',
+  'syng.choirMakerBpm',
+  'syng.choirMakerHearTracks',
   'syng.circleOfFifthsDifficulty',
   'syng.circleOfFifthsDirection',
   'syng.circleOfFifthsHoldDurationSec',
@@ -101,9 +104,6 @@ const STORAGE_KEYS = [
   'syng.voiceEffectsTranspose',
   'syng.voiceEffectsTreble',
   'syng.voiceEffectsVoiceColour',
-  'syng.voiceLayersBeatSound',
-  'syng.voiceLayersBpm',
-  'syng.voiceLayersHearTracks',
   'syng.voiceRangeFamousSingers',
   'syng.voiceRangeSlots',
   'syng.voiceRangeSlotsExpanded',

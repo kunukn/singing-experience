@@ -52,6 +52,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/_debug/choir-maker': RouteRecordInfo<
+      '/_debug/choir-maker',
+      '/_debug/choir-maker',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/_debug/circle-of-fifths': RouteRecordInfo<
       '/_debug/circle-of-fifths',
       '/_debug/circle-of-fifths',
@@ -178,13 +185,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/_debug/voice-layers': RouteRecordInfo<
-      '/_debug/voice-layers',
-      '/_debug/voice-layers',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/_debug/voice-range-finder': RouteRecordInfo<
       '/_debug/voice-range-finder',
       '/_debug/voice-range-finder',
@@ -211,6 +211,13 @@ declare module 'vue-router/auto-routes' {
       '/:pathMatch(.*)',
       { pathMatch: ParamValue<true> },
       { pathMatch: ParamValue<false> },
+      | never
+    >,
+    '/choir-maker': RouteRecordInfo<
+      '/choir-maker',
+      '/choir-maker',
+      Record<never, never>,
+      Record<never, never>,
       | never
     >,
     '/circle-of-fifths': RouteRecordInfo<
@@ -360,13 +367,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/voice-layers': RouteRecordInfo<
-      '/voice-layers',
-      '/voice-layers',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/voice-range-finder': RouteRecordInfo<
       '/voice-range-finder',
       '/voice-range-finder',
@@ -420,6 +420,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/_debug/accidentals.vue': {
       routes:
         | '/_debug/accidentals'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/_debug/choir-maker.vue': {
+      routes:
+        | '/_debug/choir-maker'
       views:
         | never
       pathParamNames:
@@ -569,14 +577,6 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/_debug/voice-layers.vue': {
-      routes:
-        | '/_debug/voice-layers'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/_debug/voice-range-finder.vue': {
       routes:
         | '/_debug/voice-range-finder'
@@ -608,6 +608,14 @@ declare module 'vue-router/auto-routes' {
         | never
       pathParamNames:
         | 'pathMatch'
+    }
+    'src/pages/choir-maker.vue': {
+      routes:
+        | '/choir-maker'
+      views:
+        | never
+      pathParamNames:
+        | never
     }
     'src/pages/circle-of-fifths.vue': {
       routes:
@@ -772,14 +780,6 @@ declare module 'vue-router/auto-routes' {
     'src/pages/voice-effects.vue': {
       routes:
         | '/voice-effects'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/voice-layers.vue': {
-      routes:
-        | '/voice-layers'
       views:
         | never
       pathParamNames:

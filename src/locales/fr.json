@@ -201,8 +201,8 @@
         "name": "Effets de voix",
         "description": "Enregistre une chanson et ajoute des effets rigolos comme l’écho, le robot ou le tamia. Télécharge-la pour la garder."
       },
-      "voiceLayers": {
-        "name": "Voix superposées",
+      "choirMaker": {
+        "name": "Créateur de chorale",
         "description": "Enregistre jusqu'à 6 pistes une par une, puis écoute-les ensemble, comme ta propre chorale."
       }
     },
@@ -874,7 +874,7 @@
       "step4": "Déplace les bords de Partie à garder pour couper ce dont tu n’as pas besoin. Écoute-le pour entendre le résultat, et télécharge ceux que tu aimes.",
       "step5": "Garde jusqu’à 3 enregistrements : choisis un + avant d’enregistrer encore, ou appuie sur Garder les deux après."
     },
-    "voiceLayers": {
+    "choirMaker": {
       "step1": "Choisis d'abord un tempo si tu veux suivre un rythme. Les points le montrent, et le bouton Rythme te le fait entendre.",
       "step2": "Appuie sur Enregistrer sur une piste et chante après le compte à rebours. Une nouvelle piste apparaît après chaque enregistrement, jusqu'à 6.",
       "step3": "Enregistre la suivante en écoutant les autres. Mets un casque pour que le micro ne les capte pas.",
@@ -1260,7 +1260,7 @@
       "autotuneNote": "Autotune : {note}"
     }
   },
-  "voiceLayers": {
+  "choirMaker": {
     "hearTracks": "Entendre mes pistes",
     "hint": "Enregistre jusqu'à {count} pistes, une par une, et écoute-les ensemble. Chacune peut durer {seconds} secondes.",
     "saved": "Tes pistes restent sur cet appareil jusqu'à ce que tu les supprimes.",

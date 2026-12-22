@@ -34,7 +34,7 @@ describe('resetStoredSettings', () => {
       'syng.locale': 'ar',
       'syng.highScores': '{}',
       'syng.saveRecordings': 'false',
-      'syng.voiceLayersBpm': '90',
+      'syng.choirMakerBpm': '90',
       'syng.bpm': '90',
       'other.app': 'x',
     })
@@ -43,10 +43,10 @@ describe('resetStoredSettings', () => {
 
     expect(storage.keys()).toEqual([
       'other.app',
+      'syng.choirMakerBpm',
       'syng.highScores',
       'syng.locale',
       'syng.saveRecordings',
-      'syng.voiceLayersBpm',
     ])
   })
 })

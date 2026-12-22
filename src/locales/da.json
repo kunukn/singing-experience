@@ -201,8 +201,8 @@
         "name": "Stemmeeffekter",
         "description": "Optag en sang, og giv den sjove effekter som ekko, robot eller jordegern. Hent den, så du kan beholde den."
       },
-      "voiceLayers": {
-        "name": "Stemmelag",
+      "choirMaker": {
+        "name": "Kormager",
         "description": "Optag op til 6 spor ét ad gangen, og afspil dem sammen som dit eget kor."
       }
     },
@@ -874,7 +874,7 @@
       "step4": "Flyt enderne af Del du beholder for at klippe det væk, du ikke skal bruge. Afspil den for at høre, hvordan den lyder, og hent dem, du kan lide.",
       "step5": "Behold op til 3 optagelser: Vælg et +, før du optager igen, eller tryk på Behold begge bagefter."
     },
-    "voiceLayers": {
+    "choirMaker": {
       "step1": "Vælg først et tempo, hvis du vil have en takt at følge. Prikkerne viser den, og med knappen Takt kan du høre den.",
       "step2": "Tryk på Optag ved et spor, og syng efter nedtællingen. Efter hver optagelse kommer der et nyt spor, op til 6.",
       "step3": "Optag det næste, mens du lytter til de andre. Brug høretelefoner, så mikrofonen ikke hører dem.",
@@ -1260,7 +1260,7 @@
       "autotuneNote": "Autotune: {note}"
     }
   },
-  "voiceLayers": {
+  "choirMaker": {
     "hearTracks": "Hør mine spor",
     "hint": "Optag op til {count} spor, ét ad gangen, og afspil dem sammen. Hvert spor kan vare {seconds} sekunder.",
     "saved": "Dine spor bliver på denne enhed, indtil du fjerner dem.",

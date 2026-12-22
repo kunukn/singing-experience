@@ -201,8 +201,8 @@
         "name": "Efeitos de voz",
         "description": "Grave uma música e coloque efeitos divertidos como eco, robô ou esquilo. Baixe para guardar."
       },
-      "voiceLayers": {
-        "name": "Camadas de voz",
+      "choirMaker": {
+        "name": "Criador de coral",
         "description": "Grave até 6 faixas, uma a uma, e ouça todas juntas, como o seu próprio coral."
       }
     },
@@ -874,7 +874,7 @@
       "step4": "Mexa as pontas de Parte para manter para cortar o que você não precisa. Ouça para saber como ficou e baixe os que você gostar.",
       "step5": "Guarde até 3 gravações: escolha um + antes de gravar de novo, ou toque em Ficar com as duas depois."
     },
-    "voiceLayers": {
+    "choirMaker": {
       "step1": "Escolha primeiro um tempo se quiser seguir um ritmo. Os pontos mostram o ritmo, e com o botão Ritmo você também ouve.",
       "step2": "Toque em Gravar em uma faixa e cante depois da contagem regressiva. Depois de cada gravação aparece uma faixa nova, até 6.",
       "step3": "Grave a próxima enquanto ouve as outras. Use fones de ouvido para o microfone não captar as outras.",
@@ -1260,7 +1260,7 @@
       "autotuneNote": "Afinação automática: {note}"
     }
   },
-  "voiceLayers": {
+  "choirMaker": {
     "hearTracks": "Ouvir minhas faixas",
     "hint": "Grave até {count} faixas, uma a uma, e ouça todas juntas. Cada uma pode ter {seconds} segundos.",
     "saved": "Suas faixas ficam neste aparelho até você remover.",

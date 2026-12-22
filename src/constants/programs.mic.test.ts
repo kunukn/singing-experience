@@ -50,7 +50,7 @@ const MIC_STARTS: Record<string, MicStart> = {
   scaleDetector: { button: 'Start', isPlayableWithoutMic: true },
   voiceEffects: { button: 'Record' },
   songAnalyser: { button: 'Record' },
-  voiceLayers: { button: 'Record' },
+  choirMaker: { button: 'Record' },
   melodyWriter: { button: { testId: 'melody-writer-record' } },
   toneDetector: { button: 'Start' },
   tuner: { button: 'Start' },

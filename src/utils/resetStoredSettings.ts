@@ -6,13 +6,13 @@ const SETTINGS_PREFIX = 'syng.'
  * unable to read the app to set it again. Best scores: they are progress, not
  * a setting, and have their own Clear button on the records page. Save
  * recordings: a privacy choice, so a reset must not quietly start saving
- * someone's voice again. Voice Layers' tempo: the saved tracks were recorded to
+ * someone's voice again. Choir Maker's tempo: the saved tracks were recorded to
  * it, and it can't be picked again while there are any. */
 const KEPT_KEYS = new Set([
   'syng.locale',
   'syng.highScores',
   'syng.saveRecordings',
-  'syng.voiceLayersBpm',
+  'syng.choirMakerBpm',
 ])
 
 /*

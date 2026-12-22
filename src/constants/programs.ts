@@ -1,5 +1,6 @@
 import type { Component } from 'vue'
 
+import ProgramChoirMakerIcon from '@/components/icons/program/ProgramChoirMakerIcon.vue'
 import ProgramCircleOfFifthsIcon from '@/components/icons/program/ProgramCircleOfFifthsIcon.vue'
 import ProgramDoReMiIcon from '@/components/icons/program/ProgramDoReMiIcon.vue'
 import ProgramGraceKellyIcon from '@/components/icons/program/ProgramGraceKellyIcon.vue'
@@ -19,7 +20,6 @@ import ProgramSongAnalyserIcon from '@/components/icons/program/ProgramSongAnaly
 import ProgramToneDetectorIcon from '@/components/icons/program/ProgramToneDetectorIcon.vue'
 import ProgramTunerIcon from '@/components/icons/program/ProgramTunerIcon.vue'
 import ProgramVoiceEffectsIcon from '@/components/icons/program/ProgramVoiceEffectsIcon.vue'
-import ProgramVoiceLayersIcon from '@/components/icons/program/ProgramVoiceLayersIcon.vue'
 import ProgramVoiceRangeFinderIcon from '@/components/icons/program/ProgramVoiceRangeFinderIcon.vue'
 import ProgramVoiceTunerIcon from '@/components/icons/program/ProgramVoiceTunerIcon.vue'
 import ProgramWarmUpIcon from '@/components/icons/program/ProgramWarmUpIcon.vue'
@@ -193,9 +193,9 @@ export const tools: Program[] = [
  * search engines. Move one to games or tools to launch it. */
 export const hiddenPrograms: Program[] = [
   {
-    key: 'voiceLayers',
-    icon: ProgramVoiceLayersIcon,
-    route: '/voice-layers',
+    key: 'choirMaker',
+    icon: ProgramChoirMakerIcon,
+    route: '/choir-maker',
     section: 'seeYourVoice',
     stage: 'alpha',
   },

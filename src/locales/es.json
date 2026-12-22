@@ -201,8 +201,8 @@
         "name": "Efectos de voz",
         "description": "Graba una canción y ponle efectos divertidos como eco, robot o ardilla. Descárgala para guardarla."
       },
-      "voiceLayers": {
-        "name": "Capas de voz",
+      "choirMaker": {
+        "name": "Creador de coros",
         "description": "Graba hasta 6 pistas una a una y escúchalas juntas, como tu propio coro."
       }
     },
@@ -874,7 +874,7 @@
       "step4": "Mueve los extremos de Parte que guardas para cortar lo que no necesitas. Reprodúcela para oír cómo suena y descarga las que te gusten.",
       "step5": "Guarda hasta 3 grabaciones: elige un + antes de grabar otra vez, o pulsa Quedarte con las dos después."
     },
-    "voiceLayers": {
+    "choirMaker": {
       "step1": "Elige primero un tempo si quieres seguir un ritmo. Los puntos lo muestran y con el botón Ritmo puedes oírlo.",
       "step2": "Pulsa Grabar en una pista y canta después de la cuenta atrás. Después de cada grabación aparece una pista nueva, hasta 6.",
       "step3": "Graba la siguiente mientras escuchas las demás. Usa auriculares para que el micrófono no las capte.",
@@ -1260,7 +1260,7 @@
       "autotuneNote": "Autoafinación: {note}"
     }
   },
-  "voiceLayers": {
+  "choirMaker": {
     "hearTracks": "Oír mis pistas",
     "hint": "Graba hasta {count} pistas, una a una, y escúchalas juntas. Cada una puede durar {seconds} segundos.",
     "saved": "Tus pistas se quedan en este dispositivo hasta que las quites.",
