@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { isAllowedTempo } from '@/utils/tempo'
 import { useLocalStorage } from '@vueuse/core'
 import NotesOverviewDisplay from './NotesOverviewDisplay.vue'
 import NotesListenDisplay from './NotesListenDisplay.vue'
-import { ALLOWED_BPMS, DEFAULT_BPM } from './notesConstants'
+import { DEFAULT_BPM, NOTES_TEMPO } from './notesConstants'
 import { NOTE_SCALES } from './notesScales'
 import { useNotesPlayback } from './useNotesPlayback'
 
@@ -29,7 +30,7 @@ if (
 }
 
 const bpm = useLocalStorage('syng.notesBpm', DEFAULT_BPM)
-if (!(ALLOWED_BPMS as readonly number[]).includes(bpm.value)) {
+if (!isAllowedTempo(bpm.value, NOTES_TEMPO)) {
   bpm.value = DEFAULT_BPM
 }
 

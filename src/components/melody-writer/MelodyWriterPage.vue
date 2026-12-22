@@ -3,16 +3,17 @@ import {
   CLEF_LABEL_KEYS,
   type ClefKey,
 } from '@/components/notes/notesConstants'
+import { isAllowedTempo } from '@/utils/tempo'
 import { useLocalStorage } from '@vueuse/core'
 import MelodyWriterDisplay from './MelodyWriterDisplay.vue'
 import {
-  ALLOWED_BPMS,
   DEFAULT_BPM,
   DEFAULT_CLEF,
   DEFAULT_GRID,
   DEFAULT_INPUT,
   GRID_OPTIONS,
   INPUT_OPTIONS,
+  MELODY_WRITER_TEMPO,
   type Grid,
   type MelodyWriterInput,
 } from './melodyWriterConstants'
@@ -20,7 +21,7 @@ import {
 const detection = usePitchDetection({ softRawAudio: true })
 
 const bpm = useLocalStorage('syng.melodyWriterBpm', DEFAULT_BPM)
-if (!(ALLOWED_BPMS as readonly number[]).includes(bpm.value)) {
+if (!isAllowedTempo(bpm.value, MELODY_WRITER_TEMPO)) {
   bpm.value = DEFAULT_BPM
 }
 

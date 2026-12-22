@@ -1,7 +1,7 @@
 import type { ClefKey } from '@/components/notes/notesConstants'
 import { parseOnly, type AudioTrackNoteItem } from 'abcjs'
 import type { NoteEvent } from './noteSegmenter'
-import { ALLOWED_BPMS, type Grid } from './melodyWriterConstants'
+import { type Grid, MELODY_WRITER_TEMPO } from './melodyWriterConstants'
 
 /* Things the import had to simplify; the editor shows each as a translated
  * notice next to a successful import. */
@@ -46,9 +46,9 @@ function stripHtml(text: string): string {
 }
 
 function nearestAllowedBpm(bpm: number): number {
-  return ALLOWED_BPMS.reduce((best, candidate) =>
-    Math.abs(candidate - bpm) < Math.abs(best - bpm) ? candidate : best,
-  )
+  const { minBpm, maxBpm } = MELODY_WRITER_TEMPO
+
+  return Math.min(maxBpm, Math.max(minBpm, Math.round(bpm)))
 }
 
 /*

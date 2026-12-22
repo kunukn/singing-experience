@@ -21,7 +21,7 @@ Seconds, BPM, counts, semitone steps: the **largest value sits at the top**, the
 ```typescript
 /* ✅ Largest first, matching every other dropdown in the app */
 const durationOptions = [...HOLD_DURATION_OPTIONS].toReversed()
-const bpmOptions = [...ALLOWED_BPMS].sort((a, b) => b - a)
+const roundsOptions = [1, 2, 3, 4, 5].toReversed()
 
 /* ❌ Ascending — reads upside down next to its siblings */
 const durationOptions = [0.05, 0.1, 0.2, 0.5, 1]

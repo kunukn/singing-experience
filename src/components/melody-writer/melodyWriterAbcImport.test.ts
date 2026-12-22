@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { quantizeNotes } from './quantizeNotes'
 import { buildRecordingAbc } from './melodyWriterAbc'
 import { parseAbcImport } from './melodyWriterAbcImport'
-import type { Grid } from './melodyWriterConstants'
+import { type Grid, MELODY_WRITER_TEMPO } from './melodyWriterConstants'
 
 type ImportOptions = { bpm: number; grid: Grid }
 
@@ -77,12 +77,25 @@ describe('parseAbcImport', () => {
     expect(result.notices).toContain('rhythm')
   })
 
-  test('takes the tempo, snapped to an allowed BPM', () => {
+  test('takes the exact tempo', () => {
     const result = importOk('X:1\nQ:1/4=72\nL:1/4\nK:C\nc d e f |]')
 
-    expect(result.bpm).toBe(70)
-    expect(result.notices).toContain('tempo')
+    expect(result.bpm).toBe(72)
+    expect(result.notices).not.toContain('tempo')
   })
+
+  test.each([
+    { written: 20, nearest: MELODY_WRITER_TEMPO.minBpm },
+    { written: 300, nearest: MELODY_WRITER_TEMPO.maxBpm },
+  ])(
+    'moves a tempo of $written to the nearest one it can play, and says so',
+    ({ written, nearest }) => {
+      const result = importOk(`X:1\nQ:1/4=${written}\nL:1/4\nK:C\nc d e f |]`)
+
+      expect(result.bpm).toBe(nearest)
+      expect(result.notices).toContain('tempo')
+    },
+  )
 
   test('converts a half-note tempo to quarter-note BPM', () => {
     expect(importOk('X:1\nQ:1/2=60\nL:1/4\nK:C\nc d e f |]').bpm).toBe(120)

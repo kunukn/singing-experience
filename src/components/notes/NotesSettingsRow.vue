@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ToneMode } from '@/composables/toneEngine'
-import { ALLOWED_BPMS, CLEF_LABEL_KEYS } from './notesConstants'
+import { CLEF_LABEL_KEYS, NOTES_TEMPO } from './notesConstants'
 
 type Props = {
   /* True while a sequence is playing or paused — the selects stay locked so the
@@ -23,12 +23,8 @@ const clefOptions = computed(() =>
   })),
 )
 
-const bpmOptions = [...ALLOWED_BPMS]
-  .sort((a, b) => b - a)
-  .map((value) => ({
-    label: `${value} BPM`,
-    value,
-  }))
+/* The tempo picker's Listen: the beat on its own, before the notes */
+const beatPreview = useBeatPreview(() => bpm.value, NOTES_TEMPO.beatsPerBar)
 
 const { setToneMode, warmUp } = useTonePlayer()
 const { toneMode: storedToneMode } = storeToRefs(useToneModeStore())
@@ -81,23 +77,13 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
       <label class="hidden text-sm text-(--p-text-muted-color) md:block">{{
         t('generic.tempo')
       }}</label>
-      <PrimeSelect
+      <TempoPicker
         v-model="bpm"
-        :options="bpmOptions"
-        optionLabel="label"
-        optionValue="value"
-        size="small"
+        :options="NOTES_TEMPO"
+        :beatPreview="beatPreview"
         :disabled="props.isRunning"
-        :ariaLabel="t('generic.tempo')"
-      >
-        <template #header>
-          <div
-            class="px-3 py-2 text-xs font-medium text-(--p-text-muted-color)"
-          >
-            {{ t('generic.tempo') }}
-          </div>
-        </template>
-      </PrimeSelect>
+        @listen="beatPreview.start"
+      />
     </div>
 
     <div class="settings-item">

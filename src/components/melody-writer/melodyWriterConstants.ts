@@ -1,10 +1,6 @@
 import type { ClefKey } from '@/components/notes/notesConstants'
+import type { TempoOptions } from '@/utils/tempo'
 
-/* Tempo list for the melody writer. BPM = quarter note (the 4/4 beat unit).
- * Starts lower than /notes (50) so slow ballads fit. "BPM" kept untranslated. */
-export const ALLOWED_BPMS = [
-  50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160,
-] as const
 export const DEFAULT_BPM = 90
 
 /* Hard cap on one take. Recording auto-stops at the last full bar that fits. */
@@ -17,6 +13,17 @@ export const COUNT_IN_BARS = 1
 /* 4/4 only for now; every pure helper takes beatsPerBar so 3/4 and 5/4 are a
  * config change later. */
 export const BEATS_PER_BAR = 4
+
+/* The tempos of the melody writer. BPM = quarter note (the 4/4 beat unit).
+ * Starts lower than /notes so slow ballads fit. */
+export const MELODY_WRITER_TEMPO: TempoOptions = {
+  minBpm: 50,
+  maxBpm: 160,
+  defaultBpm: DEFAULT_BPM,
+  presets: [60, 90, 120, 150],
+  beatsPerBar: BEATS_PER_BAR,
+  hasNoBeat: false,
+}
 
 /* The singer picks the clef; treble suits most voices and children. */
 export const DEFAULT_CLEF: ClefKey = 'treble'

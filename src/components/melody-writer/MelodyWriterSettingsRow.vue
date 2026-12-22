@@ -5,9 +5,9 @@ import {
 } from '@/components/notes/notesConstants'
 import type { ToneMode } from '@/composables/toneEngine'
 import {
-  ALLOWED_BPMS,
   GRID_OPTIONS,
   INPUT_OPTIONS,
+  MELODY_WRITER_TEMPO,
   type Grid,
   type MelodyWriterInput,
 } from './melodyWriterConstants'
@@ -52,9 +52,11 @@ const clefOptions = computed(() =>
   })),
 )
 
-const bpmOptions = [...ALLOWED_BPMS]
-  .sort((a, b) => b - a)
-  .map((value) => ({ label: `${value} BPM`, value }))
+/* The tempo picker's Listen: the beat on its own, before a take */
+const beatPreview = useBeatPreview(
+  () => bpm.value,
+  MELODY_WRITER_TEMPO.beatsPerBar,
+)
 
 /* 1/16 above 1/8 — finer grid = more steps per bar (largest first). */
 const gridOptions = GRID_OPTIONS.map((value) => ({
@@ -144,24 +146,13 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
       <label class="hidden text-sm text-(--p-text-muted-color) md:block">{{
         t('generic.tempo')
       }}</label>
-      <PrimeSelect
+      <TempoPicker
         v-model="bpm"
-        :options="bpmOptions"
-        optionLabel="label"
-        optionValue="value"
-        size="small"
+        :options="MELODY_WRITER_TEMPO"
+        :beatPreview="beatPreview"
         :disabled="props.isTempoLocked"
-        :ariaLabel="t('generic.tempo')"
-        data-testid="melody-writer-bpm"
-      >
-        <template #header>
-          <div
-            class="px-3 py-2 text-xs font-medium text-(--p-text-muted-color)"
-          >
-            {{ t('generic.tempo') }}
-          </div>
-        </template>
-      </PrimeSelect>
+        @listen="beatPreview.start"
+      />
     </div>
 
     <div class="settings-item">
@@ -207,7 +198,7 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
  * warm-up row. No single-row layout on wide screens: with labels one row is
  * ~950–1200px across locales, far wider than the sheet beneath it.
  * All auto, not 1fr: in this content-sized grid, 1fr tracks all grow to the
- * widest one, which stretched short selects like Grid to Tempo's width. */
+ * widest one, which stretched short selects like Grid. */
 .settings-row {
   @apply md:grid-cols-[repeat(6,auto)] md:gap-3;
 }
