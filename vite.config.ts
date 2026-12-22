@@ -319,6 +319,9 @@ export default defineConfig(({ command, mode }) => {
       environment: 'node',
       /* Worker threads start faster than the default child processes. */
       pool: 'threads',
+      /* Vitest empties CSS imports, `?raw` ones too. Let the raw text of
+       * style.css through for colouredTextContrast.test.ts. */
+      css: { include: [/style\.css\?raw/] },
       /* e2e/*.spec.ts are Playwright specs (npm run e2e). Vitest's default
        * include matches *.spec.ts too and would try to run them. */
       exclude: [...configDefaults.exclude, 'e2e/**'],

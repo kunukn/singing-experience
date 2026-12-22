@@ -19,6 +19,7 @@ Records are append-only. To change a decision, add a new record and mark the old
 | [0011](0011-layout-stability.md)                      | Layout stability                      | Accepted |
 | [0012](0012-one-app-green.md)                         | One app green                         | Accepted |
 | [0013](0013-readable-green-text.md)                   | Readable green text                   | Accepted |
+| [0014](0014-readable-coloured-text.md)                | Readable coloured text                | Accepted |
 
 ## Template
 

@@ -85,9 +85,27 @@ Why: [0003 — Pitch colours](decisions/0003-pitch-colours.md), [0006 — One pi
 
 - **Use `--p-primary-color` for anything that follows the controls**: a selected item, a focus ring, a playhead. Never `emerald`, which looks like a mistake beside it. The program icons are the exception: their tile colours tell programs apart.
 - **Primary doesn't mean in tune.** For that, use the pitch colours above. In dark mode the two are the same green, so where both can show at once, tell them apart by something other than colour.
-- **Green success text and icons use `--app-green-text`** from [style.css](../../src/style.css): `green-700` on light surfaces, `green-400` on dark. Never a bare `--p-green-400` or `--p-green-500`, which are too faint on white. Text that says how in tune a note is still uses the pitch colours.
+- **Primary is for fills and borders, not text.** On light surfaces it is too faint to read; see Coloured Text below.
 
-Why: [0012 — One app green](decisions/0012-one-app-green.md), [0013 — Readable green text](decisions/0013-readable-green-text.md)
+Why: [0012 — One app green](decisions/0012-one-app-green.md)
+
+## Coloured Text
+
+Coloured text and icons use a variable from [style.css](../../src/style.css) that is readable at any size (WCAG AA, 4.5:1) in both themes: the 700s on light surfaces, the 400s on dark.
+
+| Variable            | Use for                                                 |
+| ------------------- | ------------------------------------------------------- |
+| `--app-green-text`  | Success, links, group labels, the current or picked one |
+| `--app-red-text`    | Errors, misses                                          |
+| `--app-orange-text` | Warnings, notices, a near miss                          |
+
+- **Never a bare 300, 400 or 500 shade, or `--p-primary-color`, as text.** Numbered shades don't change with the theme, and these are too faint on white.
+- **Text that says how in tune a note is** uses the pitch colours above.
+- **The singer's live voice** keeps its own `orange-400`, matching the preview line. It is still too faint on white; a fix has to change the line, the text and the high voice's violet together.
+
+The rule is guarded by `colouredTextContrast.test.ts`.
+
+Why: [0013 — Readable green text](decisions/0013-readable-green-text.md), [0014 — Readable coloured text](decisions/0014-readable-coloured-text.md)
 
 ## Copy Tone
 
