@@ -1291,12 +1291,16 @@
       "hint": "Hver farve er et spor, med de høje toner øverst. Tryk på Afspil for at se, hvad tonerne bliver til sammen. Tryk på diagrammet for at hoppe til det sted.",
       "legend": {
         "title": "Hvad stregerne betyder",
-        "slide": {
-          "name": "Skrå streg",
-          "meaning": "Stemmen glider fra én tone til en anden."
+        "curve": {
+          "name": "Bølget linje",
+          "meaning": "Stemmen, som den blev sunget. Den stiger eller falder, når stemmen glider."
+        },
+        "block": {
+          "name": "Bleg blok",
+          "meaning": "Én tone. Navnet står ovenover, når der er plads."
         },
         "unclear": {
-          "name": "Tynd, svag streg",
+          "name": "Prikket linje",
           "meaning": "Der er lyd, men ingen tydelig tone. Den kan være luftig, hæs eller et langt “sss”."
         },
         "gap": {

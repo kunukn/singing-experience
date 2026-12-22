@@ -6,7 +6,12 @@ import { decodeTake } from '@/components/song-analyser/decodeTake'
 
 import { MAX_TRACKS } from './tracks'
 
-const NOTHING: TakeSinging = { notes: [], slides: [], unclear: [] }
+const NOTHING: TakeSinging = {
+  notes: [],
+  slides: [],
+  unclear: [],
+  pitchLine: { startMs: 0, hopMs: 1, midi: new Float32Array() },
+}
 
 /* Kept for as long as the take itself, so coming back to the page doesn't
  * search again. A take that can't be read has nothing: its lane says why. */

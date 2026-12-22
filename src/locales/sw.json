@@ -1291,12 +1291,16 @@
       "hint": "Kila rangi ni rekodi moja, noti za juu ziko juu. Cheza uone noti zinaunda nini pamoja. Gusa chati kuruka hadi wakati huo.",
       "legend": {
         "title": "Maana ya mistari",
-        "slide": {
-          "name": "Mstari ulioinama",
-          "meaning": "Sauti inateleza kutoka noti moja hadi nyingine."
+        "curve": {
+          "name": "Mstari wa mawimbi",
+          "meaning": "Sauti kama ilivyoimbwa. Hupanda au kushuka sauti inapoteleza."
+        },
+        "block": {
+          "name": "Kisanduku hafifu",
+          "meaning": "Noti moja. Jina lake liko juu yake kama kuna nafasi."
         },
         "unclear": {
-          "name": "Mstari mwembamba uliofifia",
+          "name": "Mstari wa nukta",
           "meaning": "Kuna sauti, lakini hakuna noti wazi. Inaweza kuwa sauti ya pumzi, ya kukwaruza au “sss” ndefu."
         },
         "gap": {

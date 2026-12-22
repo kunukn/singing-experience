@@ -1,9 +1,9 @@
 import type {
   ConcertNote,
   ConcertSlide,
+  PitchLine,
   TakeSinging,
 } from '@/components/song-analyser/analyzeTake'
-import { mean } from '@/components/song-analyser/takeStats'
 import { chordNameOf } from '@/components/tone-detector/toneChord'
 
 import type { TrackTiming } from './tracks'
@@ -16,11 +16,6 @@ import { soundingParts } from './trackTiming'
 
 /* What a cut leaves of a note is dropped below this: too short to hear as one */
 const MIN_PIECE_MS = 50
-/* Notes nearer than this are the same note, sung by two voices */
-const SAME_NOTE_SEMITONES = 0.5
-/* One voice handing a note to another overlaps a little. Longer than this and
- * they sing it together. */
-const MIN_SHARED_MS = 100
 /* Voices never change note at the very same moment. Whatever sounds for less
  * than this is on the way to the next harmony, and naming it would flicker. */
 const MIN_HARMONY_MS = 150
@@ -53,58 +48,137 @@ export function placeSung<T extends { startMs: number; endMs: number }>(
   )
 }
 
-/* Voices on the same note share its row, one stripe each, so none hides
- * another. Stripe 0 is the top one. */
-export type StripedNote = PlacedNote & {
-  stripeIndex: number
-  stripeCount: number
+/* An unbroken piece of a track's pitch line on the timeline, one reading every
+ * `hopMs` */
+export type PlacedCurve = {
+  slot: number
+  startMs: number
+  hopMs: number
+  midis: Float32Array
+}
+
+/* The parts of a track's pitch line that are heard, where they are heard. It
+ * breaks wherever there is no pitch, and at every cut. */
+export function placeCurves(
+  slot: number,
+  { startMs, hopMs, midi }: PitchLine,
+  timing: TrackTiming,
+  durationMs: number,
+): PlacedCurve[] {
+  return soundingParts(timing, durationMs).flatMap((part) => {
+    const curves: PlacedCurve[] = []
+    const first = Math.max(0, Math.ceil((part.startMs - startMs) / hopMs))
+    /* Not included: a moved part takes over right where this one ends */
+    const last = Math.min(
+      midi.length,
+      Math.ceil((part.endMs - startMs) / hopMs),
+    )
+
+    let from = first
+    for (let index = first; index <= last; index++) {
+      if (index < last && !Number.isNaN(midi[index])) continue
+
+      /* A line needs two readings */
+      if (index - from >= 2) {
+        curves.push({
+          slot,
+          startMs: startMs + from * hopMs + part.offsetMs,
+          hopMs,
+          midis: midi.subarray(from, index),
+        })
+      }
+      from = index + 1
+    }
+
+    return curves
+  })
+}
+
+/* The pitch of a track's curve at a moment, or null where it has none */
+function curvePitchAt(
+  curves: readonly PlacedCurve[],
+  slot: number,
+  ms: number,
+): number | null {
+  for (const curve of curves) {
+    if (curve.slot !== slot) continue
+
+    const index = Math.round((ms - curve.startMs) / curve.hopMs)
+    if (index >= 0 && index < curve.midis.length) return curve.midis[index]
+  }
+
+  return null
+}
+
+export type SoundingVoice = { slot: number; midi: number }
+
+/* What each track sings at a moment, lowest first: its note, or while it slides
+ * the pitch it is passing */
+export function soundingAt(
+  ms: number,
+  notes: readonly PlacedNote[],
+  slides: readonly PlacedSlide[],
+  curves: readonly PlacedCurve[],
+): SoundingVoice[] {
+  const isAt = (one: { startMs: number; endMs: number }) =>
+    ms >= one.startMs && ms < one.endMs
+  const midiBySlot = new Map<number, number>()
+
+  for (const { slot } of slides.filter(isAt)) {
+    const midi = curvePitchAt(curves, slot, ms)
+    if (midi !== null) midiBySlot.set(slot, midi)
+  }
+  for (const { slot, midi } of notes.filter(isAt)) midiBySlot.set(slot, midi)
+
+  return [...midiBySlot]
+    .map(([slot, midi]) => ({ slot, midi }))
+    .toSorted((a, b) => a.midi - b.midi)
+}
+
+export type NamedVoice = { slot: number; noteMidi: number; cents: number }
+
+/* The note each voice is on, and how far off it. `voices` come lowest first. */
+export function nameVoices(voices: readonly SoundingVoice[]): NamedVoice[] {
+  const { noteMidis } = describeHarmony(voices.map(({ midi }) => midi))
+
+  return voices.map(({ slot, midi }, index) => ({
+    slot,
+    noteMidi: noteMidis[index],
+    cents: (midi - noteMidis[index]) * 100,
+  }))
+}
+
+/* How many px of the chart a ms and a semitone take, and a name on it */
+export type NameScale = {
+  pxPerMs: number
+  pxPerSemitone: number
+  nameWidth: number
+  nameHeight: number
 }
 
 /*
- * The voice that sings higher gets the higher stripe. Each stripe still sits at
- * its own pitch, so voices exactly together touch, and a gap between them is
- * how far apart they are.
+ * The notes with room for their name just above them. Left out are notes
+ * narrower than the name, and any name that would run into one already there:
+ * voices on the same note show it once.
  */
-export function stripeNotes(notes: readonly PlacedNote[]): StripedNote[] {
-  const sorted = notes.toSorted((a, b) => a.startMs - b.startMs)
-  const groups = new Map(sorted.map((note) => [note, [note]]))
+export function notesWithNames(
+  notes: readonly PlacedNote[],
+  { pxPerMs, pxPerSemitone, nameWidth, nameHeight }: NameScale,
+): PlacedNote[] {
+  const named: PlacedNote[] = []
 
-  for (const [index, note] of sorted.entries()) {
-    for (const other of sorted.slice(index + 1)) {
-      if (other.startMs >= note.endMs) break
+  for (const note of notes.toSorted((a, b) => a.startMs - b.startMs)) {
+    if ((note.endMs - note.startMs) * pxPerMs < nameWidth) continue
 
-      const sharedMs = Math.min(note.endMs, other.endMs) - other.startMs
-      if (
-        other.slot === note.slot ||
-        sharedMs < MIN_SHARED_MS ||
-        Math.abs(other.midi - note.midi) >= SAME_NOTE_SEMITONES
-      ) {
-        continue
-      }
-
-      const group = groups.get(note)!
-      const otherGroup = groups.get(other)!
-      if (group === otherGroup) continue
-
-      group.push(...otherGroup)
-      for (const member of otherGroup) groups.set(member, group)
-    }
+    const isTaken = named.some(
+      (other) =>
+        (note.startMs - other.startMs) * pxPerMs < nameWidth &&
+        Math.abs(note.midi - other.midi) * pxPerSemitone < nameHeight,
+    )
+    if (!isTaken) named.push(note)
   }
 
-  return sorted.map((note) => {
-    const group = groups.get(note)!
-    const pitchOf = (slot: number) =>
-      mean(group.filter((one) => one.slot === slot).map(({ midi }) => midi))
-    const slots = [...new Set(group.map(({ slot }) => slot))].toSorted(
-      (a, b) => pitchOf(b) - pitchOf(a),
-    )
-
-    return {
-      ...note,
-      stripeIndex: slots.indexOf(note.slot),
-      stripeCount: slots.length,
-    }
-  })
+  return named
 }
 
 /* A stretch of the timeline through which the same notes sound */

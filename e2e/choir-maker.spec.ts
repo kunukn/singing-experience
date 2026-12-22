@@ -333,7 +333,7 @@ test('the harmony chart follows the tracks it is drawn from', async ({
 
   await page.getByRole('button', { name: 'What the lines mean' }).click()
   await expect(page.getByTestId('choir-chart-legend')).toContainText(
-    'Slanted line',
+    'Wavy line',
   )
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('choir-chart-legend')).toBeHidden()
@@ -343,8 +343,14 @@ test('the harmony chart follows the tracks it is drawn from', async ({
   await expect(now).toContainText('C4')
   await row(page, 1).getByRole('switch').click()
 
+  /* Both tracks at the pointer, with how far off the note each is. Forced, as
+   * the other track's note lies right on top: the chart itself listens. */
+  await firstNote.hover({ force: true })
+  const hoverRows = page.getByTestId('choir-chart-hover').getByRole('listitem')
+  await expect(hoverRows).toHaveText([/C4 .*¢/, /C4 .*¢/])
+
   const before = (await firstNote.boundingBox())!
-  await firstNote.click()
+  await firstNote.click({ force: true })
   await expect
     .poll(() =>
       valueOf(page.getByTestId('choir-maker-position').getByRole('slider')),

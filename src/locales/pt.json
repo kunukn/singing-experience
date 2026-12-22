@@ -1291,12 +1291,16 @@
       "hint": "Cada cor é uma faixa, com as notas altas em cima. Reproduza para ver o que as notas formam juntas. Toque no gráfico para ir até esse momento.",
       "legend": {
         "title": "O que as linhas significam",
-        "slide": {
-          "name": "Linha inclinada",
-          "meaning": "A voz desliza de uma nota para outra."
+        "curve": {
+          "name": "Linha ondulada",
+          "meaning": "A voz como foi cantada. Ela sobe ou desce quando a voz desliza."
+        },
+        "block": {
+          "name": "Bloco claro",
+          "meaning": "Uma nota. O nome fica em cima quando há espaço."
         },
         "unclear": {
-          "name": "Linha fina e clara",
+          "name": "Linha pontilhada",
           "meaning": "Há som, mas nenhuma nota clara. Pode ser uma voz com ar, rouca ou um “sss” longo."
         },
         "gap": {

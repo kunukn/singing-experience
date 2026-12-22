@@ -1291,12 +1291,16 @@
       "hint": "Jede Farbe ist eine Spur, hohe Töne sind oben. Drück auf Abspielen und sieh, was die Töne zusammen ergeben. Tippe auf das Diagramm, um zu dieser Stelle zu springen.",
       "legend": {
         "title": "Was die Linien bedeuten",
-        "slide": {
-          "name": "Schräge Linie",
-          "meaning": "Die Stimme gleitet von einem Ton zum anderen."
+        "curve": {
+          "name": "Wellige Linie",
+          "meaning": "Die Stimme, so wie sie gesungen wurde. Sie steigt oder fällt, wenn die Stimme gleitet."
+        },
+        "block": {
+          "name": "Blasser Block",
+          "meaning": "Ein Ton. Sein Name steht darüber, wenn Platz ist."
         },
         "unclear": {
-          "name": "Dünne, blasse Linie",
+          "name": "Gepunktete Linie",
           "meaning": "Da ist Klang, aber kein klarer Ton. Er kann hauchig oder rau sein oder ein langes „sss“."
         },
         "gap": {

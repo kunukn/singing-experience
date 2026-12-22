@@ -23,12 +23,17 @@ export type MapNote = Pick<
   'midi' | 'startMs' | 'endMs' | 'centsFromGrid'
 >
 
-/* A note and how far off it, as the map's label shows it: "G♯3 +7¢". */
-export function noteWithCentsLabel(midi: number, cents: number): string {
+/* How far off a note: "+7¢" */
+export function centsLabel(cents: number): string {
   const roundedCents = Math.round(cents)
   const sign = roundedCents > 0 ? '+' : ''
 
-  return `${midiToNoteLabel(midi).label} ${sign}${roundedCents}¢`
+  return `${sign}${roundedCents}¢`
+}
+
+/* A note and how far off it, as the map's label shows it: "G♯3 +7¢". */
+export function noteWithCentsLabel(midi: number, cents: number): string {
+  return `${midiToNoteLabel(midi).label} ${centsLabel(cents)}`
 }
 
 /* The part of the take that is kept, in ms from its start. */

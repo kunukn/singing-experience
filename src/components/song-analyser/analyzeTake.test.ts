@@ -239,15 +239,20 @@ describe('findSinging', () => {
   test('keeps how far a singer is from concert pitch', async () => {
     const source = createSyntheticTake('flatTuning')
     const { notes: tuned, tuning } = await analyzePreset('flatTuning')
-    const { notes } = await findSinging(source)
+    const { notes, pitchLine } = await findSinging(source)
 
     expect(tuning.offsetCents).toBeLessThan(-20)
     expect(notes).toHaveLength(tuned.length)
+    /* The line runs through its notes */
+    const middleMs = (notes[0].startMs + notes[0].endMs) / 2
+    const middle = Math.round((middleMs - pitchLine.startMs) / pitchLine.hopMs)
+    expect(pitchLine.midi[middle]).toBeCloseTo(notes[0].midi, 1)
     for (const [index, note] of notes.entries()) {
       const centsOff = (note.midi - tuned[index].midi) * 100
       expect(Math.abs(centsOff - tuning.offsetCents)).toBeLessThan(10)
     }
   })
+
   /* A steady A3, the sound in question, and A3 again, with silence between */
   const TONE_MS = 600
   const PAUSE_MS = 300
@@ -294,6 +299,18 @@ describe('findSinging', () => {
     expect(slides.every(({ midi, endMidi }) => endMidi > midi)).toBe(true)
     expect(slides[0].startMs).toBeGreaterThan(MIDDLE_MS - 50)
     expect(slides.at(-1)!.endMs).toBeLessThan(MIDDLE_MS + TONE_MS + 50)
+  })
+
+  test('should follow the voice through a slide, and stop in silence', async () => {
+    const { pitchLine } = await singBetween({ slideSemitones: 3 })
+    const pitchAt = (ms: number) =>
+      pitchLine.midi[Math.round((ms - pitchLine.startMs) / pitchLine.hopMs)]
+
+    expect(pitchAt(TONE_MS / 2)).toBeCloseTo(A3, 1)
+    expect(pitchAt(TONE_MS + PAUSE_MS / 2)).toBeNaN()
+    /* A third and two thirds of the way up */
+    expect(pitchAt(MIDDLE_MS + TONE_MS / 3)).toBeCloseTo(A3 + 1, 0)
+    expect(pitchAt(MIDDLE_MS + (TONE_MS * 2) / 3)).toBeCloseTo(A3 + 2, 0)
   })
 
   test('should say where there is sound with no clear pitch', async () => {

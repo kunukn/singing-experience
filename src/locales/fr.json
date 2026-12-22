@@ -1291,12 +1291,16 @@
       "hint": "Chaque couleur est une piste, avec les notes hautes en haut. Lance la lecture pour voir ce que les notes forment ensemble. Touche le graphique pour aller à ce moment.",
       "legend": {
         "title": "Ce que veulent dire les lignes",
-        "slide": {
-          "name": "Ligne penchée",
-          "meaning": "La voix glisse d’une note à une autre."
+        "curve": {
+          "name": "Ligne ondulée",
+          "meaning": "La voix telle qu’elle a été chantée. Elle monte ou descend quand la voix glisse."
+        },
+        "block": {
+          "name": "Bloc pâle",
+          "meaning": "Une note. Son nom est au-dessus quand il y a la place."
         },
         "unclear": {
-          "name": "Ligne fine et pâle",
+          "name": "Ligne en pointillés",
           "meaning": "Il y a du son, mais pas de note claire. La voix peut être soufflée, rauque, ou faire un long « sss »."
         },
         "gap": {

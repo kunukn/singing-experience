@@ -4,9 +4,12 @@ import { describe, expect, test } from 'vitest'
 import {
   describeHarmony,
   findHarmonies,
+  nameVoices,
+  notesWithNames,
+  placeCurves,
   type PlacedNote,
   placeSung,
-  stripeNotes,
+  soundingAt,
 } from './choirHarmony'
 import { DEFAULT_TRACK_SETTINGS } from './tracks'
 
@@ -63,33 +66,117 @@ describe('placeSung', () => {
   })
 })
 
-describe('stripeNotes', () => {
-  const stripes = (notes: PlacedNote[]) =>
-    new Map(
-      stripeNotes(notes).map(({ slot, stripeIndex, stripeCount }) => [
-        slot,
-        `${stripeIndex + 1}/${stripeCount}`,
-      ]),
-    )
+describe('placeCurves', () => {
+  const HOP_MS = 100
+  const TAKE_MS = 1000
+  const NONE = Number.NaN
+  /* Readings at 0, 100, … 900 ms, each its own pitch to tell them apart */
+  const midi = Float32Array.from([50, 51, 52, NONE, 54, 55, 56, 57, 58, 59])
+  const curves = (timing: Partial<typeof DEFAULT_TRACK_SETTINGS> = {}) =>
+    placeCurves(
+      0,
+      { startMs: 0, hopMs: HOP_MS, midi },
+      { ...DEFAULT_TRACK_SETTINGS, ...timing },
+      TAKE_MS,
+    ).map(({ startMs, midis }) => [startMs, [...midis]])
 
-  test('should put the voice that sings a unison higher on top', () => {
-    const shown = stripes([
-      note(0, C4 - 0.1, 0, 1000),
-      note(1, C4 + 0.1, 50, 1000),
+  test('should break where there is no pitch, and move with the track', () => {
+    expect(curves({ offsetMs: 300 })).toEqual([
+      [300, [50, 51, 52]],
+      [700, [54, 55, 56, 57, 58, 59]],
     ])
-
-    expect(shown.get(1)).toBe('1/2')
-    expect(shown.get(0)).toBe('2/2')
   })
 
-  test.each([
-    { given: 'on other notes', other: note(1, E4, 0, 1000) },
-    { given: 'one after the other', other: note(1, C4, 1000, 2000) },
-    { given: 'handing the note over', other: note(1, C4, 960, 2000) },
-  ])('should give voices $given a full row each', ({ other }) => {
-    const shown = stripes([note(0, C4, 0, 1000), other])
+  test('should leave out what is trimmed off', () => {
+    expect(curves({ trim: { startMs: 100, endMs: 600 } })).toEqual([
+      [100, [51, 52]],
+      [400, [54, 55]],
+    ])
+  })
 
-    expect([...shown.values()]).toEqual(['1/1', '1/1'])
+  test('should break at a split and shift only what comes after', () => {
+    expect(curves({ splits: [{ takeMs: 600, shiftMs: 200 }] })).toEqual([
+      [0, [50, 51, 52]],
+      [400, [54, 55]],
+      [800, [56, 57, 58, 59]],
+    ])
+  })
+})
+
+describe('soundingAt', () => {
+  const notes = [note(0, G4, 0, 1000), note(1, C4, 0, 1000)]
+  const slides = [
+    { slot: 0, midi: G4, endMidi: G4 + 2, startMs: 1000, endMs: 1200 },
+  ]
+  const curves = [
+    {
+      slot: 0,
+      startMs: 1000,
+      hopMs: 100,
+      midis: Float32Array.from([G4, G4 + 1, G4 + 2]),
+    },
+  ]
+  const at = (ms: number) =>
+    soundingAt(ms, notes, slides, curves).map(({ slot, midi }) => [slot, midi])
+
+  test('should list the notes, lowest voice first', () => {
+    expect(at(500)).toEqual([
+      [1, C4],
+      [0, G4],
+    ])
+  })
+
+  test('should give the pitch a sliding voice is passing', () => {
+    expect(at(1100)).toEqual([[0, G4 + 1]])
+  })
+
+  test('should be empty where no one sings', () => {
+    expect(at(2000)).toEqual([])
+  })
+})
+
+describe('nameVoices', () => {
+  /* Rounded alone, the upper voice would be G♯4 */
+  test('should count the cents from the note it names', () => {
+    const [low, high] = nameVoices([
+      { slot: 1, midi: C4 + 0.4 },
+      { slot: 0, midi: G4 + 0.6 },
+    ])
+
+    expect(low).toMatchObject({ slot: 1, noteMidi: C4 })
+    expect(low.cents).toBeCloseTo(40)
+    expect(high).toMatchObject({ slot: 0, noteMidi: G4 })
+    expect(high.cents).toBeCloseTo(60)
+  })
+})
+
+describe('notesWithNames', () => {
+  /* A name is as wide as 200 ms and as high as one and a half semitones */
+  const scale = {
+    pxPerMs: 0.1,
+    pxPerSemitone: 10,
+    nameWidth: 20,
+    nameHeight: 15,
+  }
+
+  test.each([
+    {
+      given: 'every note with room',
+      notes: [note(0, C4, 0, 500), note(1, E4, 0, 500), note(0, C4, 600, 900)],
+      named: [0, 1, 0],
+    },
+    {
+      given: 'a unison once',
+      notes: [note(0, C4, 0, 500), note(1, C4 + 0.1, 50, 500)],
+      named: [0],
+    },
+    {
+      given: 'no note narrower than its name',
+      notes: [note(0, C4, 0, 150), note(1, C4, 50, 500)],
+      named: [1],
+    },
+  ])('should name $given', ({ notes, named }) => {
+    expect(notesWithNames(notes, scale).map(({ slot }) => slot)).toEqual(named)
   })
 })
 

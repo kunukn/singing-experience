@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import {
-  SLIDE_WIDTH_PX,
+  BLOCK_OPACITY,
+  CURVE_WIDTH_PX,
+  UNCLEAR_DASH,
   UNCLEAR_OPACITY,
   UNCLEAR_WIDTH_PX,
 } from './choirChartLines'
 
-/* What the chart's lines and gaps mean, on tap: a hover tooltip never shows on
+/* What the chart's lines, blocks and gaps mean, on tap: a hover tooltip never shows on
  * a phone */
 const { t } = useI18n()
 
@@ -14,22 +16,7 @@ const popover = ref<{ toggle: (event: Event) => void }>()
 const SAMPLE_WIDTH = 32
 const SAMPLE_HEIGHT = 20
 
-const rows = [
-  {
-    key: 'slide',
-    line: { y1: 16, y2: 4, strokeWidth: SLIDE_WIDTH_PX, opacity: 1 },
-  },
-  {
-    key: 'unclear',
-    line: {
-      y1: SAMPLE_HEIGHT / 2,
-      y2: SAMPLE_HEIGHT / 2,
-      strokeWidth: UNCLEAR_WIDTH_PX,
-      opacity: UNCLEAR_OPACITY,
-    },
-  },
-  { key: 'gap', line: null },
-]
+const ROW_KEYS = ['curve', 'block', 'unclear', 'gap']
 </script>
 
 <template>
@@ -54,22 +41,41 @@ const rows = [
         class="flex w-64 max-w-full flex-col gap-3 text-sm"
         data-testid="choir-chart-legend"
       >
-        <div v-for="{ key, line } in rows" :key="key" class="flex gap-3">
+        <div v-for="key in ROW_KEYS" :key="key" class="flex gap-3">
           <svg
             :width="SAMPLE_WIDTH"
             :height="SAMPLE_HEIGHT"
             class="text-primary shrink-0 rounded-xs bg-(--p-surface-100) rtl:-scale-x-100 dark:bg-(--p-surface-800)"
             aria-hidden="true"
           >
+            <path
+              v-if="key === 'curve'"
+              d="M4 14C10 14 10 6 16 6S22 10 28 8"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              :stroke-width="CURVE_WIDTH_PX"
+            />
+            <rect
+              v-else-if="key === 'block'"
+              x="4"
+              y="5"
+              :width="SAMPLE_WIDTH - 8"
+              :height="SAMPLE_HEIGHT - 10"
+              rx="2"
+              fill="currentColor"
+              :opacity="BLOCK_OPACITY"
+            />
             <line
-              v-if="line"
+              v-else-if="key === 'unclear'"
               x1="4"
               :x2="SAMPLE_WIDTH - 4"
-              :y1="line.y1"
-              :y2="line.y2"
+              :y1="SAMPLE_HEIGHT / 2"
+              :y2="SAMPLE_HEIGHT / 2"
               stroke="currentColor"
-              :stroke-width="line.strokeWidth"
-              :opacity="line.opacity"
+              :stroke-width="UNCLEAR_WIDTH_PX"
+              :stroke-dasharray="UNCLEAR_DASH"
+              :opacity="UNCLEAR_OPACITY"
             />
           </svg>
           <div>

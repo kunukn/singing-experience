@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TakeSinging } from '@/components/song-analyser/analyzeTake'
+import { centsLabel } from '@/components/song-analyser/melodyMapGeometry'
 import { INTERVAL_KEYS } from '@/utils/intervals'
 import { midiToNoteLabel } from '@/utils/noteUtils'
 
@@ -8,8 +8,9 @@ import ChoirChartLegend from './ChoirChartLegend.vue'
 import {
   describeHarmony,
   findHarmonies,
+  nameVoices,
+  placeCurves,
   placeSung,
-  stripeNotes,
 } from './choirHarmony'
 import type { Track } from './tracks'
 import { useChoirNotes } from './useChoirNotes'
@@ -55,26 +56,25 @@ const { singing, isFinding, progress } = useChoirNotes(
   () => isOpen.value && !props.isLocked,
 )
 
-/* One kind of what was found in every track, on the timeline */
-function placeAll<K extends keyof TakeSinging>(kind: K) {
-  return props.tracks.flatMap((track, slot) => {
+/* What was found in every track, on the timeline */
+const placed = computed(() =>
+  props.tracks.flatMap((track, slot) => {
     const found = singing.value[slot]
-    const sound = props.sounds[slot]
-    if (!track || !found || !sound) return []
+    const durationMs = props.sounds[slot]?.durationMs
+    if (!track || !found || durationMs === undefined) return []
 
-    return placeSung<TakeSinging[K][number]>(
-      slot,
-      found[kind],
-      track,
-      sound.durationMs,
-    )
-  })
-}
-
-const placedNotes = computed(() => placeAll('notes'))
-const slides = computed(() => placeAll('slides'))
-const unclear = computed(() => placeAll('unclear'))
-const stripedNotes = computed(() => stripeNotes(placedNotes.value))
+    return {
+      notes: placeSung(slot, found.notes, track, durationMs),
+      slides: placeSung(slot, found.slides, track, durationMs),
+      unclear: placeSung(slot, found.unclear, track, durationMs),
+      curves: placeCurves(slot, found.pitchLine, track, durationMs),
+    }
+  }),
+)
+const placedNotes = computed(() => placed.value.flatMap(({ notes }) => notes))
+const slides = computed(() => placed.value.flatMap((one) => one.slides))
+const unclear = computed(() => placed.value.flatMap((one) => one.unclear))
+const curves = computed(() => placed.value.flatMap((one) => one.curves))
 
 const heardSlots = computed(() =>
   props.tracks.map((track, slot) =>
@@ -96,9 +96,10 @@ const harmony = computed(() =>
 )
 /* Lowest first, as on a keyboard */
 const soundingLabels = computed(() =>
-  soundingNotes.value.map(({ slot }, index) => ({
+  nameVoices(soundingNotes.value).map(({ slot, noteMidi, cents }) => ({
     slot,
-    label: midiToNoteLabel(harmony.value.noteMidis[index]).label,
+    name: midiToNoteLabel(noteMidi).label,
+    cents: centsLabel(cents),
   })),
 )
 
@@ -159,19 +160,27 @@ const emptyLabel = computed(() => {
           data-testid="choir-chart-play"
           @click="emit('togglePlay')"
         />
-        <!-- min-h-11 = the note line (6) + the harmony line (5), so the chart
-             stays put when the harmony comes and goes -->
+        <!-- min-h-15 = the notes (6) with their cents (4) + the harmony line (5),
+             so the chart stays put when the harmony comes and goes -->
         <div
-          class="flex min-h-11 min-w-0 flex-col justify-center"
+          class="flex min-h-15 min-w-0 flex-col justify-center"
           data-testid="choir-chart-now"
         >
           <p class="flex min-h-6 items-center gap-2 font-semibold">
+            <!-- The cents go below the name: beside it, six voices wouldn't fit
+                 on a phone. min-w-8 = the widest cents, so nothing shifts. -->
             <span
-              v-for="{ slot, label } in soundingLabels"
+              v-for="{ slot, name, cents } in soundingLabels"
               :key="slot"
-              :style="{ color: trackColors[slot] }"
-              >{{ label }}</span
+              class="flex min-w-8 flex-col"
             >
+              <span :style="{ color: trackColors[slot] }">{{ name }}</span>
+              <span
+                class="text-xs font-normal text-(--p-text-muted-color) tabular-nums"
+                dir="ltr"
+                >{{ cents }}</span
+              >
+            </span>
             <span
               v-if="soundingLabels.length === 0"
               class="text-sm font-normal text-(--p-text-muted-color)"
@@ -195,8 +204,9 @@ const emptyLabel = computed(() => {
       />
       <ChoirChart
         v-if="endMs > 0"
-        :notes="stripedNotes"
+        :notes="placedNotes"
         :slides="slides"
+        :curves="curves"
         :unclear="unclear"
         :colors="trackColors"
         :heardSlots="heardSlots"

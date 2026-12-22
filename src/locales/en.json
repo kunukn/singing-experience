@@ -1291,12 +1291,16 @@
       "hint": "Each colour is a track, with high notes at the top. Press Play to see what the notes make together. Tap the chart to jump to that moment.",
       "legend": {
         "title": "What the lines mean",
-        "slide": {
-          "name": "Slanted line",
-          "meaning": "The voice slides from one note to another."
+        "curve": {
+          "name": "Wavy line",
+          "meaning": "The voice as it was sung. It climbs or falls when the voice slides."
+        },
+        "block": {
+          "name": "Pale block",
+          "meaning": "One note. Its name is on top when there is room."
         },
         "unclear": {
-          "name": "Thin, faint line",
+          "name": "Dotted line",
           "meaning": "There is sound, but no clear note. It can be breathy, raspy or a long “sss”."
         },
         "gap": {

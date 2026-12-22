@@ -1291,12 +1291,16 @@
       "hint": "Setiap warna adalah satu trek, dengan nada tinggi di atas. Putar untuk melihat apa yang dibentuk nada-nada itu bersama. Ketuk grafik untuk melompat ke saat itu.",
       "legend": {
         "title": "Arti garis-garisnya",
-        "slide": {
-          "name": "Garis miring",
-          "meaning": "Suara meluncur dari satu nada ke nada lain."
+        "curve": {
+          "name": "Garis bergelombang",
+          "meaning": "Suara seperti saat dinyanyikan. Garisnya naik atau turun saat suara meluncur."
+        },
+        "block": {
+          "name": "Blok pucat",
+          "meaning": "Satu nada. Namanya ada di atasnya kalau tempatnya cukup."
         },
         "unclear": {
-          "name": "Garis tipis dan samar",
+          "name": "Garis titik-titik",
           "meaning": "Ada suara, tapi tidak ada nada yang jelas. Bisa berupa suara berdesah, serak, atau “sss” yang panjang."
         },
         "gap": {

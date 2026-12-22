@@ -250,6 +250,10 @@ export type ConcertNote = { startMs: number; endMs: number; midi: number }
 /* The voice on its way from one pitch to another, at `midi` as it starts */
 export type ConcertSlide = ConcertNote & { endMidi: number }
 
+/* The pitch all through a take, one reading every `hopMs` from `startMs` on: MIDI
+ * against A440, NaN where there is none */
+export type PitchLine = { startMs: number; hopMs: number; midi: Float32Array }
+
 export type TakeSinging = {
   notes: ConcertNote[]
   slides: ConcertSlide[]
@@ -257,6 +261,7 @@ export type TakeSinging = {
    * the pitch sung nearest to it in time; null when nothing in the take has
    * one. */
   unclear: { startMs: number; endMs: number; midi: number | null }[]
+  pitchLine: PitchLine
 }
 
 /* The first and last pitch of a slide are the middle one of this many frames,
@@ -380,7 +385,12 @@ export async function findSinging(
     ...slides,
   ])
 
-  return { notes, slides, unclear }
+  return {
+    notes,
+    slides,
+    unclear,
+    pitchLine: { startMs: frameTimeMs(track, 0), hopMs: track.hopMs, midi },
+  }
 }
 
 /**
