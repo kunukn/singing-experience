@@ -13,7 +13,13 @@ import {
   type TrimWindow,
 } from '@/components/voice-effects/voiceEffects'
 
-import { beatInBar, BEATS_PER_BAR, NO_BEAT } from './beat'
+import { beatInBar, NO_BEAT } from './beat'
+import {
+  MAX_LATENCY_SECONDS,
+  playBeatTick,
+  playPlainTick,
+  readOutputLatencySeconds,
+} from './beatTicks'
 import { createTrackVoices } from './trackVoices'
 import type { MixTrack } from './mixDown'
 
@@ -24,30 +30,8 @@ const PLAIN_TICK_SECONDS = 2 / COUNT_IN_TICKS
 /* So the first tick isn't scheduled in the past */
 const SCHEDULE_AHEAD_SECONDS = 0.1
 
-type TickSound = { hz: number; seconds: number; gain: number }
-
-/* Clear over a voice's quiet start, not startling in headphones */
-const PLAIN_TICK: TickSound = { hz: 1000, seconds: 0.05, gain: 0.25 }
-/* As the tone engine's playTickAt, which has an AudioContext of its own: a
- * short C8, far above the singing. 0.125 is -18 dB; beat 1 is twice that. */
-const BEAT_TICK: TickSound = { hz: 4186, seconds: 0.015, gain: 0.125 }
-const FIRST_BEAT_TICK: TickSound = { ...BEAT_TICK, gain: 0.25 }
-/* Keeps the tick's edge from spilling a click into the voice's range */
-const TICK_ATTACK_SECONDS = 0.002
-
-/* Far past any real device: a wrong report must not eat into the singing */
-const MAX_LATENCY_SECONDS = 0.5
-
 /* `latency` is in the spec and in Chrome, but not in TypeScript's types */
 type MicSettings = MediaTrackSettings & { latency?: number }
-
-/* How long after its time on the context's clock a sound is heard */
-function readOutputLatencySeconds(context: AudioContext) {
-  return Math.min(
-    MAX_LATENCY_SECONDS,
-    (context.baseLatency || 0) + (context.outputLatency || 0),
-  )
-}
 
 /* Sound out of the speakers plus sound in through the mic. Browsers that leave
  * a part out report 0 for it, and the singer moves the track by hand. */
@@ -60,24 +44,6 @@ function readLatencySeconds(context: AudioContext, stream: MediaStream) {
     MAX_LATENCY_SECONDS,
     readOutputLatencySeconds(context) + (settings?.latency || 0),
   )
-}
-
-function playTick(
-  context: AudioContext,
-  output: AudioNode,
-  startAt: number,
-  { hz, seconds, gain }: TickSound,
-) {
-  const oscillator = context.createOscillator()
-  const envelope = context.createGain()
-  oscillator.frequency.value = hz
-  envelope.gain.setValueAtTime(0, startAt)
-  envelope.gain.linearRampToValueAtTime(gain, startAt + TICK_ATTACK_SECONDS)
-  /* 0.001 is -60 dB; an exponential ramp can't reach 0 */
-  envelope.gain.exponentialRampToValueAtTime(0.001, startAt + seconds)
-  oscillator.connect(envelope).connect(output)
-  oscillator.start(startAt)
-  oscillator.stop(startAt + seconds)
 }
 
 /* The handles open around the singing. The quiet before it stays in the take:
@@ -154,18 +120,14 @@ export function useTrackRecording({
       SCHEDULE_AHEAD_SECONDS +
       COUNT_IN_TICKS * tickSeconds
     const volume = createPlaybackVolumeNode(context)
-    /* All at once: the longest take has 160 beats at most, and stopping fades
+    /* All at once: the longest take has 200 beats at most, and stopping fades
      * out whatever is left */
     const lastSecond =
       takeBpm !== NO_BEAT && shouldHearBeat() ? MAX_RECORDING_MS / 1000 : 0
     for (let tick = -COUNT_IN_TICKS; tick * tickSeconds < lastSecond; tick++) {
-      const beatTick = tick % BEATS_PER_BAR === 0 ? FIRST_BEAT_TICK : BEAT_TICK
-      playTick(
-        context,
-        volume.input,
-        startsAt + tick * tickSeconds,
-        takeBpm === NO_BEAT ? PLAIN_TICK : beatTick,
-      )
+      const tickAt = startsAt + tick * tickSeconds
+      if (takeBpm === NO_BEAT) playPlainTick(context, volume.input, tickAt)
+      else playBeatTick(context, volume.input, tickAt, tick)
     }
     const voices = createTrackVoices(context, volume.input)
     if (shouldHearTracks()) voices.start(tracks(), startsAt)

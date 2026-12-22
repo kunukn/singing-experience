@@ -875,7 +875,7 @@
       "step5": "Weka hadi rekodi 3: chagua + kabla ya kurekodi tena, au gusa Weka zote mbili baadaye."
     },
     "choirMaker": {
-      "step1": "Chagua tempo kwanza ukitaka mdundo wa kufuata. Nukta huuonyesha, na kitufe cha Mdundo hukuwezesha kuusikia.",
+      "step1": "Chagua tempo kwanza ukitaka mdundo wa kufuata, kisha bonyeza Sikiliza ili kuusikia. Nukta huuonyesha unaporekodi, na kitufe cha Mdundo hukuwezesha kuusikia pia.",
       "step2": "Bonyeza Rekodi kwenye nafasi moja kisha uimbe baada ya hesabu ya kurudi nyuma. Nafasi mpya hutokea baada ya kila rekodi, hadi 6.",
       "step3": "Rekodi inayofuata huku ukisikiliza nyingine. Vaa vipokea sauti vya masikioni ili maikrofoni isizinase.",
       "step4": "Buruta rekodi ili kuisogeza, au buruta ncha zake ili kuikata. Vitufe vya − na + huisogeza kidogo tu.",
@@ -1266,6 +1266,8 @@
     "saved": "Rekodi zako hubaki kwenye kifaa hiki hadi uziondoe.",
     "memoryOnly": "Rekodi zako huhifadhiwa tu hadi ufunge au upakie upya ukurasa.",
     "noBeat": "Bila mdundo",
+    "slower": "Polepole zaidi",
+    "faster": "Haraka zaidi",
     "headphones": "Vaa vipokea sauti vya masikioni ili maikrofoni inase sauti yako tu.",
     "moveHint": "Buruta rekodi ili kuisogeza. Buruta ncha zake ili kuikata.",
     "tempoHint": "Ondoa rekodi zako ili kubadilisha tempo.",

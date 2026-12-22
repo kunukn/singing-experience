@@ -6,6 +6,7 @@ import {
 import { encodeWav } from '@/components/song-analyser/wavEncoder'
 
 import { DEFAULT_TRACK_SETTINGS, type Track, MAX_TRACKS } from './tracks'
+import { useBeatPreview } from './useBeatPreview'
 import { useTracksPlayer } from './useTracksPlayer'
 import ChoirMakerDisplay from './ChoirMakerDisplay.vue'
 
@@ -28,6 +29,7 @@ const shouldHearTracks = ref(true)
 const bpm = ref(90)
 const shouldHearBeat = ref(false)
 const player = useTracksPlayer(() => tracks.value)
+const beatPreview = useBeatPreview(() => bpm.value)
 
 function createTrack(slotIndex: number): Track {
   const { samples, sampleRate } = createSyntheticTake(PRESETS[slotIndex])
@@ -69,6 +71,7 @@ setTrack(1, createTrack(1))
       v-model:shouldHearBeat="shouldHearBeat"
       :tracks="tracks"
       :player="player"
+      :beatPreview="beatPreview"
       @record="(slotIndex) => setTrack(slotIndex, createTrack(slotIndex))"
       @update="
         (slotIndex, changes) =>

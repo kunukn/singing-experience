@@ -875,7 +875,7 @@
       "step5": "Guarda hasta 3 grabaciones: elige un + antes de grabar otra vez, o pulsa Quedarte con las dos después."
     },
     "choirMaker": {
-      "step1": "Elige primero un tempo si quieres seguir un ritmo. Los puntos lo muestran y con el botón Ritmo puedes oírlo.",
+      "step1": "Elige primero un tempo si quieres seguir un ritmo y pulsa Escuchar para oírlo. Los puntos lo muestran mientras grabas y con el botón Ritmo también puedes oírlo.",
       "step2": "Pulsa Grabar en una pista y canta después de la cuenta atrás. Después de cada grabación aparece una pista nueva, hasta 6.",
       "step3": "Graba la siguiente mientras escuchas las demás. Usa auriculares para que el micrófono no las capte.",
       "step4": "Arrastra una pista para moverla, o arrastra sus extremos para recortarla. Los botones − y + la mueven un poquito.",
@@ -1266,6 +1266,8 @@
     "saved": "Tus pistas se quedan en este dispositivo hasta que las quites.",
     "memoryOnly": "Tus pistas solo se guardan hasta que cierres o recargues la página.",
     "noBeat": "Sin ritmo",
+    "slower": "Más lento",
+    "faster": "Más rápido",
     "headphones": "Usa auriculares para que el micrófono solo capte tu voz.",
     "moveHint": "Arrastra una pista para moverla. Arrastra sus extremos para recortarla.",
     "tempoHint": "Quita tus pistas para cambiar el tempo.",

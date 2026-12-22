@@ -3,6 +3,7 @@ import type { RecordingStopReason } from '@/components/song-analyser/useVoiceRec
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import { frequencyToNote } from '@/utils/noteUtils'
 
+import { type BeatPreview, useBeatPreview } from './useBeatPreview'
 import { useTrackRecording } from './useTrackRecording'
 import { type TracksPlayer, useTracksPlayer } from './useTracksPlayer'
 import ChoirMakerDisplay from './ChoirMakerDisplay.vue'
@@ -14,6 +15,7 @@ void store.restore()
 
 const stopReason = ref<RecordingStopReason | null>(null)
 const tracksPlayer = useTracksPlayer(() => tracks.value)
+const tempoPreview = useBeatPreview(() => bpm.value)
 const recording = useTrackRecording({
   tracks: () => tracksPlayer.mixTracks.value,
   shouldHearTracks: () => shouldHearTracks.value,
@@ -27,7 +29,7 @@ const recording = useTrackRecording({
 
 const { isPreviewEnabled } = useSettings()
 
-/* Play or Record was pressed, and the preview's mic goes first */
+/* Play, Listen or Record was pressed, and the preview's mic goes first */
 const isHandingOver = ref(false)
 /* Set as recording starts: whether the preview's mic stays open through the
  * take. If it was closed it stays closed, even when Record is what brings the
@@ -38,7 +40,7 @@ const isPreviewMicKeptThroughTake = ref(false)
  * "See my voice", to warm up and find the note before recording. Unlike in
  * Voice Effects it goes on once there are tracks: each new one needs it.
  *
- * On iOS an open mic plays the tracks at quiet call level, and must not overlap
+ * On iOS an open mic plays the tracks and the beat at quiet call level, and must not overlap
  * with the recorder's, so there it closes for both. Elsewhere it stays open:
  * closing an echo-cancelled mic stalls the sound and the take a second later
  * (docs/research/echo-cancelled-mic-stalls-audio-2026-12-08.md). That also lets
@@ -54,7 +56,12 @@ const {
   isGameActive: computed(() => {
     const isRecording = recording.status.value !== 'idle'
     if (isPlaybackQuietWhileMicOpen()) {
-      return isHandingOver.value || isRecording || tracksPlayer.isPlaying.value
+      return (
+        isHandingOver.value ||
+        isRecording ||
+        tracksPlayer.isPlaying.value ||
+        tempoPreview.isPlaying.value
+      )
     }
 
     return isRecording && !isPreviewMicKeptThroughTake.value
@@ -91,9 +98,15 @@ const player: TracksPlayer = {
     void handOverMic(() => tracksPlayer.playOnly(slotIndex)),
 }
 
+const beatPreview: BeatPreview = {
+  ...tempoPreview,
+  start: () => void handOverMic(tempoPreview.start),
+}
+
 /* A new take starts at 0:00, so the playhead goes there too */
 function handleRecord(slotIndex: number) {
   stopReason.value = null
+  beatPreview.stop()
   if (player.isPlaying.value) player.pause()
   player.seekTo(0)
   isPreviewMicKeptThroughTake.value = isPreviewListening.value
@@ -109,6 +122,7 @@ function handleRecord(slotIndex: number) {
     :tracks="tracks"
     :isRestoring="isRestoring"
     :player="player"
+    :beatPreview="beatPreview"
     :recording="recording"
     :stopReason="stopReason"
     :previewNote="previewNote"

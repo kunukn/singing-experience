@@ -83,9 +83,9 @@ describe('tracksPersistence', () => {
 
   test('should keep the tempo a track was recorded to', async () => {
     await save(0, createTrack({ bpm: 90 }))
-    /* Saved before tempos were, and one the app doesn't offer */
+    /* Saved before tempos were, and one out of range */
     await save(1, createTrack(changed))
-    await save(2, createTrack({ ...changed, bpm: 91 }))
+    await save(2, createTrack({ ...changed, bpm: 201 }))
 
     expect((await loadTrack(0))!.bpm).toBe(90)
     for (const slot of [1, 2]) {

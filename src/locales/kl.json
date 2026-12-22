@@ -727,7 +727,7 @@
       "step5": "Keep up to 3 recordings: pick a + before you record again, or tap Keep both after."
     },
     "choirMaker": {
-      "step1": "Pick a tempo first if you want a beat to follow. The dots show it, and the Beat button lets you hear it.",
+      "step1": "Pick a tempo first if you want a beat to follow, and press Listen to hear it. The dots show it while you record, and the Beat button plays it too.",
       "step2": "Press Record on a track and sing after the countdown. A new track appears after each recording, up to 6.",
       "step3": "Record the next one while you listen to the others. Wear headphones, so the mic doesn't pick them up.",
       "step4": "Drag a track to move it, or drag its ends to trim it. The − and + buttons move it a tiny bit.",
@@ -1005,6 +1005,8 @@
     "saved": "Your tracks stay on this device until you remove them.",
     "memoryOnly": "Your tracks are kept only until you close or reload the page.",
     "noBeat": "No beat",
+    "slower": "Slower",
+    "faster": "Faster",
     "headphones": "Wear headphones, so the mic only picks up your voice.",
     "moveHint": "Drag a track to move it. Drag its ends to trim it.",
     "tempoHint": "Remove your tracks to change the tempo.",

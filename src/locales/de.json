@@ -875,7 +875,7 @@
       "step5": "Behalte bis zu 3 Aufnahmen: Wähl ein +, bevor du nochmal aufnimmst, oder tipp danach auf „Beide behalten“."
     },
     "choirMaker": {
-      "step1": "Wähl zuerst ein Tempo, wenn du einem Takt folgen willst. Die Punkte zeigen ihn, und mit der Taste Takt kannst du ihn hören.",
+      "step1": "Wähl zuerst ein Tempo, wenn du einem Takt folgen willst, und tippe auf Anhören, um ihn zu hören. Die Punkte zeigen ihn beim Aufnehmen, und mit der Taste Takt hörst du ihn auch dabei.",
       "step2": "Drück bei einer Spur auf Aufnehmen und sing nach dem Countdown. Nach jeder Aufnahme kommt eine neue Spur dazu, bis zu 6.",
       "step3": "Nimm die nächste auf, während du die anderen hörst. Trag Kopfhörer, damit das Mikrofon sie nicht mit aufnimmt.",
       "step4": "Zieh eine Spur, um sie zu verschieben, oder zieh an den Enden, um sie zu kürzen. Die Tasten − und + verschieben sie ein kleines bisschen.",
@@ -1266,6 +1266,8 @@
     "saved": "Deine Spuren bleiben auf diesem Gerät, bis du sie entfernst.",
     "memoryOnly": "Deine Spuren bleiben nur, bis du die Seite schließt oder neu lädst.",
     "noBeat": "Ohne Takt",
+    "slower": "Langsamer",
+    "faster": "Schneller",
     "headphones": "Trag Kopfhörer, damit das Mikrofon nur deine Stimme aufnimmt.",
     "moveHint": "Zieh eine Spur, um sie zu verschieben. Zieh an den Enden, um sie zu kürzen.",
     "tempoHint": "Entferne deine Spuren, um das Tempo zu ändern.",

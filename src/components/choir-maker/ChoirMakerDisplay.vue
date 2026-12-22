@@ -16,10 +16,12 @@ import type { SoundLevel } from '@/components/song-analyser/voiceVolume'
 import VolumeBar from '@/components/song-analyser/VolumeBar.vue'
 import type { NoteInfo } from '@/utils/noteUtils'
 
-import { ALLOWED_BPMS, NO_BEAT } from './beat'
+import { NO_BEAT } from './beat'
 import type { TrackRecordingState } from './TrackRow.vue'
 import { type Track, type TrackSettings, MAX_TRACKS } from './tracks'
+import TempoPicker from './TempoPicker.vue'
 import TrackList from './TrackList.vue'
+import type { BeatPreview } from './useBeatPreview'
 import type { useTrackRecording } from './useTrackRecording'
 import type { TracksPlayer } from './useTracksPlayer'
 import { useMixDownload } from './useMixDownload'
@@ -29,6 +31,8 @@ type Props = {
   /* Saved tracks are still coming in */
   isRestoring?: boolean
   player: TracksPlayer
+  /* The beat to hear before recording */
+  beatPreview: BeatPreview
   /* Left out on the test page, which never touches the microphone */
   recording?: ReturnType<typeof useTrackRecording>
   /* How the newest take ended, if not by pressing Stop */
@@ -60,8 +64,8 @@ const { isPreviewEnabled, isSaveRecordingsEnabled } = useSettings()
 const showLiveNotes = useShowLiveNotes()
 const sungNote = shallowRef<NoteInfo | null>(null)
 
-/* Neither changes identity while the page is open */
-const { player, recording } = props
+/* None changes identity while the page is open */
+const { player, recording, beatPreview } = props
 
 const {
   isMaking,
@@ -85,21 +89,12 @@ const playheadMs = computed(() =>
 )
 const hasTracks = computed(() => props.tracks.some((track) => track !== null))
 /* Recorded tracks can't follow a new tempo */
-const isTempoLocked = computed(
-  () => isBusy.value || hasTracks.value || props.isRestoring,
-)
+const isTempoLocked = computed(() => hasTracks.value || props.isRestoring)
 /* A take plays the tracks that are ready as it starts, so a track still being
  * read would stay silent all through it */
 const canRecord = computed(
   () =>
     !props.isRestoring && !(shouldHearTracks.value && player.isReading.value),
-)
-/* Fastest at the top, and no beat last */
-const tempoOptions = computed(() =>
-  [...ALLOWED_BPMS.toReversed(), NO_BEAT].map((value) => ({
-    value,
-    label: value === NO_BEAT ? t('choirMaker.noBeat') : `${value} BPM`,
-  })),
 )
 /* Without a tempo the toggle has nothing to switch, so it shows as off */
 const isBeatOn = computed({
@@ -163,6 +158,15 @@ function playFromStart() {
   player.seekTo(0)
   if (!isMixPlaying.value) player.play()
 }
+
+/* The beat is heard alone: the tracks start on beat 1, not wherever it is */
+function listenToBeat() {
+  if (player.isPlaying.value) player.pause()
+  beatPreview.start()
+}
+watch(player.isPlaying, (isPlaying) => {
+  if (isPlaying) beatPreview.stop()
+})
 
 function toggleTrack(slotIndex: number) {
   if (player.soloSlot.value === slotIndex) player.pause()
@@ -228,37 +232,14 @@ const downloadItems = computed<MenuItem[]>(() => [
         data-testid="choir-maker-time"
         >{{ timeLabel }}</span
       >
-      <PrimeSelect
+      <TempoPicker
         v-model="bpm"
-        :options="tempoOptions"
-        optionLabel="label"
-        optionValue="value"
-        size="small"
-        :disabled="isTempoLocked"
-        :ariaLabel="t('generic.tempo')"
-        data-testid="choir-maker-tempo"
-      >
-        <template #header>
-          <div
-            class="px-3 py-2 text-xs font-medium text-(--p-text-muted-color)"
-          >
-            {{ t('generic.tempo') }}
-          </div>
-        </template>
-        <!-- As wide as the widest option, so a pick moves nothing -->
-        <template #value="{ value }">
-          <span class="grid">
-            <span
-              v-for="option in tempoOptions"
-              :key="option.value"
-              class="[grid-area:1/1]"
-              :class="{ invisible: option.value !== value }"
-              :aria-hidden="option.value !== value"
-              >{{ option.label }}</span
-            >
-          </span>
-        </template>
-      </PrimeSelect>
+        :beatPreview="beatPreview"
+        :isLocked="isTempoLocked"
+        :hasTracks="hasTracks"
+        :disabled="isBusy"
+        @listen="listenToBeat"
+      />
       <ToggleIconButton
         v-model="isBeatOn"
         control="beat"
@@ -383,7 +364,7 @@ const downloadItems = computed<MenuItem[]>(() => [
         <LiveNoteReadout :noteInfo="previewNote ?? null" />
       </div>
       <p v-if="hasTracks" class="text-xs text-(--p-text-muted-color)">
-        {{ t('choirMaker.moveHint') }} {{ t('choirMaker.tempoHint') }}
+        {{ t('choirMaker.moveHint') }}
       </p>
     </template>
   </div>

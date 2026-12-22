@@ -875,7 +875,7 @@
       "step5": "Simpan sampai 3 rekaman: pilih + sebelum merekam lagi, atau ketuk Simpan keduanya setelahnya."
     },
     "choirMaker": {
-      "step1": "Pilih tempo dulu kalau kamu mau mengikuti ketukan. Titik-titik menunjukkannya, dan tombol Ketukan membuatmu bisa mendengarnya.",
+      "step1": "Pilih tempo dulu kalau kamu mau mengikuti ketukan, lalu tekan Dengarkan untuk mendengarnya. Titik-titik menunjukkannya saat kamu merekam, dan tombol Ketukan juga membunyikannya.",
       "step2": "Tekan Rekam di sebuah trek dan bernyanyilah setelah hitungan mundur. Setelah tiap rekaman, muncul trek baru, sampai 6 trek.",
       "step3": "Rekam yang berikutnya sambil mendengar yang lain. Pakai headphone supaya mikrofon tidak ikut merekamnya.",
       "step4": "Geser trek untuk memindahkannya, atau geser ujungnya untuk memotongnya. Tombol − dan + memindahkannya sedikit saja.",
@@ -1266,6 +1266,8 @@
     "saved": "Trekmu tetap di perangkat ini sampai kamu menghapusnya.",
     "memoryOnly": "Trekmu hanya disimpan sampai kamu menutup atau memuat ulang halaman.",
     "noBeat": "Tanpa ketukan",
+    "slower": "Lebih lambat",
+    "faster": "Lebih cepat",
     "headphones": "Pakai headphone supaya mikrofon hanya merekam suaramu.",
     "moveHint": "Geser trek untuk memindahkannya. Geser ujungnya untuk memotongnya.",
     "tempoHint": "Hapus trekmu untuk mengubah tempo.",

@@ -15,6 +15,9 @@ const mocks = vi.hoisted(() => ({
   isPlaying: null as unknown,
   start: vi.fn(),
   play: vi.fn(),
+  isBeatPlaying: null as unknown,
+  startBeat: vi.fn(),
+  stopBeat: vi.fn(),
 }))
 
 vi.mock('@/utils/microphoneStream', async (importOriginal) => ({
@@ -53,6 +56,15 @@ vi.mock('./useTracksPlayer', () => ({
   }),
 }))
 
+vi.mock('./useBeatPreview', () => ({
+  useBeatPreview: () => ({
+    isPlaying: (mocks.isBeatPlaying = ref(false)),
+    beat: ref(null),
+    start: mocks.startBeat,
+    stop: mocks.stopBeat,
+  }),
+}))
+
 const isPreviewClosed = () => (mocks.isGameActive as ComputedRef<boolean>).value
 
 function mountDisplay() {
@@ -67,6 +79,8 @@ beforeEach(() => {
   mocks.isPlaybackQuietWhileMicOpen = false
   mocks.start.mockReset()
   mocks.play.mockReset()
+  mocks.startBeat.mockReset()
+  mocks.stopBeat.mockReset()
 })
 
 describe('ChoirMakerPage - the preview mic while recording', () => {
@@ -135,5 +149,37 @@ describe('ChoirMakerPage - the preview mic while tracks play', () => {
 
     expect(wasClosedAtPlay).toBe(isClosed)
     expect(isPreviewClosed()).toBe(isClosed)
+  })
+})
+
+describe('ChoirMakerPage - the beat before recording', () => {
+  test.each([
+    { where: 'on iOS', isQuiet: true, isClosed: true },
+    { where: 'elsewhere', isQuiet: false, isClosed: false },
+  ])(
+    'should close the preview mic $where: $isClosed',
+    async ({ isQuiet, isClosed }) => {
+      mocks.isPlaybackQuietWhileMicOpen = isQuiet
+      let wasClosedAtStart: boolean | null = null
+      mocks.startBeat.mockImplementation(() => {
+        wasClosedAtStart = isPreviewClosed()
+        ;(mocks.isBeatPlaying as Ref<boolean>).value = true
+      })
+
+      mountDisplay().props('beatPreview').start()
+      await flushPromises()
+
+      expect(wasClosedAtStart).toBe(isClosed)
+      expect(isPreviewClosed()).toBe(isClosed)
+    },
+  )
+
+  test('should stop before a take starts', async () => {
+    mountDisplay().vm.$emit('record', 0)
+    await flushPromises()
+
+    expect(mocks.stopBeat.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.start.mock.invocationCallOrder[0],
+    )
   })
 })

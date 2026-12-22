@@ -145,19 +145,51 @@ test('focus moves to the empty track when a removed one goes', async ({
 
 test('the tempo is locked while there are tracks', async ({ page }) => {
   await openTracks(page)
-  const tempo = page.getByRole('combobox', { name: 'Tempo' })
-  await expect(tempo).toBeDisabled()
+  const tempo = page.getByTestId('choir-maker-tempo')
+  const faster = page.getByRole('button', { name: 'Faster' })
+  await tempo.click()
+  await expect(faster).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Listen' })).toBeEnabled()
+  await page.keyboard.press('Escape')
+  await expect(faster).toHaveCount(0)
 
   await row(page, 0).getByTestId('track-remove').click()
-  await expect(tempo).toBeDisabled()
   await row(page, 1).getByTestId('track-remove').click()
-  await expect(tempo).toBeEnabled()
-
   await expect(page.getByTestId('track-beat-grid')).toHaveCount(1)
   await tempo.click()
-  await page.getByRole('option', { name: 'No beat' }).click()
+  await expect(faster).toBeEnabled()
+  await page.getByRole('button', { name: 'No beat' }).click()
+
   await expect(page.getByTestId('track-beat-grid')).toHaveCount(0)
   await expect(page.getByTestId('choir-maker-hear-beat')).toBeDisabled()
+})
+
+test('an exact tempo can be picked and heard before recording', async ({
+  page,
+}) => {
+  await openTracks(page)
+  await row(page, 0).getByTestId('track-remove').click()
+  await row(page, 1).getByTestId('track-remove').click()
+  const tempo = page.getByTestId('choir-maker-tempo')
+  const listen = page.getByTestId('tempo-listen')
+  const dots = page.getByTestId('tempo-panel').getByTestId('track-beat')
+
+  await tempo.click()
+  await page.getByRole('button', { name: '100', exact: true }).click()
+  for (let step = 0; step < 5; step++) {
+    await page.getByRole('button', { name: 'Slower' }).click()
+  }
+  await expect(tempo).toHaveAccessibleName('Tempo: 95 BPM')
+
+  await listen.click()
+  await expect(listen).toHaveAttribute('data-playing', 'true')
+  /* The ticks really run: the dots move on with them */
+  await expect(dots).toHaveAttribute('data-beat', '2')
+
+  await page.keyboard.press('Escape')
+  await expect(listen).toHaveCount(0)
+  await tempo.click()
+  await expect(listen).toHaveAttribute('data-playing', 'false')
 })
 
 test('everything fits a small phone', async ({ page }) => {

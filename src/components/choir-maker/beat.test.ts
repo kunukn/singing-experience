@@ -1,6 +1,21 @@
 import { describe, expect, test } from 'vitest'
 
-import { beatGrid, beatInBar, NO_BEAT } from './beat'
+import { beatGrid, beatInBar, isAllowedBpm, NO_BEAT } from './beat'
+
+describe('isAllowedBpm', () => {
+  test.each([
+    { bpm: 95, isAllowed: true },
+    { bpm: 40, isAllowed: true },
+    { bpm: 200, isAllowed: true },
+    { bpm: NO_BEAT, isAllowed: true },
+    { bpm: 39, isAllowed: false },
+    { bpm: 201, isAllowed: false },
+    { bpm: 95.5, isAllowed: false },
+    { bpm: NaN, isAllowed: false },
+  ])('returns $isAllowed for $bpm', ({ bpm, isAllowed }) => {
+    expect(isAllowedBpm(bpm)).toBe(isAllowed)
+  })
+})
 
 describe('beatInBar', () => {
   /* At 120 BPM a beat lasts half a second */

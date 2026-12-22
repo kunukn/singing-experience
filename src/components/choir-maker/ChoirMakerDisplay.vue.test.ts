@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, test } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { computed, ref } from 'vue'
 import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
 import { DEFAULT_PREVIEW_ENABLED, useSettings } from '@/composables/useSettings'
 import en from '@/locales/en.json'
-import { ALLOWED_BPMS, NO_BEAT } from './beat'
+import { DEFAULT_BPM, NO_BEAT } from './beat'
 import { DEFAULT_TRACK_SETTINGS, type Track, MAX_TRACKS } from './tracks'
+import type { BeatPreview } from './useBeatPreview'
 import type { TracksPlayer } from './useTracksPlayer'
 import ChoirMakerDisplay from './ChoirMakerDisplay.vue'
 
@@ -44,6 +45,13 @@ const createPlayer = (
   seekTo: () => {},
 })
 
+const createBeatPreview = (): BeatPreview => ({
+  isPlaying: ref(false),
+  beat: ref(null),
+  start: vi.fn(),
+  stop: vi.fn(),
+})
+
 function mountDisplay({
   tracks = noTracks as (Track | null)[],
   isReading = false,
@@ -52,11 +60,14 @@ function mountDisplay({
   bpm = NO_BEAT as number,
   shouldHearBeat = false,
   soloSlot = null as number | null,
+  player = createPlayer(isReading, soloSlot),
+  beatPreview = createBeatPreview(),
 }) {
   return mount(ChoirMakerDisplay, {
     props: {
       tracks,
-      player: createPlayer(isReading, soloSlot),
+      player,
+      beatPreview,
       isRestoring,
       shouldHearTracks,
       bpm,
@@ -71,6 +82,8 @@ function mountDisplay({
     },
   })
 }
+
+enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   localStorage.clear()
@@ -100,17 +113,51 @@ describe('ChoirMakerDisplay - when Record is ready', () => {
 
     expect(button.attributes('disabled') === undefined).toBe(isReady)
   })
+})
 
-  /* The saved tracks were recorded to a tempo that isn't known yet */
-  test('should lock the tempo while saved tracks are coming in', () => {
-    const isTempoLocked = (isRestoring: boolean) =>
-      mountDisplay({ isRestoring })
-        .get('[data-testid="choir-maker-tempo"]')
-        .get('[role="combobox"]')
-        .attributes('aria-disabled') === 'true'
+/* The panel opens outside the wrapper, straight in the body */
+const inPanel = <T extends HTMLElement>(testId: string) =>
+  document.querySelector<T>(`[data-testid="${testId}"]`)!
 
-    expect(isTempoLocked(true)).toBe(true)
-    expect(isTempoLocked(false)).toBe(false)
+describe('ChoirMakerDisplay - the tempo', () => {
+  const openTempo = (wrapper: ReturnType<typeof mountDisplay>) =>
+    wrapper.get('[data-testid="choir-maker-tempo"]').trigger('click')
+
+  test.each([
+    { given: 'nothing is recorded', state: {}, isLocked: false },
+    /* They were recorded to a tempo that isn't known yet */
+    {
+      given: 'saved tracks are coming in',
+      state: { isRestoring: true },
+      isLocked: true,
+    },
+    {
+      given: 'there is a track',
+      state: { tracks: [createTrack(), ...noTracks.slice(1)] },
+      isLocked: true,
+    },
+  ])('should be locked: $isLocked when $given', async ({ state, isLocked }) => {
+    await openTempo(mountDisplay({ ...state, bpm: DEFAULT_BPM }))
+
+    expect(inPanel<HTMLButtonElement>('tempo-faster').disabled).toBe(isLocked)
+    expect(inPanel<HTMLButtonElement>('tempo-listen').disabled).toBe(false)
+  })
+
+  test('should pause the tracks to let the beat be heard', async () => {
+    const pause = vi.fn()
+    const beatPreview = createBeatPreview()
+    await openTempo(
+      mountDisplay({
+        bpm: DEFAULT_BPM,
+        player: { ...createPlayer(false, null), isPlaying: ref(true), pause },
+        beatPreview,
+      }),
+    )
+
+    inPanel('tempo-listen').click()
+
+    expect(pause).toHaveBeenCalledOnce()
+    expect(beatPreview.start).toHaveBeenCalledOnce()
   })
 })
 
@@ -146,7 +193,7 @@ describe('ChoirMakerDisplay - which tracks are shown', () => {
 
 describe('ChoirMakerDisplay - the headphones hint', () => {
   const tracks = [createTrack(), ...noTracks.slice(1)]
-  const [bpm] = ALLOWED_BPMS
+  const bpm = DEFAULT_BPM
 
   test.each([
     { given: 'there is no track to hear yet', state: {}, isShown: false },
