@@ -11,6 +11,13 @@ const row = (page: Page, slot: number) => page.getByTestId(`layer-${slot}`)
 async function openTracks(page: Page) {
   await page.goto('/_debug/voice-layers')
   await expect(page.getByTestId('layer-block')).toHaveCount(2)
+  /* This message grows in above the tracks and pushes them down, so a place
+   * measured before it is done is soon wrong */
+  await page
+    .getByTestId('layers-headphones')
+    .evaluate((message) =>
+      Promise.all(message.getAnimations().map(({ finished }) => finished)),
+    )
 }
 
 /* Drags sideways from the middle of an element, in pixels */
