@@ -78,6 +78,8 @@ const recordingState = computed<TrackRecordingState>(() => {
   return recording.countIn.value === null ? 'opening' : 'countIn'
 })
 const isBusy = computed(() => recordingState.value !== 'idle')
+/* The last take's note must not flash up in the next count-in */
+watch(isBusy, () => (sungNote.value = null))
 const playheadMs = computed(() =>
   isBusy.value ? recording!.positionMs.value : player.positionMs.value,
 )

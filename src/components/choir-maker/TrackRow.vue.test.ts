@@ -43,12 +43,25 @@ function mountRow(recordingState: TrackRecordingState, showNotes = true) {
 }
 
 describe('TrackRow - sung note', () => {
-  test('should show the note being sung into this track', () => {
-    expect(mountRow('recording').get(NOTE).text()).toBe('A4')
-  })
+  /* In the count-in too, so the singer can find the note first */
+  test.each(['countIn', 'recording'] as const)(
+    'should show the note being sung into this track while %s',
+    (recordingState) => {
+      expect(mountRow(recordingState).get(NOTE).text()).toBe('A4')
+    },
+  )
+
+  test.each([true, false])(
+    'should show the count-in with notes switched on: %s',
+    (showNotes) => {
+      const row = mountRow('countIn', showNotes)
+
+      expect(row.get('[data-testid="track-count-in"]').text()).toBe('2')
+    },
+  )
 
   /* 'idle' is every other track while one is recorded */
-  test.each(['idle', 'opening', 'countIn'] as const)(
+  test.each(['idle', 'opening'] as const)(
     'should show no note while %s',
     (recordingState) => {
       expect(mountRow(recordingState).find(NOTE).exists()).toBe(false)

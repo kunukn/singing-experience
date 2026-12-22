@@ -349,27 +349,34 @@ watch(
           class="absolute inset-y-0 start-0 bg-(--p-red-500)/25"
           :style="{ width: `${(playheadMs / timelineMs) * 100}%` }"
         />
-        <span
-          v-if="recordingState === 'countIn'"
-          class="absolute inset-0 grid place-items-center text-3xl font-semibold tabular-nums"
-          aria-live="assertive"
-          data-testid="track-count-in"
-          >{{ countIn }}</span
-        >
         <div
           class="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-(--p-text-color) rtl:translate-x-1/2"
           :style="{ insetInlineStart: `${(playheadMs / timelineMs) * 100}%` }"
           data-testid="track-playhead"
         />
-        <!-- Where the count-in was, so the singer's eyes stay put. On a solid
-             ground: the pitch colours don't read on the red. -->
+        <!-- The note shows from the count-in on, to find it before the take.
+             It stays in the middle as the take starts, with the count beside
+             it, so the singer's eyes stay put. -->
         <div
-          v-if="recordingState === 'recording' && showNotes"
-          class="pointer-events-none absolute inset-0 grid place-items-center"
+          v-if="isRecordingHere"
+          class="pointer-events-none absolute inset-0 grid items-center"
+          :class="
+            showNotes ? 'grid-cols-[1fr_auto_1fr]' : 'justify-items-center'
+          "
         >
+          <span
+            v-if="recordingState === 'countIn'"
+            class="text-3xl font-semibold tabular-nums"
+            :class="{ 'justify-self-end pe-3': showNotes }"
+            aria-live="assertive"
+            data-testid="track-count-in"
+            >{{ countIn }}</span
+          >
+          <!-- On a solid ground: the pitch colours don't read on the red -->
           <LiveNoteReadout
+            v-if="showNotes"
             :noteInfo="sungNote"
-            class="rounded-full bg-(--p-content-background) px-3 py-0.5"
+            class="col-start-2 rounded-full bg-(--p-content-background) px-3 py-0.5"
           />
         </div>
       </div>
