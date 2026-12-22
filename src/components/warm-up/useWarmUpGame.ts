@@ -152,7 +152,7 @@ export const WARM_UP_PATTERNS: ReadonlyArray<{
   { id: 'slideDown', group: 'playful', intervals: [12, 9, 5, 2, 0] },
 ]
 
-export const DEFAULT_PATTERN: WarmUpPatternId = 'fiveNoteMajor'
+export const DEFAULT_PATTERN: WarmUpPatternId = 'threeNoteMajor'
 
 /* Scale-degree shorthand shown in the collapsed Pattern select trigger.
  * Language-neutral — kept in code, not locales. */
