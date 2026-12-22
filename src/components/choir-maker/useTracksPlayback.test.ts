@@ -17,6 +17,7 @@ import {
   type MixRoomSettings,
   roomTailSeconds,
 } from './mixRoom'
+import type { PlayedTracks } from './useTracksAtSpeed'
 import { useTracksPlayback } from './useTracksPlayback'
 
 const createMixTrack = (
@@ -284,6 +285,64 @@ describe('useTracksPlayback', () => {
     expect(sounding()).toEqual([fakeAudio.sources[0]])
     expect(fakeAudio.contexts).toHaveLength(1)
     expect(playback.isPlaying.value).toBe(true)
+  })
+
+  describe('at another speed', () => {
+    /* A 4-second track, and how it is heard: twice as long at half speed */
+    const heardAt = (speed: number): PlayedTracks => ({
+      speed,
+      tracks: [createMixTrack(4 / speed)],
+    })
+
+    function setUpAt(speed: number) {
+      const tracks = [createMixTrack(4)]
+      const played = shallowRef(heardAt(speed))
+      scope = effectScope()
+      const playback = scope.run(() =>
+        useTracksPlayback(
+          () => tracks,
+          undefined,
+          () => played.value,
+        ),
+      )!
+
+      return { playback, played }
+    }
+
+    test('should move the playhead slower and still reach the end', async () => {
+      const { playback } = setUpAt(0.5)
+      playback.seekTo(1000)
+      playback.play()
+      await flushPromises()
+      expect(sounding()[0]).toMatchObject({ offset: 2, duration: 6 })
+
+      fakeAudio.clock = 4
+      await passFrame()
+      expect(playback.positionMs.value).toBe(3000)
+      expect(playback.endMs.value).toBe(4000)
+
+      fakeAudio.clock = 6.1
+      await passFrame()
+      expect(playback.isPlaying.value).toBe(false)
+    })
+
+    test('should go on from the same moment when the speed changes', async () => {
+      const { playback, played } = setUpAt(1)
+      playback.play()
+      await flushPromises()
+      fakeAudio.clock = 2
+
+      played.value = heardAt(0.5)
+      await nextTick()
+
+      expect(playback.positionMs.value).toBe(2000)
+      expect(sounding()).toHaveLength(1)
+      expect(sounding()[0]).toMatchObject({ startedAt: 2, offset: 4 })
+
+      fakeAudio.clock = 4
+      await passFrame()
+      expect(playback.positionMs.value).toBe(3000)
+    })
   })
 
   test('should pause and go on from the same place', async () => {

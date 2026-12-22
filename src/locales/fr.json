@@ -883,7 +883,7 @@
       "step2": "Appuie sur Enregistrer sur une piste et chante après le compte à rebours. Une nouvelle piste apparaît après chaque enregistrement, jusqu'à 6.",
       "step3": "Enregistre la suivante en écoutant les autres. Mets un casque pour que le micro ne les capte pas.",
       "step4": "Fais glisser une piste pour la déplacer, ou ses bords pour la couper. Les boutons − et + la déplacent un tout petit peu. Les voix se décalent en cours de route ? Place la lecture à cet endroit, choisis Couper en deux ici dans le menu ⋮, puis déplace la partie qui suit.",
-      "step5": "Active ou désactive des pistes, et baisse celle qui est trop forte. Appuie sur lire à côté d'une piste pour n'entendre qu'elle.",
+      "step5": "Active ou désactive des pistes, et baisse celle qui est trop forte. Appuie sur lire à côté d'une piste pour n'entendre qu'elle. Ralentis-les toutes avec le bouton Vitesse pour apprendre une voix.",
       "step6": "Envie de plusieurs voix avec un seul enregistrement ? Choisis Copier dans le menu ⋮. Déplace la copie un peu plus tard pour faire un écho, ou choisis Changer la tonalité pour qu’elle chante en harmonie. Une voix sonne un peu faux ? Active Autotune au même endroit.",
       "step7": "Appuie sur Lire pour les entendre ensemble. Ajoute de l’écho ou une grande salle avec le bouton Effet, puis télécharge le résultat."
     }
@@ -1275,6 +1275,9 @@
     "saved": "Tes pistes restent sur cet appareil jusqu'à ce que tu les supprimes.",
     "memoryOnly": "Tes pistes sont gardées seulement jusqu'à ce que tu fermes ou recharges la page.",
     "room": "Effet : {room}",
+    "speed": "Vitesse : {speed}",
+    "speedHint": "Les notes restent les mêmes. Les nouvelles pistes s’enregistrent toujours à vitesse normale.",
+    "speedFailed": "Impossible de changer la vitesse. Choisis-en une autre.",
     "noBeat": "Sans rythme",
     "slower": "Plus lent",
     "faster": "Plus rapide",

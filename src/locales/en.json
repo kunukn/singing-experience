@@ -883,7 +883,7 @@
       "step2": "Press Record on a track and sing after the countdown. A new track appears after each recording, up to 6.",
       "step3": "Record the next one while you listen to the others. Wear headphones, so the mic doesn't pick them up.",
       "step4": "Drag a track to move it, or drag its ends to trim it. The − and + buttons move it a tiny bit. Does the timing drift partway? Slide the play position there, pick Split here in the ⋮ menu, then move the part after it.",
-      "step5": "Switch tracks on or off, and turn down one that is too loud. Press play on a track to hear only that one.",
+      "step5": "Switch tracks on or off, and turn down one that is too loud. Press play on a track to hear only that one. Slow them all down with the Speed button to learn a part.",
       "step6": "Want more voices from one recording? Pick Copy in the ⋮ menu. Move the copy a little later for an echo, or pick Change key to make it sing harmony. Is a voice a little off? Turn on Autotune there.",
       "step7": "Press Play to hear them together. Add echo or a big hall with the Room button, then download the result."
     }
@@ -1275,6 +1275,9 @@
     "saved": "Your tracks stay on this device until you remove them.",
     "memoryOnly": "Your tracks are kept only until you close or reload the page.",
     "room": "Room: {room}",
+    "speed": "Speed: {speed}",
+    "speedHint": "The notes stay the same. New tracks are always recorded at normal speed.",
+    "speedFailed": "Failed to change the speed. Pick another one.",
     "noBeat": "No beat",
     "slower": "Slower",
     "faster": "Faster",

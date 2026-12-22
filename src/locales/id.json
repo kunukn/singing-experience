@@ -883,7 +883,7 @@
       "step2": "Tekan Rekam di sebuah trek dan bernyanyilah setelah hitungan mundur. Setelah tiap rekaman, muncul trek baru, sampai 6 trek.",
       "step3": "Rekam yang berikutnya sambil mendengar yang lain. Pakai headphone supaya mikrofon tidak ikut merekamnya.",
       "step4": "Geser trek untuk memindahkannya, atau geser ujungnya untuk memotongnya. Tombol − dan + memindahkannya sedikit saja. Suaranya jadi tidak pas di tengah? Geser posisi putar ke sana, pilih Bagi di sini di menu ⋮, lalu pindahkan bagian setelahnya.",
-      "step5": "Nyalakan atau matikan trek, dan kecilkan yang terlalu keras. Tekan putar di sebuah trek untuk mendengar trek itu saja.",
+      "step5": "Nyalakan atau matikan trek, dan kecilkan yang terlalu keras. Tekan putar di sebuah trek untuk mendengar trek itu saja. Perlambat semuanya dengan tombol Kecepatan untuk mempelajari satu suara.",
       "step6": "Mau lebih banyak suara dari satu rekaman? Pilih Salin di menu ⋮. Geser salinannya sedikit lebih lambat untuk membuat gema, atau pilih Ubah nada dasar supaya bernyanyi harmoni. Ada suara yang sedikit fals? Nyalakan Autotune di menu yang sama.",
       "step7": "Tekan Putar untuk mendengar semuanya bersama. Tambahkan gema atau aula besar dengan tombol Ruangan, lalu unduh hasilnya."
     }
@@ -1275,6 +1275,9 @@
     "saved": "Trekmu tetap di perangkat ini sampai kamu menghapusnya.",
     "memoryOnly": "Trekmu hanya disimpan sampai kamu menutup atau memuat ulang halaman.",
     "room": "Ruangan: {room}",
+    "speed": "Kecepatan: {speed}",
+    "speedHint": "Nadanya tetap sama. Trek baru selalu direkam dengan kecepatan normal.",
+    "speedFailed": "Kecepatan tidak bisa diubah. Pilih yang lain.",
     "noBeat": "Tanpa ketukan",
     "slower": "Lebih lambat",
     "faster": "Lebih cepat",

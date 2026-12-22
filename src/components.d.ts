@@ -257,6 +257,7 @@ declare module 'vue' {
     SongProfile: typeof import('./components/song-analyser/SongProfile.vue')['default']
     SongRangeSelect: typeof import('./components/sing-the-keys/SongRangeSelect.vue')['default']
     SongSelect: typeof import('./components/sing-the-keys/SongSelect.vue')['default']
+    SpeedPicker: typeof import('./components/choir-maker/SpeedPicker.vue')['default']
     StartToneSelect: typeof import('./components/generic/StartToneSelect.vue')['default']
     SteppedSlider: typeof import('./components/generic/SteppedSlider.vue')['default']
     TakeAnalysisPanel: typeof import('./components/song-analyser/TakeAnalysisPanel.vue')['default']

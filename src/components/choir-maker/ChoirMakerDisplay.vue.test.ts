@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
+import { SPEED_AS_SUNG } from '@/components/voice-effects/voiceEffects'
 import { DEFAULT_PREVIEW_ENABLED, useSettings } from '@/composables/useSettings'
 import en from '@/locales/en.json'
 import { CHOIR_MAKER_TEMPO, NO_BEAT } from './beat'
@@ -38,6 +39,9 @@ const createPlayer = (
   changingSlots: computed(() => noTracks.map(() => isChangingKey)),
   isReading: computed(() => isReading),
   mixTracks: computed(() => noTracks),
+  played: computed(() => ({ speed: 1, tracks: noTracks })),
+  isChangingSpeed: ref(false),
+  hasSpeedFailed: ref(false),
   isPlaying: ref(soloSlot !== null),
   positionMs: ref(0),
   endMs: computed(() => 0),
@@ -78,6 +82,7 @@ function mountDisplay({
       shouldHearBeat,
       isChartOpen: false,
       ...DEFAULT_MIX_ROOM,
+      speed: SPEED_AS_SUNG,
     },
     global: {
       plugins: [

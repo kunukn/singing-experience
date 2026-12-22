@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { watchDebounced } from '@vueuse/core'
-
+import { useSettledDraft } from '@/components/voice-effects/useSettledDraft'
 import {
   AMOUNT_MAX,
   AMOUNT_MIN,
@@ -21,14 +20,7 @@ const roomAmount = defineModel<number>('roomAmount', { required: true })
 
 const { t, locale } = useI18n()
 
-/* Waits for the slider to rest: each step builds the room anew */
-const SLIDER_SETTLE_MS = 300
-
-const draftAmount = ref(roomAmount.value)
-watch(roomAmount, (amount) => (draftAmount.value = amount))
-watchDebounced(draftAmount, (amount) => (roomAmount.value = amount), {
-  debounce: SLIDER_SETTLE_MS,
-})
+const draftAmount = useSettledDraft(roomAmount)
 
 const popover = useTemplateRef('popover')
 

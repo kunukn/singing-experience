@@ -493,3 +493,32 @@ test('a track is autotuned by itself, and its badge says so', async ({
   await pickInMenu(page, 0, 'Turn off Autotune')
   await expect(badge).toHaveCount(0)
 })
+
+test('a slower song is longer, and its tracks stay where they are', async ({
+  page,
+}) => {
+  await openTracks(page)
+  const picker = page.getByTestId('speed-picker')
+  const block = row(page, 0).getByTestId('track-block')
+  const before = await block.boundingBox()
+  /* The size in the Download menu follows the length of the file */
+  async function readSize() {
+    await page.getByTestId('choir-maker-download').click()
+    const size = await page.getByRole('menuitem').first().innerText()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('menuitem')).toHaveCount(0)
+
+    return Number.parseFloat(size.replace(/^\D+/, ''))
+  }
+  const normalSize = await readSize()
+
+  await picker.click()
+  await page.getByRole('button', { name: 'Slower' }).click()
+  await expect(picker).toHaveAccessibleName('Speed: 0.75×')
+  await expect(picker).toHaveAttribute('data-speed', '75')
+  await page.keyboard.press('Escape')
+
+  await expect(picker).toHaveAttribute('aria-busy', 'false')
+  expect(await readSize()).toBeGreaterThan(normalSize * 1.3)
+  expect(await block.boundingBox()).toEqual(before)
+})

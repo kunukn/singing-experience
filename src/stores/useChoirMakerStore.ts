@@ -7,6 +7,10 @@ import {
   AMOUNT_STEP,
   type Room,
   ROOMS,
+  SPEED_AS_SUNG,
+  SPEED_MAX,
+  SPEED_MIN,
+  SPEED_STEP,
 } from '@/components/voice-effects/voiceEffects'
 import { DEFAULT_MIX_ROOM } from '@/components/choir-maker/mixRoom'
 import { isAllowedBpm, NO_BEAT } from '@/components/choir-maker/beat'
@@ -31,6 +35,8 @@ const RESTORE_LIMIT_MS = 5000
 
 const isAllowedAmount = (amount: number) =>
   amount >= AMOUNT_MIN && amount <= AMOUNT_MAX && amount % AMOUNT_STEP === 0
+const isAllowedSpeed = (speed: number) =>
+  speed >= SPEED_MIN && speed <= SPEED_MAX && speed % SPEED_STEP === 0
 
 /*
  * Choir Maker's tracks. They live in memory, so they survive moving around the
@@ -67,6 +73,9 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
   if (!isAllowedAmount(roomAmount.value)) {
     roomAmount.value = DEFAULT_MIX_ROOM.roomAmount
   }
+  /* How fast all tracks play, in percent of the speed sung */
+  const speed = useLocalStorage('syng.choirMakerSpeed', SPEED_AS_SUNG)
+  if (!isAllowedSpeed(speed.value)) speed.value = SPEED_AS_SUNG
 
   /* Shallow: a Blob has nothing to gain from a deep proxy. Replaced whole on
    * every change. */
@@ -178,6 +187,7 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
     isChartOpen,
     room,
     roomAmount,
+    speed,
     setTake,
     copyTrack,
     updateTrack,

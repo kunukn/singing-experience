@@ -4,6 +4,7 @@ import {
   type SyntheticPresetName,
 } from '@/components/song-analyser/syntheticTake'
 import { encodeWav } from '@/components/song-analyser/wavEncoder'
+import { SPEED_AS_SUNG } from '@/components/voice-effects/voiceEffects'
 
 import { BEATS_PER_BAR } from './beat'
 import { DEFAULT_MIX_ROOM } from './mixRoom'
@@ -32,9 +33,11 @@ const shouldHearBeat = ref(false)
 const isChartOpen = ref(false)
 const room = ref(DEFAULT_MIX_ROOM.room)
 const roomAmount = ref(DEFAULT_MIX_ROOM.roomAmount)
+const speed = ref(SPEED_AS_SUNG)
 const player = useTracksPlayer(
   () => tracks.value,
   () => ({ room: room.value, roomAmount: roomAmount.value }),
+  () => speed.value,
 )
 const beatPreview = useBeatPreview(() => bpm.value, BEATS_PER_BAR)
 
@@ -79,6 +82,7 @@ setTrack(1, createTrack(1))
       v-model:isChartOpen="isChartOpen"
       v-model:room="room"
       v-model:roomAmount="roomAmount"
+      v-model:speed="speed"
       :tracks="tracks"
       :player="player"
       :beatPreview="beatPreview"

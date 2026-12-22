@@ -883,7 +883,7 @@
       "step2": "Toque em Gravar em uma faixa e cante depois da contagem regressiva. Depois de cada gravação aparece uma faixa nova, até 6.",
       "step3": "Grave a próxima enquanto ouve as outras. Use fones de ouvido para o microfone não captar as outras.",
       "step4": "Arraste uma faixa para mover, ou arraste as pontas para cortar. Os botões − e + movem só um pouquinho. As vozes se desencontram no meio? Leve a reprodução até lá, escolha Dividir aqui no menu ⋮ e mova a parte seguinte.",
-      "step5": "Ligue ou desligue faixas e abaixe a que estiver alta demais. Toque no play de uma faixa para ouvir só ela.",
+      "step5": "Ligue ou desligue faixas e abaixe a que estiver alta demais. Toque no play de uma faixa para ouvir só ela. Deixe todas mais lentas com o botão Velocidade para aprender uma voz.",
       "step6": "Quer mais vozes com uma gravação só? Escolha Copiar no menu ⋮. Mova a cópia um pouco para depois para fazer eco, ou escolha Mudar o tom para ela cantar em harmonia. Uma voz está um pouco desafinada? Ligue ali a Afinação automática.",
       "step7": "Toque em Tocar para ouvir todas juntas. Adicione eco ou um salão grande com o botão Efeito e depois baixe o resultado."
     }
@@ -1275,6 +1275,9 @@
     "saved": "Suas faixas ficam neste aparelho até você remover.",
     "memoryOnly": "Suas faixas ficam guardadas só até você fechar ou recarregar a página.",
     "room": "Efeito: {room}",
+    "speed": "Velocidade: {speed}",
+    "speedHint": "As notas continuam iguais. Faixas novas são sempre gravadas na velocidade normal.",
+    "speedFailed": "Não deu para mudar a velocidade. Escolha outra.",
     "noBeat": "Sem ritmo",
     "slower": "Mais lento",
     "faster": "Mais rápido",

@@ -13,14 +13,18 @@ import {
   roomTailSeconds,
 } from './mixRoom'
 import { useRoomGain } from './useRoomGain'
+import { AS_SUNG, type PlayedTracks } from './useTracksAtSpeed'
 
 /* Closing the context cuts what still sounds, so it waits for the fade */
 const CLOSE_DELAY_MS = 40
 
 /*
  * Plays all tracks together, or one alone, with one position for the whole
- * timeline, in the room picked. Changes to a track or the room are heard while
- * it plays.
+ * timeline, in the room picked. Changes to a track, the room or the speed are
+ * heard while it plays.
+ *
+ * Positions are in ms of the timeline as sung, at any speed, so they fit the
+ * lanes and the chart.
  *
  * Every Play gets a new AudioContext, for the reason in useTakePlayback: after
  * a switch to another app, iOS can leave the old one dead for good.
@@ -28,6 +32,8 @@ const CLOSE_DELAY_MS = 40
 export function useTracksPlayback(
   tracks: () => readonly (MixTrack | null)[],
   roomSettings: () => MixRoomSettings = () => DEFAULT_MIX_ROOM,
+  /* The same tracks as they are heard, at the speed picked */
+  played: () => PlayedTracks = () => ({ speed: AS_SUNG, tracks: tracks() }),
 ) {
   const isPlaying = ref(false)
   const positionMs = ref(0)
@@ -40,8 +46,8 @@ export function useTracksPlayback(
   /* One playing alone sounds even when it is switched off */
   const heardTracks = computed(() =>
     soloSlot.value === null
-      ? tracks()
-      : tracks().map(
+      ? played().tracks
+      : played().tracks.map(
           (track, slot) => track && { ...track, isOn: slot === soloSlot.value },
         ),
   )
@@ -68,19 +74,23 @@ export function useTracksPlayback(
   let voices: TrackVoices | null = null
   /* Context time of the timeline's 0:00 */
   let zeroTime = 0
+  /* The speed of the voices that sound now */
+  let soundingSpeed = AS_SUNG
 
   /* Runs on past the last sound, while the room rings */
   function readElapsedMs() {
     if (!voices || !context) return positionMs.value
 
-    return Math.max(0, (context.currentTime - zeroTime) * 1000)
+    return Math.max(0, (context.currentTime - zeroTime) * 1000 * soundingSpeed)
   }
 
   const readPosition = () => Math.min(stopMs.value, readElapsedMs())
 
   const positionLoop = useRafFn(
     () => {
-      if (readElapsedMs() < stopMs.value + tailMs.value) {
+      /* The room rings at its own pace, whatever the speed */
+      const ringMs = tailMs.value * soundingSpeed
+      if (readElapsedMs() < stopMs.value + ringMs) {
         positionMs.value = readPosition()
 
         return
@@ -114,7 +124,8 @@ export function useTracksPlayback(
 
     voices?.stop()
     voices = createTrackVoices(context, room.input)
-    zeroTime = context.currentTime - startMs / 1000
+    soundingSpeed = played().speed
+    zeroTime = context.currentTime - startMs / 1000 / soundingSpeed
     voices.start(heardTracks.value, zeroTime)
     positionMs.value = startMs
     positionLoop.resume()
@@ -182,9 +193,10 @@ export function useTracksPlayback(
   }
 
   watch(heardTracks, (current) => {
-    const isSoloGone = soloSlot.value !== null && !current[soloSlot.value]
+    const isSoloGone = soloSlot.value !== null && !tracks()[soloSlot.value]
     if (isSoloGone) pause()
-    voices?.update(current)
+    if (played().speed === soundingSpeed) voices?.update(current)
+    else if (voices) soundFrom(readPosition())
     /* The end can move in front of the playhead */
     if (!isPlaying.value) {
       positionMs.value = Math.min(positionMs.value, endMs.value)

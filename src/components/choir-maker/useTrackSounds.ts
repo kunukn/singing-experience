@@ -12,6 +12,7 @@ import {
   type TrackSettings,
 } from './tracks'
 import { MIX_SAMPLE_RATE, type MixTrack } from './mixDown'
+import { createMonoBuffer } from './monoBuffer'
 
 /* One peak for this much sound: fine enough to line two tracks up by eye */
 const PEAK_MS = 40
@@ -76,12 +77,8 @@ async function changeTuning(
     pitchTrack,
     { isAutotuneOn, transpose },
   )
-  const changed = new AudioBuffer({ length: samples.length, sampleRate })
-  /* The worker's samples are never in shared memory, which is all the wider
-   * type leaves open */
-  changed.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
 
-  return toTrackSound(changed)
+  return toTrackSound(createMonoBuffer(samples, sampleRate))
 }
 
 /*

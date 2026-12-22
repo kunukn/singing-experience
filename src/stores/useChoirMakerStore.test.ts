@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import { SPEED_AS_SUNG } from '@/components/voice-effects/voiceEffects'
 import { DEFAULT_MIX_ROOM } from '@/components/choir-maker/mixRoom'
 import {
   DEFAULT_TRACK_SETTINGS,
@@ -71,6 +72,12 @@ describe('useChoirMakerStore', () => {
     localStorage.setItem('syng.choirMakerRoomAmount', '900')
 
     expect(useChoirMakerStore()).toMatchObject(DEFAULT_MIX_ROOM)
+  })
+
+  test('should go back to the speed sung when the saved one makes no sense', () => {
+    localStorage.setItem('syng.choirMakerSpeed', '0')
+
+    expect(useChoirMakerStore().speed).toBe(SPEED_AS_SUNG)
   })
 
   test('should put a take in its own slot, on and where it was sung', () => {

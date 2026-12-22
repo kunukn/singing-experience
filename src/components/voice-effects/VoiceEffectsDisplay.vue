@@ -40,6 +40,8 @@ import SliderTicks from './SliderTicks.vue'
 import ToneSlider from './ToneSlider.vue'
 import type { AutotuneMap, AutotuneMapStatus } from './useAutotuneMap'
 import type { RenderedTake } from './useEffectRender'
+import { SLIDER_SETTLE_MS, useSettledDraft } from './useSettledDraft'
+import { useSpeedLabels } from './useSpeedLabels'
 import { useTransposeLabels } from './useTransposeLabels'
 import {
   AMOUNT_LANDMARKS,
@@ -73,9 +75,6 @@ import {
   type VoiceEffect,
 } from './voiceEffects'
 
-/* Waits for a slider to rest, so a drag renders once, not at every step.
- * Also covers arrow keys, which fire no drag-end event. */
-const SLIDER_SETTLE_MS = 300
 /* The loudest bar's height in the trim bar, leaving a gap inside the frame */
 const WAVEFORM_HEIGHT_PERCENT = 70
 
@@ -169,23 +168,6 @@ const qualityOptions = computed(() =>
   })),
 )
 
-/* The slider moves the draft at once; the model follows when it rests. */
-function useSettledDraft(model: Ref<number>) {
-  const draft = ref(model.value)
-  watch(model, (value) => {
-    draft.value = value
-  })
-  watchDebounced(
-    draft,
-    (value) => {
-      model.value = value
-    },
-    { debounce: SLIDER_SETTLE_MS },
-  )
-
-  return draft
-}
-
 const draftAmount = useSettledDraft(amount)
 const draftRoomAmount = useSettledDraft(roomAmount)
 const draftTranspose = useSettledDraft(transpose)
@@ -256,27 +238,12 @@ const transposeSliderPt = computed(() => ({
   handle: { 'aria-valuetext': describeTranspose(draftTranspose.value) },
 }))
 
-/* 0.75×, 1.5×: the speed as a multiple of the speed sung, as players show it */
-const speedFormat = computed(
-  () => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }),
-)
-
-function formatSpeed(percent: number) {
-  return t('voiceEffects.speedValue', {
-    speed: speedFormat.value.format(percent / SPEED_AS_SUNG),
-  })
-}
+const { formatSpeed, speedSizers } = useSpeedLabels()
 
 const speedTick = (value: number) => ({ value, label: formatSpeed(value) })
 const speedLandmarks = computed(() => SPEED_LANDMARKS.map(speedTick))
 const speedCurrent = computed(() => speedTick(draftSpeed.value))
 const speedReadout = computed(() => formatSpeed(draftSpeed.value))
-/* Every width the readout can take, stacked, so it never changes width */
-const speedReadoutSizers = computed(() =>
-  Array.from({ length: (SPEED_MAX - SPEED_MIN) / SPEED_STEP + 1 }, (_, index) =>
-    formatSpeed(SPEED_MIN + index * SPEED_STEP),
-  ),
-)
 const speedSliderPt = computed(() => ({
   handle: { 'aria-valuetext': speedReadout.value },
 }))
@@ -1303,7 +1270,7 @@ function handleNotesMapSeek(timeMs: number) {
             class="grid text-sm text-(--p-text-muted-color) tabular-nums max-md:order-1 max-md:col-start-2"
           >
             <span
-              v-for="sizer in speedReadoutSizers"
+              v-for="sizer in speedSizers"
               :key="sizer"
               class="invisible col-start-1 row-start-1"
               aria-hidden="true"

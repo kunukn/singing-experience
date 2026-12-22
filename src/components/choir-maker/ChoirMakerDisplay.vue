@@ -21,6 +21,7 @@ import type { NoteInfo } from '@/utils/noteUtils'
 import { CHOIR_MAKER_TEMPO, NO_BEAT } from './beat'
 import ChoirChartSection from './ChoirChartSection.vue'
 import RoomPicker from './RoomPicker.vue'
+import SpeedPicker from './SpeedPicker.vue'
 import type { TrackRecordingState } from './TrackRow.vue'
 import { type Track, type TrackSettings, MAX_TRACKS } from './tracks'
 import TrackList from './TrackList.vue'
@@ -64,6 +65,7 @@ const shouldHearBeat = defineModel<boolean>('shouldHearBeat', {
 const isChartOpen = defineModel<boolean>('isChartOpen', { required: true })
 const room = defineModel<Room>('room', { required: true })
 const roomAmount = defineModel<number>('roomAmount', { required: true })
+const speed = defineModel<number>('speed', { required: true })
 
 const { t, locale } = useI18n()
 const { isPreviewEnabled, isSaveRecordingsEnabled } = useSettings()
@@ -80,7 +82,7 @@ const {
   sizes,
   download,
 } = useMixDownload(
-  () => player.mixTracks.value,
+  () => player.played.value.tracks,
   () => ({ room: room.value, roomAmount: roomAmount.value }),
 )
 
@@ -287,6 +289,11 @@ const downloadItems = computed<MenuItem[]>(() => [
         :disabled="isBusy"
         data-testid="choir-maker-preview"
       />
+      <SpeedPicker
+        v-model="speed"
+        :isChanging="player.isChangingSpeed.value"
+        :disabled="isBusy"
+      />
       <!-- Beside Download, which it is part of. Not heard during a take. -->
       <RoomPicker
         v-model:room="room"
@@ -300,7 +307,13 @@ const downloadItems = computed<MenuItem[]>(() => [
         severity="secondary"
         rounded
         :loading="isMaking"
-        :disabled="!canDownload || isPreparing || isBusy || isMaking"
+        :disabled="
+          !canDownload ||
+          isPreparing ||
+          player.isChangingSpeed.value ||
+          isBusy ||
+          isMaking
+        "
         aria-haspopup="menu"
         data-testid="choir-maker-download"
         @click="downloadMenu?.toggle($event)"
@@ -335,6 +348,14 @@ const downloadItems = computed<MenuItem[]>(() => [
       data-testid="choir-maker-stop-message"
     >
       {{ t(stopMessageKey) }}
+    </p>
+    <p
+      v-if="player.hasSpeedFailed.value"
+      role="alert"
+      class="text-sm text-(--app-red-text)"
+      data-testid="choir-maker-speed-error"
+    >
+      {{ t('choirMaker.speedFailed') }}
     </p>
     <p
       v-if="hasDownloadFailed"
