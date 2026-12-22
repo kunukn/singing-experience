@@ -3,6 +3,15 @@ import { EDGE_FADE_SECONDS, mixGain, type MixTrack, trackGain } from './mixDown'
 
 /* Glides to within 5% of a new level in 15 ms: no click, and feels instant */
 const LEVEL_TIME_CONSTANT = 0.005
+
+export function glideTo(
+  context: BaseAudioContext,
+  parameter: AudioParam,
+  value: number,
+) {
+  parameter.setTargetAtTime(value, context.currentTime, LEVEL_TIME_CONSTANT)
+}
+
 /* Long enough for a voice to fade to nothing before it stops */
 const STOP_SECONDS = 0.035
 
@@ -56,9 +65,8 @@ export function createTrackVoices(
   const voices = new Map<number, Voice>()
   let zeroTime = 0
 
-  function glide(parameter: AudioParam, value: number) {
-    parameter.setTargetAtTime(value, context.currentTime, LEVEL_TIME_CONSTANT)
-  }
+  const glide = (parameter: AudioParam, value: number) =>
+    glideTo(context, parameter, value)
 
   /* null when the part is already over */
   function startPart(

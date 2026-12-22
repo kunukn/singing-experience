@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import { DEFAULT_MIX_ROOM } from '@/components/choir-maker/mixRoom'
 import {
   DEFAULT_TRACK_SETTINGS,
   type Track,
@@ -63,6 +64,13 @@ afterEach(() => {
 describe('useChoirMakerStore', () => {
   test('should not tick through a take until the singer asks for it', () => {
     expect(useChoirMakerStore().shouldHearBeat).toBe(false)
+  })
+
+  test('should go back to no room when the saved one makes no sense', () => {
+    localStorage.setItem('syng.choirMakerRoom', 'cathedral')
+    localStorage.setItem('syng.choirMakerRoomAmount', '900')
+
+    expect(useChoirMakerStore()).toMatchObject(DEFAULT_MIX_ROOM)
   })
 
   test('should put a take in its own slot, on and where it was sung', () => {

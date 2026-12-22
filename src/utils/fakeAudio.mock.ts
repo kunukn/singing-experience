@@ -28,6 +28,8 @@ class FakeParam {
 class FakeNode extends EventTarget {
   gain = new FakeParam()
   frequency = new FakeParam()
+  delayTime = new FakeParam()
+  Q = new FakeParam()
   next: FakeNode | null = null
 
   connect(next: FakeNode) {
@@ -66,6 +68,7 @@ export class FakeSource extends FakeNode {
 export class FakeAudioContext extends EventTarget {
   state = 'suspended'
   destination = new FakeNode()
+  sampleRate = 48000
   baseLatency = 0
   outputLatency = 0
 
@@ -79,6 +82,10 @@ export class FakeAudioContext extends EventTarget {
   }
 
   createGain = () => new FakeNode()
+  createDelay = () => new FakeNode()
+  createConvolver = () => new FakeNode()
+  createBiquadFilter = () => new FakeNode()
+  createBuffer = () => ({ copyToChannel: () => {} })
 
   createBufferSource() {
     const source = new FakeSource()

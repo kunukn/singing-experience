@@ -12,6 +12,11 @@ import {
 import { DEFAULT_TRACK_SETTINGS } from './tracks'
 import { NUDGE_MS } from './trackTiming'
 import type { MixTrack } from './mixDown'
+import {
+  DEFAULT_MIX_ROOM,
+  type MixRoomSettings,
+  roomTailSeconds,
+} from './mixRoom'
 import { useTracksPlayback } from './useTracksPlayback'
 
 const createMixTrack = (
@@ -25,13 +30,23 @@ const createMixTrack = (
 
 let scope: EffectScope
 
-function setUp(tracks: (MixTrack | null)[]) {
+function setUp(
+  tracks: (MixTrack | null)[],
+  roomSettings: MixRoomSettings = DEFAULT_MIX_ROOM,
+) {
   const current = shallowRef<readonly (MixTrack | null)[]>(tracks)
+  const room = shallowRef(roomSettings)
   scope = effectScope()
-  const playback = scope.run(() => useTracksPlayback(() => current.value))!
+  const playback = scope.run(() =>
+    useTracksPlayback(
+      () => current.value,
+      () => room.value,
+    ),
+  )!
 
   return {
     playback,
+    room,
     async change(slot: number, changes: Partial<MixTrack>) {
       current.value = current.value.with(slot, {
         ...current.value[slot]!,
@@ -222,6 +237,53 @@ describe('useTracksPlayback', () => {
     await passFrame()
     expect(playback.isPlaying.value).toBe(false)
     expect(playback.positionMs.value).toBe(0)
+  })
+
+  test('should let the room ring out with the playhead at the end', async () => {
+    const hall: MixRoomSettings = { room: 'hall', roomAmount: 100 }
+    const { playback } = setUp([createMixTrack(2)], hall)
+    playback.play()
+    await flushPromises()
+
+    fakeAudio.clock = 2 + roomTailSeconds(hall) - 0.1
+    await passFrame()
+    expect(playback.isPlaying.value).toBe(true)
+    expect(playback.positionMs.value).toBe(2000)
+
+    fakeAudio.clock += 0.2
+    await passFrame()
+    expect(playback.isPlaying.value).toBe(false)
+    expect(playback.positionMs.value).toBe(0)
+  })
+
+  test('should start over after a pause while the room rings', async () => {
+    const { playback } = setUp([createMixTrack(2)], {
+      room: 'hall',
+      roomAmount: 100,
+    })
+    playback.play()
+    await flushPromises()
+    fakeAudio.clock = 2.5
+    playback.pause()
+    expect(playback.positionMs.value).toBe(2000)
+
+    playback.play()
+    await flushPromises()
+
+    expect(sounding()[0]).toMatchObject({ startedAt: 2.5, offset: 0 })
+  })
+
+  test('should change room without restarting the tracks', async () => {
+    const { playback, room } = setUp([createMixTrack(5)])
+    playback.play()
+    await flushPromises()
+
+    room.value = { room: 'echo', roomAmount: 50 }
+    await nextTick()
+
+    expect(sounding()).toEqual([fakeAudio.sources[0]])
+    expect(fakeAudio.contexts).toHaveLength(1)
+    expect(playback.isPlaying.value).toBe(true)
   })
 
   test('should pause and go on from the same place', async () => {

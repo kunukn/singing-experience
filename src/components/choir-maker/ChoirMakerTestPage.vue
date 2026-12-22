@@ -6,6 +6,7 @@ import {
 import { encodeWav } from '@/components/song-analyser/wavEncoder'
 
 import { BEATS_PER_BAR } from './beat'
+import { DEFAULT_MIX_ROOM } from './mixRoom'
 import { DEFAULT_TRACK_SETTINGS, type Track, MAX_TRACKS } from './tracks'
 import { useTracksPlayer } from './useTracksPlayer'
 import ChoirMakerDisplay from './ChoirMakerDisplay.vue'
@@ -29,7 +30,12 @@ const shouldHearTracks = ref(true)
 const bpm = ref(90)
 const shouldHearBeat = ref(false)
 const isChartOpen = ref(false)
-const player = useTracksPlayer(() => tracks.value)
+const room = ref(DEFAULT_MIX_ROOM.room)
+const roomAmount = ref(DEFAULT_MIX_ROOM.roomAmount)
+const player = useTracksPlayer(
+  () => tracks.value,
+  () => ({ room: room.value, roomAmount: roomAmount.value }),
+)
 const beatPreview = useBeatPreview(() => bpm.value, BEATS_PER_BAR)
 
 function createTrack(slotIndex: number): Track {
@@ -71,6 +77,8 @@ setTrack(1, createTrack(1))
       v-model:bpm="bpm"
       v-model:shouldHearBeat="shouldHearBeat"
       v-model:isChartOpen="isChartOpen"
+      v-model:room="room"
+      v-model:roomAmount="roomAmount"
       :tracks="tracks"
       :player="player"
       :beatPreview="beatPreview"

@@ -218,6 +218,7 @@ declare module 'vue' {
     RecordingClock: typeof import('./components/song-analyser/RecordingClock.vue')['default']
     RecordsButton: typeof import('./components/generic/RecordsButton.vue')['default']
     RecordsPage: typeof import('./components/records/RecordsPage.vue')['default']
+    RoomPicker: typeof import('./components/choir-maker/RoomPicker.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     ScaleDetectorDisplay: typeof import('./components/scale-detector/ScaleDetectorDisplay.vue')['default']

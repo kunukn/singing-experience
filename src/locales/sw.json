@@ -885,7 +885,7 @@
       "step4": "Buruta rekodi ili kuisogeza, au buruta ncha zake ili kuikata. Vitufe vya − na + huisogeza kidogo tu. Uimbaji unapishana katikati? Sogeza mahali pa kucheza hadi hapo, chagua Gawa hapa kwenye menyu ya ⋮, kisha usogeze sehemu inayofuata.",
       "step5": "Washa au zima rekodi, na upunguze sauti ya ile iliyo kubwa mno. Bonyeza cheza kwenye rekodi ili uisikie hiyo tu.",
       "step6": "Unataka sauti zaidi kutoka rekodi moja? Chagua Nakili kwenye menyu ya ⋮. Sogeza nakala mbele kidogo ili kupata mwangwi, au chagua Badilisha ufunguo ili iimbe kwa upatanifu.",
-      "step7": "Bonyeza Cheza ili uzisikie pamoja, kisha upakue matokeo."
+      "step7": "Bonyeza Cheza ili uzisikie pamoja. Ongeza mwangwi au ukumbi mkubwa kwa kitufe cha Chumba, kisha upakue matokeo."
     }
   },
   "glossary": {
@@ -1274,6 +1274,7 @@
     "hint": "Rekodi hadi mara {count}, moja baada ya nyingine, na uzicheze pamoja. Kila moja inaweza kuwa ya sekunde {seconds}.",
     "saved": "Rekodi zako hubaki kwenye kifaa hiki hadi uziondoe.",
     "memoryOnly": "Rekodi zako huhifadhiwa tu hadi ufunge au upakie upya ukurasa.",
+    "room": "Chumba: {room}",
     "noBeat": "Bila mdundo",
     "slower": "Polepole zaidi",
     "faster": "Haraka zaidi",

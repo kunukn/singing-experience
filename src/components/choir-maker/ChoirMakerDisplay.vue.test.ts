@@ -8,6 +8,7 @@ import { createI18n } from 'vue-i18n'
 import { DEFAULT_PREVIEW_ENABLED, useSettings } from '@/composables/useSettings'
 import en from '@/locales/en.json'
 import { CHOIR_MAKER_TEMPO, NO_BEAT } from './beat'
+import { DEFAULT_MIX_ROOM } from './mixRoom'
 import { DEFAULT_TRACK_SETTINGS, type Track, MAX_TRACKS } from './tracks'
 import type { BeatPreview } from '@/composables/useBeatPreview'
 import type { TracksPlayer } from './useTracksPlayer'
@@ -76,6 +77,7 @@ function mountDisplay({
       bpm,
       shouldHearBeat,
       isChartOpen: false,
+      ...DEFAULT_MIX_ROOM,
     },
     global: {
       plugins: [

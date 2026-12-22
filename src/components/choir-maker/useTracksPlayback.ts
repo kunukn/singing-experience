@@ -5,18 +5,30 @@ import { preferPlaybackAudioSession } from '@/utils/microphoneStream'
 import { keptSpan } from './trackTiming'
 import { createTrackVoices, type TrackVoices } from './trackVoices'
 import { mixEndMs, type MixTrack } from './mixDown'
+import {
+  createMixRoom,
+  DEFAULT_MIX_ROOM,
+  type MixRoom,
+  type MixRoomSettings,
+  roomTailSeconds,
+} from './mixRoom'
+import { useRoomGain } from './useRoomGain'
 
 /* Closing the context cuts what still sounds, so it waits for the fade */
 const CLOSE_DELAY_MS = 40
 
 /*
  * Plays all tracks together, or one alone, with one position for the whole
- * timeline. Changes to a track are heard while it plays.
+ * timeline, in the room picked. Changes to a track or the room are heard while
+ * it plays.
  *
  * Every Play gets a new AudioContext, for the reason in useTakePlayback: after
  * a switch to another app, iOS can leave the old one dead for good.
  */
-export function useTracksPlayback(tracks: () => readonly (MixTrack | null)[]) {
+export function useTracksPlayback(
+  tracks: () => readonly (MixTrack | null)[],
+  roomSettings: () => MixRoomSettings = () => DEFAULT_MIX_ROOM,
+) {
   const isPlaying = ref(false)
   const positionMs = ref(0)
   const endMs = computed(() =>
@@ -40,30 +52,36 @@ export function useTracksPlayback(tracks: () => readonly (MixTrack | null)[]) {
     return track ? keptSpan(track, track.buffer.duration * 1000) : null
   }
 
-  /* Where the playing stops by itself */
+  /* Where the last sound ends. The playhead waits here while the room rings
+   * on. */
   const stopMs = computed(() =>
     soloSlot.value === null
       ? endMs.value
       : (spanOf(soloSlot.value)?.endMs ?? endMs.value),
   )
+  const tailMs = computed(() => roomTailSeconds(roomSettings()) * 1000)
+  const roomGain = useRoomGain(() => heardTracks.value, roomSettings)
 
   let context: AudioContext | null = null
   let volume: ReturnType<typeof createPlaybackVolumeNode> | null = null
+  let room: MixRoom | null = null
   let voices: TrackVoices | null = null
   /* Context time of the timeline's 0:00 */
   let zeroTime = 0
 
-  function readPosition() {
+  /* Runs on past the last sound, while the room rings */
+  function readElapsedMs() {
     if (!voices || !context) return positionMs.value
 
     return Math.max(0, (context.currentTime - zeroTime) * 1000)
   }
 
+  const readPosition = () => Math.min(stopMs.value, readElapsedMs())
+
   const positionLoop = useRafFn(
     () => {
-      const position = readPosition()
-      if (position < stopMs.value) {
-        positionMs.value = position
+      if (readElapsedMs() < stopMs.value + tailMs.value) {
+        positionMs.value = readPosition()
 
         return
       }
@@ -80,6 +98,8 @@ export function useTracksPlayback(tracks: () => readonly (MixTrack | null)[]) {
     positionLoop.pause()
     voices?.stop()
     voices = null
+    room?.stop()
+    room = null
     volume?.stop()
     volume = null
     const closing = context
@@ -90,10 +110,10 @@ export function useTracksPlayback(tracks: () => readonly (MixTrack | null)[]) {
   }
 
   function soundFrom(startMs: number) {
-    if (!context || !volume) return
+    if (!context || !room) return
 
     voices?.stop()
-    voices = createTrackVoices(context, volume.input)
+    voices = createTrackVoices(context, room.input)
     zeroTime = context.currentTime - startMs / 1000
     voices.start(heardTracks.value, zeroTime)
     positionMs.value = startMs
@@ -108,6 +128,12 @@ export function useTracksPlayback(tracks: () => readonly (MixTrack | null)[]) {
     const newContext = new AudioContext()
     context = newContext
     volume = createPlaybackVolumeNode(newContext)
+    room = createMixRoom(
+      newContext,
+      volume.input,
+      roomSettings(),
+      roomGain.value,
+    )
     /* A call or a locked phone stops the context: show it as paused */
     newContext.addEventListener('statechange', () => {
       if (context === newContext && newContext.state !== 'running' && voices) {
@@ -164,6 +190,11 @@ export function useTracksPlayback(tracks: () => readonly (MixTrack | null)[]) {
       positionMs.value = Math.min(positionMs.value, endMs.value)
     }
   })
+
+  watch([() => roomSettings().room, () => roomSettings().roomAmount], () =>
+    room?.setRoom(roomSettings()),
+  )
+  watch(roomGain, (gain) => room?.setGain(gain))
 
   onScopeDispose(closeContext)
 

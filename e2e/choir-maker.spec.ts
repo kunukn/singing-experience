@@ -277,6 +277,28 @@ test('an exact tempo can be picked and heard before recording', async ({
   await expect(listen).toHaveAttribute('data-playing', 'false')
 })
 
+test('a room rings on after the last note', async ({ page }) => {
+  await openTracks(page)
+  const picker = page.getByTestId('room-picker')
+  const play = page.getByTestId('choir-maker-play')
+  const time = page.getByTestId('choir-maker-time')
+  const { width } = (await picker.boundingBox())!
+
+  await picker.click()
+  await page.getByRole('button', { name: 'Big hall' }).click()
+  await expect(picker).toHaveAccessibleName('Room: Big hall')
+  await page.keyboard.press('Escape')
+  /* A pick moves nothing in the row */
+  expect((await picker.boundingBox())!.width).toBe(width)
+
+  await seekTo(page, 0.5)
+  await play.click()
+  /* 0:06 / 0:06: at the end, and still sounding */
+  await expect(time).toHaveText(/(\d+:\d+)\D+\1/, { timeout: 10_000 })
+  await expect(play).toHaveAttribute('data-playing', 'true')
+  await expect(play).toHaveAttribute('data-playing', 'false')
+})
+
 test('everything fits a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await openTracks(page)

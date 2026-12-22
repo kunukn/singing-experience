@@ -885,7 +885,7 @@
       "step4": "Træk i et spor for at flytte det, eller træk i enderne for at klippe det til. Knapperne − og + flytter det en lille smule. Kommer sangen ud af takt undervejs? Flyt afspilningen dertil, vælg Del her i menuen ⋮, og flyt så delen efter.",
       "step5": "Slå spor til og fra, og skru ned for et, der er for højt. Tryk på afspil ved et spor for kun at høre det.",
       "step6": "Vil du have flere stemmer ud af én optagelse? Vælg Kopiér i menuen ⋮. Flyt kopien lidt senere for at lave ekko, eller vælg Skift toneart, så den synger flerstemmigt med.",
-      "step7": "Tryk på Afspil for at høre dem sammen, og hent så resultatet."
+      "step7": "Tryk på Afspil for at høre dem sammen. Tilføj ekko eller en stor sal med knappen Effekt, og hent så resultatet."
     }
   },
   "glossary": {
@@ -1274,6 +1274,7 @@
     "hint": "Optag op til {count} spor, ét ad gangen, og afspil dem sammen. Hvert spor kan vare {seconds} sekunder.",
     "saved": "Dine spor bliver på denne enhed, indtil du fjerner dem.",
     "memoryOnly": "Dine spor gemmes kun, indtil du lukker eller genindlæser siden.",
+    "room": "Effekt: {room}",
     "noBeat": "Ingen takt",
     "slower": "Langsommere",
     "faster": "Hurtigere",

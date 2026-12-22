@@ -485,7 +485,8 @@ function underwaterGraph(amount: number): EffectGraph {
   }
 }
 
-function createRoomGraph(
+/* Runs live too: Choir Maker plays its tracks through one */
+export function createRoomGraph(
   room: Exclude<Room, 'none'>,
   amount: number,
 ): EffectGraph {
@@ -619,6 +620,19 @@ async function renderGraph(
   const rendered = await context.startRendering()
 
   return rendered.getChannelData(0)
+}
+
+/* The sound in the room, ringing on after its end. May come out too loud, for
+ * the caller to turn down. */
+export function renderRoom(
+  source: TakeSource,
+  room: Exclude<Room, 'none'>,
+  amount: number,
+): Promise<Float32Array> {
+  return renderGraph(source, createRoomGraph(room, amount), {
+    bass: 0,
+    treble: 0,
+  })
 }
 
 /* What to turn `samples` down by so they can't clip: 1 when they don't */

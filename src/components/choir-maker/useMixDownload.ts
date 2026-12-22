@@ -5,8 +5,10 @@ import {
 import { takeFileName } from '@/components/song-analyser/recorderFormat'
 import { useRecordingBitDepth } from '@/components/song-analyser/recordingQuality'
 import { encodeWav } from '@/components/song-analyser/wavEncoder'
+import { limitPeak, renderRoom } from '@/components/voice-effects/renderEffect'
 
 import { mixEndMs, mixDown, MIX_SAMPLE_RATE, type MixTrack } from './mixDown'
+import { type MixRoomSettings, roomTailSeconds } from './mixRoom'
 
 export type MixFormat = 'wav' | 'small'
 
@@ -22,8 +24,28 @@ function saveBlob(blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
 }
 
+/* The tracks in their room, as loud as they are played */
+async function renderMix(
+  tracks: readonly MixTrack[],
+  { room, roomAmount }: MixRoomSettings,
+): Promise<Float32Array> {
+  const samples = mixDown(tracks)
+  if (room === 'none') return samples
+
+  return limitPeak(
+    await renderRoom(
+      { samples, sampleRate: MIX_SAMPLE_RATE },
+      room,
+      roomAmount,
+    ),
+  )
+}
+
 /* Saves the switched-on tracks as one file, sounding as they do when played */
-export function useMixDownload(tracks: () => readonly (MixTrack | null)[]) {
+export function useMixDownload(
+  tracks: () => readonly (MixTrack | null)[],
+  room: () => MixRoomSettings,
+) {
   const isMaking = ref(false)
   const hasFailed = ref(false)
   const bitDepth = useRecordingBitDepth()
@@ -34,7 +56,9 @@ export function useMixDownload(tracks: () => readonly (MixTrack | null)[]) {
     ),
   ) as ComputedRef<MixTrack[]>
   const canDownload = computed(() => audibleTracks.value.length > 0)
-  const seconds = computed(() => mixEndMs(audibleTracks.value) / 1000)
+  const seconds = computed(
+    () => mixEndMs(audibleTracks.value) / 1000 + roomTailSeconds(room()),
+  )
   const sizes = computed(() => ({
     wav: seconds.value * MIX_SAMPLE_RATE * (bitDepth.value / 8),
     small: estimateSmallFileBytes(seconds.value),
@@ -47,7 +71,7 @@ export function useMixDownload(tracks: () => readonly (MixTrack | null)[]) {
     hasFailed.value = false
     try {
       const wav = encodeWav(
-        mixDown(audibleTracks.value),
+        await renderMix(audibleTracks.value, room()),
         MIX_SAMPLE_RATE,
         bitDepth.value,
       )

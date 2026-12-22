@@ -1,6 +1,14 @@
 import { useDebounceFn, useLocalStorage } from '@vueuse/core'
 
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import {
+  AMOUNT_MAX,
+  AMOUNT_MIN,
+  AMOUNT_STEP,
+  type Room,
+  ROOMS,
+} from '@/components/voice-effects/voiceEffects'
+import { DEFAULT_MIX_ROOM } from '@/components/choir-maker/mixRoom'
 import { isAllowedBpm, NO_BEAT } from '@/components/choir-maker/beat'
 import {
   DEFAULT_TRACK_SETTINGS,
@@ -20,6 +28,9 @@ const SAVE_SETTINGS_DELAY_MS = 300
 /* Storage can hang, and the singer can't record until it is given up on. Long
  * enough that slow storage isn't mistaken for that. */
 const RESTORE_LIMIT_MS = 5000
+
+const isAllowedAmount = (amount: number) =>
+  amount >= AMOUNT_MIN && amount <= AMOUNT_MAX && amount % AMOUNT_STEP === 0
 
 /*
  * Choir Maker's tracks. They live in memory, so they survive moving around the
@@ -43,6 +54,19 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
    * count-in and the dots give the beat either way. */
   const shouldHearBeat = useLocalStorage('syng.choirMakerBeatSound', false)
   const isChartOpen = useLocalStorage('syng.choirMakerChart', false)
+  /* The room all tracks are heard in, and how much of it */
+  const room = useLocalStorage<Room>(
+    'syng.choirMakerRoom',
+    DEFAULT_MIX_ROOM.room,
+  )
+  if (!ROOMS.includes(room.value)) room.value = DEFAULT_MIX_ROOM.room
+  const roomAmount = useLocalStorage(
+    'syng.choirMakerRoomAmount',
+    DEFAULT_MIX_ROOM.roomAmount,
+  )
+  if (!isAllowedAmount(roomAmount.value)) {
+    roomAmount.value = DEFAULT_MIX_ROOM.roomAmount
+  }
 
   /* Shallow: a Blob has nothing to gain from a deep proxy. Replaced whole on
    * every change. */
@@ -152,6 +176,8 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
     bpm,
     shouldHearBeat,
     isChartOpen,
+    room,
+    roomAmount,
     setTake,
     copyTrack,
     updateTrack,

@@ -885,7 +885,7 @@
       "step4": "Fais glisser une piste pour la déplacer, ou ses bords pour la couper. Les boutons − et + la déplacent un tout petit peu. Les voix se décalent en cours de route ? Place la lecture à cet endroit, choisis Couper en deux ici dans le menu ⋮, puis déplace la partie qui suit.",
       "step5": "Active ou désactive des pistes, et baisse celle qui est trop forte. Appuie sur lire à côté d'une piste pour n'entendre qu'elle.",
       "step6": "Envie de plusieurs voix avec un seul enregistrement ? Choisis Copier dans le menu ⋮. Déplace la copie un peu plus tard pour faire un écho, ou choisis Changer la tonalité pour qu’elle chante en harmonie.",
-      "step7": "Appuie sur Lire pour les entendre ensemble, puis télécharge le résultat."
+      "step7": "Appuie sur Lire pour les entendre ensemble. Ajoute de l’écho ou une grande salle avec le bouton Effet, puis télécharge le résultat."
     }
   },
   "glossary": {
@@ -1274,6 +1274,7 @@
     "hint": "Enregistre jusqu'à {count} pistes, une par une, et écoute-les ensemble. Chacune peut durer {seconds} secondes.",
     "saved": "Tes pistes restent sur cet appareil jusqu'à ce que tu les supprimes.",
     "memoryOnly": "Tes pistes sont gardées seulement jusqu'à ce que tu fermes ou recharges la page.",
+    "room": "Effet : {room}",
     "noBeat": "Sans rythme",
     "slower": "Plus lent",
     "faster": "Plus rapide",

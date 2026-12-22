@@ -885,7 +885,7 @@
       "step4": "Arrastra una pista para moverla, o arrastra sus extremos para recortarla. Los botones − y + la mueven un poquito. ¿Las voces se separan a mitad? Lleva la reproducción hasta ahí, elige Dividir aquí en el menú ⋮ y mueve la parte que sigue.",
       "step5": "Activa o desactiva pistas y baja la que suene demasiado fuerte. Pulsa reproducir en una pista para oír solo esa.",
       "step6": "¿Quieres más voces con una sola grabación? Elige Copiar en el menú ⋮. Mueve la copia un poco más tarde para hacer eco, o elige Cambiar el tono para que cante en armonía.",
-      "step7": "Pulsa Reproducir para oírlas juntas y luego descarga el resultado."
+      "step7": "Pulsa Reproducir para oírlas juntas. Añade eco o una gran sala con el botón Efecto y luego descarga el resultado."
     }
   },
   "glossary": {
@@ -1274,6 +1274,7 @@
     "hint": "Graba hasta {count} pistas, una a una, y escúchalas juntas. Cada una puede durar {seconds} segundos.",
     "saved": "Tus pistas se quedan en este dispositivo hasta que las quites.",
     "memoryOnly": "Tus pistas solo se guardan hasta que cierres o recargues la página.",
+    "room": "Efecto: {room}",
     "noBeat": "Sin ritmo",
     "slower": "Más lento",
     "faster": "Más rápido",

@@ -885,7 +885,7 @@
       "step4": "Geser trek untuk memindahkannya, atau geser ujungnya untuk memotongnya. Tombol − dan + memindahkannya sedikit saja. Suaranya jadi tidak pas di tengah? Geser posisi putar ke sana, pilih Bagi di sini di menu ⋮, lalu pindahkan bagian setelahnya.",
       "step5": "Nyalakan atau matikan trek, dan kecilkan yang terlalu keras. Tekan putar di sebuah trek untuk mendengar trek itu saja.",
       "step6": "Mau lebih banyak suara dari satu rekaman? Pilih Salin di menu ⋮. Geser salinannya sedikit lebih lambat untuk membuat gema, atau pilih Ubah nada dasar supaya bernyanyi harmoni.",
-      "step7": "Tekan Putar untuk mendengar semuanya bersama, lalu unduh hasilnya."
+      "step7": "Tekan Putar untuk mendengar semuanya bersama. Tambahkan gema atau aula besar dengan tombol Ruangan, lalu unduh hasilnya."
     }
   },
   "glossary": {
@@ -1274,6 +1274,7 @@
     "hint": "Rekam sampai {count} trek, satu per satu, lalu putar bersama. Tiap trek bisa sampai {seconds} detik.",
     "saved": "Trekmu tetap di perangkat ini sampai kamu menghapusnya.",
     "memoryOnly": "Trekmu hanya disimpan sampai kamu menutup atau memuat ulang halaman.",
+    "room": "Ruangan: {room}",
     "noBeat": "Tanpa ketukan",
     "slower": "Lebih lambat",
     "faster": "Lebih cepat",

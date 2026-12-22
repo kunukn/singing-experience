@@ -885,7 +885,7 @@
       "step4": "Zieh eine Spur, um sie zu verschieben, oder zieh an den Enden, um sie zu kürzen. Die Tasten − und + verschieben sie ein kleines bisschen. Läuft der Gesang mittendrin auseinander? Geh beim Abspielen an die Stelle, wähl „Hier teilen“ im Menü ⋮ und verschieb dann den Teil danach.",
       "step5": "Schalte Spuren ein oder aus und mach eine leiser, die zu laut ist. Drück bei einer Spur auf Abspielen, um nur sie zu hören.",
       "step6": "Willst du mehr Stimmen aus einer Aufnahme? Wähl „Kopieren“ im Menü ⋮. Verschieb die Kopie ein bisschen nach hinten für ein Echo, oder wähl „Tonart ändern“, damit sie eine zweite Stimme singt.",
-      "step7": "Drück auf Abspielen, um sie zusammen zu hören, und lade dann das Ergebnis herunter."
+      "step7": "Drück auf Abspielen, um sie zusammen zu hören. Mit dem Knopf „Raum“ fügst du Echo oder einen großen Saal hinzu. Lade dann das Ergebnis herunter."
     }
   },
   "glossary": {
@@ -1274,6 +1274,7 @@
     "hint": "Nimm bis zu {count} Spuren nacheinander auf und spiel sie zusammen ab. Jede kann {seconds} Sekunden lang sein.",
     "saved": "Deine Spuren bleiben auf diesem Gerät, bis du sie entfernst.",
     "memoryOnly": "Deine Spuren bleiben nur, bis du die Seite schließt oder neu lädst.",
+    "room": "Raum: {room}",
     "noBeat": "Ohne Takt",
     "slower": "Langsamer",
     "faster": "Schneller",

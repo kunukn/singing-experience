@@ -885,7 +885,7 @@
       "step4": "Arraste uma faixa para mover, ou arraste as pontas para cortar. Os botões − e + movem só um pouquinho. As vozes se desencontram no meio? Leve a reprodução até lá, escolha Dividir aqui no menu ⋮ e mova a parte seguinte.",
       "step5": "Ligue ou desligue faixas e abaixe a que estiver alta demais. Toque no play de uma faixa para ouvir só ela.",
       "step6": "Quer mais vozes com uma gravação só? Escolha Copiar no menu ⋮. Mova a cópia um pouco para depois para fazer eco, ou escolha Mudar o tom para ela cantar em harmonia.",
-      "step7": "Toque em Tocar para ouvir todas juntas e depois baixe o resultado."
+      "step7": "Toque em Tocar para ouvir todas juntas. Adicione eco ou um salão grande com o botão Efeito e depois baixe o resultado."
     }
   },
   "glossary": {
@@ -1274,6 +1274,7 @@
     "hint": "Grave até {count} faixas, uma a uma, e ouça todas juntas. Cada uma pode ter {seconds} segundos.",
     "saved": "Suas faixas ficam neste aparelho até você remover.",
     "memoryOnly": "Suas faixas ficam guardadas só até você fechar ou recarregar a página.",
+    "room": "Efeito: {room}",
     "noBeat": "Sem ritmo",
     "slower": "Mais lento",
     "faster": "Mais rápido",

@@ -737,7 +737,7 @@
       "step4": "Drag a track to move it, or drag its ends to trim it. The − and + buttons move it a tiny bit. Does the timing drift partway? Slide the play position there, pick Split here in the ⋮ menu, then move the part after it.",
       "step5": "Switch tracks on or off, and turn down one that is too loud. Press play on a track to hear only that one.",
       "step6": "Want more voices from one recording? Pick Copy in the ⋮ menu. Move the copy a little later for an echo, or pick Change key to make it sing harmony.",
-      "step7": "Press Play to hear them together, then download the result."
+      "step7": "Press Play to hear them together. Add echo or a big hall with the Room button, then download the result."
     }
   },
   "glossary": {
@@ -1013,6 +1013,7 @@
     "hint": "Record up to {count} tracks, one by one, and play them together. Each can last {seconds} seconds.",
     "saved": "Your tracks stay on this device until you remove them.",
     "memoryOnly": "Your tracks are kept only until you close or reload the page.",
+    "room": "Room: {room}",
     "noBeat": "No beat",
     "slower": "Slower",
     "faster": "Faster",

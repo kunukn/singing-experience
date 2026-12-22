@@ -17,11 +17,16 @@ const {
   bpm,
   shouldHearBeat,
   isChartOpen,
+  room,
+  roomAmount,
 } = storeToRefs(store)
 void store.restore()
 
 const stopReason = ref<RecordingStopReason | null>(null)
-const tracksPlayer = useTracksPlayer(() => tracks.value)
+const tracksPlayer = useTracksPlayer(
+  () => tracks.value,
+  () => ({ room: room.value, roomAmount: roomAmount.value }),
+)
 const tempoPreview = useBeatPreview(() => bpm.value, BEATS_PER_BAR)
 const recording = useTrackRecording({
   tracks: () => tracksPlayer.mixTracks.value,
@@ -127,6 +132,8 @@ function handleRecord(slotIndex: number) {
     v-model:bpm="bpm"
     v-model:shouldHearBeat="shouldHearBeat"
     v-model:isChartOpen="isChartOpen"
+    v-model:room="room"
+    v-model:roomAmount="roomAmount"
     :tracks="tracks"
     :isRestoring="isRestoring"
     :player="player"

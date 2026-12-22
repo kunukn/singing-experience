@@ -14,11 +14,13 @@ import {
 } from '@/components/song-analyser/useVoiceRecorder'
 import type { SoundLevel } from '@/components/song-analyser/voiceVolume'
 import VolumeBar from '@/components/song-analyser/VolumeBar.vue'
+import type { Room } from '@/components/voice-effects/voiceEffects'
 import type { BeatPreview } from '@/composables/useBeatPreview'
 import type { NoteInfo } from '@/utils/noteUtils'
 
 import { CHOIR_MAKER_TEMPO, NO_BEAT } from './beat'
 import ChoirChartSection from './ChoirChartSection.vue'
+import RoomPicker from './RoomPicker.vue'
 import type { TrackRecordingState } from './TrackRow.vue'
 import { type Track, type TrackSettings, MAX_TRACKS } from './tracks'
 import TrackList from './TrackList.vue'
@@ -60,6 +62,8 @@ const shouldHearBeat = defineModel<boolean>('shouldHearBeat', {
   required: true,
 })
 const isChartOpen = defineModel<boolean>('isChartOpen', { required: true })
+const room = defineModel<Room>('room', { required: true })
+const roomAmount = defineModel<number>('roomAmount', { required: true })
 
 const { t, locale } = useI18n()
 const { isPreviewEnabled, isSaveRecordingsEnabled } = useSettings()
@@ -75,7 +79,10 @@ const {
   canDownload,
   sizes,
   download,
-} = useMixDownload(() => player.mixTracks.value)
+} = useMixDownload(
+  () => player.mixTracks.value,
+  () => ({ room: room.value, roomAmount: roomAmount.value }),
+)
 
 const recordingState = computed<TrackRecordingState>(() => {
   if (!recording || recording.slot.value === null) return 'idle'
@@ -279,6 +286,12 @@ const downloadItems = computed<MenuItem[]>(() => [
         labelFrom="always"
         :disabled="isBusy"
         data-testid="choir-maker-preview"
+      />
+      <!-- Beside Download, which it is part of. Not heard during a take. -->
+      <RoomPicker
+        v-model:room="room"
+        v-model:roomAmount="roomAmount"
+        :disabled="isBusy"
       />
       <PrimeButton
         :label="t('songAnalyser.download')"
