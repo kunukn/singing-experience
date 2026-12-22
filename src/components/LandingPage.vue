@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { ProgramIconHue } from '@/components/icons/program/programIconHue'
 import { games, programs, tools, type Program } from '@/constants/programs'
 
 const programsByGroup: Record<string, Program[]> = {
@@ -8,7 +7,7 @@ const programsByGroup: Record<string, Program[]> = {
 }
 
 const { t } = useI18n()
-const { state: micPermission } = useMicrophonePermission()
+const { hue: logoHue } = useBrandMarkHue()
 const { warmUp: warmUpAudio } = useTonePlayer()
 /* New singers see the first steps above the catalogue; once they have a range, the catalogue leads */
 const { hasFoundVoiceRange } = useMyVoiceRange()
@@ -16,13 +15,6 @@ const { hasFoundVoiceRange } = useMyVoiceRange()
 function prewarmAudio() {
   warmUpAudio().catch(() => {})
 }
-
-const logoHue = computed<ProgramIconHue>(() => {
-  if (micPermission.value === 'granted') return 'green'
-  if (micPermission.value === 'denied') return 'red'
-
-  return 'surface'
-})
 </script>
 
 <template>

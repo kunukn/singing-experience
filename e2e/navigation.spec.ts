@@ -48,6 +48,21 @@ test('the landing page leads into a game and back out', async ({ page }) => {
   ).toBeFocused()
 })
 
+test('Home leads from a game straight to the landing page', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: /^Singing Games/ }).click()
+  await page.getByRole('link', { name: /^DO RE MI/ }).click()
+  await expect(page).toHaveURL((url) => url.pathname === '/do-re-mi')
+
+  await page.getByRole('banner').getByRole('link', { name: 'Home' }).click()
+  await expect(page).toHaveURL((url) => url.pathname === '/')
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: 'Home' }),
+  ).toHaveCount(0)
+})
+
 /* A query-only change is the same page: focus stays where the singer is */
 test('switching the tuner instrument keeps focus on the switch', async ({
   page,

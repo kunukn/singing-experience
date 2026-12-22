@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-import { describe, expect, test } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import en from '@/locales/en.json'
@@ -9,6 +9,20 @@ import TopBar from './TopBar.vue'
 const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } })
 
 const page = { template: '<div />' }
+
+/* The browser's own answer; it stays silent when the state changes, as on iOS */
+function stubMicPermission(state: PermissionState) {
+  const status = Object.assign(new EventTarget(), { state })
+  vi.stubGlobal('navigator', {
+    permissions: { query: async () => status },
+  })
+
+  return status
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 async function mountAt(path: string) {
   const router = createRouter({
@@ -23,7 +37,11 @@ async function mountAt(path: string) {
 
   return mount(TopBar, {
     shallow: true,
-    global: { plugins: [i18n, router] },
+    global: {
+      plugins: [i18n, router],
+      /* Shallow's own stub would drop the icon inside the link */
+      stubs: { RouterLink: RouterLinkStub },
+    },
   })
 }
 
@@ -66,4 +84,35 @@ describe('TopBar', () => {
       ).toBe(programKey)
     },
   )
+
+  test.each<{ state: PermissionState; hue: string }>([
+    { state: 'granted', hue: 'green' },
+    { state: 'denied', hue: 'red' },
+    { state: 'prompt', hue: 'surface' },
+  ])(
+    'should tint the home link $hue when the mic is $state',
+    async ({ state, hue }) => {
+      stubMicPermission(state)
+      const wrapper = await mountAt('/note-rush')
+      await flushPromises()
+
+      expect(
+        wrapper.findComponent({ name: 'BrandMarkIcon' }).props('hue'),
+      ).toBe(hue)
+    },
+  )
+
+  test('should pick up a mic grant the browser never announced on the next page', async () => {
+    const status = stubMicPermission('prompt')
+    const wrapper = await mountAt('/note-rush')
+    await flushPromises()
+
+    status.state = 'granted'
+    await wrapper.vm.$router.push('/games')
+    await flushPromises()
+
+    expect(wrapper.findComponent({ name: 'BrandMarkIcon' }).props('hue')).toBe(
+      'green',
+    )
+  })
 })

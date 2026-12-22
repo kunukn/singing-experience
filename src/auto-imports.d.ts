@@ -122,6 +122,7 @@ declare global {
   const useAccidentalStyle: typeof import('./composables/accidentalStyle').useAccidentalStyle
   const useAttrs: typeof import('vue').useAttrs
   const useBeatPreview: typeof import('./composables/useBeatPreview').useBeatPreview
+  const useBrandMarkHue: typeof import('./composables/useBrandMarkHue').useBrandMarkHue
   const useChoirMakerStore: typeof import('./stores/useChoirMakerStore').useChoirMakerStore
   const useConfetti: typeof import('./composables/useConfetti').useConfetti
   const useConfettiStore: typeof import('./stores/useConfettiStore').useConfettiStore
@@ -350,6 +351,7 @@ declare module 'vue' {
     readonly useAccidentalStyle: UnwrapRef<typeof import('./composables/accidentalStyle')['useAccidentalStyle']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>
     readonly useBeatPreview: UnwrapRef<typeof import('./composables/useBeatPreview')['useBeatPreview']>
+    readonly useBrandMarkHue: UnwrapRef<typeof import('./composables/useBrandMarkHue')['useBrandMarkHue']>
     readonly useChoirMakerStore: UnwrapRef<typeof import('./stores/useChoirMakerStore')['useChoirMakerStore']>
     readonly useConfetti: UnwrapRef<typeof import('./composables/useConfetti')['useConfetti']>
     readonly useConfettiStore: UnwrapRef<typeof import('./stores/useConfettiStore')['useConfettiStore']>

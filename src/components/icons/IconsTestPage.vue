@@ -39,7 +39,7 @@ type IconItem = { key: string; name: string } & (
 
 type IconSection = { title: string; note: string; items: IconItem[] }
 
-/* The landing page's hue for each mic permission state */
+/* The hue for each mic permission state (useBrandMarkHue) */
 const BRAND_HUES: { hue: ProgramIconHue; state: string }[] = [
   { hue: 'surface', state: 'Mic not asked' },
   { hue: 'green', state: 'Mic allowed' },

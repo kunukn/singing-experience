@@ -76,5 +76,5 @@ export function useMicrophonePermission() {
     }
   }
 
-  return { state: readonly(state), requestPermission }
+  return { state: readonly(state), requestPermission, refreshState }
 }

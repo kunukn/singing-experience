@@ -5,6 +5,7 @@ import { isHighScoreGame } from '@/stores/useHighScoreStore'
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const { hue: brandMarkHue, refreshHue } = useBrandMarkHue()
 const isHome = computed(() => route.path === '/')
 const stage = computed(() => programStageByRoute.get(route.path))
 const program = computed(() => programByRoute.get(route.path))
@@ -18,6 +19,12 @@ const shouldShowRecords = computed(
     (program.value !== undefined && isHighScoreGame(program.value.key)),
 )
 
+/*
+ * iOS doesn't always announce a mic grant, and this bar outlives the page that
+ * asked for it, so check again on every page change.
+ */
+watch(() => route.path, refreshHue)
+
 function goBack() {
   /* Follow real browser history when we have a previous in-app entry; otherwise fall back to home (covers deep links). */
   if (window.history.state?.back) router.back()
@@ -27,22 +34,38 @@ function goBack() {
 
 <template>
   <header class="flex items-center justify-between px-4 py-1.5 md:py-3 lg:py-4">
-    <div v-if="isHome"></div>
-
-    <!-- Padding cancelled by a negative margin: a 40px tap target that takes
-         the layout space, and looks, like the 20px label. -->
-    <button
-      v-if="!isHome"
-      type="button"
-      class="-mx-2 -my-2.5 flex items-center gap-1 px-2 py-2.5 text-(--p-text-muted-color) transition-colors hover:text-(--p-text-color)"
-      @click="goBack"
-    >
-      <BackIcon class="h-4 w-auto rtl:-scale-x-100" />
-      <span class="text-sm">{{ t('generic.back') }}</span>
-    </button>
-    <div v-else />
+    <div v-if="isHome" />
+    <!-- Padding cancelled by negative margins: 40px tap targets that take the
+         layout space, and look, like their content. The gap keeps the two
+         targets from overlapping. -->
+    <div v-else class="flex items-center gap-4">
+      <button
+        type="button"
+        class="-mx-2 -my-2.5 flex items-center gap-1 px-2 py-2.5 text-(--p-text-muted-color) transition-colors hover:text-(--p-text-color)"
+        @click="goBack"
+      >
+        <BackIcon class="h-4 w-auto rtl:-scale-x-100" />
+        <span class="text-sm">{{ t('generic.back') }}</span>
+      </button>
+      <!-- Back follows history, which can be many steps from the landing page.
+           Icon only at every width: a label here wraps the other labels, as
+           the bar never grows past the page column. -->
+      <RouterLink
+        to="/"
+        :aria-label="t('generic.home')"
+        :title="t('generic.home')"
+        class="-m-2 p-2 transition-opacity hover:opacity-75"
+      >
+        <BrandMarkIcon :hue="brandMarkHue" class="size-6" />
+      </RouterLink>
+    </div>
     <div v-if="program || stage" class="ms-3 me-auto flex items-center gap-2">
-      <component :is="program.icon" v-if="program" class="size-6 shrink-0" />
+      <!-- Decorative, so it makes room for the controls below 360px -->
+      <component
+        :is="program.icon"
+        v-if="program"
+        class="size-6 shrink-0 max-[22.5rem]:hidden"
+      />
       <ProgramStageTag v-if="stage" :stage />
     </div>
     <!-- No gap on phones: three icon buttons plus a long Back label and a
