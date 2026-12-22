@@ -21,9 +21,12 @@ const cents = computed(() => noteInfo.value?.cents ?? null)
     data-testid="live-note"
   >
     <!-- Without a pitch the slot keeps its width and the dash covers the
-      whole row, so it sits in the middle, not beside the hidden meter -->
+      whole row, so it sits in the middle, not beside the hidden meter.
+      The note starts at the slot's left edge, in Arabic too, so the letter
+      holds still when a ♯ comes and goes (C3 → C♯3) -->
     <span
-      class="w-[2em] text-center whitespace-nowrap"
+      class="w-[2em] text-start whitespace-nowrap"
+      dir="ltr"
       data-testid="live-note-label"
       >{{ label
       }}<span
