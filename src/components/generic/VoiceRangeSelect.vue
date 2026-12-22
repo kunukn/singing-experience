@@ -31,7 +31,7 @@ const voiceRangeGroups = useVoiceRangeGroups()
       <!-- A real link, so it navigates in the same tab and reads as navigation -->
       <RouterLink
         to="/voice-range-finder"
-        class="block border-t border-(--p-content-border-color) px-3 py-2 text-sm text-(--p-primary-color) no-underline"
+        class="block border-t border-(--p-content-border-color) px-3 py-2 text-sm text-(--app-green-text) no-underline"
         data-testid="voice-range-select-find-my-range"
       >
         <i class="pi pi-microphone me-1 text-[1em]!" aria-hidden="true" />{{
@@ -52,7 +52,7 @@ const voiceRangeGroups = useVoiceRangeGroups()
 
 <style scoped>
 .select-voice-range-option-group {
-  color: var(--p-primary-color);
+  color: var(--app-green-text);
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;

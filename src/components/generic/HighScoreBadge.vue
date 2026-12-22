@@ -22,7 +22,7 @@ const previous = computed(() =>
     class="high-score-badge flex justify-center tabular-nums"
     :class="
       previous
-        ? 'is-new-record font-semibold text-(--p-primary-color)'
+        ? 'is-new-record font-semibold text-(--app-green-text)'
         : 'text-sm text-(--p-text-muted-color)'
     "
     role="status"

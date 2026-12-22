@@ -366,7 +366,7 @@ const formattedEstimate = computed(() =>
 
 <style scoped>
 .reference-pitch-title {
-  color: var(--p-primary-color);
+  color: var(--app-green-text);
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;

@@ -158,7 +158,7 @@ const allNoteLabels = computed(() =>
       <button
         v-if="!props.isTuneDisabled"
         type="button"
-        class="block w-full cursor-pointer border-t border-(--p-content-border-color) px-3 py-2 text-start text-sm text-(--p-primary-color)"
+        class="block w-full cursor-pointer border-t border-(--p-content-border-color) px-3 py-2 text-start text-sm text-(--app-green-text)"
         data-testid="song-range-select-tune"
         @click="tuneFromList"
       >
@@ -172,7 +172,7 @@ const allNoteLabels = computed(() =>
 
 <style scoped>
 .song-range-option-group {
-  color: var(--p-primary-color);
+  color: var(--app-green-text);
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;

@@ -97,7 +97,7 @@ const isCompletedOrDone = computed(
         class="text-md w-10 cursor-pointer rounded-sm border text-center font-bold transition-[border-color,color] duration-100 hover:border-(--p-text-color) hover:text-(--p-text-color) sm:text-lg"
         :class="{
           'border-transparent text-(--p-surface-500)': excluded,
-          'scale-110 border-(--p-primary-color) text-(--p-primary-color)':
+          'scale-110 border-(--p-primary-color) text-(--app-green-text)':
             !excluded && isHighlighted,
           'border-(--p-green-600) text-(--p-green-700) dark:border-(--p-green-700) dark:text-(--p-green-400)':
             !excluded && !isHighlighted && status === 'completed',

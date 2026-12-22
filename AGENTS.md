@@ -232,7 +232,7 @@ Product and design rules that hold across every program live in [docs/product/de
 - **Vertical Ordering** (any dropdown or list with a magnitude): anything with a magnitude reads high at the top, low at the bottom. Pitch, seconds, BPM, counts. Guarded by `voiceRanges.test.ts`.
 - **Pitch Accuracy Thresholds** (anything judging "how in tune"): import `CLEAN_CENTS` / `CLOSE_CENTS` / `OFF_CENTS` from `pitchColors.ts`; never hardcode 10/20/50¢. Scoring tolerance is a separate concept.
 - **Pitch Colours** (any cents colour): green when clean, yellow → red when sharp, blue when flat, through the `pitchColors.ts` helpers only, or the `--pitch-clean` / `--pitch-low` / `--pitch-high` variables for a readout with no ramp. One shade per theme. Guarded by the "pitch colour rule" tests.
-- **App Green** (any control or accent colour): the primary colour is `green`, set in `theme.ts`, the same as `success`. Never `emerald` beside it, and never primary to mean "in tune". Success text and icons use `--app-green-text`, never a bare `--p-green-400` or `--p-green-500`.
+- **App Green** (any control or accent colour): the primary colour is `green`, set in `theme.ts`, the same as `success`. Never `emerald` beside it, and never primary to mean "in tune". Green text and icons use `--app-green-text`, never `--p-primary-color`, `--p-green-400` or `--p-green-500`.
 - **Copy Tone** (any user-facing text): friendly, plain, child-friendly. Per-language rules in `translation.instructions.md`.
 - **Button Conventions** (any `PrimeButton`): main actions are `rounded` with no icon, Start green and Stop red. Record is the exception: red with `pi pi-circle-fill`. Clear always has `pi pi-trash`. Buttons in a row share a shape.
 - **Program Header** (any program page): open with `ProgramHeader`: the card name as the title, an optional one-line subtitle, hidden in place on end screens. Never a hand-rolled `<h1>`.
@@ -270,13 +270,13 @@ Common PrimeVue color variables:
 | -------------------------- | --------------------------- |
 | `--p-text-color`           | Default text                |
 | `--p-text-muted-color`     | Secondary/muted text        |
-| `--p-primary-color`        | Primary accent              |
+| `--p-primary-color`        | Accent fills and borders    |
 | `--p-content-background`   | Card/panel backgrounds      |
 | `--p-content-border-color` | Content borders             |
 | `--p-surface-{100-900}`    | Surface shades (light/dark) |
 | `--app-red-text`           | Error text                  |
 | `--p-red-{400-700}`        | Error/danger fills, borders |
-| `--app-green-text`         | Success text and icons      |
+| `--app-green-text`         | Success and accent text     |
 | `--p-green-{400-900}`      | Success fills and borders   |
 | `--p-orange-{400}`         | Warning colors              |
 | `--p-blue-{400-500}`       | Info colors                 |

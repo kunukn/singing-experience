@@ -38,7 +38,7 @@ const lyricLines = computed(() => {
           :class="{
             'text-(--p-green-600) dark:text-(--p-green-400)':
               syllable.flatIndex === activeSyllableIndex,
-            'cursor-pointer hover:text-(--p-primary-color)': isInteractive,
+            'cursor-pointer hover:text-(--app-green-text)': isInteractive,
           }"
           @click="isInteractive && emit('syllableClick', syllable.flatIndex)"
         >

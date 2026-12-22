@@ -96,7 +96,7 @@ const rows = computed(() =>
           class="-my-0.5 cursor-pointer justify-self-start text-sm tabular-nums underline decoration-dotted underline-offset-2"
           :class="
             soundingMidi === row.midi
-              ? 'text-(--p-primary-color)'
+              ? 'text-(--app-green-text)'
               : 'text-(--p-text-color)'
           "
           dir="ltr"

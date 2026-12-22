@@ -39,7 +39,7 @@ const FIRST_DEGREE = { DO: 0, LA: -2 } as const
 const CHIP_CLASS: Record<LadderTone, { highlighted: string; active: string }> =
   {
     major: {
-      highlighted: 'border-(--p-primary-color) text-(--p-primary-color)',
+      highlighted: 'border-(--p-primary-color) text-(--app-green-text)',
       active:
         'scale-110 border-(--p-primary-color) bg-(--p-primary-color) text-(--p-primary-contrast-color)',
     },

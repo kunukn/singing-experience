@@ -274,7 +274,7 @@ watch(
             :key="syllable.index"
             class="absolute whitespace-nowrap transition-colors"
             :class="{
-              'text-(--p-primary-color) [-webkit-text-stroke:0.4px_currentColor]':
+              'text-(--app-green-text) [-webkit-text-stroke:0.4px_currentColor]':
                 syllable.index === activeSyllableIndex,
             }"
             :style="{

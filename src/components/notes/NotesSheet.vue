@@ -417,7 +417,7 @@ watch(
 
         <span
           v-if="currentToneLabel && toneLabelPosition"
-          class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold text-(--p-primary-color) tabular-nums"
+          class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold text-(--app-green-text) tabular-nums"
           :style="toneLabelStyle(toneLabelPosition)"
         >
           {{ currentToneLabel }}
@@ -431,7 +431,7 @@ watch(
           v-if="sungToneLabel && toneLabelPosition"
           class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold tabular-nums transition-colors duration-100"
           :class="
-            isSungMatch ? 'text-(--p-primary-color)' : 'text-(--p-orange-400)'
+            isSungMatch ? 'text-(--app-green-text)' : 'text-(--p-orange-400)'
           "
           :style="toneLabelStyle(toneLabelPosition, TONE_LABEL_STACK_LIFT)"
         >

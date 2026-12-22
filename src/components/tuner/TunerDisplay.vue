@@ -666,7 +666,7 @@ watch(
 }
 
 .select-tuning-option-group {
-  color: var(--p-primary-color);
+  color: var(--app-green-text);
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;

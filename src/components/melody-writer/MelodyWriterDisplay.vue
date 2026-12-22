@@ -467,7 +467,7 @@ defineExpose({ recorder })
 
     <div
       v-if="isCountingIn"
-      class="text-5xl font-bold text-(--p-primary-color) tabular-nums"
+      class="text-5xl font-bold text-(--app-green-text) tabular-nums"
       data-testid="melody-writer-count-in"
     >
       {{ countInBeat ?? '' }}
@@ -494,7 +494,7 @@ defineExpose({ recorder })
         {{ formatSeconds(elapsedMs) }} / {{ formatSeconds(limitMs) }}
       </span>
       <span
-        class="min-w-10 text-center font-semibold text-(--p-primary-color) tabular-nums"
+        class="min-w-10 text-center font-semibold text-(--app-green-text) tabular-nums"
         data-testid="melody-writer-live-note"
       >
         {{ liveNoteLabel ?? '–' }}

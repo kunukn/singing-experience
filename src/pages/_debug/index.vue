@@ -71,7 +71,7 @@ const groups = [
 const rainbowHref = `${import.meta.env.BASE_URL}?debug_rainbow=1`
 
 const linkClass =
-  'font-semibold text-(--p-primary-color) underline underline-offset-4'
+  'font-semibold text-(--app-green-text) underline underline-offset-4'
 </script>
 
 <template>

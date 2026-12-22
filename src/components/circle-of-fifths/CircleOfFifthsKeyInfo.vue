@@ -29,7 +29,7 @@ const signatureLabel = computed(() => {
 <template>
   <p
     v-if="!key"
-    class="flex items-center gap-[1cqi] text-[4.4cqi] font-semibold text-(--p-primary-color)"
+    class="flex items-center gap-[1cqi] text-[4.4cqi] font-semibold text-(--app-green-text)"
     data-testid="circle-tap-cta"
   >
     <PointingHandIcon class="cta-hand size-[1.2em]" />
@@ -44,7 +44,7 @@ const signatureLabel = computed(() => {
       {{ key.label }}
       <span
         v-if="chordIndex >= 0"
-        class="text-[4cqi] text-(--p-primary-color)"
+        class="text-[4cqi] text-(--app-green-text)"
         >{{ CADENCE_NUMERALS[chordIndex] }}</span
       >
     </span>

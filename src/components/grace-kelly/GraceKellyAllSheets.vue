@@ -489,7 +489,7 @@ watch(
 
         <span
           v-if="staffLabels[position]"
-          class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold text-(--p-primary-color) tabular-nums"
+          class="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded bg-(--p-content-background) px-0.5 text-xs leading-none font-semibold text-(--app-green-text) tabular-nums"
           :style="toneLabelStyle(staffLabels[position])"
         >
           {{ staffLabels[position]?.text }}
