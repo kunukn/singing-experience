@@ -41,7 +41,7 @@ const CHIP_CLASS: Record<LadderTone, { highlighted: string; active: string }> =
     major: {
       highlighted: 'border-(--p-primary-color) text-(--app-green-text)',
       active:
-        'scale-110 border-(--p-primary-color) bg-(--p-primary-color) text-(--p-primary-contrast-color)',
+        'scale-110 border-(--p-primary-color) bg-(--p-primary-color) text-(--p-green-950)',
     },
     minor: {
       highlighted: 'border-(--p-purple-500) text-(--p-purple-500)',

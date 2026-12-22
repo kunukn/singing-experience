@@ -15,6 +15,41 @@ const READABLE_BUTTON_TEXT = {
   warn: { color: ORANGE_TEXT },
 }
 
+/* Filled buttons on light surfaces, where Aura's white label is too faint on
+ * the 500s. Green and orange are bright, so they keep their fill and take a
+ * dark label, as in dark mode. Red is darker: it keeps the white label, one
+ * step further down. No state may go where its label stops being readable,
+ * which is why green stops at 600 and orange gets lighter instead. */
+const GREEN_LABEL = {
+  color: '{green.950}',
+  hoverColor: '{green.950}',
+  activeColor: '{green.950}',
+  activeBackground: '{green.600}',
+  activeBorderColor: '{green.600}',
+}
+
+const READABLE_FILLED_BUTTONS = {
+  primary: GREEN_LABEL,
+  success: GREEN_LABEL,
+  warn: {
+    color: '{orange.950}',
+    hoverColor: '{orange.950}',
+    activeColor: '{orange.950}',
+    hoverBackground: '{orange.400}',
+    hoverBorderColor: '{orange.400}',
+    activeBackground: '{orange.300}',
+    activeBorderColor: '{orange.300}',
+  },
+  danger: {
+    background: '{red.600}',
+    borderColor: '{red.600}',
+    hoverBackground: '{red.700}',
+    hoverBorderColor: '{red.700}',
+    activeBackground: '{red.800}',
+    activeBorderColor: '{red.800}',
+  },
+}
+
 const Theme = definePreset(Aura, {
   semantic: {
     /* Aura's own primary is emerald, a near miss of the green its `success`
@@ -38,6 +73,7 @@ const Theme = definePreset(Aura, {
     button: {
       colorScheme: {
         light: {
+          root: READABLE_FILLED_BUTTONS,
           outlined: READABLE_BUTTON_TEXT,
           text: READABLE_BUTTON_TEXT,
           link: {

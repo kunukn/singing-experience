@@ -134,14 +134,15 @@ Buttons that do the same job look the same in every program, so nobody has to re
 | Download, Copy and similar    | `secondary`              | Matches neighbours | Names the action    |
 | Listen (play it to me)        | `secondary`              | `rounded`          | ♪ (`NoteIcon`)      |
 
+- **Labels are readable on their fill in every state** (4.5:1). On light surfaces green and orange buttons have a dark label, and red ones a white label on `red-600`. Set in [theme.ts](../../src/theme.ts); don't recolour a single button.
 - **Main actions have no icon.** The label is enough. Record is the one exception, because the red dot is the universal sign for recording.
 - **Clear always has the bin**, with the `generic.clear` label. Its colour can suit where it sits: `secondary` beside other actions, or `text` in a toolbar or dialog footer.
 - **Listen is always the ♪**, never a loudspeaker, with `generic.listen` as its `aria-label` when it shows no text. The loudspeaker belongs to the Melody guide toggle.
 - **Buttons in a row share a shape.** A secondary button matches the buttons or controls beside it, so it's `rounded` next to a rounded main action or a pill-shaped audio player.
 
-This rule has no automated guard, so check a similar button in another program before adding one.
+`colouredTextContrast.test.ts` guards the label contrast. The rest has no automated guard, so check a similar button in another program before adding one.
 
-Why: [0005 — Button conventions](decisions/0005-button-conventions.md)
+Why: [0005 — Button conventions](decisions/0005-button-conventions.md), [0017 — Readable button labels](decisions/0017-readable-button-labels.md)
 
 ## Program Header
 

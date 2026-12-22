@@ -38,17 +38,20 @@ const TEXT_VARIABLES = [
 /* Shades too faint for text on white, as a class with its variants (`dark:`,
  * `hover:`) or as a CSS `color`. The primary colour is green-500 there,
  * and the bare --pitch-* variables are for lines and bars. */
-const FAINT_SHADE = String.raw`--(?:p-(?:(?:red|green|orange|violet)-(?:300|400|500)|primary-color)|pitch-(?:clean|low|high))`
+const FAINT_SHADE = String.raw`--(?:p-(?:(?:red|green|orange|violet)-(?:300|400|500)|primary-color|button-[a-z]+-background)|pitch-(?:clean|low|high))`
 const FAINT_TEXT = new RegExp(
   String.raw`(?:[\w-]+:)*text-\(${FAINT_SHADE}\)|(?<![\w-])color: var\(${FAINT_SHADE}\)`,
   'g',
 )
 
-const vueSources = import.meta.glob<string>('@/**/*.vue', {
-  eager: true,
-  query: '?raw',
-  import: 'default',
-})
+const sources = import.meta.glob<string>(
+  ['@/**/*.{vue,ts}', '!@/**/*.test.ts'],
+  {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  },
+)
 
 function paletteHex(name: string, shade: string): string {
   const palettes = Aura.primitive as Record<string, Record<string, string>>
@@ -83,6 +86,34 @@ function rgbToHex(rgb: string): string {
   const channels = rgb.match(/\d+/g)!.slice(0, 3)
 
   return `#${channels.map((c) => Number(c).toString(16).padStart(2, '0')).join('')}`
+}
+
+/* PrimeVue types its presets too loosely to read a token from */
+const semantic = Theme.semantic as unknown as {
+  primary: Record<string, string>
+  colorScheme: Record<
+    'light' | 'dark',
+    Record<'primary' | 'surface', Record<string, string>>
+  >
+}
+
+/* The hex behind a light or dark theme token: `{red.600}`, `{primary.500}` or
+ * `{primary.hover.color}`, or a plain colour */
+function tokenHex(token: string, scheme: 'light' | 'dark'): string {
+  const [group, ...rest] = token.replace(/[{}]/g, '').split('.')
+  if (rest.length === 0) return token
+
+  const { primary, surface } = semantic.colorScheme[scheme]
+  if (group === 'surface') return tokenHex(surface[rest[0]], scheme)
+  if (group !== 'primary') return paletteHex(group, rest[0])
+  if (rest.length === 1 && rest[0] !== 'color')
+    return tokenHex(semantic.primary[rest[0]], scheme)
+
+  /* `primary.hover.color` is stored as `hoverColor` */
+  return tokenHex(
+    primary[rest.length === 1 ? 'color' : `${rest[0]}Color`],
+    scheme,
+  )
 }
 
 /* WCAG 2 relative luminance */
@@ -190,15 +221,48 @@ describe('coloured text rule', () => {
     )
   })
 
+  /* The label has to survive every state, not only the resting one */
+  test.each(
+    (['light', 'dark'] as const).flatMap((scheme) =>
+      ['primary', 'success', 'warn', 'danger'].map((severity) => ({
+        scheme,
+        severity,
+      })),
+    ),
+  )(
+    'should keep the label of a filled $severity button readable in $scheme mode',
+    ({ scheme, severity }) => {
+      const button = (
+        Theme.components!.button!.colorScheme as unknown as Record<
+          string,
+          { root: Record<string, Record<string, string>> }
+        >
+      )[scheme].root[severity]
+
+      for (const [fill, label] of [
+        ['background', 'color'],
+        ['hoverBackground', 'hoverColor'],
+        ['activeBackground', 'activeColor'],
+      ])
+        expect(
+          contrast(
+            tokenHex(button[fill], scheme),
+            tokenHex(button[label], scheme),
+          ),
+          fill,
+        ).toBeGreaterThanOrEqual(MIN_CONTRAST)
+    },
+  )
+
   test('should not use a shade too faint for light mode as a text colour', () => {
-    const offenders = Object.entries(vueSources).flatMap(([path, source]) =>
+    const offenders = Object.entries(sources).flatMap(([path, source]) =>
       [...source.matchAll(FAINT_TEXT)]
         .map(([match]) => match)
         .filter((match) => !match.includes('dark:'))
         .map((match) => `${path}: ${match}`),
     )
 
-    expect(Object.keys(vueSources).length).toBeGreaterThan(0)
+    expect(Object.keys(sources).length).toBeGreaterThan(0)
     expect(offenders).toEqual([])
   })
 })

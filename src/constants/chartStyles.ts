@@ -5,8 +5,7 @@
 export const CHART_LABEL_BASE =
   'absolute start-0 origin-center -translate-y-1/2 cursor-pointer border-none bg-transparent px-0 font-mono text-base transition-all duration-150'
 
-export const CHART_LABEL_ACTIVE =
-  'scale-110 text-(--p-button-success-background)'
+export const CHART_LABEL_ACTIVE = 'scale-110 text-(--app-green-text)'
 
 export const CHART_LABEL_INACTIVE =
   'text-(--p-surface-400) hover:text-(--p-text-color)'
