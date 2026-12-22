@@ -632,6 +632,7 @@ function drawChart() {
   const markerDotColor = textColor
   const markerLabelColor = textColor
   const labelBgColor = withAlpha(contentBg, 0.9)
+  const highVoiceLabelColor = resolveCssColor('--voice-high-text')
   const headGlowColor = withAlpha(textColor, 0.25)
 
   const geom = computeGeometry(
@@ -855,7 +856,8 @@ function drawChart() {
         headX,
         headY - labelLift,
         labelBgColor,
-        style.headTint ?? markerLabelColor,
+        /* The tint is for the glow ring; text needs a darker shade */
+        head.laneId === 'high' ? highVoiceLabelColor : markerLabelColor,
       )
     }
   }
