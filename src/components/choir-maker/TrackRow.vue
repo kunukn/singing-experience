@@ -159,155 +159,156 @@ watch(
     :data-filled="track !== null"
     :data-state="recordingState"
   >
-    <div class="grid items-center">
-      <!-- In place from the start, though hidden, so the lanes keep their
-           width when the first track arrives -->
-      <div
-        class="col-start-1 row-start-1 flex flex-wrap items-center gap-x-1 gap-y-2 md:gap-x-3"
-        :class="{ invisible: !track }"
-      >
-        <div class="flex items-center gap-2">
-          <PrimeToggleSwitch
-            :modelValue="settings.isOn"
-            :disabled="isLocked"
-            :aria-label="name"
-            :data-testid="`track-on-${slotIndex}`"
-            @update:modelValue="(isOn: boolean) => emit('update', { isOn })"
-          />
-          <!-- In the track's colour, so it also says which lane is whose. 1px
-               right, as the big Play button. -->
-          <PrimeButton
-            :icon="isPlayingAlone ? 'pi pi-pause' : 'pi pi-play'"
-            :iconClass="isPlayingAlone ? undefined : 'translate-x-px'"
-            severity="secondary"
-            text
-            rounded
-            size="small"
-            :style="{ color }"
-            :disabled="isLocked || !sound"
-            :aria-label="playLabel"
-            :title="playLabel"
-            :data-playing="isPlayingAlone"
-            data-testid="track-play"
-            @click="emit('togglePlay')"
-          />
-          <span class="text-sm tabular-nums" aria-hidden="true">{{
-            number
-          }}</span>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <!-- Hidden on phones, where the row only just fits on one line -->
-          <VolumeIcon
-            :waves="settings.volume === 0 ? 0 : settings.volume > 0.5 ? 2 : 1"
-            class="size-4 shrink-0 text-(--p-text-muted-color) max-xs:hidden"
-            aria-hidden="true"
-          />
-          <SteppedSlider
-            class="w-14 md:w-16"
-            :modelValue="settings.volume"
-            :min="0"
-            :max="1"
-            :step="VOLUME_STEP"
-            :disabled="isLocked"
-            :ariaLabel="t('choirMaker.volume', { track: name })"
-            :pt="volumeSliderPt"
-            @update:modelValue="(volume: number) => emit('update', { volume })"
-          />
-        </div>
-
-        <!-- Together, so on a narrow phone the bin never wraps alone -->
-        <div class="flex items-center gap-1 md:gap-3">
-          <div class="flex items-center">
-            <PrimeButton
-              icon="pi pi-minus"
-              severity="secondary"
-              text
-              rounded
-              size="small"
-              :disabled="isLocked || !sound"
-              :aria-label="t('choirMaker.earlier', { track: name })"
-              :title="t('choirMaker.earlier', { track: name })"
-              data-testid="track-earlier"
-              @click="nudge(-NUDGE_MS)"
+    <!-- The number is outside the stack, so it stays put when the row goes from
+         empty to filled -->
+    <div class="flex items-center gap-2">
+      <span class="text-sm tabular-nums" aria-hidden="true">{{ number }}</span>
+      <div class="grid items-center">
+        <!-- In place from the start, though hidden, so the lanes keep their
+             width when the first track arrives -->
+        <div
+          class="col-start-1 row-start-1 flex flex-wrap items-center gap-x-1 gap-y-2 md:gap-x-3"
+          :class="{ invisible: !track }"
+        >
+          <div class="flex items-center gap-2">
+            <PrimeToggleSwitch
+              :modelValue="settings.isOn"
+              :disabled="isLocked"
+              :aria-label="name"
+              :data-testid="`track-on-${slotIndex}`"
+              @update:modelValue="(isOn: boolean) => emit('update', { isOn })"
             />
-            <span
-              class="grid text-center text-xs text-(--p-text-muted-color) tabular-nums"
-            >
-              <span
-                v-for="ms in [-WIDEST_OFFSET_MS, WIDEST_OFFSET_MS]"
-                :key="ms"
-                class="invisible col-start-1 row-start-1"
-                aria-hidden="true"
-                >{{ formatSeconds(ms) }}</span
-              >
-              <span
-                class="col-start-1 row-start-1"
-                dir="ltr"
-                data-testid="track-offset"
-                >{{ formatSeconds(timing.offsetMs) }}</span
-              >
-            </span>
+            <!-- In the track's colour, so it also says which lane is whose. 1px
+                 right, as the big Play button. -->
             <PrimeButton
-              icon="pi pi-plus"
+              :icon="isPlayingAlone ? 'pi pi-pause' : 'pi pi-play'"
+              :iconClass="isPlayingAlone ? undefined : 'translate-x-px'"
               severity="secondary"
               text
               rounded
               size="small"
+              :style="{ color }"
               :disabled="isLocked || !sound"
-              :aria-label="t('choirMaker.later', { track: name })"
-              :title="t('choirMaker.later', { track: name })"
-              data-testid="track-later"
-              @click="nudge(NUDGE_MS)"
+              :aria-label="playLabel"
+              :title="playLabel"
+              :data-playing="isPlayingAlone"
+              data-testid="track-play"
+              @click="emit('togglePlay')"
             />
           </div>
 
-          <PrimeButton
-            icon="pi pi-trash"
-            severity="secondary"
-            text
-            rounded
-            size="small"
-            :pt="LARGE_SMALL_BUTTON_ICON_PT"
-            :disabled="isLocked"
-            :aria-label="t('choirMaker.remove', { track: name })"
-            :title="t('choirMaker.remove', { track: name })"
-            data-testid="track-remove"
-            @click="emit('remove')"
-          />
-        </div>
-      </div>
+          <div class="flex items-center gap-3">
+            <!-- Hidden on phones, where the row only just fits on one line -->
+            <VolumeIcon
+              :waves="settings.volume === 0 ? 0 : settings.volume > 0.5 ? 2 : 1"
+              class="size-4 shrink-0 text-(--p-text-muted-color) max-xs:hidden"
+              aria-hidden="true"
+            />
+            <SteppedSlider
+              class="w-14 md:w-16"
+              :modelValue="settings.volume"
+              :min="0"
+              :max="1"
+              :step="VOLUME_STEP"
+              :disabled="isLocked"
+              :ariaLabel="t('choirMaker.volume', { track: name })"
+              :pt="volumeSliderPt"
+              @update:modelValue="
+                (volume: number) => emit('update', { volume })
+              "
+            />
+          </div>
 
-      <div
-        v-if="!track"
-        class="col-start-1 row-start-1 flex items-center gap-3 max-xs:gap-2"
-      >
-        <span class="text-sm tabular-nums" aria-hidden="true">{{
-          number
-        }}</span>
-        <PrimeButton
-          :label="t(isRecordingHere ? 'generic.stop' : 'songAnalyser.record')"
-          :icon="
-            isRecordingHere
-              ? undefined
-              : recordingState === 'opening'
-                ? 'pi pi-spinner pi-spin'
-                : 'pi pi-circle-fill'
-          "
-          size="small"
-          severity="danger"
-          rounded
-          :disabled="(isLocked || !canRecord) && recordingState === 'idle'"
-          :aria-busy="recordingState === 'opening'"
-          data-track-record
-          data-testid="track-record"
-          @click="handleRecordButton"
-        />
-        <RecordingClock
-          v-if="recordingState === 'recording'"
-          :elapsedMs="elapsedMs"
-        />
-        <BeatDots v-if="isRecordingHere && bpm !== NO_BEAT" :beat="beat" />
+          <!-- Together, so on a narrow phone the bin never wraps alone -->
+          <div class="flex items-center gap-1 md:gap-3">
+            <div class="flex items-center">
+              <PrimeButton
+                icon="pi pi-minus"
+                severity="secondary"
+                text
+                rounded
+                size="small"
+                :disabled="isLocked || !sound"
+                :aria-label="t('choirMaker.earlier', { track: name })"
+                :title="t('choirMaker.earlier', { track: name })"
+                data-testid="track-earlier"
+                @click="nudge(-NUDGE_MS)"
+              />
+              <span
+                class="grid text-center text-xs text-(--p-text-muted-color) tabular-nums"
+              >
+                <span
+                  v-for="ms in [-WIDEST_OFFSET_MS, WIDEST_OFFSET_MS]"
+                  :key="ms"
+                  class="invisible col-start-1 row-start-1"
+                  aria-hidden="true"
+                  >{{ formatSeconds(ms) }}</span
+                >
+                <span
+                  class="col-start-1 row-start-1"
+                  dir="ltr"
+                  data-testid="track-offset"
+                  >{{ formatSeconds(timing.offsetMs) }}</span
+                >
+              </span>
+              <PrimeButton
+                icon="pi pi-plus"
+                severity="secondary"
+                text
+                rounded
+                size="small"
+                :disabled="isLocked || !sound"
+                :aria-label="t('choirMaker.later', { track: name })"
+                :title="t('choirMaker.later', { track: name })"
+                data-testid="track-later"
+                @click="nudge(NUDGE_MS)"
+              />
+            </div>
+
+            <PrimeButton
+              icon="pi pi-trash"
+              severity="secondary"
+              text
+              rounded
+              size="small"
+              :pt="LARGE_SMALL_BUTTON_ICON_PT"
+              :disabled="isLocked"
+              :aria-label="t('choirMaker.remove', { track: name })"
+              :title="t('choirMaker.remove', { track: name })"
+              data-testid="track-remove"
+              @click="emit('remove')"
+            />
+          </div>
+        </div>
+
+        <div
+          v-if="!track"
+          class="col-start-1 row-start-1 flex items-center gap-3 max-xs:gap-2"
+        >
+          <PrimeButton
+            :label="t(isRecordingHere ? 'generic.stop' : 'songAnalyser.record')"
+            :icon="
+              isRecordingHere
+                ? undefined
+                : recordingState === 'opening'
+                  ? 'pi pi-spinner pi-spin'
+                  : 'pi pi-circle-fill'
+            "
+            size="small"
+            severity="danger"
+            rounded
+            :disabled="(isLocked || !canRecord) && recordingState === 'idle'"
+            :aria-busy="recordingState === 'opening'"
+            data-track-record
+            data-testid="track-record"
+            @click="handleRecordButton"
+          />
+          <RecordingClock
+            v-if="recordingState === 'recording'"
+            :elapsedMs="elapsedMs"
+          />
+          <BeatDots v-if="isRecordingHere && bpm !== NO_BEAT" :beat="beat" />
+        </div>
       </div>
     </div>
 
