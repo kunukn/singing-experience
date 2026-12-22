@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
+import { DEFAULT_PREVIEW_ENABLED, useSettings } from '@/composables/useSettings'
 import en from '@/locales/en.json'
 import { NO_BEAT } from './beat'
 import { DEFAULT_LAYER_SETTINGS, type Layer, MAX_LAYERS } from './layers'
@@ -63,7 +64,10 @@ function mountDisplay({
   })
 }
 
-beforeEach(() => localStorage.clear())
+beforeEach(() => {
+  localStorage.clear()
+  useSettings().isPreviewEnabled.value = DEFAULT_PREVIEW_ENABLED
+})
 
 describe('VoiceLayersDisplay - when Record is ready', () => {
   test.each([
@@ -129,5 +133,31 @@ describe('VoiceLayersDisplay - which tracks are shown', () => {
     expect(rows.map((row) => row.attributes('aria-label'))).toEqual(
       shown.map((number) => `Track ${number}`),
     )
+  })
+})
+
+describe('VoiceLayersDisplay - See my voice', () => {
+  const PANEL = '[data-testid="layers-preview-panel"]'
+  const previewLevel = { rms: 0.05, peak: 0.2 }
+
+  test('should show the voice only while it is on', async () => {
+    const wrapper = mountDisplay({})
+    await wrapper.setProps({ previewLevel })
+
+    expect(wrapper.find(PANEL).exists()).toBe(false)
+
+    await wrapper.get('[data-testid="layers-preview"]').trigger('click')
+
+    expect(wrapper.find(PANEL).exists()).toBe(true)
+  })
+
+  test('should still show the voice once there are tracks', async () => {
+    useSettings().isPreviewEnabled.value = true
+    const wrapper = mountDisplay({
+      layers: [createLayer(), ...noLayers.slice(1)],
+    })
+    await wrapper.setProps({ previewLevel })
+
+    expect(wrapper.find(PANEL).exists()).toBe(true)
   })
 })

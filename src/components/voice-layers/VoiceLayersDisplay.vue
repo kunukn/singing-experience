@@ -2,6 +2,7 @@
 import type { MenuItem } from 'primevue/menuitem'
 
 import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
+import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
 import {
   formatClock,
@@ -11,6 +12,8 @@ import {
   MAX_RECORDING_MS,
   type RecordingStopReason,
 } from '@/components/song-analyser/useVoiceRecorder'
+import type { SoundLevel } from '@/components/song-analyser/voiceVolume'
+import VolumeBar from '@/components/song-analyser/VolumeBar.vue'
 import type { NoteInfo } from '@/utils/noteUtils'
 
 import { ALLOWED_BPMS, NO_BEAT } from './beat'
@@ -30,6 +33,10 @@ type Props = {
   recording?: ReturnType<typeof useLayerRecording>
   /* How the newest take ended, if not by pressing Stop */
   stopReason?: RecordingStopReason | null
+  /* What "See my voice" hears before recording */
+  previewNote?: NoteInfo | null
+  /* Left out on the test page, which then has no "See my voice" */
+  previewLevel?: SoundLevel
 }
 
 const props = defineProps<Props>()
@@ -49,7 +56,7 @@ const shouldHearBeat = defineModel<boolean>('shouldHearBeat', {
 })
 
 const { t, locale } = useI18n()
-const { isSaveRecordingsEnabled } = useSettings()
+const { isPreviewEnabled, isSaveRecordingsEnabled } = useSettings()
 const showLiveNotes = useShowLiveNotes()
 const sungNote = shallowRef<NoteInfo | null>(null)
 
@@ -257,6 +264,15 @@ const downloadItems = computed<MenuItem[]>(() => [
         labelFrom="always"
         data-testid="layers-live-notes"
       />
+      <!-- Locked during a take: switching the mic would stall the recording -->
+      <ToggleIconButton
+        v-if="previewLevel"
+        v-model="isPreviewEnabled"
+        control="seeMyVoice"
+        labelFrom="always"
+        :disabled="isBusy"
+        data-testid="layers-preview"
+      />
       <PrimeButton
         :label="t('songAnalyser.download')"
         icon="pi pi-download"
@@ -338,8 +354,19 @@ const downloadItems = computed<MenuItem[]>(() => [
       :stream="recording.liveStream.value"
       :showNotes="false"
     />
-    <p v-else-if="hasTracks" class="text-xs text-(--p-text-muted-color)">
-      {{ t('voiceLayers.moveHint') }} {{ t('voiceLayers.tempoHint') }}
-    </p>
+    <template v-else>
+      <!-- Where the waveform comes, right under the track to record next -->
+      <div
+        v-if="previewLevel && isPreviewEnabled"
+        class="flex flex-col gap-2"
+        data-testid="layers-preview-panel"
+      >
+        <VolumeBar :level="previewLevel" :isSinging="!!previewNote" />
+        <LiveNoteReadout :noteInfo="previewNote ?? null" />
+      </div>
+      <p v-if="hasTracks" class="text-xs text-(--p-text-muted-color)">
+        {{ t('voiceLayers.moveHint') }} {{ t('voiceLayers.tempoHint') }}
+      </p>
+    </template>
   </div>
 </template>
