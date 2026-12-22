@@ -244,6 +244,7 @@
       "descendingFiveNote": "Descending five-note (5-4-3-2-1)",
       "threeNoteMinor": "Three-note minor (1-2-♭3-2-1)",
       "fiveNoteMinor": "Five-note minor (1-2-♭3-4-5-4-♭3-2-1)",
+      "minorTriad": "Minor triad (1-♭3-5-♭3-1)",
       "octaveArpeggio": "Octave arpeggio (1-3-5-8-5-3-1)",
       "octaveLeap": "Octave leap (1-8-1)",
       "fullOctaveScale": "Full octave scale (1-2-3-4-5-6-7-8-7-6-5-4-3-2-1)",

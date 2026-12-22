@@ -59,6 +59,7 @@ export type WarmUpPatternId =
   | 'descendingFiveNote'
   | 'threeNoteMinor'
   | 'fiveNoteMinor'
+  | 'minorTriad'
   | 'octaveArpeggio'
   | 'octaveLeap'
   | 'fullOctaveScale'
@@ -102,6 +103,7 @@ export const WARM_UP_PATTERNS: ReadonlyArray<{
     group: 'basic',
     intervals: [0, 2, 3, 5, 7, 5, 3, 2, 0],
   },
+  { id: 'minorTriad', group: 'basic', intervals: [0, 3, 7, 3, 0] },
   {
     id: 'octaveArpeggio',
     group: 'advanced',
@@ -165,6 +167,7 @@ export const PATTERN_SHORT_LABELS: Record<WarmUpPatternId, string> = {
   descendingFiveNote: '5-4-3-2-1',
   threeNoteMinor: '1-2-♭3-2-1',
   fiveNoteMinor: '1-2-♭3-4-5-4-♭3-2-1',
+  minorTriad: '1-♭3-5-♭3-1',
   octaveArpeggio: '1-3-5-8-5-3-1',
   octaveLeap: '1-8-1',
   fullOctaveScale: '1-2-3-4-5-6-7-8-7-6-5-4-3-2-1',

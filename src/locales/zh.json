@@ -244,6 +244,7 @@
       "descendingFiveNote": "五音下行 (5-4-3-2-1)",
       "threeNoteMinor": "三音小调 (1-2-♭3-2-1)",
       "fiveNoteMinor": "五音小调 (1-2-♭3-4-5-4-♭3-2-1)",
+      "minorTriad": "小三和弦 (1-♭3-5-♭3-1)",
       "octaveArpeggio": "八度琶音 (1-3-5-8-5-3-1)",
       "octaveLeap": "八度跳进 (1-8-1)",
       "fullOctaveScale": "完整八度音阶 (1-2-3-4-5-6-7-8-7-6-5-4-3-2-1)",

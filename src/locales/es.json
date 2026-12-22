@@ -244,6 +244,7 @@
       "descendingFiveNote": "Cinco notas descendente (5-4-3-2-1)",
       "threeNoteMinor": "Tres notas menor (1-2-♭3-2-1)",
       "fiveNoteMinor": "Cinco notas menor (1-2-♭3-4-5-4-♭3-2-1)",
+      "minorTriad": "Tríada menor (1-♭3-5-♭3-1)",
       "octaveArpeggio": "Arpegio de octava (1-3-5-8-5-3-1)",
       "octaveLeap": "Salto de octava (1-8-1)",
       "fullOctaveScale": "Escala de octava completa (1-2-3-4-5-6-7-8-7-6-5-4-3-2-1)",
