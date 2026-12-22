@@ -190,18 +190,3 @@ test('the timeline runs from right to left in Arabic', async ({ page }) => {
   await block.press('ArrowLeft')
   expect(await valueOf(block)).toBe(moved + 10)
 })
-
-test('only those who know the address find it', async ({ page }) => {
-  for (const path of ['/', '/tools', '/games']) {
-    await page.goto(path)
-    await expect(page.getByRole('heading').first()).toBeVisible()
-    await expect(page.locator('a[href*="choir-maker"]')).toHaveCount(0)
-  }
-
-  await page.goto('/choir-maker')
-  await expect(page.getByTestId('track-record')).toHaveCount(1)
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    'content',
-    'noindex',
-  )
-})

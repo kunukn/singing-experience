@@ -155,6 +155,13 @@ export const tools: Program[] = [
     stage: 'beta',
   },
   {
+    key: 'choirMaker',
+    icon: ProgramChoirMakerIcon,
+    route: '/choir-maker',
+    section: 'seeYourVoice',
+    stage: 'alpha',
+  },
+  {
     key: 'songAnalyser',
     icon: ProgramSongAnalyserIcon,
     route: '/song-analyser',
@@ -191,15 +198,7 @@ export const tools: Program[] = [
 
 /* Reached only by URL: on no catalogue page, in no sitemap and hidden from
  * search engines. Move one to games or tools to launch it. */
-export const hiddenPrograms: Program[] = [
-  {
-    key: 'choirMaker',
-    icon: ProgramChoirMakerIcon,
-    route: '/choir-maker',
-    section: 'seeYourVoice',
-    stage: 'alpha',
-  },
-]
+export const hiddenPrograms: Program[] = []
 
 export const programs: Program[] = [
   {

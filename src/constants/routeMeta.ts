@@ -27,7 +27,7 @@ export const ROUTE_META: Record<string, DocumentMeta> = {
   '/tools': {
     title: 'Music Tools',
     description:
-      'Pitch detector, vocal warm-up, notes on the staff, voice tuner, guitar and ukulele tuner, playable piano and guitar, scale detector, melody writer, song analyser, voice effects and polyphonic tone detector. Free, runs in your browser.',
+      'Pitch detector, vocal warm-up, notes on the staff, voice tuner, guitar and ukulele tuner, playable piano and guitar, scale detector, melody writer, song analyser, voice effects, choir maker and polyphonic tone detector. Free, runs in your browser.',
   },
   '/games': {
     title: 'Singing Games',
@@ -93,6 +93,11 @@ export const ROUTE_META: Record<string, DocumentMeta> = {
     title: 'Voice Effects — Echo, Robot and Chipmunk for Your Singing',
     description:
       'Record a song or open one, then add fun effects: karaoke echo, a big hall, a choir, robot, chipmunk, monster and more. Download the result. Your recording stays on your device.',
+  },
+  '/choir-maker': {
+    title: 'Choir Maker — Sing Harmonies With Yourself',
+    description:
+      'Record up to 6 tracks one by one, then play them together like your own choir. Move, trim and mix them, then download the result. Your tracks stay on your device.',
   },
   '/tone-detector': {
     title: 'Polyphonic Tone Detector',

@@ -112,7 +112,6 @@ describe('programs', () => {
       ...Object.keys(ROUTE_META),
     ])
 
-    expect(hiddenPrograms.length).toBeGreaterThan(0)
     expect(
       hiddenPrograms.filter((program) => listedRoutes.has(program.route)),
     ).toEqual([])
