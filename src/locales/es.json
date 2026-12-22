@@ -1286,7 +1286,14 @@
     "playAlone": "{track}: reproducir solo esta",
     "pauseAlone": "{track}: pausar",
     "trackFailed": "No se pudo leer esta pista. Quítala y grábala otra vez.",
-    "downloadFailed": "No se pudo crear el archivo. Inténtalo otra vez."
+    "downloadFailed": "No se pudo crear el archivo. Inténtalo otra vez.",
+    "chart": {
+      "hint": "Cada color es una pista, con las notas altas arriba. Dale a reproducir para ver qué forman las notas juntas. Toca el gráfico para saltar a ese momento. Una línea inclinada es la voz que se desliza entre notas, y una línea fina es sonido sin una nota clara.",
+      "silent": "Aquí no canta nadie",
+      "unclear": "Aquí no hay una nota clara",
+      "sameNote": "La misma nota",
+      "noNotes": "No hay notas claras en estas pistas."
+    }
   },
   "records": {
     "title": "Mejores puntuaciones",

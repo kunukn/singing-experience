@@ -1286,7 +1286,14 @@
     "playAlone": "{track}: tocar só esta",
     "pauseAlone": "{track}: pausar",
     "trackFailed": "Não deu para ler esta faixa. Remova e grave de novo.",
-    "downloadFailed": "Não deu para criar o arquivo. Tente de novo."
+    "downloadFailed": "Não deu para criar o arquivo. Tente de novo.",
+    "chart": {
+      "hint": "Cada cor é uma faixa, com as notas altas em cima. Reproduza para ver o que as notas formam juntas. Toque no gráfico para ir até esse momento. Uma linha inclinada é a voz deslizando entre notas, e uma linha fina é som sem nota clara.",
+      "silent": "Ninguém canta aqui",
+      "unclear": "Nenhuma nota clara aqui",
+      "sameNote": "Mesma nota",
+      "noNotes": "Nenhuma nota clara nestas faixas."
+    }
   },
   "records": {
     "title": "Melhores pontuações",

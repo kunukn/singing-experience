@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { formatClock } from '@/components/song-analyser/recorderFormat'
 import type { NoteInfo } from '@/utils/noteUtils'
-import { voiceTypeColor } from '@/utils/pitchColors'
 
 import TrackRow, { type TrackRecordingState } from './TrackRow.vue'
 import { TIMELINE_PARTS, timelineLengthMs } from './trackTiming'
 import type { Track, TrackSettings } from './tracks'
+import { useTrackColors } from './useTrackColors'
 import type { TrackSound } from './useTrackSounds'
 
 /*
@@ -45,18 +45,10 @@ const emit = defineEmits<{
   togglePlay: [slotIndex: number]
 }>()
 
-/* Stops of the voice palette, ordered so neighbouring tracks look different.
- * Not its red, which means recording here: the last track is pink instead. */
-const TRACK_COLOR_INDEXES = [5, 1, 3, 2, 4]
 const SEEK_STEP_MS = 100
 
 const { t } = useI18n()
-const { isDark } = useDarkMode()
-
-const trackColors = computed(() => [
-  ...TRACK_COLOR_INDEXES.map((index) => voiceTypeColor(index, isDark.value)),
-  isDark.value ? 'var(--p-pink-400)' : 'var(--p-pink-600)',
-])
+const trackColors = useTrackColors()
 
 const isLocked = computed(() => props.recordingState !== 'idle')
 const timelineMs = computed(() =>

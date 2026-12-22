@@ -320,3 +320,37 @@ test('the timeline runs from right to left in Arabic', async ({ page }) => {
   expect((await blocks.nth(1).boundingBox())!.x).toBeLessThan(second.x - 30)
   expect(await blocks.nth(0).boundingBox()).toEqual(first)
 })
+
+test('the harmony chart follows the tracks it is drawn from', async ({
+  page,
+}) => {
+  await openTracks(page)
+  await page.getByRole('button', { name: 'Harmony chart' }).click()
+  const now = page.getByTestId('choir-chart-now')
+  const firstNote = page.getByTestId('choir-chart-note').first()
+  /* Both made-up takes start on the same note */
+  await expect(now).toContainText('Same note')
+
+  await row(page, 1).getByRole('switch').click()
+  await expect(now).not.toContainText('Same note')
+  await expect(now).toContainText('C4')
+  await row(page, 1).getByRole('switch').click()
+
+  const before = (await firstNote.boundingBox())!
+  await firstNote.click()
+  await expect
+    .poll(() =>
+      valueOf(page.getByTestId('choir-maker-position').getByRole('slider')),
+    )
+    .toBeGreaterThan(0)
+
+  /* Tapping the chart scrolled the lanes away */
+  for (const slot of [0, 1]) {
+    const block = row(page, slot).getByTestId('track-block')
+    await block.scrollIntoViewIfNeeded()
+    await drag(page, block, 120)
+  }
+  await expect
+    .poll(async () => (await firstNote.boundingBox())!.x)
+    .toBeGreaterThan(before.x)
+})

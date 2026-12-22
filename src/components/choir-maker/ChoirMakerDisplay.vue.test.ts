@@ -72,6 +72,7 @@ function mountDisplay({
       shouldHearTracks,
       bpm,
       shouldHearBeat,
+      isChartOpen: false,
     },
     global: {
       plugins: [

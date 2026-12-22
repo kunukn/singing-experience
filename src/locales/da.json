@@ -1286,7 +1286,14 @@
     "playAlone": "{track}: afspil kun dette",
     "pauseAlone": "{track}: pause",
     "trackFailed": "Sporet kunne ikke læses. Fjern det, og optag det igen.",
-    "downloadFailed": "Filen kunne ikke laves. Prøv igen."
+    "downloadFailed": "Filen kunne ikke laves. Prøv igen.",
+    "chart": {
+      "hint": "Hver farve er et spor, med de høje toner øverst. Tryk på Afspil for at se, hvad tonerne bliver til sammen. Tryk på diagrammet for at hoppe til det sted. En skrå streg er en glidning mellem toner, og en tynd streg er lyd uden en tydelig tone.",
+      "silent": "Ingen synger her",
+      "unclear": "Ingen tydelig tone her",
+      "sameNote": "Samme tone",
+      "noNotes": "Fandt ingen tydelige toner i sporene."
+    }
   },
   "records": {
     "title": "Bedste resultater",

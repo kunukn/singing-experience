@@ -42,6 +42,7 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
   /* Off until asked for: without headphones the mic records the ticks. The
    * count-in and the dots give the beat either way. */
   const shouldHearBeat = useLocalStorage('syng.choirMakerBeatSound', false)
+  const isChartOpen = useLocalStorage('syng.choirMakerChart', false)
 
   /* Shallow: a Blob has nothing to gain from a deep proxy. Replaced whole on
    * every change. */
@@ -143,6 +144,7 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
     shouldHearTracks,
     bpm,
     shouldHearBeat,
+    isChartOpen,
     setTake,
     updateTrack,
     removeTrack,

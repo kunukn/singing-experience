@@ -1,0 +1,203 @@
+<script setup lang="ts">
+import type { TakeSinging } from '@/components/song-analyser/analyzeTake'
+import { INTERVAL_KEYS } from '@/utils/intervals'
+import { midiToNoteLabel } from '@/utils/noteUtils'
+
+import ChoirChart from './ChoirChart.vue'
+import {
+  describeHarmony,
+  findHarmonies,
+  placeSung,
+  stripeNotes,
+} from './choirHarmony'
+import type { Track } from './tracks'
+import { useChoirNotes } from './useChoirNotes'
+import { useTrackColors } from './useTrackColors'
+import type { TrackSound } from './useTrackSounds'
+
+/*
+ * What the tracks sing together: all their notes on one chart, and above it the
+ * notes at the playhead with the interval or chord they make.
+ */
+type Props = {
+  tracks: readonly (Track | null)[]
+  sounds: readonly (TrackSound | null)[]
+  /* Where the last sound ends */
+  endMs: number
+  playheadMs: number
+  /* The track playing alone */
+  soloSlot: number | null
+  bpm: number
+  /* All tracks are playing */
+  isPlaying: boolean
+  canPlay: boolean
+  /* Something is being recorded */
+  isLocked: boolean
+}
+
+const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  seek: [ms: number]
+  togglePlay: []
+}>()
+
+/* Closed until asked for: finding the notes takes a moment */
+const isOpen = defineModel<boolean>('open', { required: true })
+
+const { t } = useI18n()
+const trackColors = useTrackColors()
+
+/* Not during a take, which needs the processor to itself */
+const { singing, isFinding, progress } = useChoirNotes(
+  () => props.tracks.map((track) => track?.take.blob ?? null),
+  () => isOpen.value && !props.isLocked,
+)
+
+/* One kind of what was found in every track, on the timeline */
+function placeAll<K extends keyof TakeSinging>(kind: K) {
+  return props.tracks.flatMap((track, slot) => {
+    const found = singing.value[slot]
+    const sound = props.sounds[slot]
+    if (!track || !found || !sound) return []
+
+    return placeSung<TakeSinging[K][number]>(
+      slot,
+      found[kind],
+      track,
+      sound.durationMs,
+    )
+  })
+}
+
+const placedNotes = computed(() => placeAll('notes'))
+const slides = computed(() => placeAll('slides'))
+const unclear = computed(() => placeAll('unclear'))
+const stripedNotes = computed(() => stripeNotes(placedNotes.value))
+
+const heardSlots = computed(() =>
+  props.tracks.map((track, slot) =>
+    props.soloSlot === null ? (track?.isOn ?? false) : props.soloSlot === slot,
+  ),
+)
+const harmonies = computed(() =>
+  findHarmonies(placedNotes.value.filter(({ slot }) => heardSlots.value[slot])),
+)
+const soundingNotes = computed(
+  () =>
+    harmonies.value.find(
+      ({ startMs, endMs }) =>
+        props.playheadMs >= startMs && props.playheadMs < endMs,
+    )?.notes ?? [],
+)
+const harmony = computed(() =>
+  describeHarmony(soundingNotes.value.map(({ midi }) => midi)),
+)
+/* Lowest first, as on a keyboard */
+const soundingLabels = computed(() =>
+  soundingNotes.value.map(({ slot }, index) => ({
+    slot,
+    label: midiToNoteLabel(harmony.value.noteMidis[index]).label,
+  })),
+)
+
+const harmonyLabel = computed(() => {
+  const { name } = harmony.value
+  if (name === null) return ''
+  if (name.kind === 'sameNote') return t('choirMaker.chart.sameNote')
+  if (name.kind === 'chord') {
+    return t('toneDetector.chordName', { name: name.name })
+  }
+
+  return t(`voiceEffects.intervals.${INTERVAL_KEYS[name.semitones - 1]}`)
+})
+/* A voice with no one note to name: sliding, or not clear enough */
+const isSoundingUnclear = computed(() =>
+  [...slides.value, ...unclear.value].some(
+    ({ slot, startMs, endMs }) =>
+      heardSlots.value[slot] &&
+      props.playheadMs >= startMs &&
+      props.playheadMs < endMs,
+  ),
+)
+const emptyLabel = computed(() => {
+  if (isFinding.value) return t('voiceEffects.notesMap.tracking')
+
+  if (placedNotes.value.length === 0) return t('choirMaker.chart.noNotes')
+
+  return t(
+    isSoundingUnclear.value
+      ? 'choirMaker.chart.unclear'
+      : 'choirMaker.chart.silent',
+  )
+})
+</script>
+
+<template>
+  <CollapsibleSection
+    v-model:open="isOpen"
+    :title="t('graceKelly.tabs.harmonyChart')"
+    toggleTestId="choir-chart-toggle"
+    data-testid="choir-chart-section"
+    :data-finding="isFinding"
+  >
+    <div v-if="isOpen" class="flex flex-col gap-2">
+      <div class="flex items-center gap-3">
+        <!-- The big Play button is off screen here on a phone -->
+        <PrimeButton
+          :icon="isPlaying ? 'pi pi-pause' : 'pi pi-play'"
+          :iconClass="isPlaying ? undefined : 'translate-x-px'"
+          :aria-label="t(isPlaying ? 'generic.pause' : 'generic.play')"
+          :disabled="!canPlay"
+          size="small"
+          severity="success"
+          rounded
+          data-testid="choir-chart-play"
+          @click="emit('togglePlay')"
+        />
+        <!-- Both lines keep their height when empty, so the chart stays put -->
+        <div class="min-w-0" data-testid="choir-chart-now">
+          <p class="flex min-h-6 items-center gap-2 font-semibold">
+            <span
+              v-for="{ slot, label } in soundingLabels"
+              :key="slot"
+              :style="{ color: trackColors[slot] }"
+              >{{ label }}</span
+            >
+            <span
+              v-if="soundingLabels.length === 0"
+              class="text-sm font-normal text-(--p-text-muted-color)"
+              >{{ emptyLabel }}</span
+            >
+          </p>
+          <p class="min-h-5 text-sm" data-testid="choir-chart-harmony">
+            {{ harmonyLabel }}
+          </p>
+        </div>
+      </div>
+      <PrimeProgressBar
+        :value="Math.round(progress * 100)"
+        :showValue="false"
+        class="h-1"
+        :class="{ invisible: !isFinding }"
+      />
+      <ChoirChart
+        v-if="endMs > 0"
+        :notes="stripedNotes"
+        :slides="slides"
+        :unclear="unclear"
+        :colors="trackColors"
+        :heardSlots="heardSlots"
+        :durationMs="endMs"
+        :playheadMs="playheadMs"
+        :bpm="bpm"
+        :label="t('graceKelly.tabs.harmonyChart')"
+        :isLocked="isLocked"
+        @seek="emit('seek', $event)"
+      />
+      <p class="text-xs text-(--p-text-muted-color)">
+        {{ t('choirMaker.chart.hint') }}
+      </p>
+    </div>
+  </CollapsibleSection>
+</template>

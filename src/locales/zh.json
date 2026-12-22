@@ -1286,7 +1286,14 @@
     "playAlone": "{track}：只播放这条",
     "pauseAlone": "{track}：暂停",
     "trackFailed": "无法读取这条音轨。删除后再录一次。",
-    "downloadFailed": "无法生成文件。再试一次。"
+    "downloadFailed": "无法生成文件。再试一次。",
+    "chart": {
+      "hint": "每种颜色是一条音轨，高音在上面。点播放，看看这些音合在一起是什么。点图可以跳到那个时刻。斜线是声音在两个音之间滑动，细线是听不出清楚音高的声音。",
+      "silent": "这里没有人唱",
+      "unclear": "这里没有清楚的音",
+      "sameNote": "同一个音",
+      "noNotes": "这些音轨里没有找到清楚的音。"
+    }
   },
   "records": {
     "title": "最佳成绩",

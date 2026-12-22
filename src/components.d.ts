@@ -24,6 +24,8 @@ declare module 'vue' {
     CentsDeviationBar: typeof import('./components/generic/CentsDeviationBar.vue')['default']
     CentsLabel: typeof import('./components/generic/CentsLabel.vue')['default']
     CentsMeter: typeof import('./components/generic/CentsMeter.vue')['default']
+    ChoirChart: typeof import('./components/choir-maker/ChoirChart.vue')['default']
+    ChoirChartSection: typeof import('./components/choir-maker/ChoirChartSection.vue')['default']
     ChoirMakerDisplay: typeof import('./components/choir-maker/ChoirMakerDisplay.vue')['default']
     ChoirMakerPage: typeof import('./components/choir-maker/ChoirMakerPage.vue')['default']
     ChoirMakerTestPage: typeof import('./components/choir-maker/ChoirMakerTestPage.vue')['default']

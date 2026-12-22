@@ -1,3 +1,4 @@
+import { MIN_GAP_MS } from '@/components/melody-writer/melodyWriterConstants'
 import { createNoteSegmenter } from '@/components/melody-writer/noteSegmenter'
 import { frequencyToMidi } from '@/utils/noteUtils'
 import {
@@ -21,7 +22,7 @@ import { familiarTwins } from './takeKeyScale'
 import { buildTakeNotes, type TakeNote } from './takeNotes'
 import { buildTakeProfile, type TakeProfile } from './takeProfile'
 import { buildTakeRating, type TakeRating } from './takeRating'
-import { percentile } from './takeStats'
+import { median, percentile } from './takeStats'
 import {
   estimateOffsetCents,
   estimateTuningCurve,
@@ -241,6 +242,145 @@ function countClippedSamples(samples: Float32Array): number {
   }
 
   return clipped
+}
+
+/* A sung note at the pitch it really had: MIDI against A440, with decimals */
+export type ConcertNote = { startMs: number; endMs: number; midi: number }
+
+/* The voice on its way from one pitch to another, at `midi` as it starts */
+export type ConcertSlide = ConcertNote & { endMidi: number }
+
+export type TakeSinging = {
+  notes: ConcertNote[]
+  slides: ConcertSlide[]
+  /* Sound with no clear pitch: breathy or raspy singing, long consonants. At
+   * the pitch sung nearest to it in time; null when nothing in the take has
+   * one. */
+  unclear: { startMs: number; endMs: number; midi: number | null }[]
+}
+
+/* The first and last pitch of a slide are the middle one of this many frames,
+ * so one wild reading can't bend it */
+const SLIDE_END_FRAMES = 3
+/* Shorter sounds between notes are consonants and the end of a note dying
+ * away, which nobody would miss */
+const MIN_UNCLEAR_MS = 150
+/* As long a silence as ends a note */
+const MAX_UNCLEAR_GAP_MS = MIN_GAP_MS
+
+function toSlide(
+  { startMs, endMs, centerMidi }: TakeNote,
+  tunedMidi: Float32Array,
+  track: PitchTrack,
+): ConcertSlide {
+  const voiced = tunedMidi
+    .subarray(
+      Math.max(0, frameIndexAt(track, startMs)),
+      frameIndexAt(track, endMs) + 1,
+    )
+    .filter((midi) => !Number.isNaN(midi))
+  if (voiced.length === 0) {
+    return { startMs, endMs, midi: centerMidi, endMidi: centerMidi }
+  }
+
+  return {
+    startMs,
+    endMs,
+    midi: median(voiced.subarray(0, SLIDE_END_FRAMES)),
+    endMidi: median(voiced.subarray(-SLIDE_END_FRAMES)),
+  }
+}
+
+/* Where there is sound, but neither a note nor a slide */
+function findUnclear(
+  track: PitchTrack,
+  soundGateDb: number,
+  found: readonly ConcertSlide[],
+): TakeSinging['unclear'] {
+  const halfHopMs = track.hopMs / 2
+  const stretches: { startMs: number; endMs: number }[] = []
+
+  for (let frame = 0; frame < track.frameCount; frame++) {
+    if (track.rmsDb[frame] < soundGateDb) continue
+
+    const timeMs = frameTimeMs(track, frame)
+    if (found.some((one) => timeMs >= one.startMs && timeMs <= one.endMs)) {
+      continue
+    }
+
+    const startMs = timeMs - halfHopMs
+    const endMs = timeMs + halfHopMs
+    const last = stretches.at(-1)
+    const isSameStretch =
+      last !== undefined &&
+      startMs - last.endMs < MAX_UNCLEAR_GAP_MS &&
+      !found.some((one) => one.startMs >= last.endMs && one.endMs <= startMs)
+    if (isSameStretch) last.endMs = endMs
+    else stretches.push({ startMs, endMs })
+  }
+
+  return stretches
+    .filter(({ startMs, endMs }) => endMs - startMs >= MIN_UNCLEAR_MS)
+    .map((stretch) => {
+      let midi: number | null = null
+      let nearestMs = Infinity
+      for (const one of found) {
+        const isBefore = one.startMs < stretch.startMs
+        const distanceMs = isBefore
+          ? stretch.startMs - one.endMs
+          : one.startMs - stretch.endMs
+        if (distanceMs >= nearestMs) continue
+
+        nearestMs = distanceMs
+        midi = isBefore ? one.endMidi : one.midi
+      }
+
+      return { ...stretch, midi }
+    })
+}
+
+/*
+ * What is sung in a take, placed so that several takes can be compared.
+ * analyzeTake lines every take up with its own tuning, which would hide that
+ * two of them don't fit together. That tuning is used here too, but only to
+ * tell the notes apart: a voice halfway between two semitones would otherwise
+ * flip back and forth.
+ */
+export async function findSinging(
+  source: TakeSource,
+  options: AnalyzeOptions = {},
+): Promise<TakeSinging> {
+  const track = createPitchTrack(source)
+  await fillPitchTrack(source, track, options)
+  options.signal?.throwIfAborted()
+
+  const soundGateDb = findSoundGateDb(track.rmsDb)
+  const midi = foldOctaveGlitches(extractVoicedMidi(track, soundGateDb))
+  const offsetCents = estimateOffsetCents(midi)
+  const segmented = segmentNotes(track, midi, () => offsetCents)
+  const offset = offsetCents / 100
+
+  const notes = segmented.notes
+    .filter((note) => !note.isGlide)
+    .map(({ startMs, endMs, centerMidi }) => ({
+      startMs,
+      endMs,
+      midi: centerMidi + offset,
+    }))
+  const slides = segmented.notes
+    .filter((note) => note.isGlide)
+    .map((note) => toSlide(note, segmented.tunedMidi, track))
+    .map((slide) => ({
+      ...slide,
+      midi: slide.midi + offset,
+      endMidi: slide.endMidi + offset,
+    }))
+  const unclear = findUnclear(track, soundGateDb, [
+    ...notes.map((note) => ({ ...note, endMidi: note.midi })),
+    ...slides,
+  ])
+
+  return { notes, slides, unclear }
 }
 
 /**

@@ -31,6 +31,7 @@ import {
 import type { SoundLevel } from '@/components/song-analyser/voiceVolume'
 import VolumeBar from '@/components/song-analyser/VolumeBar.vue'
 import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
+import { INTERVAL_KEYS } from '@/utils/intervals'
 import { midiToNoteLabel, type NoteInfo } from '@/utils/noteUtils'
 
 import { findSungNote } from './autotuneNotes'
@@ -237,23 +238,7 @@ function formatTranspose(semitones: number) {
   )
 }
 
-/* The interval each count of semitones makes, an octave at most: the name a
- * singer knows a move by. The sign already says up or down. */
-const INTERVAL_KEYS = [
-  'minorSecond',
-  'majorSecond',
-  'minorThird',
-  'majorThird',
-  'fourth',
-  'tritone',
-  'fifth',
-  'minorSixth',
-  'majorSixth',
-  'minorSeventh',
-  'majorSeventh',
-  'octave',
-] as const
-
+/* The name a singer knows a move by. The sign already says up or down. */
 function formatInterval(semitones: number) {
   const key = INTERVAL_KEYS[Math.abs(semitones) - 1]
   return key ? t(`voiceEffects.intervals.${key}`) : ''

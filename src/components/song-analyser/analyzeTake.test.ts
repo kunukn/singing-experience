@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest'
 
-import { analyzeTake } from './analyzeTake'
+import { midiToFrequency } from '@/utils/noteUtils'
+
+import { analyzeTake, findSinging } from './analyzeTake'
+import { ANALYSIS_SAMPLE_RATE } from './pitchTrack'
 import { createSyntheticTake, type SyntheticPresetName } from './syntheticTake'
 
 const cache = new Map<SyntheticPresetName, ReturnType<typeof analyzeTake>>()
@@ -228,5 +231,86 @@ describe('analyzeTake - quality', () => {
         signal: controller.signal,
       }),
     ).rejects.toThrow()
+  })
+})
+
+describe('findSinging', () => {
+  /* The whole point next to analyzeTake, which reads this take as in tune */
+  test('keeps how far a singer is from concert pitch', async () => {
+    const source = createSyntheticTake('flatTuning')
+    const { notes: tuned, tuning } = await analyzePreset('flatTuning')
+    const { notes } = await findSinging(source)
+
+    expect(tuning.offsetCents).toBeLessThan(-20)
+    expect(notes).toHaveLength(tuned.length)
+    for (const [index, note] of notes.entries()) {
+      const centsOff = (note.midi - tuned[index].midi) * 100
+      expect(Math.abs(centsOff - tuning.offsetCents)).toBeLessThan(10)
+    }
+  })
+  /* A steady A3, the sound in question, and A3 again, with silence between */
+  const TONE_MS = 600
+  const PAUSE_MS = 300
+  const MIDDLE_MS = TONE_MS + PAUSE_MS
+  const A3 = 57
+
+  function singBetween({ slideSemitones = 0, breath = 0, level = 1 }) {
+    const samples: number[] = []
+    let phase = 0
+    let seed = 1
+    const random = () => {
+      seed = (seed * 16_807) % 2_147_483_647
+
+      return (seed / 2_147_483_647) * 2 - 1
+    }
+
+    for (const isMiddle of [false, true, false]) {
+      const count = (TONE_MS / 1000) * ANALYSIS_SAMPLE_RATE
+      for (let i = 0; i < count; i++) {
+        const slid = isMiddle ? (slideSemitones * i) / count : 0
+        phase +=
+          (2 * Math.PI * midiToFrequency(A3 + slid)) / ANALYSIS_SAMPLE_RATE
+        const voice = 0.3 * (Math.sin(phase) + 0.5 * Math.sin(2 * phase))
+        samples.push(isMiddle ? level * (voice + breath * random()) : voice)
+      }
+      for (let i = 0; i < (PAUSE_MS / 1000) * ANALYSIS_SAMPLE_RATE; i++) {
+        samples.push(0.0005 * random())
+      }
+    }
+
+    return findSinging({
+      samples: Float32Array.from(samples),
+      sampleRate: ANALYSIS_SAMPLE_RATE,
+    })
+  }
+
+  test('should keep a slide, from the pitch it leaves to where it ends', async () => {
+    const { notes, slides, unclear } = await singBetween({ slideSemitones: 3 })
+
+    expect(notes).toHaveLength(2)
+    expect(unclear).toEqual([])
+    expect(slides[0].midi).toBeCloseTo(A3, 0)
+    expect(slides.at(-1)!.endMidi).toBeCloseTo(A3 + 3, 0)
+    expect(slides.every(({ midi, endMidi }) => endMidi > midi)).toBe(true)
+    expect(slides[0].startMs).toBeGreaterThan(MIDDLE_MS - 50)
+    expect(slides.at(-1)!.endMs).toBeLessThan(MIDDLE_MS + TONE_MS + 50)
+  })
+
+  test('should say where there is sound with no clear pitch', async () => {
+    const { notes, unclear } = await singBetween({ breath: 0.8 })
+
+    expect(notes).toHaveLength(2)
+    expect(unclear).toHaveLength(1)
+    /* Beside the notes around it */
+    expect(unclear[0].midi).toBeCloseTo(A3, 0)
+    expect(unclear[0].startMs).toBeGreaterThan(MIDDLE_MS - 50)
+    expect(unclear[0].endMs).toBeLessThan(MIDDLE_MS + TONE_MS + 50)
+  })
+
+  test('should leave silence empty', async () => {
+    const { notes, slides, unclear } = await singBetween({ level: 0 })
+
+    expect(notes).toHaveLength(2)
+    expect([...slides, ...unclear]).toEqual([])
   })
 })

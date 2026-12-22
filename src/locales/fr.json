@@ -1286,7 +1286,14 @@
     "playAlone": "{track} : lire seulement celle-ci",
     "pauseAlone": "{track} : pause",
     "trackFailed": "Impossible de lire cette piste. Supprime-la et enregistre-la à nouveau.",
-    "downloadFailed": "Impossible de créer le fichier. Réessaie."
+    "downloadFailed": "Impossible de créer le fichier. Réessaie.",
+    "chart": {
+      "hint": "Chaque couleur est une piste, avec les notes hautes en haut. Lance la lecture pour voir ce que les notes forment ensemble. Touche le graphique pour aller à ce moment. Une ligne penchée, c’est la voix qui glisse entre deux notes, et une ligne fine, un son sans note claire.",
+      "silent": "Personne ne chante ici",
+      "unclear": "Pas de note claire ici",
+      "sameNote": "Même note",
+      "noNotes": "Aucune note claire dans ces pistes."
+    }
   },
   "records": {
     "title": "Meilleurs scores",

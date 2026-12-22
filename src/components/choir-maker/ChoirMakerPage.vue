@@ -10,8 +10,14 @@ import { type TracksPlayer, useTracksPlayer } from './useTracksPlayer'
 import ChoirMakerDisplay from './ChoirMakerDisplay.vue'
 
 const store = useChoirMakerStore()
-const { tracks, isRestoring, shouldHearTracks, bpm, shouldHearBeat } =
-  storeToRefs(store)
+const {
+  tracks,
+  isRestoring,
+  shouldHearTracks,
+  bpm,
+  shouldHearBeat,
+  isChartOpen,
+} = storeToRefs(store)
 void store.restore()
 
 const stopReason = ref<RecordingStopReason | null>(null)
@@ -120,6 +126,7 @@ function handleRecord(slotIndex: number) {
     v-model:shouldHearTracks="shouldHearTracks"
     v-model:bpm="bpm"
     v-model:shouldHearBeat="shouldHearBeat"
+    v-model:isChartOpen="isChartOpen"
     :tracks="tracks"
     :isRestoring="isRestoring"
     :player="player"

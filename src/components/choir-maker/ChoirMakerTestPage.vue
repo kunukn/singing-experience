@@ -17,7 +17,7 @@ const PRESETS: SyntheticPresetName[] = [
   'tooShort',
   'staccato',
   'portamento',
-  'drift',
+  'speechLike',
 ]
 /* Short enough to see a drag on a ten-second timeline */
 const TAKE_SECONDS = 6
@@ -28,6 +28,7 @@ const tracks = shallowRef<readonly (Track | null)[]>(
 const shouldHearTracks = ref(true)
 const bpm = ref(90)
 const shouldHearBeat = ref(false)
+const isChartOpen = ref(false)
 const player = useTracksPlayer(() => tracks.value)
 const beatPreview = useBeatPreview(() => bpm.value, BEATS_PER_BAR)
 
@@ -69,6 +70,7 @@ setTrack(1, createTrack(1))
       v-model:shouldHearTracks="shouldHearTracks"
       v-model:bpm="bpm"
       v-model:shouldHearBeat="shouldHearBeat"
+      v-model:isChartOpen="isChartOpen"
       :tracks="tracks"
       :player="player"
       :beatPreview="beatPreview"

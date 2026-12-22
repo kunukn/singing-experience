@@ -18,6 +18,7 @@ import type { BeatPreview } from '@/composables/useBeatPreview'
 import type { NoteInfo } from '@/utils/noteUtils'
 
 import { CHOIR_MAKER_TEMPO, NO_BEAT } from './beat'
+import ChoirChartSection from './ChoirChartSection.vue'
 import type { TrackRecordingState } from './TrackRow.vue'
 import { type Track, type TrackSettings, MAX_TRACKS } from './tracks'
 import TrackList from './TrackList.vue'
@@ -57,6 +58,7 @@ const bpm = defineModel<number>('bpm', { required: true })
 const shouldHearBeat = defineModel<boolean>('shouldHearBeat', {
   required: true,
 })
+const isChartOpen = defineModel<boolean>('isChartOpen', { required: true })
 
 const { t, locale } = useI18n()
 const { isPreviewEnabled, isSaveRecordingsEnabled } = useSettings()
@@ -152,6 +154,11 @@ const playIconClass = computed(() =>
   isMixPlaying.value ? undefined : 'translate-x-px',
 )
 
+function toggleMix() {
+  if (isMixPlaying.value) player.pause()
+  else player.play()
+}
+
 /* One tap, not a jump then Play: play() must run inside the tap */
 function playFromStart() {
   player.seekTo(0)
@@ -210,7 +217,7 @@ const downloadItems = computed<MenuItem[]>(() => [
         rounded
         data-testid="choir-maker-play"
         :data-playing="isMixPlaying"
-        @click="isMixPlaying ? player.pause() : player.play()"
+        @click="toggleMix"
       />
       <PrimeButton
         icon="pi pi-replay"
@@ -367,5 +374,21 @@ const downloadItems = computed<MenuItem[]>(() => [
         {{ t('choirMaker.moveHint') }}
       </p>
     </template>
+
+    <ChoirChartSection
+      v-if="hasTracks"
+      v-model:open="isChartOpen"
+      :tracks="tracks"
+      :sounds="player.sounds.value"
+      :endMs="player.endMs.value"
+      :playheadMs="playheadMs"
+      :soloSlot="player.soloSlot.value"
+      :bpm="bpm"
+      :isPlaying="isMixPlaying"
+      :canPlay="canPlay"
+      :isLocked="isBusy"
+      @seek="player.seekTo"
+      @togglePlay="toggleMix"
+    />
   </div>
 </template>

@@ -14,6 +14,7 @@ const STORAGE_KEYS = [
   'syng.celebrationsEnabled',
   'syng.choirMakerBeatSound',
   'syng.choirMakerBpm',
+  'syng.choirMakerChart',
   'syng.choirMakerHearTracks',
   'syng.circleOfFifthsDifficulty',
   'syng.circleOfFifthsDirection',

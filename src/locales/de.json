@@ -1286,7 +1286,14 @@
     "playAlone": "{track}: nur diese abspielen",
     "pauseAlone": "{track}: Pause",
     "trackFailed": "Diese Spur konnte nicht gelesen werden. Entferne sie und nimm sie neu auf.",
-    "downloadFailed": "Die Datei konnte nicht erstellt werden. Versuch es noch einmal."
+    "downloadFailed": "Die Datei konnte nicht erstellt werden. Versuch es noch einmal.",
+    "chart": {
+      "hint": "Jede Farbe ist eine Spur, hohe Töne sind oben. Drück auf Abspielen und sieh, was die Töne zusammen ergeben. Tippe auf das Diagramm, um zu dieser Stelle zu springen. Eine schräge Linie ist ein Gleiten zwischen Tönen, eine dünne Linie ist Klang ohne klaren Ton.",
+      "silent": "Hier singt niemand",
+      "unclear": "Hier ist kein klarer Ton",
+      "sameNote": "Gleicher Ton",
+      "noNotes": "Keine klaren Töne in diesen Spuren gefunden."
+    }
   },
   "records": {
     "title": "Bestleistungen",
