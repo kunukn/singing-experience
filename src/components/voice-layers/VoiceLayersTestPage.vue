@@ -26,7 +26,7 @@ const layers = shallowRef<readonly (Layer | null)[]>(
 )
 const shouldHearTracks = ref(true)
 const bpm = ref(90)
-const shouldHearBeat = ref(true)
+const shouldHearBeat = ref(false)
 const player = useLayersPlayer(() => layers.value)
 
 function createLayer(slotIndex: number): Layer {

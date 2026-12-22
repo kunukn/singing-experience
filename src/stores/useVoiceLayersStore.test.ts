@@ -59,6 +59,10 @@ afterEach(() => {
 })
 
 describe('useVoiceLayersStore', () => {
+  test('should not tick through a take until the singer asks for it', () => {
+    expect(useVoiceLayersStore().shouldHearBeat).toBe(false)
+  })
+
   test('should put a take in its own slot, on and where it was sung', () => {
     const store = useVoiceLayersStore()
     const take = createTake()

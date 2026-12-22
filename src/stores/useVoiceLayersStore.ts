@@ -33,7 +33,9 @@ export const useVoiceLayersStore = defineStore('voiceLayers', () => {
   /* One tempo for all tracks. NO_BEAT for none. */
   const bpm = useLocalStorage('syng.voiceLayersBpm', NO_BEAT)
   if (!isAllowedBpm(bpm.value)) bpm.value = NO_BEAT
-  const shouldHearBeat = useLocalStorage('syng.voiceLayersHearBeat', true)
+  /* Off until asked for: without headphones the mic records the ticks. The
+   * count-in and the dots give the beat either way. */
+  const shouldHearBeat = useLocalStorage('syng.voiceLayersBeatSound', false)
 
   /* Shallow: a Blob has nothing to gain from a deep proxy. Replaced whole on
    * every change. */

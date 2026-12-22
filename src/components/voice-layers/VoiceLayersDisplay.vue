@@ -263,12 +263,16 @@ const downloadItems = computed<MenuItem[]>(() => [
     </div>
 
     <!-- Kept in place when hidden, so the toggle doesn't move the tracks -->
-    <p
-      class="-mt-3 text-xs text-(--p-text-muted-color)"
+    <PrimeMessage
+      severity="info"
+      size="small"
+      icon="pi pi-headphones"
+      class="self-start"
       :class="{ invisible: !shouldHearTracks && !isBeatOn }"
+      data-testid="layers-headphones"
     >
       {{ t('voiceLayers.headphones') }}
-    </p>
+    </PrimeMessage>
 
     <p
       v-if="recording?.errorKey.value"
