@@ -23,6 +23,8 @@ import { useMixDownload } from './useMixDownload'
 
 type Props = {
   layers: readonly (Layer | null)[]
+  /* Saved tracks are still coming in */
+  isRestoring?: boolean
   player: LayersPlayer
   /* Left out on the test page, which never touches the microphone */
   recording?: ReturnType<typeof useLayerRecording>
@@ -74,7 +76,15 @@ const playheadMs = computed(() =>
 )
 const hasTracks = computed(() => props.layers.some((layer) => layer !== null))
 /* Recorded tracks can't follow a new tempo */
-const isTempoLocked = computed(() => isBusy.value || hasTracks.value)
+const isTempoLocked = computed(
+  () => isBusy.value || hasTracks.value || props.isRestoring,
+)
+/* A take plays the tracks that are ready as it starts, so a track still being
+ * read would stay silent all through it */
+const canRecord = computed(
+  () =>
+    !props.isRestoring && !(shouldHearTracks.value && player.isReading.value),
+)
 /* Fastest at the top, and no beat last */
 const tempoOptions = computed(() =>
   [...ALLOWED_BPMS.toReversed(), NO_BEAT].map((value) => ({
@@ -306,6 +316,7 @@ const downloadItems = computed<MenuItem[]>(() => [
       :playheadMs="playheadMs"
       :recordingSlot="recording?.slot.value ?? null"
       :recordingState="recordingState"
+      :canRecord="canRecord"
       :countIn="recording?.countIn.value ?? null"
       :bpm="bpm"
       :beat="recording?.beat.value ?? null"

@@ -10,6 +10,7 @@ import {
   resetFakeAudio,
 } from './fakeAudio.mock'
 import { DEFAULT_LAYER_SETTINGS } from './layers'
+import { NUDGE_MS } from './layerTiming'
 import type { MixTrack } from './mixLayers'
 import { useLayersPlayback } from './useLayersPlayback'
 
@@ -84,6 +85,20 @@ describe('useLayersPlayback', () => {
       { startedAt: 11.5, offset: 0, duration: 5 },
       { startedAt: 11, offset: 2, duration: 2 },
     ])
+  })
+
+  /* In floating point, a start time minus the same time can land just below 0 */
+  test('should play a track wherever it is moved to', async () => {
+    const tracks = Array.from({ length: 100 }, (_, nudges) =>
+      createTrack(1, { offsetMs: nudges * NUDGE_MS }),
+    )
+    const { playback } = setUp(tracks)
+    fakeAudio.clock = 10.1
+
+    playback.play()
+    await flushPromises()
+
+    expect(sounding()).toHaveLength(tracks.length)
   })
 
   test('should start partway through after a seek, still in time', async () => {

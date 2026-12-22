@@ -21,6 +21,7 @@ function mountRow(recordingState: LayerRecordingState, showNotes = true) {
       playheadMs: 0,
       color: 'red',
       recordingState,
+      canRecord: true,
       countIn: recordingState === 'countIn' ? 2 : null,
       bpm: NO_BEAT,
       beat: null,

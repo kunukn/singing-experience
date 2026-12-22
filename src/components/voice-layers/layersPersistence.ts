@@ -6,6 +6,7 @@ import {
 } from '@/components/song-analyser/takeStorage'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 
+import { isAllowedBpm } from './beat'
 import {
   DEFAULT_LAYER_SETTINGS,
   type Layer,
@@ -29,7 +30,8 @@ const storage = createTakeStorage(
 
 /* Tagged with the take they were made for, so settings left behind by an
  * earlier take are never used for a new one. */
-type SavedSettings = LayerSettings & { recordedAtMs: number }
+type SavedSettings = LayerSettings &
+  Pick<Layer, 'bpm'> & { recordedAtMs: number }
 
 function isTrim(value: unknown): value is LayerSettings['trim'] {
   if (value === null) return true
@@ -72,6 +74,7 @@ export function saveLayerSettings(slot: number, layer: Layer): Promise<void> {
     trim: layer.trim,
     volume: layer.volume,
     isOn: layer.isOn,
+    bpm: layer.bpm,
     recordedAtMs: layer.take.recordedAt.getTime(),
   }
 
@@ -82,7 +85,10 @@ export function saveLayerSettings(slot: number, layer: Layer): Promise<void> {
 }
 
 /* Settings that can't be read only cost the settings: the take still opens. */
-async function readSettings(slot: number, take: Take): Promise<LayerSettings> {
+async function readSettings(
+  slot: number,
+  take: Take,
+): Promise<Omit<Layer, 'take'>> {
   try {
     const saved: unknown = await get(
       spotKey(SETTINGS_NAME, slot),
@@ -95,9 +101,12 @@ async function readSettings(slot: number, take: Take): Promise<LayerSettings> {
       return { ...DEFAULT_LAYER_SETTINGS }
     }
 
-    const { offsetMs, trim, volume, isOn } = saved
+    const { offsetMs, trim, volume, isOn, bpm } = saved
+    const settings = { offsetMs, trim, volume, isOn }
 
-    return { offsetMs, trim, volume, isOn }
+    return bpm !== undefined && isAllowedBpm(bpm)
+      ? { ...settings, bpm }
+      : settings
   } catch {
     return { ...DEFAULT_LAYER_SETTINGS }
   }

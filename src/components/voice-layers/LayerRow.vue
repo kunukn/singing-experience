@@ -30,6 +30,8 @@ type Props = {
   playheadMs: number
   color: string
   recordingState: LayerRecordingState
+  /* The saved tracks, and those to sing along to, are ready */
+  canRecord: boolean
   countIn: number | null
   bpm: number
   beat: number | null
@@ -273,7 +275,7 @@ watch(
           size="small"
           severity="danger"
           rounded
-          :disabled="isLocked && recordingState === 'idle'"
+          :disabled="(isLocked || !canRecord) && recordingState === 'idle'"
           :aria-busy="recordingState === 'opening'"
           data-layer-record
           data-testid="layer-record"

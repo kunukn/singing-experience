@@ -74,7 +74,9 @@ export function createLayerVoices(
 
     node.connect(edges).connect(level).connect(master)
     node.addEventListener('ended', () => level.disconnect())
-    node.start(startAt, startAt - zeroTime - track.offsetMs / 1000, duration)
+    /* Rounding can put a sound's very start just below 0, which start() refuses */
+    const offset = Math.max(0, startAt - zeroTime - track.offsetMs / 1000)
+    node.start(startAt, offset, duration)
     voices.set(slot, { track, node, level })
   }
 

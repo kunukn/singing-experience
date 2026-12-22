@@ -47,6 +47,9 @@ export class FakeSource extends FakeNode {
   isStopped = false
 
   start(when: number, offset: number, duration: number) {
+    /* As the browser does, however little it is below 0 */
+    if (offset < 0) throw new RangeError(`Negative offset: ${offset}`)
+
     Object.assign(this, { startedAt: when, offset, duration })
   }
 

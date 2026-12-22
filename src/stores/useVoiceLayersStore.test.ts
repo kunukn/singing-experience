@@ -25,6 +25,8 @@ vi.mock('@/components/voice-layers/layersPersistence', () => ({
   deleteSavedLayer: vi.fn(),
 }))
 
+const BPM_KEY = 'syng.voiceLayersBpm'
+
 const createTake = (): Take => ({
   blob: new Blob(['take']),
   mimeType: 'audio/wav',
@@ -113,6 +115,73 @@ describe('useVoiceLayersStore', () => {
 
     expect(store.layers[0]!.take).toBe(take)
     expect(store.layers[1]).toEqual(saved[1])
+  })
+
+  test('should say when the saved tracks are all in place', async () => {
+    const saved = [createLayer(), null, createLayer()]
+    vi.mocked(loadLayer).mockImplementation(async (slot) => saved[slot] ?? null)
+    const store = useVoiceLayersStore()
+    expect(store.isRestoring).toBe(false)
+
+    const restored = store.restore()
+    expect(store.isRestoring).toBe(true)
+    await restored
+
+    expect(store.isRestoring).toBe(false)
+    expect(store.layers.filter((layer) => layer !== null)).toHaveLength(2)
+  })
+
+  /* A track turning up later could land in the one being recorded */
+  test('should give up on storage that hangs, for good', async () => {
+    let answer = (_layer: Layer | null) => {}
+    vi.mocked(loadLayer).mockImplementation(
+      () => new Promise((resolve) => (answer = resolve)),
+    )
+    const store = useVoiceLayersStore()
+
+    const restored = store.restore()
+    /* Longer than any singer would wait */
+    vi.advanceTimersByTime(60_000)
+    expect(store.isRestoring).toBe(false)
+
+    answer(createLayer())
+    await restored
+    expect(store.layers.every((layer) => layer === null)).toBe(true)
+  })
+
+  test('should keep its tempo when another tab picks one', async () => {
+    const store = useVoiceLayersStore()
+    store.bpm = 90
+    await nextTick()
+    store.setTake(0, createTake(), null)
+    expect(saveLayerSettings).toHaveBeenCalledWith(
+      0,
+      expect.objectContaining({ bpm: 90 }),
+    )
+
+    localStorage.setItem(BPM_KEY, '120')
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: BPM_KEY,
+        newValue: '120',
+        storageArea: localStorage,
+      }),
+    )
+    await nextTick()
+
+    expect(store.bpm).toBe(90)
+  })
+
+  test('should open saved tracks at the tempo they were recorded to', async () => {
+    localStorage.setItem(BPM_KEY, '120')
+    vi.mocked(loadLayer).mockImplementation(async (slot) =>
+      slot === 1 ? { ...createLayer(), bpm: 90 } : null,
+    )
+    const store = useVoiceLayersStore()
+
+    await store.restore()
+
+    expect(store.bpm).toBe(90)
   })
 
   test('should save nothing while Save recordings is off', async () => {

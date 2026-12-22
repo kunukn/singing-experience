@@ -81,6 +81,20 @@ describe('layersPersistence', () => {
     }
   })
 
+  test('should keep the tempo a track was recorded to', async () => {
+    await save(0, createLayer({ bpm: 90 }))
+    /* Saved before tempos were, and one the app doesn't offer */
+    await save(1, createLayer(changed))
+    await save(2, createLayer({ ...changed, bpm: 91 }))
+
+    expect((await loadLayer(0))!.bpm).toBe(90)
+    for (const slot of [1, 2]) {
+      const layer = (await loadLayer(slot))!
+      expect(layer.bpm).toBeUndefined()
+      expect(layer).toMatchObject(changed)
+    }
+  })
+
   test('should not use the settings of an earlier take', async () => {
     await save(0, createLayer(changed))
     await saveLayerTake(0, createLayer().take)

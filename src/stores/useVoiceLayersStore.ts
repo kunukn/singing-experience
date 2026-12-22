@@ -17,6 +17,9 @@ import {
 
 /* A dragged volume slider changes many times a second */
 const SAVE_SETTINGS_DELAY_MS = 300
+/* Storage can hang, and the singer can't record until it is given up on. Long
+ * enough that slow storage isn't mistaken for that. */
+const RESTORE_LIMIT_MS = 5000
 
 /*
  * Voice Layers' tracks. They live in memory, so they survive moving around the
@@ -30,8 +33,11 @@ export const useVoiceLayersStore = defineStore('voiceLayers', () => {
 
   /* Whether the other tracks play while a new one is recorded */
   const shouldHearTracks = useLocalStorage('syng.voiceLayersHearTracks', true)
-  /* One tempo for all tracks. NO_BEAT for none. */
-  const bpm = useLocalStorage('syng.voiceLayersBpm', NO_BEAT)
+  /* One tempo for all tracks. NO_BEAT for none. Not shared between open tabs:
+   * a pick in one would change the beat under tracks recorded in another. */
+  const bpm = useLocalStorage('syng.voiceLayersBpm', NO_BEAT, {
+    listenToStorageChanges: false,
+  })
   if (!isAllowedBpm(bpm.value)) bpm.value = NO_BEAT
   /* Off until asked for: without headphones the mic records the ticks. The
    * count-in and the dots give the beat either way. */
@@ -47,6 +53,9 @@ export const useVoiceLayersStore = defineStore('voiceLayers', () => {
    * overwrite a newer decision. */
   const changedSlots = new Set<number>()
   let hasRestored = false
+  /* Saved tracks are still coming in. Recording waits: one could turn up in the
+   * very slot being recorded. */
+  const isRestoring = ref(false)
 
   function saveAllSettings() {
     if (!isSaveRecordingsEnabled.value) return
@@ -62,7 +71,12 @@ export const useVoiceLayersStore = defineStore('voiceLayers', () => {
   )
 
   function setTake(slot: number, take: Take, trim: Layer['trim']) {
-    const layer: Layer = { ...DEFAULT_LAYER_SETTINGS, take, trim }
+    const layer: Layer = {
+      ...DEFAULT_LAYER_SETTINGS,
+      take,
+      trim,
+      bpm: bpm.value,
+    }
     changedSlots.add(slot)
     layers.value = layers.value.with(slot, layer)
     if (!isSaveRecordingsEnabled.value) return
@@ -93,12 +107,23 @@ export const useVoiceLayersStore = defineStore('voiceLayers', () => {
     /* Off: any saved copy is deleted by useSavedRecordingsCleanup */
     if (!isSaveRecordingsEnabled.value) return
 
+    isRestoring.value = true
+    const giveUpTimer = setTimeout(() => {
+      isRestoring.value = false
+    }, RESTORE_LIMIT_MS)
+
     for (let slot = 0; slot < MAX_LAYERS; slot++) {
       const layer = await loadLayer(slot)
-      if (layer && !changedSlots.has(slot)) {
-        layers.value = layers.value.with(slot, layer)
-      }
+      if (!isRestoring.value) return
+      if (!layer || changedSlots.has(slot)) continue
+
+      layers.value = layers.value.with(slot, layer)
+      /* Another tab may have picked a different one since */
+      if (layer.bpm !== undefined) bpm.value = layer.bpm
     }
+
+    clearTimeout(giveUpTimer)
+    isRestoring.value = false
   }
 
   /* Switching on saves the tracks already in memory. Switching off is handled
@@ -114,6 +139,7 @@ export const useVoiceLayersStore = defineStore('voiceLayers', () => {
 
   return {
     layers,
+    isRestoring: readonly(isRestoring),
     shouldHearTracks,
     bpm,
     shouldHearBeat,

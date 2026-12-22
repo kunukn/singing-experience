@@ -422,6 +422,24 @@ describe('useVoiceRecorder - lead-in', () => {
     expect(releaseMicStream).toHaveBeenCalledWith(stream)
   })
 
+  test('should let go of the mic when the lead-in fails', async () => {
+    scope = effectScope()
+    const recorder = scope.run(() =>
+      useVoiceRecorder({
+        createLeadIn: () => {
+          throw new RangeError('no sound')
+        },
+      }),
+    )!
+
+    await expect(recorder.start()).rejects.toThrow('no sound')
+
+    expect(recorder.status.value).toBe('idle')
+    expect(recorder.errorKey.value).toBe('songAnalyser.emptyTake')
+    expect(releaseMicStream).toHaveBeenCalledWith(stream)
+    expect(FakeAudioContext.latest.state).toBe('closed')
+  })
+
   test('should let the lead-in fade before closing the context', async () => {
     const { recorder } = createLeadInRecorder()
     await recorder.start()

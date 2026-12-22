@@ -27,7 +27,11 @@ export type LayerSettings = LayerTiming & {
   isOn: boolean
 }
 
-export type Layer = LayerSettings & { take: Take }
+export type Layer = LayerSettings & {
+  take: Take
+  /* The tempo it was recorded to. Missing on tracks saved before it was kept. */
+  bpm?: number
+}
 
 export const DEFAULT_LAYER_SETTINGS: Readonly<LayerSettings> = {
   offsetMs: 0,

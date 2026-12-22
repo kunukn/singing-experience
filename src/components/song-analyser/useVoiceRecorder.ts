@@ -282,7 +282,17 @@ export function useVoiceRecorder({
       channelCountMode: 'explicit',
     })
     captureListeners = new AbortController()
-    const activeLeadIn = createLeadIn?.(context, stream) ?? null
+    let activeLeadIn: LeadIn | null
+    try {
+      activeLeadIn = createLeadIn?.(context, stream) ?? null
+    } catch (error) {
+      /* A bug, so it is passed on, but not with the mic left open */
+      releaseResources()
+      errorKey.value = 'songAnalyser.emptyTake'
+      status.value = 'idle'
+
+      throw error
+    }
     leadIn = activeLeadIn
     captureNode.port.addEventListener(
       'message',

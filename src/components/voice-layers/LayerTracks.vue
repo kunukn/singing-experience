@@ -21,6 +21,7 @@ type Props = {
   playheadMs: number
   recordingSlot: number | null
   recordingState: LayerRecordingState
+  canRecord: boolean
   countIn: number | null
   bpm: number
   /* 1–4 while recording to a beat */
@@ -146,6 +147,7 @@ function releaseSlider() {
       :playheadMs="shownMs"
       :color="trackColors[slotIndex]"
       :recordingState="recordingSlot === slotIndex ? recordingState : 'idle'"
+      :canRecord="canRecord"
       :countIn="countIn"
       :bpm="bpm"
       :beat="beat"
