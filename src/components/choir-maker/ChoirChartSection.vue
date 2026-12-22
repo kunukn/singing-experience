@@ -159,7 +159,8 @@ const emptyLabel = computed(() => {
           data-testid="choir-chart-play"
           @click="emit('togglePlay')"
         />
-        <!-- Always as tall as both lines, so the chart stays put -->
+        <!-- min-h-11 = the note line (6) + the harmony line (5), so the chart
+             stays put when the harmony comes and goes -->
         <div
           class="flex min-h-11 min-w-0 flex-col justify-center"
           data-testid="choir-chart-now"
