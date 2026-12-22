@@ -155,6 +155,7 @@
      */
     --app-green-text: var(--p-green-700);
     --app-red-text: var(--p-red-700);
+    --app-orange-text: var(--p-orange-700);
   }
 
   .p-dark {
@@ -163,6 +164,7 @@
     --pitch-high: var(--p-orange-400);
     --app-green-text: var(--p-green-400);
     --app-red-text: var(--p-red-400);
+    --app-orange-text: var(--p-orange-400);
   }
 
   .p-button,

@@ -72,7 +72,7 @@ const { t } = useI18n()
       :class="
         props.reach === 'exact'
           ? 'text-(--app-green-text)'
-          : 'text-(--p-orange-400)'
+          : 'text-(--app-orange-text)'
       "
       data-testid="note-tuning-result"
       :data-reach="props.reach"

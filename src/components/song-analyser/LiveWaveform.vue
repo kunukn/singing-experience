@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
     <p
       v-if="hasNoSound"
       role="status"
-      class="text-sm text-(--p-orange-400)"
+      class="text-sm text-(--app-orange-text)"
       data-testid="live-waveform-no-sound"
     >
       {{ t('songAnalyser.noSoundYet') }}

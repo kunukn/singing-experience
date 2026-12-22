@@ -85,7 +85,7 @@ const hasNotes = computed(() => props.result.sungPitchClasses.size > 0)
 
     <p
       v-if="hasNotes && result.families.length === 0"
-      class="text-center text-sm text-(--p-orange-400)"
+      class="text-center text-sm text-(--app-orange-text)"
       data-testid="chord-detector-no-match"
     >
       {{ t('scaleDetector.chords.noMatch') }}

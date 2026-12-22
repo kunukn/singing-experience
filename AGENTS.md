@@ -278,7 +278,8 @@ Common PrimeVue color variables:
 | `--p-red-{400-700}`        | Error/danger fills, borders |
 | `--app-green-text`         | Success and accent text     |
 | `--p-green-{400-900}`      | Success fills and borders   |
-| `--p-orange-{400}`         | Warning colors              |
+| `--app-orange-text`        | Warning text                |
+| `--p-orange-{400}`         | The singer's live voice     |
 | `--p-blue-{400-500}`       | Info colors                 |
 | `--p-yellow-{400-500}`     | Highlight colors            |
 

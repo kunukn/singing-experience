@@ -105,7 +105,7 @@ async function analyse() {
       <p
         v-for="warningKey in warningKeys"
         :key="warningKey"
-        class="text-sm text-(--p-orange-400)"
+        class="text-sm text-(--app-orange-text)"
         data-testid="take-analysis-warning"
       >
         {{ t(warningKey) }}

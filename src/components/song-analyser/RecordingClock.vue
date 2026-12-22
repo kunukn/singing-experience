@@ -29,7 +29,7 @@ const label = computed(() =>
     role="timer"
     class="flex items-center gap-2 text-sm tabular-nums"
     :class="
-      isNearLimit ? 'text-(--p-orange-500)' : 'text-(--p-text-muted-color)'
+      isNearLimit ? 'text-(--app-orange-text)' : 'text-(--p-text-muted-color)'
     "
     :data-near-limit="isNearLimit"
   >

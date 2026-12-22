@@ -548,7 +548,7 @@ watch(
 
           <div
             v-if="referenceA4 !== A4_FREQUENCY"
-            class="mt-1 text-xs text-(--p-orange-500) tabular-nums"
+            class="mt-1 text-xs text-(--app-orange-text) tabular-nums"
             data-testid="reference-pitch-readout"
           >
             {{
