@@ -121,6 +121,7 @@ declare global {
   const unref: typeof import('vue').unref
   const useAccidentalStyle: typeof import('./composables/accidentalStyle').useAccidentalStyle
   const useAttrs: typeof import('vue').useAttrs
+  const useBeatPreview: typeof import('./composables/useBeatPreview').useBeatPreview
   const useChoirMakerStore: typeof import('./stores/useChoirMakerStore').useChoirMakerStore
   const useConfetti: typeof import('./composables/useConfetti').useConfetti
   const useConfettiStore: typeof import('./stores/useConfettiStore').useConfettiStore
@@ -204,6 +205,9 @@ declare global {
   // @ts-ignore
   export type { ToneLabelMode } from './composables/toneLabelMode'
   import('./composables/toneLabelMode')
+  // @ts-ignore
+  export type { BeatPreview } from './composables/useBeatPreview'
+  import('./composables/useBeatPreview')
   // @ts-ignore
   export type { DuetLane, DuetLaneDetection } from './composables/useDuetPitchDetection'
   import('./composables/useDuetPitchDetection')
@@ -345,6 +349,7 @@ declare module 'vue' {
     readonly unref: UnwrapRef<typeof import('vue')['unref']>
     readonly useAccidentalStyle: UnwrapRef<typeof import('./composables/accidentalStyle')['useAccidentalStyle']>
     readonly useAttrs: UnwrapRef<typeof import('vue')['useAttrs']>
+    readonly useBeatPreview: UnwrapRef<typeof import('./composables/useBeatPreview')['useBeatPreview']>
     readonly useChoirMakerStore: UnwrapRef<typeof import('./stores/useChoirMakerStore')['useChoirMakerStore']>
     readonly useConfetti: UnwrapRef<typeof import('./composables/useConfetti')['useConfetti']>
     readonly useConfettiStore: UnwrapRef<typeof import('./stores/useConfettiStore')['useConfettiStore']>

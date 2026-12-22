@@ -8,7 +8,7 @@ import {
   fakeAudio,
   FakeAudioContext,
   resetFakeAudio,
-} from './fakeAudio.mock'
+} from '@/utils/fakeAudio.mock'
 import { DEFAULT_TRACK_SETTINGS } from './tracks'
 import { NUDGE_MS } from './trackTiming'
 import type { MixTrack } from './mixDown'

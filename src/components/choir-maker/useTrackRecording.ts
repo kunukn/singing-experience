@@ -12,14 +12,14 @@ import {
   MIN_TRIM_MS,
   type TrimWindow,
 } from '@/components/voice-effects/voiceEffects'
-
-import { beatInBar, NO_BEAT } from './beat'
 import {
   MAX_LATENCY_SECONDS,
   playBeatTick,
   playPlainTick,
   readOutputLatencySeconds,
-} from './beatTicks'
+} from '@/utils/beatTicks'
+
+import { BEATS_PER_BAR, beatInBar, NO_BEAT } from './beat'
 import { createTrackVoices } from './trackVoices'
 import type { MixTrack } from './mixDown'
 
@@ -127,7 +127,11 @@ export function useTrackRecording({
     for (let tick = -COUNT_IN_TICKS; tick * tickSeconds < lastSecond; tick++) {
       const tickAt = startsAt + tick * tickSeconds
       if (takeBpm === NO_BEAT) playPlainTick(context, volume.input, tickAt)
-      else playBeatTick(context, volume.input, tickAt, tick)
+      else {
+        /* Beat 1 is at 0:00; the count-in is below it */
+        const isFirstBeat = tick % BEATS_PER_BAR === 0
+        playBeatTick(context, volume.input, tickAt, isFirstBeat)
+      }
     }
     const voices = createTrackVoices(context, volume.input)
     if (shouldHearTracks()) voices.start(tracks(), startsAt)

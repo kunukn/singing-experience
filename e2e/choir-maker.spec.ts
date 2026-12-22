@@ -230,7 +230,7 @@ test('focus moves to the empty track when a removed one goes', async ({
 
 test('the tempo is locked while there are tracks', async ({ page }) => {
   await openTracks(page)
-  const tempo = page.getByTestId('choir-maker-tempo')
+  const tempo = page.getByTestId('tempo-picker')
   const faster = page.getByRole('button', { name: 'Faster' })
   await tempo.click()
   await expect(faster).toBeDisabled()
@@ -255,9 +255,9 @@ test('an exact tempo can be picked and heard before recording', async ({
   await openTracks(page)
   await pickInMenu(page, 0, 'remove')
   await pickInMenu(page, 1, 'remove')
-  const tempo = page.getByTestId('choir-maker-tempo')
+  const tempo = page.getByTestId('tempo-picker')
   const listen = page.getByTestId('tempo-listen')
-  const dots = page.getByTestId('tempo-panel').getByTestId('track-beat')
+  const dots = page.getByTestId('tempo-panel').getByTestId('beat-dots')
 
   await tempo.click()
   await page.getByRole('button', { name: '100', exact: true }).click()

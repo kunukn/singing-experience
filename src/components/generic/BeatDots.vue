@@ -1,20 +1,18 @@
 <script setup lang="ts">
-import { BEATS_PER_BAR } from './beat'
-
-/* The beat to see while recording, for a singer without headphones */
-defineProps<{ beat: number | null }>()
+/* The beat to see, for a singer without headphones */
+defineProps<{ beat: number | null; beatsPerBar: number }>()
 </script>
 
 <template>
   <div
     class="flex items-center gap-1.5 max-xs:gap-1"
     aria-hidden="true"
-    data-testid="track-beat"
+    data-testid="beat-dots"
     :data-beat="beat"
   >
     <!-- No transition: a dot that fades in looks late. Beat 1 is bigger. -->
     <span
-      v-for="number in BEATS_PER_BAR"
+      v-for="number in beatsPerBar"
       :key="number"
       class="rounded-full"
       :class="[

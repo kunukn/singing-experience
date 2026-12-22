@@ -1,4 +1,4 @@
-/* Stand-ins for the Web Audio nodes Choir Maker plays through, recording what
+/* Stand-ins for the Web Audio nodes our own players use, recording what
  * was started, when, and how loud. A test moves the clock itself. */
 export const fakeAudio = {
   clock: 0,

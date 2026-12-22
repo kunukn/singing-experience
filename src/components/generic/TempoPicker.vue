@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import NoteIcon from '@/components/icons/NoteIcon.vue'
-
-import { BPM_PRESETS, DEFAULT_BPM, MAX_BPM, MIN_BPM, NO_BEAT } from './beat'
-import type { BeatPreview } from './useBeatPreview'
-import BeatDots from './BeatDots.vue'
+import type { BeatPreview } from '@/composables/useBeatPreview'
+import { NO_BEAT, type TempoOptions } from '@/utils/tempo'
 
 type Props = {
+  options: TempoOptions
   beatPreview: BeatPreview
   /* The tempo can't change, but can still be heard */
-  isLocked: boolean
-  /* Why it is locked: tracks were recorded to it */
-  hasTracks: boolean
-  /* Nothing here can be used, as during a take */
+  isLocked?: boolean
+  /* Why it is locked */
+  lockedHint?: string
+  /* Nothing here can be used, as while singing */
   disabled: boolean
 }
 
@@ -23,13 +22,15 @@ const bpm = defineModel<number>({ required: true })
 
 const { t } = useI18n()
 
-/* Doesn't change identity while the page is open */
+/* Neither changes identity while the page is open */
+const { minBpm, maxBpm, defaultBpm, presets, beatsPerBar, hasNoBeat } =
+  props.options
 const { isPlaying, beat, stop } = props.beatPreview
 
 const popover = ref<{ toggle: (event: Event) => void; hide: () => void }>()
 
 /* What − and + bring back after No beat */
-const lastBpm = ref(DEFAULT_BPM)
+const lastBpm = ref(defaultBpm)
 watch(
   bpm,
   (current) => {
@@ -43,7 +44,9 @@ const formatTempo = (value: number) =>
   value === NO_BEAT ? t('choirMaker.noBeat') : `${value} BPM`
 const label = computed(() => formatTempo(bpm.value))
 /* The button is as wide as the widest of these, so a pick moves nothing */
-const labelSizers = computed(() => [MAX_BPM, NO_BEAT].map(formatTempo))
+const labelSizers = computed(() =>
+  (hasNoBeat ? [maxBpm, NO_BEAT] : [maxBpm]).map(formatTempo),
+)
 
 const sliderValue = computed({
   get: () => (hasBeat.value ? bpm.value : lastBpm.value),
@@ -52,11 +55,11 @@ const sliderValue = computed({
 
 function stepTempo(change: 1 | -1) {
   bpm.value = hasBeat.value
-    ? Math.min(MAX_BPM, Math.max(MIN_BPM, bpm.value + change))
+    ? Math.min(maxBpm, Math.max(minBpm, bpm.value + change))
     : lastBpm.value
 }
 
-/* A take can start from the keyboard with the panel open */
+/* The singing can start from the keyboard with the panel open */
 watch(
   () => props.disabled,
   (isDisabled) => {
@@ -74,7 +77,7 @@ watch(
     aria-haspopup="dialog"
     :aria-label="`${t('generic.tempo')}: ${label}`"
     :disabled="disabled"
-    data-testid="choir-maker-tempo"
+    data-testid="tempo-picker"
     :data-bpm="bpm"
     @click="popover?.toggle($event)"
   >
@@ -102,7 +105,7 @@ watch(
           severity="secondary"
           rounded
           size="small"
-          :disabled="isLocked || bpm === MIN_BPM"
+          :disabled="isLocked || bpm === minBpm"
           :aria-label="t('choirMaker.slower')"
           :title="t('choirMaker.slower')"
           data-testid="tempo-slower"
@@ -116,14 +119,14 @@ watch(
           >
             {{ label }}
           </div>
-          <BeatDots :beat="beat" />
+          <BeatDots :beat="beat" :beatsPerBar="beatsPerBar" />
         </div>
         <PrimeButton
           icon="pi pi-plus"
           severity="secondary"
           rounded
           size="small"
-          :disabled="isLocked || bpm === MAX_BPM"
+          :disabled="isLocked || bpm === maxBpm"
           :aria-label="t('choirMaker.faster')"
           :title="t('choirMaker.faster')"
           data-testid="tempo-faster"
@@ -135,8 +138,8 @@ watch(
       <SteppedSlider
         v-model="sliderValue"
         class="mx-2.5 my-1"
-        :min="MIN_BPM"
-        :max="MAX_BPM"
+        :min="minBpm"
+        :max="maxBpm"
         :step="1"
         :disabled="isLocked"
         :ariaLabel="t('generic.tempo')"
@@ -144,7 +147,7 @@ watch(
 
       <div class="grid grid-cols-4 gap-x-1.5 gap-y-3">
         <PrimeButton
-          v-for="preset in BPM_PRESETS"
+          v-for="preset in presets"
           :key="preset"
           :label="String(preset)"
           :severity="bpm === preset ? 'primary' : 'secondary'"
@@ -157,6 +160,7 @@ watch(
           @click="bpm = preset"
         />
         <PrimeButton
+          v-if="hasNoBeat"
           :label="t('choirMaker.noBeat')"
           :severity="hasBeat ? 'secondary' : 'primary'"
           :variant="hasBeat ? 'outlined' : undefined"
@@ -170,8 +174,8 @@ watch(
         />
       </div>
 
-      <p v-if="hasTracks" class="text-xs text-(--p-text-muted-color)">
-        {{ t('choirMaker.tempoHint') }}
+      <p v-if="lockedHint" class="text-xs text-(--p-text-muted-color)">
+        {{ lockedHint }}
       </p>
 
       <PrimeButton

@@ -2,8 +2,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { effectScope, type EffectScope, nextTick, ref } from 'vue'
 
-import { NO_BEAT } from './beat'
-import { fakeAudio, FakeAudioContext, resetFakeAudio } from './fakeAudio.mock'
+import {
+  fakeAudio,
+  FakeAudioContext,
+  resetFakeAudio,
+} from '@/utils/fakeAudio.mock'
+import { NO_BEAT } from '@/utils/tempo'
 import { useBeatPreview } from './useBeatPreview'
 
 /* About a frame */
@@ -11,10 +15,10 @@ const STEP_SECONDS = 0.02
 
 let scope: EffectScope
 
-function setUp(startBpm: number) {
+function setUp(startBpm: number, beatsPerBar = 4) {
   const bpm = ref(startBpm)
   scope = effectScope()
-  const preview = scope.run(() => useBeatPreview(() => bpm.value))!
+  const preview = scope.run(() => useBeatPreview(() => bpm.value, beatsPerBar))!
 
   return { bpm, preview }
 }
@@ -88,8 +92,12 @@ describe('useBeatPreview', () => {
     expect(tickTimes().at(-1)).toBeGreaterThanOrEqual(jumpedAt)
   })
 
-  test('should count 1 to 4 and start over', async () => {
-    const { preview } = setUp(120)
+  test.each([
+    { beatsPerBar: 4, counted: [1, 2, 3, 4, 1] },
+    /* 6/8, with the BPM counting dotted quarters */
+    { beatsPerBar: 2, counted: [1, 2, 1, 2, 1] },
+  ])('should count $beatsPerBar beats and start over', async (bar) => {
+    const { preview } = setUp(120, bar.beatsPerBar)
     preview.start()
 
     const shown: (number | null)[] = []
@@ -100,7 +108,7 @@ describe('useBeatPreview', () => {
       await pass(0.5)
     }
 
-    expect(shown).toEqual([1, 2, 3, 4, 1])
+    expect(shown).toEqual(bar.counted)
   })
 
   test('should start on beat 1 again after a stop', async () => {

@@ -1,10 +1,18 @@
-/* Canonical tempo list for the Grace Kelly game. BPM = dotted quarter (the 6/8
- * beat unit). Shared by the page (persistence/validation) and the display (the
- * tempo dropdown) so the two can't drift out of sync. "BPM" kept untranslated. */
-export const ALLOWED_BPMS = [
-  50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150,
-] as const
+import type { TempoOptions } from '@/utils/tempo'
+
 export const DEFAULT_BPM = 120
+/* The tempos of the Grace Kelly game. BPM = dotted quarter (the 6/8 beat unit),
+ * so a bar is 2 beats. Shared by the page (persistence/validation) and the
+ * settings row (the tempo picker) so the two can't drift out of sync. The song
+ * runs on the tempo, so there is no going without one. */
+export const GRACE_KELLY_TEMPO: TempoOptions = {
+  minBpm: 50,
+  maxBpm: 150,
+  defaultBpm: DEFAULT_BPM,
+  presets: [80, 100, 120, 140],
+  beatsPerBar: 2,
+  hasNoBeat: false,
+}
 
 /* Start-tone range for the Grace Kelly game, C2 (MIDI 36) – C3 (MIDI 48).
  * Capped at C3 because higher start tones push the high voices (Voz 2 peaks an

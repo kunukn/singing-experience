@@ -2,7 +2,7 @@
 import type { ToneMode } from '@/composables/toneEngine'
 import { midiToNoteLabel } from '@/utils/noteUtils'
 import {
-  ALLOWED_BPMS,
+  GRACE_KELLY_TEMPO,
   START_TONE_MIDI_MAX,
   START_TONE_MIDI_MIN,
   VOZ_LABEL_KEYS,
@@ -57,14 +57,11 @@ const startToneOptions = Array.from(
   },
 )
 
-/* Copy before sorting — ALLOWED_BPMS is a shared constant, and sort mutates.
- * Largest first, per "Vertical Ordering" in design-rules.md. */
-const bpmOptions = [...ALLOWED_BPMS]
-  .sort((a, b) => b - a)
-  .map((value) => ({
-    label: `${value} BPM`,
-    value,
-  }))
+/* The tempo picker's Listen: the beat on its own, before the song */
+const beatPreview = useBeatPreview(
+  () => bpm.value,
+  GRACE_KELLY_TEMPO.beatsPerBar,
+)
 
 const { setToneMode, warmUp } = useTonePlayer()
 const { toneMode: storedToneMode } = storeToRefs(useToneModeStore())
@@ -145,22 +142,13 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
       <label class="text-sm text-(--p-text-muted-color) md:block">{{
         t('generic.tempo')
       }}</label>
-      <PrimeSelect
+      <TempoPicker
         v-model="bpm"
-        :options="bpmOptions"
-        optionLabel="label"
-        optionValue="value"
-        size="small"
+        :options="GRACE_KELLY_TEMPO"
+        :beatPreview="beatPreview"
         :disabled="props.isRunning"
-      >
-        <template #header>
-          <div
-            class="px-3 py-2 text-xs font-medium text-(--p-text-muted-color)"
-          >
-            {{ t('generic.tempo') }}
-          </div>
-        </template>
-      </PrimeSelect>
+        @listen="beatPreview.start"
+      />
     </div>
 
     <div v-if="props.showToneMode" class="settings-item">

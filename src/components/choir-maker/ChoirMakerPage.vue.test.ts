@@ -56,7 +56,7 @@ vi.mock('./useTracksPlayer', () => ({
   }),
 }))
 
-vi.mock('./useBeatPreview', () => ({
+vi.mock('@/composables/useBeatPreview', () => ({
   useBeatPreview: () => ({
     isPlaying: (mocks.isBeatPlaying = ref(false)),
     beat: ref(null),

@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { G2_MIDI } from '@/utils/noteUtils'
+import { isAllowedTempo } from '@/utils/tempo'
 import { useLocalStorage } from '@vueuse/core'
 import GraceKellyDisplay from './GraceKellyDisplay.vue'
 import GraceKellyHarmonyDisplay from './GraceKellyHarmonyDisplay.vue'
 import GraceKellySingDisplay from './GraceKellySingDisplay.vue'
 import {
-  ALLOWED_BPMS,
   DEFAULT_BPM,
+  GRACE_KELLY_TEMPO,
   START_TONE_MIDI_MAX,
   START_TONE_MIDI_MIN,
 } from './graceKellyConstants'
@@ -51,7 +52,7 @@ if (
 }
 
 const bpm = useLocalStorage('syng.graceKellyBpm', DEFAULT_BPM)
-if (!(ALLOWED_BPMS as readonly number[]).includes(bpm.value)) {
+if (!isAllowedTempo(bpm.value, GRACE_KELLY_TEMPO)) {
   bpm.value = DEFAULT_BPM
 }
 

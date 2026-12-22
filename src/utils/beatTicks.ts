@@ -1,7 +1,5 @@
-import { BEATS_PER_BAR } from './beat'
-
-/* The ticks of the count-in, the beat through a take and the beat heard before
- * one: all the same sounds, so the singer records to what they heard. */
+/* The ticks of a count-in, the beat through a take and the beat heard before
+ * one: all the same sounds, so the singer sings to what they heard. */
 
 type TickSound = { hz: number; seconds: number; gain: number }
 
@@ -52,13 +50,11 @@ export function playPlainTick(
   playTick(context, output, startAt, PLAIN_TICK)
 }
 
-/* `tick` counts beats from a beat 1 at 0, and is below 0 in a count-in */
 export function playBeatTick(
   context: AudioContext,
   output: AudioNode,
   startAt: number,
-  tick: number,
+  isFirstBeat: boolean,
 ) {
-  const isFirstBeat = tick % BEATS_PER_BAR === 0
   playTick(context, output, startAt, isFirstBeat ? FIRST_BEAT_TICK : BEAT_TICK)
 }

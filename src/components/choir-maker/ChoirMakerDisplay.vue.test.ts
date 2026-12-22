@@ -7,9 +7,9 @@ import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
 import { DEFAULT_PREVIEW_ENABLED, useSettings } from '@/composables/useSettings'
 import en from '@/locales/en.json'
-import { DEFAULT_BPM, NO_BEAT } from './beat'
+import { CHOIR_MAKER_TEMPO, NO_BEAT } from './beat'
 import { DEFAULT_TRACK_SETTINGS, type Track, MAX_TRACKS } from './tracks'
-import type { BeatPreview } from './useBeatPreview'
+import type { BeatPreview } from '@/composables/useBeatPreview'
 import type { TracksPlayer } from './useTracksPlayer'
 import ChoirMakerDisplay from './ChoirMakerDisplay.vue'
 
@@ -121,7 +121,7 @@ const inPanel = <T extends HTMLElement>(testId: string) =>
 
 describe('ChoirMakerDisplay - the tempo', () => {
   const openTempo = (wrapper: ReturnType<typeof mountDisplay>) =>
-    wrapper.get('[data-testid="choir-maker-tempo"]').trigger('click')
+    wrapper.get('[data-testid="tempo-picker"]').trigger('click')
 
   test.each([
     { given: 'nothing is recorded', state: {}, isLocked: false },
@@ -137,7 +137,9 @@ describe('ChoirMakerDisplay - the tempo', () => {
       isLocked: true,
     },
   ])('should be locked: $isLocked when $given', async ({ state, isLocked }) => {
-    await openTempo(mountDisplay({ ...state, bpm: DEFAULT_BPM }))
+    await openTempo(
+      mountDisplay({ ...state, bpm: CHOIR_MAKER_TEMPO.defaultBpm }),
+    )
 
     expect(inPanel<HTMLButtonElement>('tempo-faster').disabled).toBe(isLocked)
     expect(inPanel<HTMLButtonElement>('tempo-listen').disabled).toBe(false)
@@ -148,7 +150,7 @@ describe('ChoirMakerDisplay - the tempo', () => {
     const beatPreview = createBeatPreview()
     await openTempo(
       mountDisplay({
-        bpm: DEFAULT_BPM,
+        bpm: CHOIR_MAKER_TEMPO.defaultBpm,
         player: { ...createPlayer(false, null), isPlaying: ref(true), pause },
         beatPreview,
       }),
@@ -193,7 +195,7 @@ describe('ChoirMakerDisplay - which tracks are shown', () => {
 
 describe('ChoirMakerDisplay - the headphones hint', () => {
   const tracks = [createTrack(), ...noTracks.slice(1)]
-  const bpm = DEFAULT_BPM
+  const bpm = CHOIR_MAKER_TEMPO.defaultBpm
 
   test.each([
     { given: 'there is no track to hear yet', state: {}, isShown: false },

@@ -15,7 +15,7 @@ import {
   fakeAudio,
   FakeAudioContext,
   resetFakeAudio,
-} from './fakeAudio.mock'
+} from '@/utils/fakeAudio.mock'
 import { DEFAULT_TRACK_SETTINGS } from './tracks'
 import type { MixTrack } from './mixDown'
 import { findFirstTrim, useTrackRecording } from './useTrackRecording'

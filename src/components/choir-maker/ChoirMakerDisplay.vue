@@ -14,14 +14,13 @@ import {
 } from '@/components/song-analyser/useVoiceRecorder'
 import type { SoundLevel } from '@/components/song-analyser/voiceVolume'
 import VolumeBar from '@/components/song-analyser/VolumeBar.vue'
+import type { BeatPreview } from '@/composables/useBeatPreview'
 import type { NoteInfo } from '@/utils/noteUtils'
 
-import { NO_BEAT } from './beat'
+import { CHOIR_MAKER_TEMPO, NO_BEAT } from './beat'
 import type { TrackRecordingState } from './TrackRow.vue'
 import { type Track, type TrackSettings, MAX_TRACKS } from './tracks'
-import TempoPicker from './TempoPicker.vue'
 import TrackList from './TrackList.vue'
-import type { BeatPreview } from './useBeatPreview'
 import type { useTrackRecording } from './useTrackRecording'
 import type { TracksPlayer } from './useTracksPlayer'
 import { useMixDownload } from './useMixDownload'
@@ -234,9 +233,10 @@ const downloadItems = computed<MenuItem[]>(() => [
       >
       <TempoPicker
         v-model="bpm"
+        :options="CHOIR_MAKER_TEMPO"
         :beatPreview="beatPreview"
         :isLocked="isTempoLocked"
-        :hasTracks="hasTracks"
+        :lockedHint="hasTracks ? t('choirMaker.tempoHint') : undefined"
         :disabled="isBusy"
         @listen="listenToBeat"
       />

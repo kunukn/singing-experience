@@ -1,9 +1,8 @@
 import { useDocumentVisibility, useRafFn } from '@vueuse/core'
 
+import { playBeatTick, readOutputLatencySeconds } from '@/utils/beatTicks'
 import { preferPlaybackAudioSession } from '@/utils/microphoneStream'
-
-import { BEATS_PER_BAR, NO_BEAT } from './beat'
-import { playBeatTick, readOutputLatencySeconds } from './beatTicks'
+import { NO_BEAT } from '@/utils/tempo'
 
 export type BeatPreview = ReturnType<typeof useBeatPreview>
 
@@ -12,14 +11,14 @@ export type BeatPreview = ReturnType<typeof useBeatPreview>
 const LOOKAHEAD_SECONDS = 0.1
 
 /*
- * Ticks at the tempo until stopped, to hear the beat before recording to it.
+ * Ticks at the tempo until stopped, to hear the beat before singing to it.
  *
  * Every start gets a new AudioContext, for the reason in useTakePlayback: after
  * a switch to another app, iOS can leave the old one dead for good.
  */
-export function useBeatPreview(bpm: () => number) {
+export function useBeatPreview(bpm: () => number, beatsPerBar: number) {
   const isPlaying = ref(false)
-  /* 1–4 as each tick is heard. Null while silent. */
+  /* 1 to beatsPerBar as each tick is heard. Null while silent. */
   const beat = ref<number | null>(null)
 
   let context: AudioContext | null = null
@@ -45,7 +44,7 @@ export function useBeatPreview(bpm: () => number) {
       const number: number = lastTick ? lastTick.number + 1 : 0
       lastTick = { number, at }
       comingTicks.push(lastTick)
-      playBeatTick(playing, output, at, number)
+      playBeatTick(playing, output, at, number % beatsPerBar === 0)
     }
   }
 
@@ -56,7 +55,7 @@ export function useBeatPreview(bpm: () => number) {
       queueTicks(context, volume.input)
       const heardAt = context.currentTime - readOutputLatencySeconds(context)
       while (comingTicks[0] && comingTicks[0].at <= heardAt) {
-        beat.value = (comingTicks.shift()!.number % BEATS_PER_BAR) + 1
+        beat.value = (comingTicks.shift()!.number % beatsPerBar) + 1
       }
     },
     { immediate: false },

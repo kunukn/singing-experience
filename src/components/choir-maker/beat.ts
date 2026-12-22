@@ -1,27 +1,29 @@
+import { isAllowedTempo, NO_BEAT, type TempoOptions } from '@/utils/tempo'
+
 /* The beat the tracks are recorded to. Every take starts at 0:00 on beat 1, so
  * a beat's place on the timeline follows from the tempo alone. */
 
-/* In place of a tempo: a two-second countdown, then nothing to follow */
-export const NO_BEAT = 0
-/* Any whole BPM in between. Slower and the beat is hard to feel; faster and it
- * is easier to follow at half the tempo. */
-export const MIN_BPM = 40
-export const MAX_BPM = 200
-/* Where the tempo starts when a beat is first switched on */
-export const DEFAULT_BPM = 100
-/* Lowest first: they sit side by side under the slider, not in a dropdown */
-export const BPM_PRESETS = [60, 80, 100, 120] as const
+/* Here: a two-second countdown, then nothing to follow */
+export { NO_BEAT }
 /* 4/4 only, as in Melody Writer */
 export const BEATS_PER_BAR = 4
+
+/* Slower than the slowest and the beat is hard to feel; faster than the fastest
+ * and it is easier to follow at half the tempo. */
+export const CHOIR_MAKER_TEMPO: TempoOptions = {
+  minBpm: 40,
+  maxBpm: 200,
+  defaultBpm: 100,
+  presets: [60, 80, 100, 120],
+  beatsPerBar: BEATS_PER_BAR,
+  hasNoBeat: true,
+}
 
 /* More lines than this in a lane blur together on a phone */
 const MAX_GRID_LINES = 40
 
 export function isAllowedBpm(bpm: number): boolean {
-  return (
-    bpm === NO_BEAT ||
-    (Number.isInteger(bpm) && bpm >= MIN_BPM && bpm <= MAX_BPM)
-  )
+  return isAllowedTempo(bpm, CHOIR_MAKER_TEMPO)
 }
 
 /* 1–4. Times before 0 are the count-in, which leads up to beat 1. */

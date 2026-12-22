@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { RecordingStopReason } from '@/components/song-analyser/useVoiceRecorder'
+import type { BeatPreview } from '@/composables/useBeatPreview'
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import { frequencyToNote } from '@/utils/noteUtils'
 
-import { type BeatPreview, useBeatPreview } from './useBeatPreview'
+import { BEATS_PER_BAR } from './beat'
 import { useTrackRecording } from './useTrackRecording'
 import { type TracksPlayer, useTracksPlayer } from './useTracksPlayer'
 import ChoirMakerDisplay from './ChoirMakerDisplay.vue'
@@ -15,7 +16,7 @@ void store.restore()
 
 const stopReason = ref<RecordingStopReason | null>(null)
 const tracksPlayer = useTracksPlayer(() => tracks.value)
-const tempoPreview = useBeatPreview(() => bpm.value)
+const tempoPreview = useBeatPreview(() => bpm.value, BEATS_PER_BAR)
 const recording = useTrackRecording({
   tracks: () => tracksPlayer.mixTracks.value,
   shouldHearTracks: () => shouldHearTracks.value,

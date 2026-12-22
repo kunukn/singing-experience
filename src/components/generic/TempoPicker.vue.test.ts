@@ -6,7 +6,7 @@ import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
-import { DEFAULT_BPM, MAX_BPM, MIN_BPM, NO_BEAT } from './beat'
+import { NO_BEAT, type TempoOptions } from '@/utils/tempo'
 import TempoPicker from './TempoPicker.vue'
 
 enableAutoUnmount(afterEach)
@@ -15,7 +15,21 @@ enableAutoUnmount(afterEach)
 const button = (testId: string) =>
   document.querySelector<HTMLButtonElement>(`[data-testid="${testId}"]`)!
 
-async function openPanel({ bpm = DEFAULT_BPM as number, isLocked = false }) {
+const OPTIONS: TempoOptions = {
+  minBpm: 40,
+  maxBpm: 200,
+  defaultBpm: 100,
+  presets: [60, 80, 100, 120],
+  beatsPerBar: 4,
+  hasNoBeat: true,
+}
+const LOCKED_HINT = 'Remove your tracks'
+
+async function openPanel({
+  bpm = OPTIONS.defaultBpm,
+  isLocked = false,
+  options = OPTIONS,
+}) {
   const wrapper = mount(TempoPicker, {
     props: {
       modelValue: bpm,
@@ -27,8 +41,9 @@ async function openPanel({ bpm = DEFAULT_BPM as number, isLocked = false }) {
         start: vi.fn(),
         stop: vi.fn(),
       },
+      options,
       isLocked,
-      hasTracks: isLocked,
+      lockedHint: isLocked ? LOCKED_HINT : undefined,
       disabled: false,
     },
     global: {
@@ -39,7 +54,7 @@ async function openPanel({ bpm = DEFAULT_BPM as number, isLocked = false }) {
       ],
     },
   })
-  await wrapper.get('[data-testid="choir-maker-tempo"]').trigger('click')
+  await wrapper.get('[data-testid="tempo-picker"]').trigger('click')
 
   return {
     wrapper,
@@ -66,13 +81,13 @@ describe('TempoPicker', () => {
   test.each([
     {
       end: 'slowest',
-      bpm: MIN_BPM,
+      bpm: OPTIONS.minBpm,
       stuck: 'tempo-slower',
       free: 'tempo-faster',
     },
     {
       end: 'fastest',
-      bpm: MAX_BPM,
+      bpm: OPTIONS.maxBpm,
       stuck: 'tempo-faster',
       free: 'tempo-slower',
     },
@@ -99,7 +114,19 @@ describe('TempoPicker', () => {
 
     await press('tempo-slower')
 
-    expect(bpm()).toBe(DEFAULT_BPM)
+    expect(bpm()).toBe(OPTIONS.defaultBpm)
+  })
+
+  test('should not offer No beat where the song needs a tempo', async () => {
+    const { bpm, press } = await openPanel({
+      bpm: 100,
+      options: { ...OPTIONS, hasNoBeat: false },
+    })
+
+    await press('tempo-faster')
+
+    expect(bpm()).toBe(101)
+    expect(button('tempo-no-beat')).toBeNull()
   })
 
   test('should still play a locked tempo, and say why it is locked', async () => {
@@ -107,7 +134,7 @@ describe('TempoPicker', () => {
 
     expect(button('tempo-slower').disabled).toBe(true)
     expect(button('tempo-no-beat').disabled).toBe(true)
-    expect(button('tempo-panel').textContent).toContain(en.choirMaker.tempoHint)
+    expect(button('tempo-panel').textContent).toContain(LOCKED_HINT)
 
     await press('tempo-listen')
     expect(wrapper.emitted('listen')).toHaveLength(1)

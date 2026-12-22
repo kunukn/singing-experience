@@ -6,8 +6,7 @@ import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
 import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
 import type { NoteInfo } from '@/utils/noteUtils'
 
-import { NO_BEAT } from './beat'
-import BeatDots from './BeatDots.vue'
+import { BEATS_PER_BAR, NO_BEAT } from './beat'
 import BeatGridLines from './BeatGridLines.vue'
 import TrackLane from './TrackLane.vue'
 import {
@@ -408,7 +407,11 @@ watch(
             v-if="recordingState === 'recording'"
             :elapsedMs="elapsedMs"
           />
-          <BeatDots v-if="isRecordingHere && bpm !== NO_BEAT" :beat="beat" />
+          <BeatDots
+            v-if="isRecordingHere && bpm !== NO_BEAT"
+            :beat="beat"
+            :beatsPerBar="BEATS_PER_BAR"
+          />
         </div>
       </div>
     </div>
