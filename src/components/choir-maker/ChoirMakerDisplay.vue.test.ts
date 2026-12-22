@@ -30,9 +30,11 @@ const createTrack = (): Track => ({
 const createPlayer = (
   isReading: boolean,
   soloSlot: number | null,
+  isChangingKey = false,
 ): TracksPlayer => ({
   sounds: computed(() => noTracks),
-  failedSlots: computed(() => noTracks.map(() => false)),
+  failures: computed(() => noTracks),
+  changingSlots: computed(() => noTracks.map(() => isChangingKey)),
   isReading: computed(() => isReading),
   mixTracks: computed(() => noTracks),
   isPlaying: ref(soloSlot !== null),
@@ -60,7 +62,8 @@ function mountDisplay({
   bpm = NO_BEAT as number,
   shouldHearBeat = false,
   soloSlot = null as number | null,
-  player = createPlayer(isReading, soloSlot),
+  isChangingKey = false,
+  player = createPlayer(isReading, soloSlot, isChangingKey),
   beatPreview = createBeatPreview(),
 }) {
   return mount(ChoirMakerDisplay, {
@@ -102,6 +105,11 @@ describe('ChoirMakerDisplay - when Record is ready', () => {
     {
       given: 'a track to sing along to is still being read',
       state: { isReading: true },
+      isReady: false,
+    },
+    {
+      given: 'a track to sing along to is still changing key',
+      state: { isChangingKey: true },
       isReady: false,
     },
     {

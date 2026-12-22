@@ -274,6 +274,7 @@ declare module 'vue' {
     ToneSlider: typeof import('./components/voice-effects/ToneSlider.vue')['default']
     ToolsPage: typeof import('./components/ToolsPage.vue')['default']
     TopBar: typeof import('./components/generic/TopBar.vue')['default']
+    TrackKeyPopover: typeof import('./components/choir-maker/TrackKeyPopover.vue')['default']
     TrackLane: typeof import('./components/choir-maker/TrackLane.vue')['default']
     TrackList: typeof import('./components/choir-maker/TrackList.vue')['default']
     TrackRow: typeof import('./components/choir-maker/TrackRow.vue')['default']

@@ -6,7 +6,7 @@ import TrackRow, { type TrackRecordingState } from './TrackRow.vue'
 import { TIMELINE_PARTS, timelineLengthMs } from './trackTiming'
 import type { Track, TrackSettings } from './tracks'
 import { useTrackColors } from './useTrackColors'
-import type { TrackSound } from './useTrackSounds'
+import type { TrackFailure, TrackSound } from './useTrackSounds'
 
 /*
  * The tracks under one ruler. They share a time scale, so sounds that line up
@@ -15,7 +15,9 @@ import type { TrackSound } from './useTrackSounds'
 type Props = {
   tracks: readonly (Track | null)[]
   sounds: readonly (TrackSound | null)[]
-  failedSlots: readonly boolean[]
+  failures: readonly (TrackFailure | null)[]
+  /* Those still sounding in the key before */
+  changingSlots: readonly boolean[]
   /* Where the last sound ends */
   endMs: number
   playheadMs: number
@@ -24,6 +26,8 @@ type Props = {
   recordingSlot: number | null
   recordingState: TrackRecordingState
   canRecord: boolean
+  /* Saved tracks are in, so an empty slot is really empty */
+  canCopy: boolean
   countIn: number | null
   bpm: number
   /* 1–4 while recording to a beat */
@@ -40,6 +44,7 @@ const emit = defineEmits<{
   record: [slotIndex: number]
   stop: []
   update: [slotIndex: number, changes: Partial<TrackSettings>]
+  copy: [from: number, to: number]
   remove: [slotIndex: number]
   seek: [ms: number]
   togglePlay: [slotIndex: number]
@@ -66,13 +71,21 @@ const ticks = computed(() =>
 /* The recorded tracks and one empty one to record next, so a singer who wants
  * two tracks isn't handed six. Slots keep their number, colour and saved take:
  * a gap left by a removed track is the one to fill next. */
-const shownSlots = computed(() => {
-  const nextSlot = props.tracks.indexOf(null)
+const nextSlot = computed(() => {
+  const slot = props.tracks.indexOf(null)
 
-  return [...props.tracks.keys()].filter(
-    (slot) => props.tracks[slot] !== null || slot === nextSlot,
-  )
+  return slot === -1 ? null : slot
 })
+const shownSlots = computed(() =>
+  [...props.tracks.keys()].filter(
+    (slot) => props.tracks[slot] !== null || slot === nextSlot.value,
+  ),
+)
+
+/* Where the singer would record next */
+function handleCopy(slotIndex: number) {
+  if (nextSlot.value !== null) emit('copy', slotIndex, nextSlot.value)
+}
 
 /* A removed track's row goes when an earlier one is already empty, and takes
  * the focus with it. A row that stays moves the focus itself. */
@@ -161,7 +174,10 @@ function releaseSlider() {
       :slotIndex="slotIndex"
       :track="tracks[slotIndex]"
       :sound="sounds[slotIndex]"
-      :hasFailed="failedSlots[slotIndex]"
+      :failure="failures[slotIndex]"
+      :isChangingKey="changingSlots[slotIndex]"
+      :copySlot="nextSlot"
+      :canCopy="canCopy"
       :timelineMs="timelineMs"
       :playheadMs="shownMs"
       :color="trackColors[slotIndex]"
@@ -183,6 +199,7 @@ function releaseSlider() {
       @record="emit('record', slotIndex)"
       @stop="emit('stop')"
       @update="emit('update', slotIndex, $event)"
+      @copy="handleCopy(slotIndex)"
       @remove="handleRemove(slotIndex)"
       @togglePlay="emit('togglePlay', slotIndex)"
     />

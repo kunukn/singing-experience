@@ -3,11 +3,13 @@ import type { MenuItem } from 'primevue/menuitem'
 
 import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
+import { useTransposeLabels } from '@/components/voice-effects/useTransposeLabels'
 import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
 import type { NoteInfo } from '@/utils/noteUtils'
 
 import { BEATS_PER_BAR, NO_BEAT } from './beat'
 import BeatGridLines from './BeatGridLines.vue'
+import TrackKeyPopover from './TrackKeyPopover.vue'
 import TrackLane from './TrackLane.vue'
 import {
   joinPart,
@@ -22,7 +24,7 @@ import {
   type TrackSettings,
   type TrackTiming,
 } from './tracks'
-import type { TrackSound } from './useTrackSounds'
+import type { TrackFailure, TrackSound } from './useTrackSounds'
 
 /* 'opening': waiting for the mic; 'countIn': the numbers before
  * the singing */
@@ -32,7 +34,13 @@ type Props = {
   slotIndex: number
   track: Track | null
   sound: TrackSound | null
-  hasFailed: boolean
+  failure: TrackFailure | null
+  /* The sound is still in the key before */
+  isChangingKey: boolean
+  /* The empty slot a copy goes to. null: all are taken. */
+  copySlot: number | null
+  /* Saved tracks are in, so the empty slot is really empty */
+  canCopy: boolean
   timelineMs: number
   playheadMs: number
   color: string
@@ -58,6 +66,7 @@ const emit = defineEmits<{
   record: []
   stop: []
   update: [changes: Partial<TrackSettings>]
+  copy: []
   remove: []
   togglePlay: []
 }>()
@@ -131,16 +140,16 @@ function join() {
   commitTiming(joined)
 }
 
-const number = computed(() =>
-  new Intl.NumberFormat(locale.value).format(props.slotIndex + 1),
-)
+const formatNumber = (slotIndex: number) =>
+  new Intl.NumberFormat(locale.value).format(slotIndex + 1)
+const number = computed(() => formatNumber(props.slotIndex))
 const name = computed(() => t('choirMaker.track', { number: number.value }))
 const partName = (partIndex: number) =>
   timing.value.splits.length === 0
     ? name.value
     : t('choirMaker.part', {
         track: name.value,
-        number: new Intl.NumberFormat(locale.value).format(partIndex + 1),
+        number: formatNumber(partIndex),
       })
 const earlierLabel = computed(() =>
   t('choirMaker.earlier', { track: partName(selectedPart.value) }),
@@ -177,6 +186,8 @@ const volumeSliderPt = computed(() => ({
   },
 }))
 
+const { formatSigned, describeTranspose } = useTransposeLabels()
+
 const isRecordingHere = computed(
   () =>
     props.recordingState === 'countIn' || props.recordingState === 'recording',
@@ -198,7 +209,32 @@ const fromMenu = (action: () => void) => () => {
   menuButton.value?.querySelector('button')?.focus({ preventScroll: true })
   action()
 }
+const keyPopover = useTemplateRef('keyPopover')
+function openKeyPopover(event: Event) {
+  if (menuButton.value) keyPopover.value?.show(event, menuButton.value)
+}
+/* Closing takes the focused control with it */
+function focusMenuButton() {
+  if (document.activeElement !== document.body) return
+
+  menuButton.value?.querySelector('button')?.focus({ preventScroll: true })
+}
 const menuItems = computed<MenuItem[]>(() => [
+  {
+    label:
+      props.copySlot === null
+        ? t('choirMaker.copyFull')
+        : t('choirMaker.copy', { number: formatNumber(props.copySlot) }),
+    icon: 'pi pi-copy',
+    disabled: props.copySlot === null || !props.canCopy,
+    command: fromMenu(() => emit('copy')),
+  },
+  {
+    label: t('choirMaker.changeKey'),
+    icon: 'pi pi-sort-alt',
+    command: ({ originalEvent }) =>
+      fromMenu(() => openKeyPopover(originalEvent))(),
+  },
   {
     /* Says what to do first: the playhead starts at 0:00, where there is
      * nothing to split off */
@@ -378,6 +414,16 @@ watch(
               popup
               data-testid="track-menu"
             />
+            <TrackKeyPopover
+              ref="keyPopover"
+              :modelValue="settings.transpose"
+              :title="t('choirMaker.keyOf', { track: name })"
+              :disabled="isLocked"
+              @update:modelValue="
+                (transpose: number) => emit('update', { transpose })
+              "
+              @hide="focusMenuButton"
+            />
           </div>
         </div>
 
@@ -445,12 +491,32 @@ watch(
           @selectPart="pickedPart = $event"
         />
         <p
-          v-else-if="hasFailed"
+          v-else-if="failure"
           role="alert"
           class="flex h-full items-center text-sm text-(--app-red-text)"
         >
-          {{ t('choirMaker.trackFailed') }}
+          {{
+            t(
+              failure === 'key'
+                ? 'choirMaker.keyFailed'
+                : 'choirMaker.trackFailed',
+            )
+          }}
         </p>
+        <span
+          v-if="track && track.transpose !== 0"
+          role="img"
+          class="pointer-events-none absolute end-0 top-0.5 flex items-center gap-1 rounded-sm bg-(--p-content-background) px-1 text-xs tabular-nums"
+          :aria-label="describeTranspose(track.transpose)"
+          :data-changing="isChangingKey"
+          data-testid="track-key"
+        >
+          <i
+            v-if="isChangingKey"
+            class="pi pi-spinner pi-spin text-[0.625rem]"
+          />
+          <span dir="ltr">{{ formatSigned(track.transpose) }}</span>
+        </span>
         <div
           v-if="recordingState === 'recording'"
           class="absolute inset-y-0 start-0 bg-(--p-red-500)/25"

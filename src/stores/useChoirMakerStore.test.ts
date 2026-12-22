@@ -93,6 +93,42 @@ describe('useChoirMakerStore', () => {
     expect(saveTrackTake).not.toHaveBeenCalled()
   })
 
+  test('should copy a track with its settings, then leave each alone', () => {
+    const store = useChoirMakerStore()
+    store.setTake(0, createTake(), { startMs: 200, endMs: 1400 })
+    store.updateTrack(0, { volume: 0.4, offsetMs: 120, transpose: 3 })
+    const original = store.tracks[0]!
+
+    store.copyTrack(0, 2)
+
+    expect(store.tracks[2]).toEqual(original)
+    expect(saveTrackTake).toHaveBeenCalledWith(2, original.take)
+    expect(saveTrackSettings).toHaveBeenCalledWith(2, original)
+
+    store.updateTrack(2, { transpose: -5 })
+    expect(store.tracks[0]).toEqual(original)
+  })
+
+  test('should never copy over another track', async () => {
+    const store = useChoirMakerStore()
+    store.setTake(0, createTake(), null)
+    store.setTake(1, createTake(), null)
+    const other = store.tracks[1]
+
+    store.copyTrack(0, 1)
+    expect(store.tracks[1]).toBe(other)
+
+    /* Nor one that is still coming in */
+    const saved = createTrack()
+    vi.mocked(loadTrack).mockImplementation(async (slot) =>
+      slot === 2 ? saved : null,
+    )
+    const restored = store.restore()
+    store.copyTrack(0, 2)
+    await restored
+    expect(store.tracks[2]).toEqual(saved)
+  })
+
   test('should delete the saved copy of a removed track', () => {
     const store = useChoirMakerStore()
     store.setTake(1, createTake(), null)

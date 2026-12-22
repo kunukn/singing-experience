@@ -1,3 +1,9 @@
+import { decodeTake } from '@/components/song-analyser/decodeTake'
+import type { PitchTrack } from '@/components/song-analyser/pitchTrack'
+import {
+  findPitchTrackOffPage,
+  retuneOffPage,
+} from '@/components/voice-effects/pitchWorkerClient'
 import { waveformPeaks } from '@/components/voice-effects/waveformPeaks'
 
 import type { Track } from './tracks'
@@ -12,10 +18,21 @@ export type TrackSound = {
   peaks: readonly number[]
 }
 
-/* Offline, so it needs no tap first. Recorded takes are mono. */
-async function decodeTrack(blob: Blob): Promise<TrackSound> {
-  const context = new OfflineAudioContext(1, 1, MIX_SAMPLE_RATE)
-  const buffer = await context.decodeAudioData(await blob.arrayBuffer())
+/* What went wrong: the take can't be read, or its new key can't be made */
+export type TrackFailure = 'take' | 'key'
+
+/* Slow work done once for each take, however many tracks share it */
+type TakeWork = {
+  asSung?: Promise<TrackSound>
+  pitchTrack?: Promise<PitchTrack>
+}
+
+/* A take's sound by semitones: 0 is as sung. null: it can't be made. */
+type SoundsByKey = ReadonlyMap<number, TrackSound | null>
+
+const AS_SUNG = 0
+
+function toTrackSound(buffer: AudioBuffer): TrackSound {
   const durationMs = buffer.duration * 1000
 
   return {
@@ -28,51 +45,182 @@ async function decodeTrack(blob: Blob): Promise<TrackSound> {
   }
 }
 
-/* The tracks' sound, ready to play and draw. Each take is read once, however
- * often its settings change. */
+/* Offline, so it needs no tap first. Recorded takes are mono. */
+async function decodeTrack(blob: Blob): Promise<TrackSound> {
+  const context = new OfflineAudioContext(1, 1, MIX_SAMPLE_RATE)
+
+  return toTrackSound(await context.decodeAudioData(await blob.arrayBuffer()))
+}
+
+/* In the singer's own voice, and exactly as long as it was sung, so the trim
+ * and the splits still fit */
+async function changeKey(
+  { buffer }: TrackSound,
+  pitchTrack: PitchTrack,
+  transpose: number,
+): Promise<TrackSound> {
+  const { sampleRate } = buffer
+  const samples = await retuneOffPage(
+    { samples: buffer.getChannelData(0), sampleRate },
+    pitchTrack,
+    { isAutotuneOn: false, transpose },
+  )
+  const changed = new AudioBuffer({ length: samples.length, sampleRate })
+  /* The worker's samples are never in shared memory, which is all the wider
+   * type leaves open */
+  changed.copyToChannel(samples as Float32Array<ArrayBuffer>, 0)
+
+  return toTrackSound(changed)
+}
+
+/*
+ * The tracks' sound in the key picked, ready to play and draw. Each take is
+ * read once, however often its settings change, and copies share it. While a
+ * new key is made, the track keeps the sound it had.
+ */
 export function useTrackSounds(tracks: () => readonly (Track | null)[]) {
-  /* By take, so a removed track's sound is let go. null: it can't be read. */
-  const soundsByBlob = shallowRef(new Map<Blob, TrackSound | null>())
-  const reading = new Set<Blob>()
+  /* By take, so a removed track's sound is let go */
+  const soundsByBlob = shallowRef<ReadonlyMap<Blob, SoundsByKey>>(new Map())
+  const workByBlob = new Map<Blob, TakeWork>()
+  /* Slots whose sound is being made */
+  const busySlots = new Set<number>()
 
-  async function read(blob: Blob) {
-    if (reading.has(blob) || soundsByBlob.value.has(blob)) return
+  /* undefined: not made yet */
+  const madeSound = ({ take, transpose }: Track) =>
+    soundsByBlob.value.get(take.blob)?.get(transpose)
 
-    reading.add(blob)
-    const sound = await decodeTrack(blob).catch(() => null)
-    reading.delete(blob)
-    if (!tracks().some((track) => track?.take.blob === blob)) return
+  const isUsed = (blob: Blob, transpose: number) =>
+    tracks().some(
+      (track) =>
+        track?.take.blob === blob &&
+        (transpose === AS_SUNG || track.transpose === transpose),
+    )
 
-    soundsByBlob.value = new Map(soundsByBlob.value).set(blob, sound)
+  function remember(blob: Blob, transpose: number, sound: TrackSound | null) {
+    if (!isUsed(blob, transpose)) return
+
+    const sounds = new Map(soundsByBlob.value.get(blob)).set(transpose, sound)
+    soundsByBlob.value = new Map(soundsByBlob.value).set(blob, sounds)
+  }
+
+  /* A minute of sound is about 11 MB, so keys no track is in are let go. As
+   * sung stays: every other key is made from it. */
+  function forgetUnused() {
+    const kept = new Map<Blob, SoundsByKey>()
+    for (const [blob, sounds] of soundsByBlob.value) {
+      const used = [...sounds].filter(([transpose]) => isUsed(blob, transpose))
+      if (used.length > 0) kept.set(blob, new Map(used))
+    }
+    soundsByBlob.value = kept
+    for (const blob of workByBlob.keys()) {
+      if (!isUsed(blob, AS_SUNG)) workByBlob.delete(blob)
+    }
+  }
+
+  async function make({ take: { blob }, transpose }: Track) {
+    const work = workByBlob.get(blob) ?? {}
+    workByBlob.set(blob, work)
+
+    let asSung: TrackSound
+    try {
+      asSung = await (work.asSung ??= decodeTrack(blob))
+      remember(blob, AS_SUNG, asSung)
+    } catch {
+      remember(blob, AS_SUNG, null)
+      remember(blob, transpose, null)
+
+      return
+    }
+    if (transpose === AS_SUNG) return
+
+    try {
+      work.pitchTrack ??= decodeTake(blob).then(findPitchTrackOffPage)
+      const changed = await changeKey(asSung, await work.pitchTrack, transpose)
+      remember(blob, transpose, changed)
+    } catch {
+      remember(blob, transpose, null)
+    }
+  }
+
+  /* One at a time for each track, then the newest key: quick taps don't make
+   * every key on the way */
+  async function makeNewest(slot: number) {
+    if (busySlots.has(slot)) return
+
+    busySlots.add(slot)
+    let track = tracks()[slot]
+    while (track && madeSound(track) === undefined) {
+      await make(track)
+      track = tracks()[slot]
+    }
+    busySlots.delete(slot)
   }
 
   watch(
-    () => tracks().map((track) => track?.take.blob),
-    (blobs) => {
-      const kept = [...soundsByBlob.value].filter(([blob]) =>
-        blobs.includes(blob),
-      )
-      if (kept.length < soundsByBlob.value.size) {
-        soundsByBlob.value = new Map(kept)
-      }
-      for (const blob of blobs) if (blob) void read(blob)
+    tracks,
+    (current) => {
+      forgetUnused()
+      for (const slot of current.keys()) void makeNewest(slot)
     },
     { immediate: true },
   )
 
+  /* What each track sounded like last, to go on with until its new key is made */
+  const lastSounds = shallowRef<
+    readonly ({ blob: Blob; sound: TrackSound } | null)[]
+  >([])
+  /* Sync, so no one sees a track without its sound in between */
+  watch(
+    () => tracks().map((track) => track && (madeSound(track) ?? null)),
+    (made) => {
+      lastSounds.value = tracks().map((track, slot) => {
+        const sound = made[slot]
+        if (track && sound) return { blob: track.take.blob, sound }
+
+        const last = lastSounds.value[slot]
+
+        return last && last.blob === track?.take.blob ? last : null
+      })
+    },
+    { immediate: true, flush: 'sync' },
+  )
+
   const sounds = computed(() =>
-    tracks().map((track) =>
-      track ? (soundsByBlob.value.get(track.take.blob) ?? null) : null,
-    ),
+    tracks().map((track, slot) => {
+      if (!track) return null
+
+      const made = madeSound(track)
+      if (made !== undefined) return made
+
+      const last = lastSounds.value[slot]
+
+      return last && last.blob === track.take.blob ? last.sound : null
+    }),
   )
-  const failedSlots = computed(() =>
+  const failures = computed(() =>
+    tracks().map((track): TrackFailure | null => {
+      if (!track || madeSound(track) !== null) return null
+
+      const asSung = soundsByBlob.value.get(track.take.blob)?.get(AS_SUNG)
+
+      return asSung ? 'key' : 'take'
+    }),
+  )
+  /* Still sounding in the key before */
+  const changingSlots = computed(() =>
     tracks().map(
-      (track) =>
-        track !== null && soundsByBlob.value.get(track.take.blob) === null,
+      (track, slot) =>
+        track !== null &&
+        madeSound(track) === undefined &&
+        sounds.value[slot] !== null,
     ),
   )
+  /* A track has nothing to play yet */
   const isReading = computed(() =>
-    tracks().some((track) => track && !soundsByBlob.value.has(track.take.blob)),
+    tracks().some(
+      (track, slot) =>
+        track && madeSound(track) === undefined && sounds.value[slot] === null,
+    ),
   )
   const mixTracks = computed<(MixTrack | null)[]>(() =>
     tracks().map((track, slot) => {
@@ -82,5 +230,5 @@ export function useTrackSounds(tracks: () => readonly (Track | null)[]) {
     }),
   )
 
-  return { sounds, failedSlots, isReading, mixTracks }
+  return { sounds, failures, changingSlots, isReading, mixTracks }
 }

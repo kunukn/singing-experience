@@ -310,7 +310,7 @@ test('the timeline runs from right to left in Arabic', async ({ page }) => {
   /* 0.6 from the left is 0.4 into the timeline */
   await seekTo(page, 0.6)
   await row(page, 0).getByTestId('track-menu-button').click()
-  await page.getByRole('menuitem').first().click()
+  await page.getByRole('menuitem', { name: 'قسّم هنا' }).click()
   const blocks = row(page, 0).getByTestId('track-block')
   await expect(blocks).toHaveCount(2)
   const first = (await blocks.nth(0).boundingBox())!
@@ -366,4 +366,69 @@ test('the harmony chart follows the tracks it is drawn from', async ({
   await expect
     .poll(async () => (await firstNote.boundingBox())!.x)
     .toBeGreaterThan(before.x)
+})
+
+test('a copy of a track can be moved by itself', async ({ page }) => {
+  await openTracks(page)
+  const original = row(page, 0).getByTestId('track-block')
+  const copy = row(page, 2).getByTestId('track-block')
+  await row(page, 0).getByRole('button', { name: 'a bit later' }).click()
+
+  await pickInMenu(page, 0, 'Copy to track 3')
+
+  await expect(copy).toHaveCount(1)
+  expect(await valueOf(copy)).toBe(10)
+  const before = (await original.boundingBox())!
+  expect((await copy.boundingBox())!.width).toBeCloseTo(before.width, 0)
+
+  await drag(page, copy, 60)
+  expect(await valueOf(copy)).toBeGreaterThan(100)
+  expect(await valueOf(original)).toBe(10)
+})
+
+test('a track can only be copied while one is empty', async ({ page }) => {
+  await openTracks(page)
+  const record = page.getByTestId('track-record')
+  while ((await record.count()) > 0) {
+    const filled = await page.getByTestId('track-block').count()
+    await pickInMenu(page, 0, 'Copy to track')
+    await expect(page.getByTestId('track-block')).toHaveCount(filled + 1)
+  }
+
+  await row(page, 0).getByTestId('track-menu-button').click()
+
+  await expect(
+    page.getByRole('menuitem', { name: 'To copy, remove a track first' }),
+  ).toHaveAttribute('aria-disabled', 'true')
+})
+
+test('a copy in another key sings harmony', async ({ page }) => {
+  await openTracks(page)
+  await pickInMenu(page, 1, 'remove')
+  await pickInMenu(page, 0, 'Copy to track 2')
+  await page.getByRole('button', { name: 'Harmony chart' }).click()
+  const now = page.getByTestId('choir-chart-now')
+  await expect(now).toContainText('Same note')
+  const waveOf = (slot: number) =>
+    row(page, slot).getByTestId('track-sound').locator('path').first()
+  const sung = await waveOf(0).getAttribute('d')
+  await expect(waveOf(1)).toHaveAttribute('d', sung!)
+
+  await pickInMenu(page, 1, 'Change key')
+  const higher = page.getByTestId('track-key-up')
+  while (await higher.isEnabled()) await higher.click()
+
+  await expect(page.getByTestId('track-key-value')).toContainText('Fifth')
+  await expect(now).toContainText('Fifth')
+  const label = row(page, 1).getByTestId('track-key')
+  await expect(label).toHaveText('+7')
+  /* The sound itself is new, not only its label, and only the copy's */
+  await expect(label).toHaveAttribute('data-changing', 'false')
+  await expect(waveOf(1)).not.toHaveAttribute('d', sung!)
+  await expect(waveOf(0)).toHaveAttribute('d', sung!)
+  await expect(row(page, 0).getByTestId('track-key')).toHaveCount(0)
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('track-key-panel')).toHaveCount(0)
+  await expect(row(page, 1).getByTestId('track-menu-button')).toBeFocused()
 })

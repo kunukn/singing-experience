@@ -137,6 +137,7 @@ function handleRecord(slotIndex: number) {
     :previewLevel="previewLevel"
     @record="handleRecord"
     @update="store.updateTrack"
+    @copy="store.copyTrack"
     @remove="store.removeTrack"
   />
 </template>

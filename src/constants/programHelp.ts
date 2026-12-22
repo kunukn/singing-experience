@@ -123,8 +123,8 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
   },
   choirMaker: {
     /* Step 2 names how many tracks fit: MAX_TRACKS */
-    stepCount: 6,
-    terms: ['bpm', 'cents', 'harmony', 'smallFile'],
+    stepCount: 7,
+    terms: ['bpm', 'cents', 'semitone', 'harmony', 'smallFile'],
     controls: ['beat', 'hearTracks', 'liveNotes', 'seeMyVoice'],
   },
   toneDetector: { stepCount: 3, terms: ['note', 'octave', 'chord', 'harmony'] },

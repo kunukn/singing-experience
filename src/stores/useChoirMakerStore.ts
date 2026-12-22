@@ -50,7 +50,7 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
     Array.from({ length: MAX_TRACKS }, () => null),
   )
 
-  /* Slots recorded or cleared since the page loaded, so a slow restore can't
+  /* Slots recorded, copied to or cleared since the page loaded, so a slow restore can't
    * overwrite a newer decision. */
   const changedSlots = new Set<number>()
   let hasRestored = false
@@ -71,19 +71,26 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
     SAVE_SETTINGS_DELAY_MS,
   )
 
-  function setTake(slot: number, take: Take, trim: Track['trim']) {
-    const track: Track = {
-      ...DEFAULT_TRACK_SETTINGS,
-      take,
-      trim,
-      bpm: bpm.value,
-    }
+  function setTrack(slot: number, track: Track) {
     changedSlots.add(slot)
     tracks.value = tracks.value.with(slot, track)
     if (!isSaveRecordingsEnabled.value) return
 
-    void saveTrackTake(slot, take)
+    void saveTrackTake(slot, track.take)
     void saveTrackSettings(slot, track)
+  }
+
+  function setTake(slot: number, take: Take, trim: Track['trim']) {
+    setTrack(slot, { ...DEFAULT_TRACK_SETTINGS, take, trim, bpm: bpm.value })
+  }
+
+  /* As if the track had been recorded again, settings and all. Only into an
+   * empty slot, and not while a saved track could still turn up in it. */
+  function copyTrack(from: number, to: number) {
+    const track = tracks.value[from]
+    if (!track || tracks.value[to] !== null || isRestoring.value) return
+
+    setTrack(to, { ...track })
   }
 
   function updateTrack(slot: number, changes: Partial<TrackSettings>) {
@@ -146,6 +153,7 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
     shouldHearBeat,
     isChartOpen,
     setTake,
+    copyTrack,
     updateTrack,
     removeTrack,
     restore,

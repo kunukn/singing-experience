@@ -5,6 +5,7 @@ import {
   spotKey,
 } from '@/components/song-analyser/takeStorage'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import { OWN_VOICE_TRANSPOSE_LIMIT } from '@/components/voice-effects/voiceEffects'
 
 import { isAllowedBpm } from './beat'
 import {
@@ -17,7 +18,7 @@ import {
 
 /*
  * Keeps Choir Maker's tracks across reloads: the raw take, and beside it where
- * it sits, its trim, its splits, its volume and whether it is on.
+ * it sits, its trim, its splits, its volume, its key and whether it is on.
  */
 
 /* Saved apart from the take: every move would otherwise rewrite the audio. */
@@ -31,11 +32,13 @@ const storage = createTakeStorage(
 
 /* Tagged with the take they were made for, so settings left behind by an
  * earlier take are never used for a new one. */
-type SavedSettings = Omit<TrackSettings, 'splits'> &
+type SavedSettings = Omit<TrackSettings, 'splits' | 'transpose'> &
   Pick<Track, 'bpm'> & {
     recordedAtMs: number
     /* Missing on tracks saved before they could be split */
     splits?: readonly TrackSplit[]
+    /* Missing on tracks saved before their key could change */
+    transpose?: number
   }
 
 function isTrim(value: unknown): value is TrackSettings['trim'] {
@@ -74,6 +77,13 @@ function areSplits(
   })
 }
 
+function isTranspose(value: unknown): value is number {
+  return (
+    Number.isInteger(value) &&
+    Math.abs(value as number) <= OWN_VOICE_TRANSPOSE_LIMIT
+  )
+}
+
 function isSavedSettings(value: unknown): value is SavedSettings {
   if (typeof value !== 'object' || value === null) return false
 
@@ -87,7 +97,8 @@ function isSavedSettings(value: unknown): value is SavedSettings {
     saved.volume! <= 1 &&
     typeof saved.isOn === 'boolean' &&
     isTrim(saved.trim) &&
-    (saved.splits === undefined || areSplits(saved.splits, saved.trim))
+    (saved.splits === undefined || areSplits(saved.splits, saved.trim)) &&
+    (saved.transpose === undefined || isTranspose(saved.transpose))
   )
 }
 
@@ -103,6 +114,7 @@ export function saveTrackSettings(slot: number, track: Track): Promise<void> {
     splits: track.splits,
     volume: track.volume,
     isOn: track.isOn,
+    transpose: track.transpose,
     bpm: track.bpm,
     recordedAtMs: track.take.recordedAt.getTime(),
   }
@@ -130,8 +142,9 @@ async function readSettings(
       return { ...DEFAULT_TRACK_SETTINGS }
     }
 
-    const { offsetMs, trim, splits = [], volume, isOn, bpm } = saved
-    const settings = { offsetMs, trim, splits, volume, isOn }
+    const { offsetMs, trim, volume, isOn, bpm } = saved
+    const { splits = [], transpose = 0 } = saved
+    const settings = { offsetMs, trim, splits, volume, isOn, transpose }
 
     return bpm !== undefined && isAllowedBpm(bpm)
       ? { ...settings, bpm }

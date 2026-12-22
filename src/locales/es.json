@@ -884,7 +884,8 @@
       "step3": "Graba la siguiente mientras escuchas las demás. Usa auriculares para que el micrófono no las capte.",
       "step4": "Arrastra una pista para moverla, o arrastra sus extremos para recortarla. Los botones − y + la mueven un poquito. ¿Las voces se separan a mitad? Lleva la reproducción hasta ahí, elige Dividir aquí en el menú ⋮ y mueve la parte que sigue.",
       "step5": "Activa o desactiva pistas y baja la que suene demasiado fuerte. Pulsa reproducir en una pista para oír solo esa.",
-      "step6": "Pulsa Reproducir para oírlas juntas y luego descarga el resultado."
+      "step6": "¿Quieres más voces con una sola grabación? Elige Copiar en el menú ⋮. Mueve la copia un poco más tarde para hacer eco, o elige Cambiar el tono para que cante en armonía.",
+      "step7": "Pulsa Reproducir para oírlas juntas y luego descarga el resultado."
     }
   },
   "glossary": {
@@ -1289,10 +1290,16 @@
     "split": "Dividir aquí",
     "splitWhere": "Para dividir, lleva la reproducción dentro de la pista",
     "join": "Unir con la parte anterior",
+    "copy": "Copiar en la pista {number}",
+    "copyFull": "Para copiar, quita antes una pista",
+    "changeKey": "Cambiar el tono",
+    "keyOf": "{track}: tono",
+    "keyHint": "Subir o bajar 5 o 7 semitonos queda bien en casi todas las canciones.",
     "remove": "{track}: quitar",
     "playAlone": "{track}: reproducir solo esta",
     "pauseAlone": "{track}: pausar",
     "trackFailed": "No se pudo leer esta pista. Quítala y grábala otra vez.",
+    "keyFailed": "No se pudo cambiar el tono. Elige otro.",
     "downloadFailed": "No se pudo crear el archivo. Inténtalo otra vez.",
     "chart": {
       "hint": "Cada color es una pista, con las notas altas arriba. Dale a reproducir para ver qué forman las notas juntas. Toca el gráfico para saltar a ese momento.",

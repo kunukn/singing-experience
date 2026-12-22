@@ -79,6 +79,7 @@ setTrack(1, createTrack(1))
         (slotIndex, changes) =>
           setTrack(slotIndex, { ...tracks[slotIndex]!, ...changes })
       "
+      @copy="(from, to) => setTrack(to, tracks[from])"
       @remove="(slotIndex) => setTrack(slotIndex, null)"
     />
   </div>

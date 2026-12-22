@@ -48,6 +48,7 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   record: [slotIndex: number]
   update: [slotIndex: number, changes: Partial<TrackSettings>]
+  copy: [from: number, to: number]
   remove: [slotIndex: number]
 }>()
 
@@ -91,11 +92,14 @@ const playheadMs = computed(() =>
 const hasTracks = computed(() => props.tracks.some((track) => track !== null))
 /* Recorded tracks can't follow a new tempo */
 const isTempoLocked = computed(() => hasTracks.value || props.isRestoring)
-/* A take plays the tracks that are ready as it starts, so a track still being
- * read would stay silent all through it */
+/* Not every track sounds the way the singer set it yet */
+const isPreparing = computed(
+  () => player.isReading.value || player.changingSlots.value.includes(true),
+)
+/* A take plays the tracks as they are when it starts, so one still being read
+ * would stay silent all through it, and one changing key stay in the old one */
 const canRecord = computed(
-  () =>
-    !props.isRestoring && !(shouldHearTracks.value && player.isReading.value),
+  () => !props.isRestoring && !(shouldHearTracks.value && isPreparing.value),
 )
 /* Without a tempo the toggle has nothing to switch, so it shows as off */
 const isBeatOn = computed({
@@ -283,7 +287,7 @@ const downloadItems = computed<MenuItem[]>(() => [
         severity="secondary"
         rounded
         :loading="isMaking"
-        :disabled="!canDownload || isBusy || isMaking"
+        :disabled="!canDownload || isPreparing || isBusy || isMaking"
         aria-haspopup="menu"
         data-testid="choir-maker-download"
         @click="downloadMenu?.toggle($event)"
@@ -331,13 +335,15 @@ const downloadItems = computed<MenuItem[]>(() => [
     <TrackList
       :tracks="tracks"
       :sounds="player.sounds.value"
-      :failedSlots="player.failedSlots.value"
+      :failures="player.failures.value"
+      :changingSlots="player.changingSlots.value"
       :endMs="player.endMs.value"
       :playheadMs="playheadMs"
       :soloSlot="player.soloSlot.value"
       :recordingSlot="recording?.slot.value ?? null"
       :recordingState="recordingState"
       :canRecord="canRecord"
+      :canCopy="!isRestoring"
       :countIn="recording?.countIn.value ?? null"
       :bpm="bpm"
       :beat="recording?.beat.value ?? null"
@@ -347,6 +353,7 @@ const downloadItems = computed<MenuItem[]>(() => [
       @record="emit('record', $event)"
       @stop="recording?.stop()"
       @update="(slotIndex, changes) => emit('update', slotIndex, changes)"
+      @copy="(from, to) => emit('copy', from, to)"
       @remove="emit('remove', $event)"
       @seek="player.seekTo"
       @togglePlay="toggleTrack"

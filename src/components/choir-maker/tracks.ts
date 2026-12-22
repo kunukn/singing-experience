@@ -31,6 +31,9 @@ export type TrackSettings = TrackTiming & {
   /* 0–1, on the same loudness curve as the Sound volume setting */
   volume: number
   isOn: boolean
+  /* Whole semitones up, or down when below 0, in the singer's own voice. 0 is
+   * the key sung. */
+  transpose: number
 }
 
 export type Track = TrackSettings & {
@@ -45,4 +48,5 @@ export const DEFAULT_TRACK_SETTINGS: Readonly<TrackSettings> = {
   splits: [],
   volume: 1,
   isOn: true,
+  transpose: 0,
 }

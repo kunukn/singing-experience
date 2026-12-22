@@ -22,6 +22,34 @@ const MIN_HARMONY_MS = 150
 
 const OCTAVE = 12
 
+/* What a take sings once its key is changed */
+export function transposeSinging(
+  singing: TakeSinging,
+  semitones: number,
+): TakeSinging {
+  if (semitones === 0) return singing
+
+  const { notes, slides, unclear, pitchLine } = singing
+
+  return {
+    notes: notes.map((note) => ({ ...note, midi: note.midi + semitones })),
+    slides: slides.map((slide) => ({
+      ...slide,
+      midi: slide.midi + semitones,
+      endMidi: slide.endMidi + semitones,
+    })),
+    unclear: unclear.map((stretch) => ({
+      ...stretch,
+      midi: stretch.midi === null ? null : stretch.midi + semitones,
+    })),
+    /* NaN, where there is no pitch, stays NaN */
+    pitchLine: {
+      ...pitchLine,
+      midi: pitchLine.midi.map((midi) => midi + semitones),
+    },
+  }
+}
+
 /* What a track sings, on the shared timeline */
 type Placed<T> = T & { slot: number }
 export type PlacedNote = Placed<ConcertNote>

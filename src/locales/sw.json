@@ -884,7 +884,8 @@
       "step3": "Rekodi inayofuata huku ukisikiliza nyingine. Vaa vipokea sauti vya masikioni ili maikrofoni isizinase.",
       "step4": "Buruta rekodi ili kuisogeza, au buruta ncha zake ili kuikata. Vitufe vya − na + huisogeza kidogo tu. Uimbaji unapishana katikati? Sogeza mahali pa kucheza hadi hapo, chagua Gawa hapa kwenye menyu ya ⋮, kisha usogeze sehemu inayofuata.",
       "step5": "Washa au zima rekodi, na upunguze sauti ya ile iliyo kubwa mno. Bonyeza cheza kwenye rekodi ili uisikie hiyo tu.",
-      "step6": "Bonyeza Cheza ili uzisikie pamoja, kisha upakue matokeo."
+      "step6": "Unataka sauti zaidi kutoka rekodi moja? Chagua Nakili kwenye menyu ya ⋮. Sogeza nakala mbele kidogo ili kupata mwangwi, au chagua Badilisha ufunguo ili iimbe kwa upatanifu.",
+      "step7": "Bonyeza Cheza ili uzisikie pamoja, kisha upakue matokeo."
     }
   },
   "glossary": {
@@ -1289,10 +1290,16 @@
     "split": "Gawa hapa",
     "splitWhere": "Ili kugawa, sogeza mahali pa kucheza ndani ya rekodi",
     "join": "Unganisha na sehemu iliyotangulia",
+    "copy": "Nakili kwenye rekodi ya {number}",
+    "copyFull": "Ili kunakili, ondoa rekodi moja kwanza",
+    "changeKey": "Badilisha ufunguo",
+    "keyOf": "{track}: ufunguo",
+    "keyHint": "Kupanda au kushuka nusu-toni 5 au 7 hufaa nyimbo nyingi.",
     "remove": "{track}: ondoa",
     "playAlone": "{track}: cheza hii tu",
     "pauseAlone": "{track}: pumzika",
     "trackFailed": "Imeshindwa kusoma rekodi hii. Iondoe kisha urekodi tena.",
+    "keyFailed": "Imeshindwa kubadilisha ufunguo. Chagua mwingine.",
     "downloadFailed": "Imeshindwa kutengeneza faili. Jaribu tena.",
     "chart": {
       "hint": "Kila rangi ni rekodi moja, noti za juu ziko juu. Cheza uone noti zinaunda nini pamoja. Gusa chati kuruka hadi wakati huo.",

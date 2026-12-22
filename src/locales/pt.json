@@ -884,7 +884,8 @@
       "step3": "Grave a próxima enquanto ouve as outras. Use fones de ouvido para o microfone não captar as outras.",
       "step4": "Arraste uma faixa para mover, ou arraste as pontas para cortar. Os botões − e + movem só um pouquinho. As vozes se desencontram no meio? Leve a reprodução até lá, escolha Dividir aqui no menu ⋮ e mova a parte seguinte.",
       "step5": "Ligue ou desligue faixas e abaixe a que estiver alta demais. Toque no play de uma faixa para ouvir só ela.",
-      "step6": "Toque em Tocar para ouvir todas juntas e depois baixe o resultado."
+      "step6": "Quer mais vozes com uma gravação só? Escolha Copiar no menu ⋮. Mova a cópia um pouco para depois para fazer eco, ou escolha Mudar o tom para ela cantar em harmonia.",
+      "step7": "Toque em Tocar para ouvir todas juntas e depois baixe o resultado."
     }
   },
   "glossary": {
@@ -1289,10 +1290,16 @@
     "split": "Dividir aqui",
     "splitWhere": "Para dividir, leve a reprodução para dentro da faixa",
     "join": "Juntar com a parte anterior",
+    "copy": "Copiar para a faixa {number}",
+    "copyFull": "Para copiar, remova uma faixa antes",
+    "changeKey": "Mudar o tom",
+    "keyOf": "{track}: tom",
+    "keyHint": "Subir ou descer 5 ou 7 semitons combina com a maioria das músicas.",
     "remove": "{track}: remover",
     "playAlone": "{track}: tocar só esta",
     "pauseAlone": "{track}: pausar",
     "trackFailed": "Não deu para ler esta faixa. Remova e grave de novo.",
+    "keyFailed": "Não deu para mudar o tom. Escolha outro.",
     "downloadFailed": "Não deu para criar o arquivo. Tente de novo.",
     "chart": {
       "hint": "Cada cor é uma faixa, com as notas altas em cima. Reproduza para ver o que as notas formam juntas. Toque no gráfico para ir até esse momento.",

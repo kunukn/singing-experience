@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { del, delMany, get, set } from 'idb-keyval'
 
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
+import { OWN_VOICE_TRANSPOSE_LIMIT } from '@/components/voice-effects/voiceEffects'
 
 import { DEFAULT_TRACK_SETTINGS, type Track, MAX_TRACKS } from './tracks'
 import {
@@ -53,6 +54,7 @@ const changed = {
   ],
   volume: 0.4,
   isOn: false,
+  transpose: -5,
 }
 
 beforeEach(() => {
@@ -106,6 +108,13 @@ describe('tracksPersistence', () => {
     expect(await loadTrack(0)).toMatchObject({ ...changed, splits: [] })
   })
 
+  test('should open a track saved before its key could change', async () => {
+    const { transpose: _, ...older } = createTrack(changed)
+    await save(0, older as Track)
+
+    expect(await loadTrack(0)).toMatchObject({ ...changed, transpose: 0 })
+  })
+
   test('should not use the settings of an earlier take', async () => {
     await save(0, createTrack(changed))
     await saveTrackTake(0, createTrack().take)
@@ -118,6 +127,9 @@ describe('tracksPersistence', () => {
     { offsetMs: Number.NaN },
     { trim: { startMs: 900, endMs: 100 } },
     { isOn: 'yes' },
+    { transpose: OWN_VOICE_TRANSPOSE_LIMIT + 1 },
+    { transpose: 1.5 },
+    { transpose: '3' },
     { splits: 'none' },
     { splits: [null] },
     { splits: [{ takeMs: 600, shiftMs: Number.NaN }] },

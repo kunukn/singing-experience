@@ -10,6 +10,7 @@ import {
   type PlacedNote,
   placeSung,
   soundingAt,
+  transposeSinging,
 } from './choirHarmony'
 import { DEFAULT_TRACK_SETTINGS } from './tracks'
 
@@ -26,6 +27,34 @@ const note = (
   startMs: number,
   endMs: number,
 ): PlacedNote => ({ slot, midi, startMs, endMs })
+
+describe('transposeSinging', () => {
+  test('should move every pitch, and leave no pitch as it is', () => {
+    const when = { startMs: 0, endMs: 1000 }
+
+    const { notes, slides, unclear, pitchLine } = transposeSinging(
+      {
+        notes: [{ ...when, midi: C4 }],
+        slides: [{ ...when, midi: C4, endMidi: E4 }],
+        unclear: [
+          { ...when, midi: C4 },
+          { ...when, midi: null },
+        ],
+        pitchLine: {
+          startMs: 0,
+          hopMs: 10,
+          midi: Float32Array.of(C4, Number.NaN),
+        },
+      },
+      7,
+    )
+
+    expect(notes[0].midi).toBe(G4)
+    expect(slides[0]).toEqual({ ...when, midi: G4, endMidi: 71 })
+    expect(unclear.map(({ midi }) => midi)).toEqual([G4, null])
+    expect([...pitchLine.midi]).toEqual([G4, Number.NaN])
+  })
+})
 
 describe('placeSung', () => {
   const TAKE_MS = 4000

@@ -44,7 +44,8 @@ export function useChoirNotes(
     controller = null
     showFound()
 
-    const missing = blobs().filter(
+    /* A copied track shares its take, which is searched once */
+    const missing = [...new Set(blobs())].filter(
       (blob) => blob !== null && !singingByBlob.has(blob),
     ) as Blob[]
     isFinding.value = isWanted() && missing.length > 0

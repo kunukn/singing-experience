@@ -11,6 +11,7 @@ import {
   nameVoices,
   placeCurves,
   placeSung,
+  transposeSinging,
 } from './choirHarmony'
 import type { Track } from './tracks'
 import { useChoirNotes } from './useChoirNotes'
@@ -59,9 +60,11 @@ const { singing, isFinding, progress } = useChoirNotes(
 /* What was found in every track, on the timeline */
 const placed = computed(() =>
   props.tracks.flatMap((track, slot) => {
-    const found = singing.value[slot]
+    const sung = singing.value[slot]
     const durationMs = props.sounds[slot]?.durationMs
-    if (!track || !found || durationMs === undefined) return []
+    if (!track || !sung || durationMs === undefined) return []
+
+    const found = transposeSinging(sung, track.transpose)
 
     return {
       notes: placeSung(slot, found.notes, track, durationMs),
