@@ -884,7 +884,7 @@
       "step3": "Nimm die nächste auf, während du die anderen hörst. Trag Kopfhörer, damit das Mikrofon sie nicht mit aufnimmt.",
       "step4": "Zieh eine Spur, um sie zu verschieben, oder zieh an den Enden, um sie zu kürzen. Die Tasten − und + verschieben sie ein kleines bisschen. Läuft der Gesang mittendrin auseinander? Geh beim Abspielen an die Stelle, wähl „Hier teilen“ im Menü ⋮ und verschieb dann den Teil danach.",
       "step5": "Schalte Spuren ein oder aus und mach eine leiser, die zu laut ist. Drück bei einer Spur auf Abspielen, um nur sie zu hören.",
-      "step6": "Willst du mehr Stimmen aus einer Aufnahme? Wähl „Kopieren“ im Menü ⋮. Verschieb die Kopie ein bisschen nach hinten für ein Echo, oder wähl „Tonart ändern“, damit sie eine zweite Stimme singt.",
+      "step6": "Willst du mehr Stimmen aus einer Aufnahme? Wähl „Kopieren“ im Menü ⋮. Verschieb die Kopie ein bisschen nach hinten für ein Echo, oder wähl „Tonart ändern“, damit sie eine zweite Stimme singt. Liegt eine Stimme etwas daneben? Schalte dort Autotune ein.",
       "step7": "Drück auf Abspielen, um sie zusammen zu hören. Mit dem Knopf „Raum“ fügst du Echo oder einen großen Saal hinzu. Lade dann das Ergebnis herunter."
     }
   },
@@ -1301,6 +1301,9 @@
     "pauseAlone": "{track}: Pause",
     "trackFailed": "Diese Spur konnte nicht gelesen werden. Entferne sie und nimm sie neu auf.",
     "keyFailed": "Die Tonart konnte nicht geändert werden. Wähl eine andere.",
+    "autotuneOn": "Autotune einschalten",
+    "autotuneOff": "Autotune ausschalten",
+    "autotuneFailed": "Autotune hat nicht geklappt. Schalte Autotune im Menü ⋮ aus.",
     "downloadFailed": "Die Datei konnte nicht erstellt werden. Versuch es noch einmal.",
     "chart": {
       "hint": "Jede Farbe ist eine Spur, hohe Töne sind oben. Drück auf Abspielen und sieh, was die Töne zusammen ergeben. Tippe auf das Diagramm, um zu dieser Stelle zu springen.",

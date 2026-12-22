@@ -11,6 +11,7 @@ import {
   placeSung,
   soundingAt,
   transposeSinging,
+  tuneSinging,
 } from './choirHarmony'
 import { DEFAULT_TRACK_SETTINGS } from './tracks'
 
@@ -53,6 +54,36 @@ describe('transposeSinging', () => {
     expect(slides[0]).toEqual({ ...when, midi: G4, endMidi: 71 })
     expect(unclear.map(({ midi }) => midi)).toEqual([G4, null])
     expect([...pitchLine.midi]).toEqual([G4, Number.NaN])
+  })
+})
+
+describe('tuneSinging', () => {
+  /* One note, sung at `midis`, a reading every 10 ms */
+  function tune(midis: number[], midi: number) {
+    const { notes, pitchLine } = tuneSinging({
+      notes: [{ startMs: 0, endMs: midis.length * 10, midi }],
+      slides: [],
+      unclear: [],
+      pitchLine: { startMs: 0, hopMs: 10, midi: Float32Array.from(midis) },
+    })
+
+    return { midi: notes[0].midi, line: [...pitchLine.midi] }
+  }
+
+  test('should put a note sung sharp or flat right on its pitch', () => {
+    expect(tune([60.3, 60.2, 60.4], 60.3)).toEqual({
+      midi: C4,
+      line: [C4, C4, C4],
+    })
+    expect(tune([59.7, 59.8, Number.NaN], 59.75)).toEqual({
+      midi: C4,
+      line: [C4, C4, Number.NaN],
+    })
+  })
+
+  /* As the sound does: it holds on to a note past the halfway point */
+  test('should draw a note sung near halfway where autotune puts it', () => {
+    expect(tune([60.4, 60.55, 60.55, 60.55], 60.55).midi).toBe(C4)
   })
 })
 

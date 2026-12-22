@@ -884,7 +884,7 @@
       "step3": "Grave a próxima enquanto ouve as outras. Use fones de ouvido para o microfone não captar as outras.",
       "step4": "Arraste uma faixa para mover, ou arraste as pontas para cortar. Os botões − e + movem só um pouquinho. As vozes se desencontram no meio? Leve a reprodução até lá, escolha Dividir aqui no menu ⋮ e mova a parte seguinte.",
       "step5": "Ligue ou desligue faixas e abaixe a que estiver alta demais. Toque no play de uma faixa para ouvir só ela.",
-      "step6": "Quer mais vozes com uma gravação só? Escolha Copiar no menu ⋮. Mova a cópia um pouco para depois para fazer eco, ou escolha Mudar o tom para ela cantar em harmonia.",
+      "step6": "Quer mais vozes com uma gravação só? Escolha Copiar no menu ⋮. Mova a cópia um pouco para depois para fazer eco, ou escolha Mudar o tom para ela cantar em harmonia. Uma voz está um pouco desafinada? Ligue ali a Afinação automática.",
       "step7": "Toque em Tocar para ouvir todas juntas. Adicione eco ou um salão grande com o botão Efeito e depois baixe o resultado."
     }
   },
@@ -1301,6 +1301,9 @@
     "pauseAlone": "{track}: pausar",
     "trackFailed": "Não deu para ler esta faixa. Remova e grave de novo.",
     "keyFailed": "Não deu para mudar o tom. Escolha outro.",
+    "autotuneOn": "Ligar Afinação automática",
+    "autotuneOff": "Desligar Afinação automática",
+    "autotuneFailed": "Não deu para afinar. Desligue a Afinação automática no menu ⋮.",
     "downloadFailed": "Não deu para criar o arquivo. Tente de novo.",
     "chart": {
       "hint": "Cada cor é uma faixa, com as notas altas em cima. Reproduza para ver o que as notas formam juntas. Toque no gráfico para ir até esse momento.",

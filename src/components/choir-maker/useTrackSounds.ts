@@ -6,7 +6,11 @@ import {
 } from '@/components/voice-effects/pitchWorkerClient'
 import { waveformPeaks } from '@/components/voice-effects/waveformPeaks'
 
-import type { Track } from './tracks'
+import {
+  DEFAULT_TRACK_SETTINGS,
+  type Track,
+  type TrackSettings,
+} from './tracks'
 import { MIX_SAMPLE_RATE, type MixTrack } from './mixDown'
 
 /* One peak for this much sound: fine enough to line two tracks up by eye */
@@ -18,8 +22,9 @@ export type TrackSound = {
   peaks: readonly number[]
 }
 
-/* What went wrong: the take can't be read, or its new key can't be made */
-export type TrackFailure = 'take' | 'key'
+/* What went wrong: the take can't be read, or it can't be autotuned or moved
+ * to its new key */
+export type TrackFailure = 'take' | 'autotune' | 'key'
 
 /* Slow work done once for each take, however many tracks share it */
 type TakeWork = {
@@ -27,10 +32,16 @@ type TakeWork = {
   pitchTrack?: Promise<PitchTrack>
 }
 
-/* A take's sound by semitones: 0 is as sung. null: it can't be made. */
-type SoundsByKey = ReadonlyMap<number, TrackSound | null>
+/* What is done to the pitch of a take */
+type Tuning = Pick<TrackSettings, 'transpose' | 'isAutotuneOn'>
 
-const AS_SUNG = 0
+const tuningKey = ({ transpose, isAutotuneOn }: Tuning) =>
+  `${isAutotuneOn}|${transpose}`
+
+/* A take's sound by its tuningKey. null: it can't be made. */
+type SoundsByTuning = ReadonlyMap<string, TrackSound | null>
+
+const AS_SUNG = tuningKey(DEFAULT_TRACK_SETTINGS)
 
 function toTrackSound(buffer: AudioBuffer): TrackSound {
   const durationMs = buffer.duration * 1000
@@ -54,16 +65,16 @@ async function decodeTrack(blob: Blob): Promise<TrackSound> {
 
 /* In the singer's own voice, and exactly as long as it was sung, so the trim
  * and the splits still fit */
-async function changeKey(
+async function changeTuning(
   { buffer }: TrackSound,
   pitchTrack: PitchTrack,
-  transpose: number,
+  { transpose, isAutotuneOn }: Tuning,
 ): Promise<TrackSound> {
   const { sampleRate } = buffer
   const samples = await retuneOffPage(
     { samples: buffer.getChannelData(0), sampleRate },
     pitchTrack,
-    { isAutotuneOn: false, transpose },
+    { isAutotuneOn, transpose },
   )
   const changed = new AudioBuffer({ length: samples.length, sampleRate })
   /* The worker's samples are never in shared memory, which is all the wider
@@ -74,41 +85,41 @@ async function changeKey(
 }
 
 /*
- * The tracks' sound in the key picked, ready to play and draw. Each take is
+ * The tracks' sound in the key picked, autotuned or not, ready to play and draw. Each take is
  * read once, however often its settings change, and copies share it. While a
- * new key is made, the track keeps the sound it had.
+ * new one is made, the track keeps the sound it had.
  */
 export function useTrackSounds(tracks: () => readonly (Track | null)[]) {
   /* By take, so a removed track's sound is let go */
-  const soundsByBlob = shallowRef<ReadonlyMap<Blob, SoundsByKey>>(new Map())
+  const soundsByBlob = shallowRef<ReadonlyMap<Blob, SoundsByTuning>>(new Map())
   const workByBlob = new Map<Blob, TakeWork>()
   /* Slots whose sound is being made */
   const busySlots = new Set<number>()
 
   /* undefined: not made yet */
-  const madeSound = ({ take, transpose }: Track) =>
-    soundsByBlob.value.get(take.blob)?.get(transpose)
+  const madeSound = (track: Track) =>
+    soundsByBlob.value.get(track.take.blob)?.get(tuningKey(track))
 
-  const isUsed = (blob: Blob, transpose: number) =>
+  const isUsed = (blob: Blob, tuning: string) =>
     tracks().some(
       (track) =>
         track?.take.blob === blob &&
-        (transpose === AS_SUNG || track.transpose === transpose),
+        (tuning === AS_SUNG || tuningKey(track) === tuning),
     )
 
-  function remember(blob: Blob, transpose: number, sound: TrackSound | null) {
-    if (!isUsed(blob, transpose)) return
+  function remember(blob: Blob, tuning: string, sound: TrackSound | null) {
+    if (!isUsed(blob, tuning)) return
 
-    const sounds = new Map(soundsByBlob.value.get(blob)).set(transpose, sound)
+    const sounds = new Map(soundsByBlob.value.get(blob)).set(tuning, sound)
     soundsByBlob.value = new Map(soundsByBlob.value).set(blob, sounds)
   }
 
-  /* A minute of sound is about 11 MB, so keys no track is in are let go. As
-   * sung stays: every other key is made from it. */
+  /* A minute of sound is about 11 MB, so those no track uses are let go. As
+   * sung stays: every other one is made from it. */
   function forgetUnused() {
-    const kept = new Map<Blob, SoundsByKey>()
+    const kept = new Map<Blob, SoundsByTuning>()
     for (const [blob, sounds] of soundsByBlob.value) {
-      const used = [...sounds].filter(([transpose]) => isUsed(blob, transpose))
+      const used = [...sounds].filter(([tuning]) => isUsed(blob, tuning))
       if (used.length > 0) kept.set(blob, new Map(used))
     }
     soundsByBlob.value = kept
@@ -117,7 +128,9 @@ export function useTrackSounds(tracks: () => readonly (Track | null)[]) {
     }
   }
 
-  async function make({ take: { blob }, transpose }: Track) {
+  async function make(track: Track) {
+    const { blob } = track.take
+    const tuning = tuningKey(track)
     const work = workByBlob.get(blob) ?? {}
     workByBlob.set(blob, work)
 
@@ -127,22 +140,22 @@ export function useTrackSounds(tracks: () => readonly (Track | null)[]) {
       remember(blob, AS_SUNG, asSung)
     } catch {
       remember(blob, AS_SUNG, null)
-      remember(blob, transpose, null)
+      remember(blob, tuning, null)
 
       return
     }
-    if (transpose === AS_SUNG) return
+    if (tuning === AS_SUNG) return
 
     try {
       work.pitchTrack ??= decodeTake(blob).then(findPitchTrackOffPage)
-      const changed = await changeKey(asSung, await work.pitchTrack, transpose)
-      remember(blob, transpose, changed)
+      const changed = await changeTuning(asSung, await work.pitchTrack, track)
+      remember(blob, tuning, changed)
     } catch {
-      remember(blob, transpose, null)
+      remember(blob, tuning, null)
     }
   }
 
-  /* One at a time for each track, then the newest key: quick taps don't make
+  /* One at a time for each track, then the newest pick: quick taps don't make
    * every key on the way */
   async function makeNewest(slot: number) {
     if (busySlots.has(slot)) return
@@ -165,7 +178,7 @@ export function useTrackSounds(tracks: () => readonly (Track | null)[]) {
     { immediate: true },
   )
 
-  /* What each track sounded like last, to go on with until its new key is made */
+  /* What each track sounded like last, to go on with until the new one is made */
   const lastSounds = shallowRef<
     readonly ({ blob: Blob; sound: TrackSound } | null)[]
   >([])
@@ -203,10 +216,12 @@ export function useTrackSounds(tracks: () => readonly (Track | null)[]) {
 
       const asSung = soundsByBlob.value.get(track.take.blob)?.get(AS_SUNG)
 
-      return asSung ? 'key' : 'take'
+      if (!asSung) return 'take'
+
+      return track.isAutotuneOn ? 'autotune' : 'key'
     }),
   )
-  /* Still sounding in the key before */
+  /* Still sounding as before the last pick */
   const changingSlots = computed(() =>
     tracks().map(
       (track, slot) =>

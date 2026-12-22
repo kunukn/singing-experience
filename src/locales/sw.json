@@ -884,7 +884,7 @@
       "step3": "Rekodi inayofuata huku ukisikiliza nyingine. Vaa vipokea sauti vya masikioni ili maikrofoni isizinase.",
       "step4": "Buruta rekodi ili kuisogeza, au buruta ncha zake ili kuikata. Vitufe vya − na + huisogeza kidogo tu. Uimbaji unapishana katikati? Sogeza mahali pa kucheza hadi hapo, chagua Gawa hapa kwenye menyu ya ⋮, kisha usogeze sehemu inayofuata.",
       "step5": "Washa au zima rekodi, na upunguze sauti ya ile iliyo kubwa mno. Bonyeza cheza kwenye rekodi ili uisikie hiyo tu.",
-      "step6": "Unataka sauti zaidi kutoka rekodi moja? Chagua Nakili kwenye menyu ya ⋮. Sogeza nakala mbele kidogo ili kupata mwangwi, au chagua Badilisha ufunguo ili iimbe kwa upatanifu.",
+      "step6": "Unataka sauti zaidi kutoka rekodi moja? Chagua Nakili kwenye menyu ya ⋮. Sogeza nakala mbele kidogo ili kupata mwangwi, au chagua Badilisha ufunguo ili iimbe kwa upatanifu. Sauti moja imetoka nje kidogo ya noti? Washa Autotune hapo hapo.",
       "step7": "Bonyeza Cheza ili uzisikie pamoja. Ongeza mwangwi au ukumbi mkubwa kwa kitufe cha Chumba, kisha upakue matokeo."
     }
   },
@@ -1301,6 +1301,9 @@
     "pauseAlone": "{track}: pumzika",
     "trackFailed": "Imeshindwa kusoma rekodi hii. Iondoe kisha urekodi tena.",
     "keyFailed": "Imeshindwa kubadilisha ufunguo. Chagua mwingine.",
+    "autotuneOn": "Washa Autotune",
+    "autotuneOff": "Zima Autotune",
+    "autotuneFailed": "Imeshindwa kutumia Autotune. Zima Autotune kwenye menyu ya ⋮.",
     "downloadFailed": "Imeshindwa kutengeneza faili. Jaribu tena.",
     "chart": {
       "hint": "Kila rangi ni rekodi moja, noti za juu ziko juu. Cheza uone noti zinaunda nini pamoja. Gusa chati kuruka hadi wakati huo.",

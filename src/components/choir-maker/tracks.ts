@@ -34,6 +34,8 @@ export type TrackSettings = TrackTiming & {
   /* Whole semitones up, or down when below 0, in the singer's own voice. 0 is
    * the key sung. See isAllowedTranspose for how far it goes. */
   transpose: number
+  /* Snaps the voice to the nearest notes, so tracks fit each other */
+  isAutotuneOn: boolean
 }
 
 export type Track = TrackSettings & {
@@ -49,4 +51,5 @@ export const DEFAULT_TRACK_SETTINGS: Readonly<TrackSettings> = {
   volume: 1,
   isOn: true,
   transpose: 0,
+  isAutotuneOn: false,
 }

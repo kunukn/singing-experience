@@ -884,7 +884,7 @@
       "step3": "Enregistre la suivante en écoutant les autres. Mets un casque pour que le micro ne les capte pas.",
       "step4": "Fais glisser une piste pour la déplacer, ou ses bords pour la couper. Les boutons − et + la déplacent un tout petit peu. Les voix se décalent en cours de route ? Place la lecture à cet endroit, choisis Couper en deux ici dans le menu ⋮, puis déplace la partie qui suit.",
       "step5": "Active ou désactive des pistes, et baisse celle qui est trop forte. Appuie sur lire à côté d'une piste pour n'entendre qu'elle.",
-      "step6": "Envie de plusieurs voix avec un seul enregistrement ? Choisis Copier dans le menu ⋮. Déplace la copie un peu plus tard pour faire un écho, ou choisis Changer la tonalité pour qu’elle chante en harmonie.",
+      "step6": "Envie de plusieurs voix avec un seul enregistrement ? Choisis Copier dans le menu ⋮. Déplace la copie un peu plus tard pour faire un écho, ou choisis Changer la tonalité pour qu’elle chante en harmonie. Une voix sonne un peu faux ? Active Autotune au même endroit.",
       "step7": "Appuie sur Lire pour les entendre ensemble. Ajoute de l’écho ou une grande salle avec le bouton Effet, puis télécharge le résultat."
     }
   },
@@ -1301,6 +1301,9 @@
     "pauseAlone": "{track} : pause",
     "trackFailed": "Impossible de lire cette piste. Supprime-la et enregistre-la à nouveau.",
     "keyFailed": "Impossible de changer la tonalité. Choisis-en une autre.",
+    "autotuneOn": "Activer Autotune",
+    "autotuneOff": "Désactiver Autotune",
+    "autotuneFailed": "Autotune n’a pas marché. Désactive Autotune dans le menu ⋮.",
     "downloadFailed": "Impossible de créer le fichier. Réessaie.",
     "chart": {
       "hint": "Chaque couleur est une piste, avec les notes hautes en haut. Lance la lecture pour voir ce que les notes forment ensemble. Touche le graphique pour aller à ce moment.",

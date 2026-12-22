@@ -55,6 +55,7 @@ const changed = {
   volume: 0.4,
   isOn: false,
   transpose: -5,
+  isAutotuneOn: true,
 }
 
 beforeEach(() => {
@@ -113,6 +114,16 @@ describe('tracksPersistence', () => {
     await save(0, older as Track)
 
     expect(await loadTrack(0)).toMatchObject({ ...changed, transpose: 0 })
+  })
+
+  test('should open a track saved before it could be autotuned', async () => {
+    const { isAutotuneOn: _, ...older } = createTrack(changed)
+    await save(0, older as Track)
+
+    expect(await loadTrack(0)).toMatchObject({
+      ...changed,
+      isAutotuneOn: false,
+    })
   })
 
   test.each([-OCTAVE, -TRACK_KEY_LIMIT, TRACK_KEY_LIMIT, OCTAVE])(

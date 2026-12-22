@@ -12,6 +12,7 @@ import {
   placeCurves,
   placeSung,
   transposeSinging,
+  tuneSinging,
 } from './choirHarmony'
 import type { Track } from './tracks'
 import { useChoirNotes } from './useChoirNotes'
@@ -64,7 +65,10 @@ const placed = computed(() =>
     const durationMs = props.sounds[slot]?.durationMs
     if (!track || !sung || durationMs === undefined) return []
 
-    const found = transposeSinging(sung, track.transpose)
+    const found = transposeSinging(
+      track.isAutotuneOn ? tuneSinging(sung) : sung,
+      track.transpose,
+    )
 
     return {
       notes: placeSung(slot, found.notes, track, durationMs),

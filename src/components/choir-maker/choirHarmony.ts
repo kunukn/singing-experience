@@ -5,6 +5,7 @@ import type {
   TakeSinging,
 } from '@/components/song-analyser/analyzeTake'
 import { chordNameOf } from '@/components/tone-detector/toneChord'
+import { snapToSemitones } from '@/components/voice-effects/autotune'
 
 import type { TrackTiming } from './tracks'
 import { soundingParts } from './trackTiming'
@@ -21,6 +22,47 @@ const MIN_PIECE_MS = 50
 const MIN_HARMONY_MS = 150
 
 const OCTAVE = 12
+
+/* The value most of `values` have. null when all are NaN. */
+function mostCommon(values: Float32Array): number | null {
+  const counts = new Map<number, number>()
+  let best: number | null = null
+  for (const value of values) {
+    if (Number.isNaN(value)) continue
+
+    const count = (counts.get(value) ?? 0) + 1
+    counts.set(value, count)
+    if (best === null || count > counts.get(best)!) best = value
+  }
+
+  return best
+}
+
+/* What a take sings once it is autotuned. The pitch line follows the same rule
+ * as the sound does, and a note is the pitch it is on the longest: sung near
+ * halfway, that is not always the nearest one. */
+export function tuneSinging(singing: TakeSinging): TakeSinging {
+  const { startMs: lineStartMs, hopMs } = singing.pitchLine
+  const line = snapToSemitones(singing.pitchLine.midi)
+  const frameAt = (ms: number) =>
+    Math.max(0, Math.ceil((ms - lineStartMs) / hopMs))
+
+  return {
+    ...singing,
+    notes: singing.notes.map((note) => ({
+      ...note,
+      midi:
+        mostCommon(line.subarray(frameAt(note.startMs), frameAt(note.endMs))) ??
+        Math.round(note.midi),
+    })),
+    slides: singing.slides.map((slide) => ({
+      ...slide,
+      midi: Math.round(slide.midi),
+      endMidi: Math.round(slide.endMidi),
+    })),
+    pitchLine: { ...singing.pitchLine, midi: line },
+  }
+}
 
 /* What a take sings once its key is changed */
 export function transposeSinging(

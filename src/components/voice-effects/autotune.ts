@@ -39,13 +39,26 @@ type Retune = { periodSeconds: Float32Array; ratio: Float32Array }
  * snapped to. Both NaN where nothing is sung. */
 export type RetuneTargets = { sungMidi: Float32Array; targetMidi: Float32Array }
 
+/* The semitone each pitch is snapped to: the nearest, once it has drifted far
+ * enough from the last. NaN, where nothing is sung, stays NaN. */
+export function snapToSemitones(sungMidi: Float32Array): Float32Array {
+  let target = Number.NaN
+
+  return sungMidi.map((midi) => {
+    if (Number.isNaN(midi)) target = Number.NaN
+    else if (!(Math.abs(midi - target) <= KEEP_TARGET_SEMITONES)) {
+      target = Math.round(midi)
+    }
+
+    return target
+  })
+}
+
 /* Where each sung frame goes: the nearest semitone, the hard "robot" autotune.
  * The notes map draws these too, so what it shows is what is heard. */
 export function findRetuneTargets(track: PitchTrack): RetuneTargets {
   const soundGateDb = findSoundGateDb(track.rmsDb)
   const sungMidi = new Float32Array(track.frameCount).fill(Number.NaN)
-  const targetMidi = new Float32Array(track.frameCount).fill(Number.NaN)
-  let target: number | null = null
 
   for (let frame = 0; frame < track.frameCount; frame++) {
     const hz = track.hz[frame]
@@ -55,20 +68,10 @@ export function findRetuneTargets(track: PitchTrack): RetuneTargets {
       hz >= MIN_PITCH_HZ &&
       hz <= MAX_PITCH_HZ
 
-    if (!isSung) {
-      target = null
-      continue
-    }
-
-    const midi = frequencyToMidi(hz)
-    if (target === null || Math.abs(midi - target) > KEEP_TARGET_SEMITONES) {
-      target = Math.round(midi)
-    }
-    sungMidi[frame] = midi
-    targetMidi[frame] = target
+    if (isSung) sungMidi[frame] = frequencyToMidi(hz)
   }
 
-  return { sungMidi, targetMidi }
+  return { sungMidi, targetMidi: snapToSemitones(sungMidi) }
 }
 
 /* What the retune does to every sung frame: snap it to the nearest

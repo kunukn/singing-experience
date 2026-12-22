@@ -478,3 +478,18 @@ test('a track can go an octave down, past the slider', async ({ page }) => {
   await expect(page.getByTestId('track-key-value')).toContainText('Same key')
   await expect(label).toHaveCount(0)
 })
+
+test('a track is autotuned by itself, and its badge says so', async ({
+  page,
+}) => {
+  await openTracks(page)
+  const badge = row(page, 0).getByTestId('track-key')
+
+  await pickInMenu(page, 0, 'Turn on Autotune')
+  await expect(badge).toHaveAccessibleName('Autotune')
+  await expect(badge).toHaveAttribute('data-changing', 'false')
+  await expect(row(page, 1).getByTestId('track-key')).toHaveCount(0)
+
+  await pickInMenu(page, 0, 'Turn off Autotune')
+  await expect(badge).toHaveCount(0)
+})

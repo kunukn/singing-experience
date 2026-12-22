@@ -884,7 +884,7 @@
       "step3": "Rekam yang berikutnya sambil mendengar yang lain. Pakai headphone supaya mikrofon tidak ikut merekamnya.",
       "step4": "Geser trek untuk memindahkannya, atau geser ujungnya untuk memotongnya. Tombol − dan + memindahkannya sedikit saja. Suaranya jadi tidak pas di tengah? Geser posisi putar ke sana, pilih Bagi di sini di menu ⋮, lalu pindahkan bagian setelahnya.",
       "step5": "Nyalakan atau matikan trek, dan kecilkan yang terlalu keras. Tekan putar di sebuah trek untuk mendengar trek itu saja.",
-      "step6": "Mau lebih banyak suara dari satu rekaman? Pilih Salin di menu ⋮. Geser salinannya sedikit lebih lambat untuk membuat gema, atau pilih Ubah nada dasar supaya bernyanyi harmoni.",
+      "step6": "Mau lebih banyak suara dari satu rekaman? Pilih Salin di menu ⋮. Geser salinannya sedikit lebih lambat untuk membuat gema, atau pilih Ubah nada dasar supaya bernyanyi harmoni. Ada suara yang sedikit fals? Nyalakan Autotune di menu yang sama.",
       "step7": "Tekan Putar untuk mendengar semuanya bersama. Tambahkan gema atau aula besar dengan tombol Ruangan, lalu unduh hasilnya."
     }
   },
@@ -1301,6 +1301,9 @@
     "pauseAlone": "{track}: jeda",
     "trackFailed": "Trek ini tidak bisa dibaca. Hapus lalu rekam lagi.",
     "keyFailed": "Nada dasar tidak bisa diubah. Pilih yang lain.",
+    "autotuneOn": "Nyalakan Autotune",
+    "autotuneOff": "Matikan Autotune",
+    "autotuneFailed": "Autotune gagal. Matikan Autotune di menu ⋮.",
     "downloadFailed": "File tidak bisa dibuat. Coba lagi.",
     "chart": {
       "hint": "Setiap warna adalah satu trek, dengan nada tinggi di atas. Putar untuk melihat apa yang dibentuk nada-nada itu bersama. Ketuk grafik untuk melompat ke saat itu.",

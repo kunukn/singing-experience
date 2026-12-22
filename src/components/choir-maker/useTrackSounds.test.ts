@@ -10,6 +10,7 @@ import { useTrackSounds } from './useTrackSounds'
 
 type Retune = {
   transpose: number
+  isAutotuneOn: boolean
   finish: () => void
   fail: () => void
 }
@@ -26,11 +27,12 @@ vi.mock('@/components/voice-effects/pitchWorkerClient', () => ({
   retuneOffPage: (
     { samples }: TakeSource,
     _track: unknown,
-    { transpose }: RetuneOptions,
+    { transpose, isAutotuneOn }: RetuneOptions,
   ) =>
     new Promise((resolve, reject) => {
       retunes.push({
         transpose,
+        isAutotuneOn,
         finish: () => resolve(new Float32Array(samples.length)),
         fail: () => reject(new Error('no worker')),
       })
@@ -198,6 +200,46 @@ describe('useTrackSounds', () => {
     await settle()
     expect(isReading.value).toBe(false)
     expect(mixTracks.value[0]).not.toBeNull()
+  })
+
+  test('should autotune one track in its key and leave its copy alone', async () => {
+    const track = createTrack({ transpose: 4 })
+    const { sounds, setTrack } = await setUp([track, null])
+    retunes[0].finish()
+    await settle()
+    const inKey = sounds.value[0]
+
+    await setTrack(1, { ...track, isAutotuneOn: true })
+    retunes[1].finish()
+    await settle()
+
+    expect(retunes[1]).toMatchObject({ transpose: 4, isAutotuneOn: true })
+    expect(sounds.value[0]).toBe(inKey)
+    expect(sounds.value[1]).not.toBe(inKey)
+  })
+
+  test('should go straight back to the voice as sung', async () => {
+    const track = createTrack()
+    const { sounds, changingSlots, setTrack } = await setUp([track])
+    const asSung = sounds.value[0]
+    await setTrack(0, { ...track, isAutotuneOn: true })
+    retunes[0].finish()
+    await settle()
+    expect(sounds.value[0]).not.toBe(asSung)
+
+    await setTrack(0, track)
+
+    expect(sounds.value[0]).toBe(asSung)
+    expect(changingSlots.value).toEqual([false])
+    expect(retunes).toHaveLength(1)
+  })
+
+  test('should say when it is autotune that failed', async () => {
+    const { failures } = await setUp([createTrack({ isAutotuneOn: true })])
+    retunes[0].fail()
+    await settle()
+
+    expect(failures.value).toEqual(['autotune'])
   })
 
   test('should tell a take that cannot be read from a failed key', async () => {

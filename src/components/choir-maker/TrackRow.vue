@@ -5,6 +5,7 @@ import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
 import { useTransposeLabels } from '@/components/voice-effects/useTransposeLabels'
 import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
+import { programControls } from '@/constants/programControls'
 import type { NoteInfo } from '@/utils/noteUtils'
 
 import { BEATS_PER_BAR, NO_BEAT } from './beat'
@@ -35,7 +36,7 @@ type Props = {
   track: Track | null
   sound: TrackSound | null
   failure: TrackFailure | null
-  /* The sound is still in the key before */
+  /* The sound is still in the key before, or not autotuned yet */
   isChangingKey: boolean
   /* The empty slot a copy goes to. null: all are taken. */
   copySlot: number | null
@@ -187,6 +188,20 @@ const volumeSliderPt = computed(() => ({
 }))
 
 const { formatSigned, describeTranspose } = useTransposeLabels()
+/* What was done to the voice, for the badge in the lane */
+const tuningLabel = computed(() => {
+  const { isAutotuneOn, transpose } = settings.value
+
+  return new Intl.ListFormat(locale.value, { type: 'unit' }).format([
+    ...(isAutotuneOn ? [t('voiceEffects.autotune')] : []),
+    ...(transpose === 0 ? [] : [describeTranspose(transpose)]),
+  ])
+})
+const FAILURE_KEYS = {
+  take: 'choirMaker.trackFailed',
+  autotune: 'choirMaker.autotuneFailed',
+  key: 'choirMaker.keyFailed',
+} as const satisfies Record<TrackFailure, string>
 
 const isRecordingHere = computed(
   () =>
@@ -234,6 +249,17 @@ const menuItems = computed<MenuItem[]>(() => [
     icon: 'pi pi-sort-alt',
     command: ({ originalEvent }) =>
       fromMenu(() => openKeyPopover(originalEvent))(),
+  },
+  {
+    label: t(
+      settings.value.isAutotuneOn
+        ? 'choirMaker.autotuneOff'
+        : 'choirMaker.autotuneOn',
+    ),
+    icon: programControls.autotune.icon,
+    command: fromMenu(() =>
+      emit('update', { isAutotuneOn: !settings.value.isAutotuneOn }),
+    ),
   },
   {
     /* Says what to do first: the playhead starts at 0:00, where there is
@@ -495,27 +521,29 @@ watch(
           role="alert"
           class="flex h-full items-center text-sm text-(--app-red-text)"
         >
-          {{
-            t(
-              failure === 'key'
-                ? 'choirMaker.keyFailed'
-                : 'choirMaker.trackFailed',
-            )
-          }}
+          {{ t(FAILURE_KEYS[failure]) }}
         </p>
         <span
-          v-if="track && track.transpose !== 0"
+          v-if="tuningLabel"
           role="img"
           class="pointer-events-none absolute end-0 top-0.5 flex items-center gap-1 rounded-sm bg-(--p-content-background) px-1 text-xs tabular-nums"
-          :aria-label="describeTranspose(track.transpose)"
+          :aria-label="tuningLabel"
           :data-changing="isChangingKey"
+          :data-autotuned="settings.isAutotuneOn"
           data-testid="track-key"
         >
           <i
             v-if="isChangingKey"
             class="pi pi-spinner pi-spin text-[0.625rem]"
           />
-          <span dir="ltr">{{ formatSigned(track.transpose) }}</span>
+          <i
+            v-if="settings.isAutotuneOn"
+            class="text-[0.625rem] leading-4"
+            :class="programControls.autotune.icon"
+          />
+          <span v-if="settings.transpose !== 0" dir="ltr">{{
+            formatSigned(settings.transpose)
+          }}</span>
         </span>
         <div
           v-if="recordingState === 'recording'"
