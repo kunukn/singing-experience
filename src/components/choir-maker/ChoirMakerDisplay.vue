@@ -307,7 +307,7 @@ const downloadItems = computed<MenuItem[]>(() => [
     <p
       v-if="recording?.errorKey.value"
       role="alert"
-      class="text-sm text-(--p-red-400)"
+      class="text-sm text-(--app-red-text)"
       data-testid="choir-maker-error"
     >
       {{ t(recording.errorKey.value) }}
@@ -322,7 +322,7 @@ const downloadItems = computed<MenuItem[]>(() => [
     <p
       v-if="hasDownloadFailed"
       role="alert"
-      class="text-sm text-(--p-red-400)"
+      class="text-sm text-(--app-red-text)"
       data-testid="choir-maker-download-error"
     >
       {{ t('choirMaker.downloadFailed') }}

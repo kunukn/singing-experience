@@ -439,7 +439,7 @@ watch(
       </div>
     </div>
 
-    <p v-if="error && !isListening" class="text-sm text-(--p-red-400)">
+    <p v-if="error && !isListening" class="text-sm text-(--app-red-text)">
       {{ error }}
     </p>
 

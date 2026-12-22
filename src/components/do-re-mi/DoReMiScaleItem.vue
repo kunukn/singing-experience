@@ -232,7 +232,7 @@ const isCompletedOrDone = computed(
             class="absolute start-full top-1/2 ms-1.5 -translate-y-1/2 font-mono text-xs font-bold whitespace-nowrap tabular-nums"
             :class="
               previewIsOutOfRange
-                ? 'text-(--p-red-400)/80'
+                ? 'text-(--app-red-text)'
                 : 'text-(--p-orange-400)/80'
             "
             :style="previewCentsStyle?.label"

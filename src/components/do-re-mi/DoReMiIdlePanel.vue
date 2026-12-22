@@ -75,6 +75,6 @@ const { t } = useI18n()
       <ToggleIconButton v-model="isPitchSnapEnabled" control="snap" />
     </div>
 
-    <p v-if="error" class="text-sm text-(--p-red-400)">{{ error }}</p>
+    <p v-if="error" class="text-sm text-(--app-red-text)">{{ error }}</p>
   </div>
 </template>

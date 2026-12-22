@@ -84,7 +84,7 @@ async function analyse() {
 
     <p
       v-if="status === 'failed'"
-      class="text-sm text-(--p-red-400)"
+      class="text-sm text-(--app-red-text)"
       data-testid="take-analysis-error"
     >
       {{ t('songAnalyser.analysis.failed') }}

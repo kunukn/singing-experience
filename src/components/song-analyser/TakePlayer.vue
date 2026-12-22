@@ -300,7 +300,7 @@ defineExpose({ seekTo, pause })
     <p
       v-if="hasFailed"
       role="alert"
-      class="basis-full text-sm text-(--p-red-400)"
+      class="basis-full text-sm text-(--app-red-text)"
       data-testid="take-play-error"
     >
       {{ t('songAnalyser.analysis.failed') }}
@@ -361,7 +361,7 @@ defineExpose({ seekTo, pause })
       <p
         v-if="hasSmallFileFailed"
         role="alert"
-        class="basis-full text-sm text-(--p-red-400)"
+        class="basis-full text-sm text-(--app-red-text)"
         data-testid="take-download-small-error"
       >
         {{ t('songAnalyser.smallFileFailed') }}

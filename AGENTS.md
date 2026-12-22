@@ -258,7 +258,7 @@ Use the **Tailwind v4 shorthand** syntax `(--p-*)` instead of the verbose `[var(
 
 <!-- ✅ Correct - PrimeVue variables with Tailwind v4 shorthand -->
 <p class="text-(--p-text-muted-color)">Muted text</p>
-<p class="text-(--p-red-400)">Error message</p>
+<p class="text-(--app-red-text)">Error message</p>
 <h2 class="text-(--app-green-text)">Success</h2>
 <div class="bg-(--p-content-background)">Card</div>
 <div class="border-(--p-content-border-color)">Bordered</div>
@@ -274,7 +274,8 @@ Common PrimeVue color variables:
 | `--p-content-background`   | Card/panel backgrounds      |
 | `--p-content-border-color` | Content borders             |
 | `--p-surface-{100-900}`    | Surface shades (light/dark) |
-| `--p-red-{400-700}`        | Error/danger colors         |
+| `--app-red-text`           | Error text                  |
+| `--p-red-{400-700}`        | Error/danger fills, borders |
 | `--app-green-text`         | Success text and icons      |
 | `--p-green-{400-900}`      | Success fills and borders   |
 | `--p-orange-{400}`         | Warning colors              |

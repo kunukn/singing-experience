@@ -320,7 +320,7 @@ function handleRecord() {
 
     <p
       v-if="errorKey"
-      class="text-sm text-(--p-red-400)"
+      class="text-sm text-(--app-red-text)"
       data-testid="recorder-error"
     >
       {{ t(errorKey, errorParams) }}

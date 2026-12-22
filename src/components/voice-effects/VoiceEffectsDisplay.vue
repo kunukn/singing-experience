@@ -798,7 +798,7 @@ function handleNotesMapSeek(timeMs: number) {
 
     <p
       v-if="errorKey"
-      class="text-sm text-(--p-red-400)"
+      class="text-sm text-(--app-red-text)"
       data-testid="effects-error"
     >
       {{ t(errorKey, errorParams) }}
@@ -828,7 +828,7 @@ function handleNotesMapSeek(timeMs: number) {
       <p
         v-if="hasRenderFailed"
         role="alert"
-        class="text-sm text-(--p-red-400)"
+        class="text-sm text-(--app-red-text)"
         data-testid="effects-render-error"
       >
         {{ t('voiceEffects.renderFailed') }}
@@ -1426,7 +1426,7 @@ function handleNotesMapSeek(timeMs: number) {
           </template>
           <p
             v-else-if="notesMapStatus === 'failed'"
-            class="text-sm text-(--p-red-400)"
+            class="text-sm text-(--app-red-text)"
             data-testid="effects-notes-map-error"
           >
             {{ t('voiceEffects.notesMap.failed') }}

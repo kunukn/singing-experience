@@ -447,7 +447,7 @@ watch(
         <p
           v-else-if="hasFailed"
           role="alert"
-          class="flex h-full items-center text-sm text-(--p-red-400)"
+          class="flex h-full items-center text-sm text-(--app-red-text)"
         >
           {{ t('choirMaker.trackFailed') }}
         </p>

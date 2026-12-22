@@ -483,7 +483,7 @@ const vozLabel = computed(() =>
       />
     </EdgeFadeScroller>
 
-    <p v-if="error" class="text-sm text-(--p-red-400)">{{ error }}</p>
+    <p v-if="error" class="text-sm text-(--app-red-text)">{{ error }}</p>
 
     <div class="w-full max-w-full">
       <div class="mb-1 flex items-center justify-center gap-2">

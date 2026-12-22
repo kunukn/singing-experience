@@ -324,7 +324,7 @@ defineExpose({ detector })
         }}
       </p>
 
-      <p v-if="detection.error.value" class="text-sm text-(--p-red-400)">
+      <p v-if="detection.error.value" class="text-sm text-(--app-red-text)">
         {{ detection.error.value }}
       </p>
 

@@ -596,7 +596,7 @@ onUnmounted(() => {
         :data-misses="missCount"
       >
         <span class="text-(--app-green-text)">✓ {{ hitCount }}</span>
-        <span class="text-(--p-red-400)">✗ {{ missCount }}</span>
+        <span class="text-(--app-red-text)">✗ {{ missCount }}</span>
       </span>
 
       <PrimeButton
@@ -637,7 +637,7 @@ onUnmounted(() => {
       />
     </EdgeFadeScroller>
 
-    <p v-if="error" class="text-sm text-(--p-red-400)">{{ error }}</p>
+    <p v-if="error" class="text-sm text-(--app-red-text)">{{ error }}</p>
 
     <slot />
 

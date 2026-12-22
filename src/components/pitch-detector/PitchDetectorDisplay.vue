@@ -439,7 +439,7 @@ onUnmounted(() => {
       </PrimeButton>
     </div>
 
-    <p v-if="error" class="mb-4 text-sm text-(--p-red-400)">{{ error }}</p>
+    <p v-if="error" class="mb-4 text-sm text-(--app-red-text)">{{ error }}</p>
 
     <slot />
 
