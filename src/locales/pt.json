@@ -1294,7 +1294,7 @@
     "copyFull": "Para copiar, remova uma faixa antes",
     "changeKey": "Mudar o tom",
     "keyOf": "{track}: tom",
-    "keyHint": "Subir ou descer 5 ou 7 semitons combina com a maioria das músicas.",
+    "keyHint": "Subir ou descer 5 ou 7 semitons combina com a maioria das músicas. Uma oitava combina com todas.",
     "remove": "{track}: remover",
     "playAlone": "{track}: tocar só esta",
     "pauseAlone": "{track}: pausar",

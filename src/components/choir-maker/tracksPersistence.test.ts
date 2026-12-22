@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { del, delMany, get, set } from 'idb-keyval'
 
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
-import { OWN_VOICE_TRANSPOSE_LIMIT } from '@/components/voice-effects/voiceEffects'
 
+import { OCTAVE, TRACK_KEY_LIMIT } from './trackKey'
 import { DEFAULT_TRACK_SETTINGS, type Track, MAX_TRACKS } from './tracks'
 import {
   deleteAllSavedTracks,
@@ -115,6 +115,15 @@ describe('tracksPersistence', () => {
     expect(await loadTrack(0)).toMatchObject({ ...changed, transpose: 0 })
   })
 
+  test.each([-OCTAVE, -TRACK_KEY_LIMIT, TRACK_KEY_LIMIT, OCTAVE])(
+    'should keep a key changed by %i semitones',
+    async (transpose) => {
+      await save(0, createTrack({ transpose }))
+
+      expect((await loadTrack(0))!.transpose).toBe(transpose)
+    },
+  )
+
   test('should not use the settings of an earlier take', async () => {
     await save(0, createTrack(changed))
     await saveTrackTake(0, createTrack().take)
@@ -127,7 +136,9 @@ describe('tracksPersistence', () => {
     { offsetMs: Number.NaN },
     { trim: { startMs: 900, endMs: 100 } },
     { isOn: 'yes' },
-    { transpose: OWN_VOICE_TRANSPOSE_LIMIT + 1 },
+    /* Between the slider's end and the octave, then past it */
+    { transpose: TRACK_KEY_LIMIT + 1 },
+    { transpose: OCTAVE + 1 },
     { transpose: 1.5 },
     { transpose: '3' },
     { splits: 'none' },

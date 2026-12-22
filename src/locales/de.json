@@ -1294,7 +1294,7 @@
     "copyFull": "Zum Kopieren zuerst eine Spur entfernen",
     "changeKey": "Tonart ändern",
     "keyOf": "{track}: Tonart",
-    "keyHint": "5 oder 7 Halbtöne höher oder tiefer passen zu den meisten Liedern.",
+    "keyHint": "5 oder 7 Halbtöne höher oder tiefer passen zu den meisten Liedern. Eine Oktave passt zu jedem Lied.",
     "remove": "{track}: entfernen",
     "playAlone": "{track}: nur diese abspielen",
     "pauseAlone": "{track}: Pause",

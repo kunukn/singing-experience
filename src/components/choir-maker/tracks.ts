@@ -32,7 +32,7 @@ export type TrackSettings = TrackTiming & {
   volume: number
   isOn: boolean
   /* Whole semitones up, or down when below 0, in the singer's own voice. 0 is
-   * the key sung. */
+   * the key sung. See isAllowedTranspose for how far it goes. */
   transpose: number
 }
 

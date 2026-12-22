@@ -1294,7 +1294,7 @@
     "copyFull": "Pour copier, supprime d’abord une piste",
     "changeKey": "Changer la tonalité",
     "keyOf": "{track} : tonalité",
-    "keyHint": "5 ou 7 demi-tons plus haut ou plus bas vont avec la plupart des chansons.",
+    "keyHint": "5 ou 7 demi-tons plus haut ou plus bas vont avec la plupart des chansons. Une octave va avec toutes.",
     "remove": "{track} : supprimer",
     "playAlone": "{track} : lire seulement celle-ci",
     "pauseAlone": "{track} : pause",

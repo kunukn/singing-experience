@@ -1294,7 +1294,7 @@
     "copyFull": "Para copiar, quita antes una pista",
     "changeKey": "Cambiar el tono",
     "keyOf": "{track}: tono",
-    "keyHint": "Subir o bajar 5 o 7 semitonos queda bien en casi todas las canciones.",
+    "keyHint": "Subir o bajar 5 o 7 semitonos queda bien en casi todas las canciones. Una octava queda bien en todas.",
     "remove": "{track}: quitar",
     "playAlone": "{track}: reproducir solo esta",
     "pauseAlone": "{track}: pausar",

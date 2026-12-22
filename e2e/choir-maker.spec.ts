@@ -432,3 +432,27 @@ test('a copy in another key sings harmony', async ({ page }) => {
   await expect(page.getByTestId('track-key-panel')).toHaveCount(0)
   await expect(row(page, 1).getByTestId('track-menu-button')).toBeFocused()
 })
+
+test('a track can go an octave down, past the slider', async ({ page }) => {
+  await openTracks(page)
+  await pickInMenu(page, 0, 'Change key')
+  const octave = page.getByRole('button', { name: 'Octave down' })
+  const lower = page.getByTestId('track-key-down')
+  const label = row(page, 0).getByTestId('track-key')
+
+  await octave.click()
+  await expect(octave).toHaveAttribute('aria-pressed', 'true')
+  await expect(label).toHaveText('-12')
+  await expect(label).toHaveAttribute('data-changing', 'false')
+  await expect(lower).toBeDisabled()
+
+  /* Back to where the slider ends */
+  await page.getByTestId('track-key-up').click()
+  await expect(label).toHaveText('-7')
+  await expect(octave).toHaveAttribute('aria-pressed', 'false')
+
+  await octave.click()
+  await octave.click()
+  await expect(page.getByTestId('track-key-value')).toContainText('Same key')
+  await expect(label).toHaveCount(0)
+})

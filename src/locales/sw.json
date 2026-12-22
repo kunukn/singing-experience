@@ -1294,7 +1294,7 @@
     "copyFull": "Ili kunakili, ondoa rekodi moja kwanza",
     "changeKey": "Badilisha ufunguo",
     "keyOf": "{track}: ufunguo",
-    "keyHint": "Kupanda au kushuka nusu-toni 5 au 7 hufaa nyimbo nyingi.",
+    "keyHint": "Kupanda au kushuka nusu-toni 5 au 7 hufaa nyimbo nyingi. Oktava moja hufaa kila wimbo.",
     "remove": "{track}: ondoa",
     "playAlone": "{track}: cheza hii tu",
     "pauseAlone": "{track}: pumzika",

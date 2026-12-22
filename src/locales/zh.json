@@ -1294,7 +1294,7 @@
     "copyFull": "想复制的话，先删除一条音轨",
     "changeKey": "改变调",
     "keyOf": "{track}：调",
-    "keyHint": "升高或降低 5 个或 7 个半音，适合大多数歌曲。",
+    "keyHint": "升高或降低 5 个或 7 个半音，适合大多数歌曲。升高或降低一个八度，适合所有歌曲。",
     "remove": "{track}：删除",
     "playAlone": "{track}：只播放这条",
     "pauseAlone": "{track}：暂停",

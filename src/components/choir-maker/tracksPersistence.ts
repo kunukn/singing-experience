@@ -5,9 +5,9 @@ import {
   spotKey,
 } from '@/components/song-analyser/takeStorage'
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
-import { OWN_VOICE_TRANSPOSE_LIMIT } from '@/components/voice-effects/voiceEffects'
 
 import { isAllowedBpm } from './beat'
+import { isAllowedTranspose } from './trackKey'
 import {
   DEFAULT_TRACK_SETTINGS,
   type Track,
@@ -77,13 +77,6 @@ function areSplits(
   })
 }
 
-function isTranspose(value: unknown): value is number {
-  return (
-    Number.isInteger(value) &&
-    Math.abs(value as number) <= OWN_VOICE_TRANSPOSE_LIMIT
-  )
-}
-
 function isSavedSettings(value: unknown): value is SavedSettings {
   if (typeof value !== 'object' || value === null) return false
 
@@ -98,7 +91,7 @@ function isSavedSettings(value: unknown): value is SavedSettings {
     typeof saved.isOn === 'boolean' &&
     isTrim(saved.trim) &&
     (saved.splits === undefined || areSplits(saved.splits, saved.trim)) &&
-    (saved.transpose === undefined || isTranspose(saved.transpose))
+    (saved.transpose === undefined || isAllowedTranspose(saved.transpose))
   )
 }
 

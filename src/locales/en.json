@@ -1294,7 +1294,7 @@
     "copyFull": "To copy, remove a track first",
     "changeKey": "Change key",
     "keyOf": "{track}: key",
-    "keyHint": "Up or down by 5 or 7 semitones fits most songs.",
+    "keyHint": "Up or down by 5 or 7 semitones fits most songs. An octave fits every song.",
     "remove": "{track}: remove",
     "playAlone": "{track}: play only this one",
     "pauseAlone": "{track}: pause",

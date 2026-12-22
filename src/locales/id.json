@@ -1294,7 +1294,7 @@
     "copyFull": "Untuk menyalin, hapus satu trek dulu",
     "changeKey": "Ubah nada dasar",
     "keyOf": "{track}: nada dasar",
-    "keyHint": "Naik atau turun 5 atau 7 semiton cocok untuk kebanyakan lagu.",
+    "keyHint": "Naik atau turun 5 atau 7 semiton cocok untuk kebanyakan lagu. Satu oktaf cocok untuk semua lagu.",
     "remove": "{track}: hapus",
     "playAlone": "{track}: putar yang ini saja",
     "pauseAlone": "{track}: jeda",

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useTransposeLabels } from '@/components/voice-effects/useTransposeLabels'
-import { OWN_VOICE_TRANSPOSE_LIMIT } from '@/components/voice-effects/voiceEffects'
 import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
+
+import { OCTAVE, toSliderKey, TRACK_KEY_LIMIT } from './trackKey'
 
 /*
  * Moves a track up or down in the singer's own voice, to sing harmony with the
@@ -24,8 +25,20 @@ const { t } = useI18n()
 const { formatTranspose, formatInterval, describeTranspose } =
   useTransposeLabels()
 
-const MIN = -OWN_VOICE_TRANSPOSE_LIMIT
-const MAX = OWN_VOICE_TRANSPOSE_LIMIT
+const MIN = -TRACK_KEY_LIMIT
+const MAX = TRACK_KEY_LIMIT
+const OCTAVES = [
+  {
+    semitones: -OCTAVE,
+    labelKey: 'generic.octaveDown',
+    testId: 'track-key-octave-down',
+  },
+  {
+    semitones: OCTAVE,
+    labelKey: 'generic.octaveUp',
+    testId: 'track-key-octave-up',
+  },
+] as const
 
 const popover = ref<{
   show: (event: Event, target: HTMLElement) => void
@@ -41,8 +54,19 @@ const sliderPt = computed(() => ({
   handle: { 'aria-valuetext': describeTranspose(transpose.value) },
 }))
 
+const sliderValue = computed({
+  get: () => toSliderKey(transpose.value),
+  set: (value: number) => (transpose.value = value),
+})
+
+/* From an octave, back to the slider's end */
 function step(direction: -1 | 1) {
-  transpose.value = Math.min(MAX, Math.max(MIN, transpose.value + direction))
+  transpose.value = toSliderKey(transpose.value + direction)
+}
+
+/* Pressed again, it goes back to the key sung */
+function toggleOctave(semitones: number) {
+  transpose.value = transpose.value === semitones ? 0 : semitones
 }
 
 /* Recording can start from the keyboard with the panel open */
@@ -56,7 +80,7 @@ watch(
 
 <template>
   <PrimePopover ref="popover" :aria-label="title" @hide="emit('hide')">
-    <div class="flex w-60 flex-col gap-3" data-testid="track-key-panel">
+    <div class="flex w-64 flex-col gap-3" data-testid="track-key-panel">
       <div class="text-sm font-medium text-(--p-text-muted-color)">
         {{ title }}
       </div>
@@ -101,7 +125,7 @@ watch(
 
       <!-- Room around it for the handle, which is bigger than the track -->
       <SteppedSlider
-        v-model="transpose"
+        v-model="sliderValue"
         class="mx-2.5 my-1"
         :min="MIN"
         :max="MAX"
@@ -110,6 +134,23 @@ watch(
         :ariaLabel="title"
         :pt="sliderPt"
       />
+
+      <div class="grid grid-cols-2 gap-1.5">
+        <PrimeButton
+          v-for="{ semitones, labelKey, testId } in OCTAVES"
+          :key="semitones"
+          :label="t(labelKey)"
+          :severity="transpose === semitones ? 'primary' : 'secondary'"
+          :variant="transpose === semitones ? undefined : 'outlined'"
+          size="small"
+          rounded
+          class="px-2 whitespace-nowrap"
+          :disabled="disabled"
+          :aria-pressed="transpose === semitones"
+          :data-testid="testId"
+          @click="toggleOctave(semitones)"
+        />
+      </div>
 
       <p class="text-xs text-(--p-text-muted-color)">
         {{ t('choirMaker.keyHint') }}

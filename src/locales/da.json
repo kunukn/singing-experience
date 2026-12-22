@@ -1294,7 +1294,7 @@
     "copyFull": "Fjern et spor først for at kopiere",
     "changeKey": "Skift toneart",
     "keyOf": "{track}: toneart",
-    "keyHint": "5 eller 7 halvtoner op eller ned passer til de fleste sange.",
+    "keyHint": "5 eller 7 halvtoner op eller ned passer til de fleste sange. En oktav passer til alle sange.",
     "remove": "{track}: fjern",
     "playAlone": "{track}: afspil kun dette",
     "pauseAlone": "{track}: pause",
