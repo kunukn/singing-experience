@@ -12,7 +12,12 @@ import {
   test,
   vi,
 } from 'vitest'
-import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+import {
+  createMemoryHistory,
+  createRouter,
+  loadRouteLocation,
+  RouterView,
+} from 'vue-router'
 import { routes } from 'vue-router/auto-routes'
 import { i18n } from '@/i18n'
 import { games, hiddenPrograms, tools } from './programs'
@@ -53,6 +58,10 @@ const MIC_STARTS: Record<string, MicStart> = {
 
 /* These only listen for "See my voice", through useIdlePreview */
 const PREVIEW_ONLY = ['notes', 'piano', 'guitar', 'voiceTuner']
+
+const programs = [...games, ...tools, ...hiddenPrograms].filter(
+  ({ key }) => !PREVIEW_ONLY.includes(key),
+)
 
 vi.mock('@/composables/toneEngine', async () => {
   const { createMockToneEngine } = await import('@/composables/toneEngine.mock')
@@ -172,7 +181,10 @@ async function openProgram(route: string, { button, tab }: MicStart) {
   return { router, pressStart, isOnStartScreen }
 }
 
-beforeAll(() => {
+/* Every page's code, for a computer busy with the rest of the checks */
+const LOAD_PAGES_TIMEOUT_MS = 60_000
+
+beforeAll(async () => {
   vi.stubGlobal('AudioContext', SilentAudioContext)
   /* Song Analyser and Voice Effects only record where this exists */
   vi.stubGlobal('AudioWorkletNode', SilentAudioWorkletNode)
@@ -182,7 +194,14 @@ beforeAll(() => {
     configurable: true,
     value: { getUserMedia: askForMic, enumerateDevices: async () => [] },
   })
-})
+
+  /* Pages load on first visit. Done here, or the first test of each program
+   * would spend its own time limit on it, and time out on a busy computer. */
+  const router = createRouter({ history: createMemoryHistory(), routes })
+  await Promise.all(
+    programs.map(({ route }) => loadRouteLocation(router.resolve(route))),
+  )
+}, LOAD_PAGES_TIMEOUT_MS)
 
 beforeEach(() => {
   localStorage.clear()
@@ -202,10 +221,6 @@ test('every program should be listed as opening the mic or not', () => {
     [...games, ...tools, ...hiddenPrograms].map(({ key }) => key).toSorted(),
   )
 })
-
-const programs = [...games, ...tools, ...hiddenPrograms].filter(
-  ({ key }) => !PREVIEW_ONLY.includes(key),
-)
 
 describe.each(programs)('$key and the mic', ({ key, route }) => {
   const micStart = MIC_STARTS[key]
