@@ -104,6 +104,11 @@ const isBeatOn = computed({
   get: () => bpm.value !== NO_BEAT && shouldHearBeat.value,
   set: (isOn) => (shouldHearBeat.value = isOn),
 })
+/* Only a sound that plays during a take can leak into the mic. The count-in is
+ * over before the take starts. */
+const needsHeadphones = computed(
+  () => isBeatOn.value || (shouldHearTracks.value && hasTracks.value),
+)
 const canPlay = computed(
   () => player.endMs.value > 0 && !player.isReading.value && !isBusy.value,
 )
@@ -296,13 +301,14 @@ const downloadItems = computed<MenuItem[]>(() => [
       <PrimeMenu ref="downloadMenu" :model="downloadItems" popup />
     </div>
 
-    <!-- Kept in place when hidden, so the toggle doesn't move the tracks -->
+    <!-- Kept in place when hidden, so the tracks stay put as it comes and goes -->
     <PrimeMessage
       severity="info"
       size="small"
       icon="pi pi-headphones"
       class="self-start"
-      :class="{ invisible: !shouldHearTracks && !isBeatOn }"
+      :class="{ invisible: !needsHeadphones }"
+      :data-visible="needsHeadphones"
       data-testid="choir-maker-headphones"
     >
       {{ t('choirMaker.headphones') }}

@@ -7,7 +7,7 @@ import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
 import { DEFAULT_PREVIEW_ENABLED, useSettings } from '@/composables/useSettings'
 import en from '@/locales/en.json'
-import { NO_BEAT } from './beat'
+import { ALLOWED_BPMS, NO_BEAT } from './beat'
 import { DEFAULT_TRACK_SETTINGS, type Track, MAX_TRACKS } from './tracks'
 import type { TracksPlayer } from './useTracksPlayer'
 import ChoirMakerDisplay from './ChoirMakerDisplay.vue'
@@ -49,6 +49,8 @@ function mountDisplay({
   isReading = false,
   isRestoring = false,
   shouldHearTracks = true,
+  bpm = NO_BEAT as number,
+  shouldHearBeat = false,
   soloSlot = null as number | null,
 }) {
   return mount(ChoirMakerDisplay, {
@@ -57,8 +59,8 @@ function mountDisplay({
       player: createPlayer(isReading, soloSlot),
       isRestoring,
       shouldHearTracks,
-      bpm: NO_BEAT,
-      shouldHearBeat: false,
+      bpm,
+      shouldHearBeat,
     },
     global: {
       plugins: [
@@ -139,6 +141,37 @@ describe('ChoirMakerDisplay - which tracks are shown', () => {
     expect(rows.map((row) => row.attributes('aria-label'))).toEqual(
       shown.map((number) => `Track ${number}`),
     )
+  })
+})
+
+describe('ChoirMakerDisplay - the headphones hint', () => {
+  const tracks = [createTrack(), ...noTracks.slice(1)]
+  const [bpm] = ALLOWED_BPMS
+
+  test.each([
+    { given: 'there is no track to hear yet', state: {}, isShown: false },
+    { given: 'a track will play along', state: { tracks }, isShown: true },
+    {
+      given: 'the tracks are not to be heard',
+      state: { tracks, shouldHearTracks: false },
+      isShown: false,
+    },
+    {
+      given: 'the beat plays on through a first take',
+      state: { bpm, shouldHearBeat: true },
+      isShown: true,
+    },
+    {
+      given: 'the beat only counts in',
+      state: { bpm, shouldHearBeat: false },
+      isShown: false,
+    },
+  ])('should be shown: $isShown when $given', ({ state, isShown }) => {
+    const hint = mountDisplay(state).get(
+      '[data-testid="choir-maker-headphones"]',
+    )
+
+    expect(hint.attributes('data-visible')).toBe(String(isShown))
   })
 })
 
