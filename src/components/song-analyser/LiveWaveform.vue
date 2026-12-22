@@ -28,6 +28,7 @@ const AMPLITUDE_RATIO = 0.45
 
 type Props = {
   stream: MediaStream
+  /* Whether the note is shown here, below the volume */
   showNotes: boolean
 }
 
@@ -36,6 +37,8 @@ const props = defineProps<Props>()
 const clearSingingSeconds = defineModel<number>('clearSingingSeconds', {
   default: 0,
 })
+/* Read even while it isn't shown here: a program can show it somewhere else */
+const noteInfo = defineModel<NoteInfo | null>('noteInfo', { default: null })
 
 const { t } = useI18n()
 const { clarityThreshold } = useSettings()
@@ -44,7 +47,6 @@ const canvasElement = useTemplateRef<HTMLCanvasElement>('canvasElement')
 const width = ref(0)
 const hasNoSound = ref(false)
 const isHearingSound = ref(false)
-const noteInfo = shallowRef<NoteInfo | null>(null)
 const soundLevel = shallowRef<SoundLevel>({ rms: 0, peak: 0 })
 const isSinging = ref(false)
 
@@ -63,15 +65,6 @@ const noSoundWatch = createNoSoundWatch(performance.now())
 const pitchReader = createLivePitchReader(ANALYSER_SAMPLES)
 const singingCounter = createClearSingingCounter()
 
-/* Turning notes back on must not start from the note shown before. */
-watch(
-  () => props.showNotes,
-  () => {
-    pitchReader.reset()
-    noteInfo.value = null
-  },
-)
-
 function listen() {
   analyser.getFloatTimeDomainData(samples)
 
@@ -81,7 +74,6 @@ function listen() {
   isHearingSound.value = isSoundLevel(rms)
   soundLevel.value = { rms, peak: findPeak(samples) }
 
-  /* Detected even with notes hidden: the singing time still counts. */
   const [pitchHz, clarity] = pitchReader.detect(
     samples,
     audioContext.sampleRate,
@@ -99,14 +91,12 @@ function listen() {
   const seconds = displaySeconds(singingCounter.clearMs)
   if (seconds !== clearSingingSeconds.value) clearSingingSeconds.value = seconds
 
-  if (props.showNotes) {
-    noteInfo.value = pitchReader.readDetected(
-      pitchHz,
-      clarity,
-      clarityThreshold.value,
-      nowMs,
-    )
-  }
+  noteInfo.value = pitchReader.readDetected(
+    pitchHz,
+    clarity,
+    clarityThreshold.value,
+    nowMs,
+  )
 }
 
 function draw() {

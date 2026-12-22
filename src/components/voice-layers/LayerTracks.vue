@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { formatClock } from '@/components/song-analyser/recorderFormat'
+import type { NoteInfo } from '@/utils/noteUtils'
 import { voiceTypeColor } from '@/utils/pitchColors'
 
 import LayerRow, { type LayerRecordingState } from './LayerRow.vue'
@@ -24,6 +25,9 @@ type Props = {
   bpm: number
   /* 1–4 while recording to a beat */
   beat: number | null
+  showNotes: boolean
+  /* What the mic hears while recording */
+  sungNote: NoteInfo | null
   elapsedMs: number
 }
 
@@ -140,6 +144,8 @@ function releaseSlider() {
       :countIn="countIn"
       :bpm="bpm"
       :beat="beat"
+      :showNotes="showNotes"
+      :sungNote="sungNote"
       :elapsedMs="elapsedMs"
       :isLocked="isLocked"
       @record="emit('record', slotIndex)"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { MenuItem } from 'primevue/menuitem'
 
+import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
 import {
   formatClock,
@@ -10,6 +11,7 @@ import {
   MAX_RECORDING_MS,
   type RecordingStopReason,
 } from '@/components/song-analyser/useVoiceRecorder'
+import type { NoteInfo } from '@/utils/noteUtils'
 
 import { ALLOWED_BPMS, NO_BEAT } from './beat'
 import type { LayerRecordingState } from './LayerRow.vue'
@@ -46,6 +48,8 @@ const shouldHearBeat = defineModel<boolean>('shouldHearBeat', {
 
 const { t, locale } = useI18n()
 const { isSaveRecordingsEnabled } = useSettings()
+const showLiveNotes = useShowLiveNotes()
+const sungNote = shallowRef<NoteInfo | null>(null)
 
 /* Neither changes identity while the page is open */
 const { player, recording } = props
@@ -237,6 +241,12 @@ const downloadItems = computed<MenuItem[]>(() => [
         :disabled="isBusy"
         data-testid="layers-hear-tracks"
       />
+      <ToggleIconButton
+        v-model="showLiveNotes"
+        control="liveNotes"
+        labelFrom="always"
+        data-testid="layers-live-notes"
+      />
       <PrimeButton
         :label="t('songAnalyser.download')"
         icon="pi pi-download"
@@ -295,6 +305,8 @@ const downloadItems = computed<MenuItem[]>(() => [
       :countIn="recording?.countIn.value ?? null"
       :bpm="bpm"
       :beat="recording?.beat.value ?? null"
+      :showNotes="showLiveNotes"
+      :sungNote="sungNote"
       :elapsedMs="recording?.elapsedMs.value ?? 0"
       @record="emit('record', $event)"
       @stop="recording?.stop()"
@@ -303,9 +315,11 @@ const downloadItems = computed<MenuItem[]>(() => [
       @seek="player.seekTo"
     />
 
-    <!-- Below the tracks, so it moves nothing as it comes and goes -->
+    <!-- Below the tracks, so it moves nothing as it comes and goes. The note
+         shows in the track being recorded, which is on screen on a phone. -->
     <LiveWaveform
       v-if="isBusy && recording?.liveStream.value"
+      v-model:noteInfo="sungNote"
       :stream="recording.liveStream.value"
       :showNotes="false"
     />

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
 import { LARGE_SMALL_BUTTON_ICON_PT } from '@/constants/buttonStyles'
+import type { NoteInfo } from '@/utils/noteUtils'
 
 import { NO_BEAT } from './beat'
 import BeatDots from './BeatDots.vue'
@@ -31,6 +33,8 @@ type Props = {
   countIn: number | null
   bpm: number
   beat: number | null
+  showNotes: boolean
+  sungNote: NoteInfo | null
   elapsedMs: number
   /* Something is being recorded, here or in another row */
   isLocked: boolean
@@ -332,6 +336,17 @@ watch(
           :style="{ insetInlineStart: `${(playheadMs / timelineMs) * 100}%` }"
           data-testid="layer-playhead"
         />
+        <!-- Where the count-in was, so the singer's eyes stay put. On a solid
+             ground: the pitch colours don't read on the red. -->
+        <div
+          v-if="recordingState === 'recording' && showNotes"
+          class="pointer-events-none absolute inset-0 grid place-items-center"
+        >
+          <LiveNoteReadout
+            :noteInfo="sungNote"
+            class="rounded-full bg-(--p-content-background) px-3 py-0.5"
+          />
+        </div>
       </div>
     </div>
   </div>

@@ -124,8 +124,8 @@ export const programHelpByKey: Record<string, ProgramHelp> = {
   voiceLayers: {
     /* Step 2 names how many tracks fit: MAX_LAYERS */
     stepCount: 6,
-    terms: ['bpm', 'harmony', 'smallFile'],
-    controls: ['beat', 'hearTracks'],
+    terms: ['bpm', 'cents', 'harmony', 'smallFile'],
+    controls: ['beat', 'hearTracks', 'liveNotes'],
   },
   toneDetector: { stepCount: 3, terms: ['note', 'octave', 'chord', 'harmony'] },
   voiceTuner: {
