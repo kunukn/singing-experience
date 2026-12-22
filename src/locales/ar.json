@@ -239,7 +239,7 @@
     },
     "patterns": {
       "fiveNoteMajor": "خمس نغمات كبير (1-2-3-4-5-4-3-2-1)",
-      "threeNoteMajor": "ثلاث نغمات (1-2-3-2-1)",
+      "threeNoteMajor": "ثلاث نغمات كبير (1-2-3-2-1)",
       "majorTriad": "ثلاثية كبيرة (1-3-5-3-1)",
       "descendingFiveNote": "خمس نغمات نازلة (5-4-3-2-1)",
       "threeNoteMinor": "ثلاث نغمات صغير (1-2-♭3-2-1)",

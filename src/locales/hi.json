@@ -239,7 +239,7 @@
     },
     "patterns": {
       "fiveNoteMajor": "पाँच स्वर मेजर (1-2-3-4-5-4-3-2-1)",
-      "threeNoteMajor": "तीन स्वर (1-2-3-2-1)",
+      "threeNoteMajor": "तीन स्वर मेजर (1-2-3-2-1)",
       "majorTriad": "मेजर ट्रायड (1-3-5-3-1)",
       "descendingFiveNote": "पाँच स्वर अवरोही (5-4-3-2-1)",
       "threeNoteMinor": "तीन स्वर माइनर (1-2-♭3-2-1)",

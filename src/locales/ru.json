@@ -239,7 +239,7 @@
     },
     "patterns": {
       "fiveNoteMajor": "Пять нот мажор (1-2-3-4-5-4-3-2-1)",
-      "threeNoteMajor": "Три ноты (1-2-3-2-1)",
+      "threeNoteMajor": "Три ноты мажор (1-2-3-2-1)",
       "majorTriad": "Мажорное трезвучие (1-3-5-3-1)",
       "descendingFiveNote": "Пять нот вниз (5-4-3-2-1)",
       "threeNoteMinor": "Три ноты минор (1-2-♭3-2-1)",

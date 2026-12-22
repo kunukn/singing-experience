@@ -239,7 +239,7 @@
     },
     "patterns": {
       "fiveNoteMajor": "Noti tano kuu (1-2-3-4-5-4-3-2-1)",
-      "threeNoteMajor": "Noti tatu (1-2-3-2-1)",
+      "threeNoteMajor": "Noti tatu kuu (1-2-3-2-1)",
       "majorTriad": "Tatuano kuu (1-3-5-3-1)",
       "descendingFiveNote": "Noti tano kushuka (5-4-3-2-1)",
       "threeNoteMinor": "Noti tatu ndogo (1-2-♭3-2-1)",

@@ -217,7 +217,7 @@
     },
     "patterns": {
       "fiveNoteMajor": "Femtoners dur (1-2-3-4-5-4-3-2-1)",
-      "threeNoteMajor": "Tretoner (1-2-3-2-1)",
+      "threeNoteMajor": "Tretoners dur (1-2-3-2-1)",
       "majorTriad": "Durtreklang (1-3-5-3-1)",
       "descendingFiveNote": "Femtoner nedad (5-4-3-2-1)",
       "threeNoteMinor": "Tretoners mol (1-2-♭3-2-1)",

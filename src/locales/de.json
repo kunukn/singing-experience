@@ -239,7 +239,7 @@
     },
     "patterns": {
       "fiveNoteMajor": "Fünfton-Dur (1-2-3-4-5-4-3-2-1)",
-      "threeNoteMajor": "Dreitönig (1-2-3-2-1)",
+      "threeNoteMajor": "Dreiton-Dur (1-2-3-2-1)",
       "majorTriad": "Dur-Dreiklang (1-3-5-3-1)",
       "descendingFiveNote": "Fünfton absteigend (5-4-3-2-1)",
       "threeNoteMinor": "Dreiton-Moll (1-2-♭3-2-1)",
