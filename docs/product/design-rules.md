@@ -79,6 +79,15 @@ The rule is guarded by the "pitch colour rule" tests in `pitchColors.test.ts`. T
 
 Why: [0003 — Pitch colours](decisions/0003-pitch-colours.md), [0006 — One pitch palette per theme](decisions/0006-one-pitch-palette-per-theme.md), [0009 — Game cues point at the target](decisions/0009-game-cues-point-at-the-target.md)
 
+## App Green
+
+**The app has one green for its controls.** The primary colour is PrimeVue's `green`, set in [theme.ts](../../src/theme.ts), so switches, sliders, default buttons and `success` buttons all match.
+
+- **Use `--p-primary-color` for anything that follows the controls**: a selected item, a focus ring, a playhead. Never `emerald`, which looks like a mistake beside it. The program icons are the exception: their tile colours tell programs apart.
+- **Primary doesn't mean in tune.** For that, use the pitch colours above. In dark mode the two are the same green, so where both can show at once, tell them apart by something other than colour.
+
+Why: [0012 — One app green](decisions/0012-one-app-green.md)
+
 ## Copy Tone
 
 The app is used by children as well as adults. Every user-facing string reads as friendly, plain, everyday language: the casual "you" form where a language has one, no polite filler ("please"), no parenthetical plurals, and established music words kept (soprano, cents, octave).
