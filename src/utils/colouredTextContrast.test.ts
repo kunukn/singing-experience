@@ -4,6 +4,8 @@ import { describe, expect, test } from 'vitest'
 /* Vitest empties CSS imports; `test.css` in vite.config.ts lets this one through */
 import styleCss from '@/style.css?raw'
 
+import Theme from '@/theme'
+
 import { directionalTextColor, OFF_CENTS } from './pitchColors'
 import { pitchLineColors } from './pitchLineRenderer'
 
@@ -163,6 +165,30 @@ describe('coloured text rule', () => {
       expect(labels).toEqual(textHexPerTheme(variable).map(hexToRgb))
     },
   )
+
+  /* PrimeVue draws this text itself, so the scan below can't see it */
+  test.each([
+    'tabs.tab.activeColor',
+    ...['outlined', 'text'].flatMap((variant) =>
+      ['primary', 'success', 'danger', 'warn'].map(
+        (severity) => `button.colorScheme.light.${variant}.${severity}.color`,
+      ),
+    ),
+    'button.colorScheme.light.link.color',
+    'button.colorScheme.light.link.hoverColor',
+    'button.colorScheme.light.link.activeColor',
+  ])('should give PrimeVue a readable %s', (path) => {
+    const color = path
+      .split('.')
+      .reduce<unknown>(
+        (node, key) => (node as Record<string, unknown>)[key],
+        Theme.components,
+      )
+
+    expect(TEXT_VARIABLES.map((variable) => `var(${variable})`)).toContain(
+      color,
+    )
+  })
 
   test('should not use a shade too faint for light mode as a text colour', () => {
     const offenders = Object.entries(vueSources).flatMap(([path, source]) =>

@@ -105,6 +105,7 @@ Coloured text and icons use a variable from [style.css](../../src/style.css) tha
 - **Never a bare 300, 400 or 500 shade, or `--p-primary-color`, as text.** Numbered shades don't change with the theme, and these are too faint on white.
 - **Text that says how in tune a note is** uses `directionalTextColor` or the `--pitch-*-text` variables; see Pitch Colours above.
 - **Lines and dots keep the lighter shades.** The live voice's line is `orange-400` (violet for the high voice) in both themes; only the text beside it is darker on light surfaces. Text is never faded: opacity lowers its contrast.
+- **PrimeVue's own coloured text follows them too**, set in [theme.ts](../../src/theme.ts): tabs, and outlined, text and link buttons. The active tab's underline is the one line that takes the text colour: the label is about as dark as its grey neighbours, so the line has to stand out.
 - **Canvas labels follow the same variables**, through `pitchLineRenderer.ts` or `resolveCssColor`.
 
 The rule is guarded by `colouredTextContrast.test.ts`.
