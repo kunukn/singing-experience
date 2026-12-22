@@ -106,6 +106,7 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
       <label class="hidden text-sm text-(--p-text-muted-color) md:block">{{
         t('warmUp.pattern')
       }}</label>
+      <!-- Long patterns wrap, so the list never grows wider than a phone -->
       <PrimeSelect
         v-model="patternId"
         :options="patternGroups"
@@ -114,6 +115,8 @@ const { canScrollStart, canScrollEnd } = useScrollEdgeMask(rowRef)
         optionLabel="label"
         optionValue="value"
         size="small"
+        overlayClass="max-w-[calc(100vw-1rem)]"
+        :pt="{ option: { class: 'whitespace-normal!' } }"
       >
         <template #value="{ value, placeholder }">
           <span v-if="value">{{
