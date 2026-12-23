@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { CopyErrorKey } from '@/components/copy-from/copyTake'
+import type { CopySource } from '@/components/copy-from/useCopyFrom'
 import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
 import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
@@ -38,6 +40,11 @@ type Props = {
   previewNote?: NoteInfo | null
   /* Left out on the test page, which then has no "See my voice" */
   previewLevel?: SoundLevel
+  /* Recordings in other programs. Left out on the test page. */
+  copySources?: readonly CopySource[]
+  /* One of them is on its way to the empty track */
+  isCopying?: boolean
+  copyErrorKey?: CopyErrorKey | null
 }
 
 const props = defineProps<Props>()
@@ -46,6 +53,7 @@ const emit = defineEmits<{
   record: [slotIndex: number]
   update: [slotIndex: number, changes: Partial<TrackSettings>]
   copy: [from: number, to: number]
+  copyFrom: [source: CopySource, slotIndex: number]
   remove: [slotIndex: number]
 }>()
 
@@ -97,7 +105,10 @@ const isPreparing = computed(
 /* A take plays the tracks as they are when it starts, so one still being read
  * would stay silent all through it, and one changing key stay in the old one */
 const canRecord = computed(
-  () => !props.isRestoring && !(shouldHearTracks.value && isPreparing.value),
+  () =>
+    !props.isRestoring &&
+    !props.isCopying &&
+    !(shouldHearTracks.value && isPreparing.value),
 )
 /* Without a tempo the toggle has nothing to switch, so it shows as off */
 const isBeatOn = computed({
@@ -238,6 +249,14 @@ function toggleTrack(slotIndex: number) {
       {{ t(stopMessageKey) }}
     </p>
     <p
+      v-if="copyErrorKey"
+      role="alert"
+      class="text-sm text-(--app-red-text)"
+      data-testid="choir-maker-copy-error"
+    >
+      {{ t(copyErrorKey, { seconds: MAX_RECORDING_MS / 1000 }) }}
+    </p>
+    <p
       v-if="player.hasSpeedFailed.value"
       role="alert"
       class="text-sm text-(--app-red-text)"
@@ -265,7 +284,9 @@ function toggleTrack(slotIndex: number) {
       :recordingSlot="recording?.slot.value ?? null"
       :recordingState="recordingState"
       :canRecord="canRecord"
-      :canCopy="!isRestoring"
+      :canCopy="!isRestoring && !isCopying"
+      :copySources="copySources"
+      :isCopying="isCopying"
       :countIn="recording?.countIn.value ?? null"
       :bpm="bpm"
       :beat="recording?.beat.value ?? null"
@@ -276,6 +297,7 @@ function toggleTrack(slotIndex: number) {
       @stop="recording?.stop()"
       @update="(slotIndex, changes) => emit('update', slotIndex, changes)"
       @copy="(from, to) => emit('copy', from, to)"
+      @copyFrom="(source, slotIndex) => emit('copyFrom', source, slotIndex)"
       @remove="emit('remove', $event)"
       @seek="player.seekTo"
       @togglePlay="toggleTrack"

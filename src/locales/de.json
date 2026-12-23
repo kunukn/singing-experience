@@ -866,13 +866,13 @@
       "step4": "Sie verschwinden, wenn du deine Browserdaten löschst oder hier auf „Löschen“ tippst. Das lässt sich nicht rückgängig machen."
     },
     "songAnalyser": {
-      "step1": "Drück auf Aufnehmen und sing. Die bewegte Linie zeigt, dass das Mikro dich hört.",
+      "step1": "Drück auf Aufnehmen und sing. Die bewegte Linie zeigt, dass das Mikro dich hört. Mit „Kopieren aus“ nimmst du eine Aufnahme aus einem anderen Programm.",
       "step2": "Drück auf Stopp und spiel deine Aufnahme ab oder lade sie herunter.",
       "step3": "Tippe auf \"Sieh dir an, was du gesungen hast\", um deine Aufnahme zu analysieren. Du siehst deine Töne, wie es klingt und wie sicher du gesungen hast, mit Tipps, wie du besser wirst.",
       "step4": "Behalte bis zu 3 Aufnahmen: Wähl ein +, bevor du nochmal aufnimmst, oder tipp danach auf „Beide behalten“."
     },
     "voiceEffects": {
-      "step1": "Drück auf Aufnehmen und sing, oder öffne eine Aufnahme.",
+      "step1": "Drück auf Aufnehmen und sing, oder öffne eine Aufnahme. Mit „Kopieren aus“ nimmst du eine Aufnahme aus einem anderen Programm.",
       "step2": "Drück auf Stopp und wähl einen Effekt. Schieb den Regler für mehr oder weniger davon. Füg obendrauf Echo oder einen Raum hinzu.",
       "step3": "Tonart, Feinstimmung, Stimme, Bass, Höhen und Tempo gehen mit jedem Effekt. Tempo spielt es langsamer oder schneller ab, mit denselben Tönen.",
       "step4": "Schieb die Enden von „Teil zum Behalten“, um wegzuschneiden, was du nicht brauchst. Spiel es ab, um zu hören, wie es klingt, und lade die herunter, die dir gefallen.",
@@ -880,7 +880,7 @@
     },
     "choirMaker": {
       "step1": "Wähl zuerst ein Tempo, wenn du einem Takt folgen willst, und tippe auf Anhören, um ihn zu hören. Die Punkte zeigen ihn beim Aufnehmen, und mit der Taste Takt hörst du ihn auch dabei.",
-      "step2": "Drück bei einer Spur auf Aufnehmen und sing nach dem Countdown. Nach jeder Aufnahme kommt eine neue Spur dazu, bis zu 6.",
+      "step2": "Drück bei einer Spur auf Aufnehmen und sing nach dem Countdown. Nach jeder Aufnahme kommt eine neue Spur dazu, bis zu 6. Mit „Kopieren aus“ nimmst du eine Aufnahme aus einem anderen Programm.",
       "step3": "Nimm die nächste auf, während du die anderen hörst. Trag Kopfhörer, damit das Mikrofon sie nicht mit aufnimmt.",
       "step4": "Zieh eine Spur, um sie zu verschieben, oder zieh an den Enden, um sie zu kürzen. Die Tasten − und + verschieben sie ein kleines bisschen. Läuft der Gesang mittendrin auseinander? Geh beim Abspielen an die Stelle, wähl „Hier teilen“ im Menü ⋮ und verschieb dann den Teil danach.",
       "step5": "Schalte Spuren ein oder aus und mach eine leiser, die zu laut ist. Drück bei einer Spur auf Abspielen, um nur sie zu hören. Mach mit „Geschwindigkeit“ alle langsamer, um eine Stimme zu lernen.",
@@ -1334,6 +1334,13 @@
       "sameNote": "Gleicher Ton",
       "noNotes": "Keine klaren Töne in diesen Spuren gefunden."
     }
+  },
+  "copyFrom": {
+    "label": "Kopieren aus",
+    "full": "Zum Kopieren zuerst eine Aufnahme löschen",
+    "tooLongItem": "{recording}: länger als {seconds} Sekunden",
+    "tooLong": "Diese Aufnahme ist länger als {seconds} Sekunden. Kürz sie zuerst.",
+    "failed": "Diese Aufnahme konnte nicht kopiert werden. Probier eine andere."
   },
   "records": {
     "title": "Bestleistungen",

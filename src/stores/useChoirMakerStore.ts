@@ -126,6 +126,23 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
     setTrack(to, { ...track })
   }
 
+  /* A take from another program. Under the same rule as copyTrack: false when
+   * the slot isn't free. The part kept starts at 0:00: unlike in a track
+   * recorded here, what was cut before it says nothing about the timing. */
+  function addCopy(slot: number, take: Take, trim: Track['trim']): boolean {
+    if (tracks.value[slot] !== null || isRestoring.value) return false
+
+    setTrack(slot, {
+      ...DEFAULT_TRACK_SETTINGS,
+      take,
+      trim,
+      offsetMs: 0 - (trim?.startMs ?? 0),
+      bpm: bpm.value,
+    })
+
+    return true
+  }
+
   function updateTrack(slot: number, changes: Partial<TrackSettings>) {
     const track = tracks.value[slot]
     if (!track) return
@@ -190,6 +207,7 @@ export const useChoirMakerStore = defineStore('choirMaker', () => {
     speed,
     setTake,
     copyTrack,
+    addCopy,
     updateTrack,
     removeTrack,
     restore,

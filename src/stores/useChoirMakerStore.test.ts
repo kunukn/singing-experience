@@ -144,6 +144,36 @@ describe('useChoirMakerStore', () => {
     expect(store.tracks[2]).toEqual(saved)
   })
 
+  test('should start a copied recording at 0:00, whatever was cut before it', () => {
+    const store = useChoirMakerStore()
+    const take = createTake()
+    const trim = { startMs: 2000, endMs: 5000 }
+
+    expect(store.addCopy(0, take, trim)).toBe(true)
+
+    expect(store.tracks[0]).toMatchObject({ take, trim, offsetMs: -2000 })
+    expect(saveTrackTake).toHaveBeenCalledWith(0, take)
+  })
+
+  test('should never put a copied recording over a track', async () => {
+    const store = useChoirMakerStore()
+    store.setTake(0, createTake(), null)
+    const track = store.tracks[0]
+
+    expect(store.addCopy(0, createTake(), null)).toBe(false)
+    expect(store.tracks[0]).toBe(track)
+
+    /* Nor one that is still coming in */
+    const saved = createTrack()
+    vi.mocked(loadTrack).mockImplementation(async (slot) =>
+      slot === 1 ? saved : null,
+    )
+    const restored = store.restore()
+    expect(store.addCopy(1, createTake(), null)).toBe(false)
+    await restored
+    expect(store.tracks[1]).toEqual(saved)
+  })
+
   test('should delete the saved copy of a removed track', () => {
     const store = useChoirMakerStore()
     store.setTake(1, createTake(), null)

@@ -866,13 +866,13 @@
       "step4": "Elas somem se você limpar os dados do navegador ou tocar em Limpar aqui. Não dá para desfazer."
     },
     "songAnalyser": {
-      "step1": "Aperte Gravar e cante. A linha em movimento mostra que o microfone ouve você.",
+      "step1": "Aperte Gravar e cante. A linha em movimento mostra que o microfone ouve você. Toque em Copiar de para usar uma gravação de outro programa.",
       "step2": "Aperte Parar e depois ouça sua gravação ou baixe.",
       "step3": "Toque em \"Veja o que você cantou\" para analisar sua gravação. Você vai ver suas notas, como soa e quão estável você cantou, com dicas para melhorar.",
       "step4": "Guarde até 3 gravações: escolha um + antes de gravar de novo, ou toque em Ficar com as duas depois."
     },
     "voiceEffects": {
-      "step1": "Aperte Gravar e cante, ou abra uma gravação.",
+      "step1": "Aperte Gravar e cante, ou abra uma gravação. Toque em Copiar de para usar uma gravação de outro programa.",
       "step2": "Aperte Parar e escolha um efeito. Mexa o controle para ter mais ou menos. Adicione eco ou uma sala por cima.",
       "step3": "Tom, Ajuste fino, Voz, Graves, Agudos e Velocidade funcionam com qualquer efeito. Velocidade toca mais devagar ou mais rápido, com as mesmas notas.",
       "step4": "Mexa as pontas de Parte para manter para cortar o que você não precisa. Ouça para saber como ficou e baixe os que você gostar.",
@@ -880,7 +880,7 @@
     },
     "choirMaker": {
       "step1": "Escolha primeiro um tempo se quiser seguir um ritmo e toque em Ouvir para escutar. Os pontos mostram o ritmo enquanto você grava, e com o botão Ritmo você também ouve.",
-      "step2": "Toque em Gravar em uma faixa e cante depois da contagem regressiva. Depois de cada gravação aparece uma faixa nova, até 6.",
+      "step2": "Toque em Gravar em uma faixa e cante depois da contagem regressiva. Depois de cada gravação aparece uma faixa nova, até 6. Toque em Copiar de para usar uma gravação de outro programa.",
       "step3": "Grave a próxima enquanto ouve as outras. Use fones de ouvido para o microfone não captar as outras.",
       "step4": "Arraste uma faixa para mover, ou arraste as pontas para cortar. Os botões − e + movem só um pouquinho. As vozes se desencontram no meio? Leve a reprodução até lá, escolha Dividir aqui no menu ⋮ e mova a parte seguinte.",
       "step5": "Ligue ou desligue faixas e abaixe a que estiver alta demais. Toque no play de uma faixa para ouvir só ela. Deixe todas mais lentas com o botão Velocidade para aprender uma voz.",
@@ -1334,6 +1334,13 @@
       "sameNote": "Mesma nota",
       "noNotes": "Nenhuma nota clara nestas faixas."
     }
+  },
+  "copyFrom": {
+    "label": "Copiar de",
+    "full": "Para copiar, limpe uma gravação antes",
+    "tooLongItem": "{recording}: mais de {seconds} segundos",
+    "tooLong": "Esta gravação tem mais de {seconds} segundos. Corte um pedaço antes.",
+    "failed": "Não deu para copiar esta gravação. Tente outra."
   },
   "records": {
     "title": "Melhores pontuações",

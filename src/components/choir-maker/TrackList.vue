@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { CopySource } from '@/components/copy-from/useCopyFrom'
 import { formatClock } from '@/components/song-analyser/recorderFormat'
 import type { NoteInfo } from '@/utils/noteUtils'
 
@@ -28,6 +29,9 @@ type Props = {
   canRecord: boolean
   /* Saved tracks are in, so an empty slot is really empty */
   canCopy: boolean
+  /* Recordings in other programs, to copy into an empty slot */
+  copySources?: readonly CopySource[]
+  isCopying?: boolean
   countIn: number | null
   bpm: number
   /* 1–4 while recording to a beat */
@@ -45,6 +49,7 @@ const emit = defineEmits<{
   stop: []
   update: [slotIndex: number, changes: Partial<TrackSettings>]
   copy: [from: number, to: number]
+  copyFrom: [source: CopySource, slotIndex: number]
   remove: [slotIndex: number]
   seek: [ms: number]
   togglePlay: [slotIndex: number]
@@ -178,6 +183,8 @@ function releaseSlider() {
       :isChangingKey="changingSlots[slotIndex]"
       :copySlot="nextSlot"
       :canCopy="canCopy"
+      :copySources="copySources"
+      :isCopying="isCopying"
       :timelineMs="timelineMs"
       :playheadMs="shownMs"
       :color="trackColors[slotIndex]"
@@ -200,6 +207,7 @@ function releaseSlider() {
       @stop="emit('stop')"
       @update="emit('update', slotIndex, $event)"
       @copy="handleCopy(slotIndex)"
+      @copyFrom="emit('copyFrom', $event, slotIndex)"
       @remove="handleRemove(slotIndex)"
       @togglePlay="emit('togglePlay', slotIndex)"
     />

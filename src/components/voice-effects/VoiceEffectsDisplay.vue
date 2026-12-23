@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { useFileDialog, watchDebounced } from '@vueuse/core'
 
+import type { CopyErrorKey } from '@/components/copy-from/copyTake'
+import CopyFromButton from '@/components/copy-from/CopyFromButton.vue'
+import type { CopySource } from '@/components/copy-from/useCopyFrom'
 import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
@@ -82,9 +85,16 @@ type Props = {
   status: RecorderStatus
   elapsedMs: number
   take: Take | null
-  errorKey: RecorderErrorKey | UploadErrorKey | null
+  errorKey: RecorderErrorKey | UploadErrorKey | CopyErrorKey | null
   /* A picked file is being checked before it replaces the take. */
   isOpeningFile?: boolean
+  /* Recordings in other programs. Left out on the test page. */
+  copySources?: readonly CopySource[]
+  /* One of them is on its way here */
+  isCopying?: boolean
+  /* Saved takes are in, so an empty spot is really empty */
+  canCopy?: boolean
+  hasFreeSpot?: boolean
   liveStream?: MediaStream | null
   /* The test page supplies takes itself and never touches the microphone. */
   isSimulated?: boolean
@@ -112,6 +122,7 @@ type Props = {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  copySources: () => [],
   notesMap: null,
   notesMapStatus: 'idle',
   notesMapProgress: 0,
@@ -125,6 +136,7 @@ const emit = defineEmits<{
   cancel: []
   clear: []
   upload: [file: File]
+  copyFrom: [source: CopySource]
   keepBoth: []
 }>()
 
@@ -642,7 +654,7 @@ function handleNotesMapSeek(timeMs: number) {
         severity="danger"
         rounded
         :loading="isBusy"
-        :disabled="isBusy || isOpeningFile"
+        :disabled="isBusy || isOpeningFile || isCopying"
         data-testid="effects-record"
         @click="handleRecord"
       />
@@ -705,9 +717,17 @@ function handleNotesMapSeek(timeMs: number) {
         severity="secondary"
         rounded
         :loading="isOpeningFile"
-        :disabled="isBusy || isOpeningFile"
+        :disabled="isBusy || isOpeningFile || isCopying"
         data-testid="effects-upload"
         @click="fileDialog.open()"
+      />
+      <CopyFromButton
+        v-if="!isRecording && copySources.length > 0"
+        :sources="copySources"
+        :isFull="!hasFreeSpot"
+        :isCopying="isCopying"
+        :disabled="isBusy || isOpeningFile || !canCopy"
+        @copyFrom="emit('copyFrom', $event)"
       />
       <PrimeButton
         v-if="take && !isRecording && !isBusy"
@@ -728,7 +748,7 @@ function handleNotesMapSeek(timeMs: number) {
       class="-mt-4"
       :filledSpots="filledSpots"
       :canKeepBoth="canKeepBoth"
-      :isLocked="status !== 'idle' || isOpeningFile"
+      :isLocked="status !== 'idle' || isOpeningFile || isCopying"
       @keepBoth="emit('keepBoth')"
     />
 

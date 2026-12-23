@@ -4,13 +4,35 @@ import { mount } from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
+import type { CopySource } from '@/components/copy-from/useCopyFrom'
 import { frequencyToNote } from '@/utils/noteUtils'
 import { NO_BEAT } from './beat'
 import TrackRow, { type TrackRecordingState } from './TrackRow.vue'
 
 const NOTE = '[data-testid="live-note-label"]'
 
-function mountRow(recordingState: TrackRecordingState, showNotes = true) {
+const COPY_FROM = '[data-testid="copy-from"]'
+const COPY_SOURCE: CopySource = {
+  program: 'voiceEffects',
+  index: 0,
+  take: {
+    blob: new Blob(['take']),
+    mimeType: 'audio/wav',
+    recordedAt: new Date(0),
+    stopReason: 'user',
+    hasAutoGain: false,
+    source: 'recorded',
+  },
+  trim: null,
+  lengthMs: 5000,
+  isTooLong: false,
+}
+
+function mountRow(
+  recordingState: TrackRecordingState,
+  showNotes = true,
+  copySources: CopySource[] = [],
+) {
   return mount(TrackRow, {
     props: {
       slotIndex: 0,
@@ -20,6 +42,7 @@ function mountRow(recordingState: TrackRecordingState, showNotes = true) {
       isChangingKey: false,
       copySlot: 0,
       canCopy: true,
+      copySources,
       timelineMs: 10_000,
       playheadMs: 0,
       color: 'red',
@@ -74,4 +97,22 @@ describe('TrackRow - sung note', () => {
   test('should show no note when the singer has notes switched off', () => {
     expect(mountRow('recording', false).find(NOTE).exists()).toBe(false)
   })
+})
+
+describe('TrackRow - copy from another program', () => {
+  test('should offer it only when there is something to copy', () => {
+    expect(mountRow('idle').find(COPY_FROM).exists()).toBe(false)
+    expect(mountRow('idle', true, [COPY_SOURCE]).find(COPY_FROM).exists()).toBe(
+      true,
+    )
+  })
+
+  test.each(['countIn', 'recording'] as const)(
+    'should leave its place to the clock and the beat while %s',
+    (recordingState) => {
+      const row = mountRow(recordingState, true, [COPY_SOURCE])
+
+      expect(row.find(COPY_FROM).exists()).toBe(false)
+    },
+  )
 })

@@ -26,8 +26,10 @@ export const useVoiceTakeStore = defineStore('voiceTake', () => {
     take,
     filledSpots,
     canKeepBoth,
+    freeSpot,
     updateSelected,
     setTake,
+    addToFreeSpot,
     keepBoth,
     clear,
     restore,
@@ -56,14 +58,22 @@ export const useVoiceTakeStore = defineStore('voiceTake', () => {
     updateSelected({ analysis: newAnalysis })
   }
 
+  /* A take from another program, into an empty spot */
+  function addCopy(newTake: Take) {
+    return addToFreeSpot({ take: newTake, analysis: null })
+  }
+
   return {
+    spots,
     take,
     analysis,
     filledSpots,
     spotLevels,
     selectedSpot,
     canKeepBoth,
+    freeSpot,
     setTake,
+    addCopy,
     setAnalysis,
     keepBoth,
     clear,

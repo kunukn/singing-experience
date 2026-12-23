@@ -718,13 +718,13 @@
       "step4": "They go away if you clear your browser data or press Peerit here. That can't be undone."
     },
     "songAnalyser": {
-      "step1": "Press Record and sing. The moving line shows the mic can hear you.",
+      "step1": "Press Record and sing. The moving line shows the mic can hear you. Press Copy from to use a recording from another program.",
       "step2": "Press Stop, then play your recording or download it.",
       "step3": "Tap \"See what you sang\" to analyse your recording. You'll see your notes, how it sounds and how steady you sang, with tips to improve.",
       "step4": "Keep up to 3 recordings: pick a + before you record again, or tap Keep both after."
     },
     "voiceEffects": {
-      "step1": "Press Record and sing, or open a recording.",
+      "step1": "Press Record and sing, or open a recording. Press Copy from to use a recording from another program.",
       "step2": "Press Stop, then pick an effect. Move the slider for more or less of it. Add echo or a room on top.",
       "step3": "Key, Fine tune, Voice, Bass, Treble and Speed work with any effect. Speed plays it slower or faster, on the same notes.",
       "step4": "Move the ends of Part to keep to cut what you don't need. Play it to hear how it sounds, and download the ones you like.",
@@ -732,7 +732,7 @@
     },
     "choirMaker": {
       "step1": "Pick a tempo first if you want a beat to follow, and press Listen to hear it. The dots show it while you record, and the Beat button plays it too.",
-      "step2": "Press Record on a track and sing after the countdown. A new track appears after each recording, up to 6.",
+      "step2": "Press Record on a track and sing after the countdown. A new track appears after each recording, up to 6. Press Copy from to use a recording from another program.",
       "step3": "Record the next one while you listen to the others. Wear headphones, so the mic doesn't pick them up.",
       "step4": "Drag a track to move it, or drag its ends to trim it. The − and + buttons move it a tiny bit. Does the timing drift partway? Slide the play position there, pick Split here in the ⋮ menu, then move the part after it.",
       "step5": "Switch tracks on or off, and turn down one that is too loud. Press play on a track to hear only that one. Slow them all down with the Speed button to learn a part.",
@@ -1073,5 +1073,12 @@
       "sameNote": "Same note",
       "noNotes": "No clear notes found in these tracks."
     }
+  },
+  "copyFrom": {
+    "label": "Copy from",
+    "full": "To copy, clear a recording first",
+    "tooLongItem": "{recording}: longer than {seconds} seconds",
+    "tooLong": "This recording is longer than {seconds} seconds. Trim it first.",
+    "failed": "Failed to copy this recording. Try another one."
   }
 }

@@ -37,11 +37,13 @@ vi.mock('@/composables/useIdlePreview', () => ({
   },
 }))
 
-vi.mock('./uploadedTake', () => ({
+vi.mock('./uploadedTake', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./uploadedTake')>()),
   createUploadedTake: mocks.createUploadedTake,
 }))
 
-vi.mock('./useVoiceRecorder', () => ({
+vi.mock('./useVoiceRecorder', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./useVoiceRecorder')>()),
   useVoiceRecorder: () => ({
     status: (mocks.status = ref<RecorderStatus>('idle')),
     elapsedMs: ref(0),

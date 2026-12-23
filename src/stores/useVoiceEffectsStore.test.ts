@@ -493,3 +493,47 @@ describe('useVoiceEffectsStore - effect settings', () => {
     },
   )
 })
+
+describe('useVoiceEffectsStore - copies from other programs', () => {
+  test('should put a copy in the picked spot when it is empty', () => {
+    const store = useVoiceEffectsStore()
+    store.setTake(createTake())
+    store.selectedSpot = 2
+    const take = createTake()
+
+    expect(store.addCopy({ take, trim })).toBe(true)
+
+    expect(store.selectedSpot).toBe(2)
+    expect(store.take).toBe(take)
+    expect(store.trim).toEqual(trim)
+    expect(saveEffectsTrim).toHaveBeenLastCalledWith(2, take, trim)
+  })
+
+  test('should never replace a recording', () => {
+    const store = useVoiceEffectsStore()
+    const first = createTake()
+    store.setTake(first)
+
+    store.addCopy({ take: createTake(), trim: null })
+    expect(store.selectedSpot).toBe(1)
+    store.addCopy({ take: createTake(), trim: null })
+    const full = store.spots
+
+    expect(store.addCopy({ take: createTake(), trim: null })).toBe(false)
+    expect(store.spots).toBe(full)
+    expect(full[0]?.take).toBe(first)
+  })
+
+  /* Another program may ask first, and the page waits for it to open the mic */
+  test('should make a second restore wait for the first', async () => {
+    const saved = { take: createTake(), trim: null }
+    mockSavedSpots([null, null, saved])
+    const store = useVoiceEffectsStore()
+
+    void store.restore()
+    await store.restore()
+
+    expect(store.spots[2]).toEqual(saved)
+    expect(loadEffectsTake).toHaveBeenCalledTimes(3)
+  })
+})

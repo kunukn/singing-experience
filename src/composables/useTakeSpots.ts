@@ -55,7 +55,7 @@ export function useTakeSpots<Content extends SpotContent>({
   /* Spots given a new take or cleared since the page loaded, so a slow
    * restore can't overwrite a newer decision. */
   const changedSpots = new Set<number>()
-  let hasRestored = false
+  let restoring: Promise<void> | null = null
 
   const selected = computed(() => spots.value[selectedSpot.value])
   const take = computed(() => selected.value?.take ?? null)
@@ -68,6 +68,16 @@ export function useTakeSpots<Content extends SpotContent>({
       replaced.value?.spot === selectedSpot.value &&
       filledSpots.value.includes(false),
   )
+
+  /* Where a copy goes, so it never replaces a take: the picked spot when it is
+   * empty, or else the first empty one. null: all are taken. */
+  const freeSpot = computed(() => {
+    if (!filledSpots.value[selectedSpot.value]) return selectedSpot.value
+
+    const spot = filledSpots.value.indexOf(false)
+
+    return spot === -1 ? null : spot
+  })
 
   function writeSpot(spot: number, content: Content | null) {
     spots.value = spots.value.with(spot, content)
@@ -93,6 +103,18 @@ export function useTakeSpots<Content extends SpotContent>({
     fillSpot(spot, fromNewTake(newTake))
   }
 
+  /* Picks the spot it went to. false: there was none. */
+  function addToFreeSpot(content: Content): boolean {
+    const spot = freeSpot.value
+    if (spot === null) return false
+
+    replaced.value = null
+    fillSpot(spot, content)
+    selectedSpot.value = spot
+
+    return true
+  }
+
   /* As if the singer had picked an empty spot before recording: the old take
    * is back where it was, and the new one, still picked, is in a spot of its
    * own. */
@@ -103,10 +125,10 @@ export function useTakeSpots<Content extends SpotContent>({
     const newContent = spots.value[spot]
     if (!newContent) return
 
-    const freeSpot = filledSpots.value.indexOf(false)
+    const newSpot = filledSpots.value.indexOf(false)
     replaced.value = null
-    fillSpot(freeSpot, newContent)
-    selectedSpot.value = freeSpot
+    fillSpot(newSpot, newContent)
+    selectedSpot.value = newSpot
     fillSpot(spot, oldContent)
   }
 
@@ -126,12 +148,16 @@ export function useTakeSpots<Content extends SpotContent>({
     if (content && !changedSpots.has(spot)) writeSpot(spot, content)
   }
 
-  /* Once per page load: later visits already have the takes in memory. */
-  async function restore() {
-    if (hasRestored) return
+  /* Once per page load: later visits already have the takes in memory. Another
+   * program may have asked first, to copy from here, so every caller waits for
+   * the same restore. */
+  function restore(): Promise<void> {
+    restoring ??= restoreAll()
 
-    hasRestored = true
+    return restoring
+  }
 
+  async function restoreAll() {
     /* Off: any saved copy is deleted by useSavedRecordingsCleanup */
     if (!isSaveRecordingsEnabled.value) return
 
@@ -172,8 +198,10 @@ export function useTakeSpots<Content extends SpotContent>({
     take,
     filledSpots,
     canKeepBoth,
+    freeSpot,
     updateSelected,
     setTake,
+    addToFreeSpot,
     keepBoth,
     clear,
     restore,

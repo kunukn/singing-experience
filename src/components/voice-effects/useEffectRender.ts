@@ -6,6 +6,7 @@ import type {
 import type { Take } from '@/components/song-analyser/useVoiceRecorder'
 import {
   encodeWav,
+  readBitDepth,
   type WavBitDepth,
 } from '@/components/song-analyser/wavEncoder'
 
@@ -38,8 +39,6 @@ export const MAX_CACHED_RENDERS = 4
 /* Most phone and laptop mics record at 48 kHz, so a recorded take decodes as
  * it is. Uploads at 44.1 kHz are resampled once, on decode. */
 const EFFECTS_SAMPLE_RATE = 48000
-/* Where a WAV header keeps its bits per sample */
-const WAV_BITS_PER_SAMPLE_OFFSET = 34
 /* Bars in the trim bar: about 4px each on a phone, fine enough to see where
  * the singing starts and stops */
 const WAVEFORM_BAR_COUNT = 80
@@ -70,18 +69,6 @@ type TakeWork = {
   retuned?: { key: string; result: Promise<TakeSource> }
 }
 
-/* A Studio recording stays Studio with an effect on; everything else, uploads
- * included, comes out as Standard. */
-async function readBitDepth(take: Take): Promise<WavBitDepth> {
-  if (!take.mimeType.startsWith('audio/wav')) return 16
-
-  const header = new DataView(
-    await take.blob.slice(0, WAV_BITS_PER_SAMPLE_OFFSET + 2).arrayBuffer(),
-  )
-
-  return header.getUint16(WAV_BITS_PER_SAMPLE_OFFSET, true) === 24 ? 24 : 16
-}
-
 /* The take as it was sung, its own file untouched */
 function asSung(take: Take): RenderedTake {
   return { blob: take.blob, mimeType: take.mimeType }
@@ -90,7 +77,7 @@ function asSung(take: Take): RenderedTake {
 async function decodeForEffects(take: Take): Promise<DecodedTake> {
   const [source, bitDepth] = await Promise.all([
     decodeTake(take.blob, EFFECTS_SAMPLE_RATE),
-    readBitDepth(take),
+    readBitDepth(take.blob, take.mimeType),
   ])
 
   return { source, bitDepth }

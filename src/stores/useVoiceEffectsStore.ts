@@ -99,12 +99,15 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     listenToStorageChanges: false,
   })
   const {
+    spots,
     selected,
     take,
     filledSpots,
     canKeepBoth,
+    freeSpot,
     updateSelected,
     setTake,
+    addToFreeSpot,
     keepBoth,
     clear,
     restore,
@@ -197,10 +200,12 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
   }))
 
   return {
+    spots,
     take,
     filledSpots,
     selectedSpot,
     canKeepBoth,
+    freeSpot,
     effect,
     amount,
     room,
@@ -217,6 +222,7 @@ export const useVoiceEffectsStore = defineStore('voiceEffects', () => {
     isNotesMapOpen,
     settings,
     setTake,
+    addCopy: addToFreeSpot,
     keepBoth,
     clear,
     restore,

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  type CopySource,
+  useCopyFrom,
+} from '@/components/copy-from/useCopyFrom'
 import type { RecordingStopReason } from '@/components/song-analyser/useVoiceRecorder'
 import type { BeatPreview } from '@/composables/useBeatPreview'
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
@@ -40,6 +44,13 @@ const recording = useTrackRecording({
     store.setTake(slotIndex, take, trim)
   },
 })
+
+const {
+  sources: copySources,
+  isCopying,
+  errorKey: copyErrorKey,
+  copy,
+} = useCopyFrom('choirMaker')
 
 const { isPreviewEnabled } = useSettings()
 
@@ -120,11 +131,17 @@ const beatPreview: BeatPreview = {
 /* A new take starts at 0:00, so the playhead goes there too */
 function handleRecord(slotIndex: number) {
   stopReason.value = null
+  copyErrorKey.value = null
   beatPreview.stop()
   if (player.isPlaying.value) player.pause()
   player.seekTo(0)
   isPreviewMicKeptThroughTake.value = isPreviewListening.value
   void handOverMic(() => recording.start(slotIndex))
+}
+
+function handleCopyFrom(source: CopySource, slotIndex: number) {
+  stopReason.value = null
+  void copy(source, ({ take, trim }) => store.addCopy(slotIndex, take, trim))
 }
 </script>
 
@@ -145,9 +162,13 @@ function handleRecord(slotIndex: number) {
     :stopReason="stopReason"
     :previewNote="previewNote"
     :previewLevel="previewLevel"
+    :copySources="copySources"
+    :isCopying="isCopying"
+    :copyErrorKey="copyErrorKey"
     @record="handleRecord"
     @update="store.updateTrack"
     @copy="store.copyTrack"
+    @copyFrom="handleCopyFrom"
     @remove="store.removeTrack"
   />
 </template>

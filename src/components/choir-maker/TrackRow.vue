@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { MenuItem } from 'primevue/menuitem'
 
+import CopyFromButton from '@/components/copy-from/CopyFromButton.vue'
+import type { CopySource } from '@/components/copy-from/useCopyFrom'
 import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import RecordingClock from '@/components/song-analyser/RecordingClock.vue'
 import { useTransposeLabels } from '@/components/voice-effects/useTransposeLabels'
@@ -42,6 +44,9 @@ type Props = {
   copySlot: number | null
   /* Saved tracks are in, so the empty slot is really empty */
   canCopy: boolean
+  /* What can be copied here from other programs, into an empty slot */
+  copySources?: readonly CopySource[]
+  isCopying?: boolean
   timelineMs: number
   playheadMs: number
   color: string
@@ -61,13 +66,14 @@ type Props = {
   isLocked: boolean
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), { copySources: () => [] })
 
 const emit = defineEmits<{
   record: []
   stop: []
   update: [changes: Partial<TrackSettings>]
   copy: []
+  copyFrom: [source: CopySource]
   remove: []
   togglePlay: []
 }>()
@@ -474,6 +480,13 @@ watch(
             data-track-record
             data-testid="track-record"
             @click="handleRecordButton"
+          />
+          <CopyFromButton
+            v-if="!isRecordingHere && copySources.length > 0"
+            :sources="copySources"
+            :isCopying="isCopying"
+            :disabled="isLocked || (!canCopy && !isCopying)"
+            @copyFrom="emit('copyFrom', $event)"
           />
           <RecordingClock
             v-if="recordingState === 'recording'"

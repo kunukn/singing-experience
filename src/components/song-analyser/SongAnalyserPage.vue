@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  type CopySource,
+  useCopyFrom,
+} from '@/components/copy-from/useCopyFrom'
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import { frequencyToNote } from '@/utils/noteUtils'
 
@@ -17,6 +21,13 @@ const isPreparingToRecord = ref(false)
 const isPreviewMicKeptThroughTake = ref(false)
 const isOpeningFile = ref(false)
 const uploadErrorKey = ref<UploadErrorKey | null>(null)
+
+const {
+  sources: copySources,
+  isCopying,
+  errorKey: copyErrorKey,
+  copy,
+} = useCopyFrom('songAnalyser')
 
 void takeStore.restore().finally(() => {
   isTakeRestored.value = true
@@ -70,6 +81,7 @@ const previewLevel = computed(() => ({
  */
 async function handleRecord() {
   uploadErrorKey.value = null
+  copyErrorKey.value = null
   isPreviewMicKeptThroughTake.value =
     !isPlaybackQuietWhileMicOpen() &&
     isTakeRestored.value &&
@@ -86,6 +98,7 @@ async function handleRecord() {
 async function handleUpload(file: File) {
   const spot = takeStore.selectedSpot
   uploadErrorKey.value = null
+  copyErrorKey.value = null
   isOpeningFile.value = true
   const result = await createUploadedTake(file)
   isOpeningFile.value = false
@@ -100,6 +113,11 @@ async function handleUpload(file: File) {
     takeStore.setTake(result.take, spot)
   }
 }
+
+function handleCopyFrom(source: CopySource) {
+  uploadErrorKey.value = null
+  void copy(source, ({ take }) => takeStore.addCopy(take))
+}
 </script>
 
 <template>
@@ -111,8 +129,12 @@ async function handleUpload(file: File) {
     :status="recorder.status.value"
     :elapsedMs="recorder.elapsedMs.value"
     :take="takeStore.take"
-    :errorKey="uploadErrorKey ?? recorder.errorKey.value"
+    :errorKey="uploadErrorKey ?? copyErrorKey ?? recorder.errorKey.value"
     :isOpeningFile="isOpeningFile"
+    :copySources="copySources"
+    :isCopying="isCopying"
+    :canCopy="isTakeRestored"
+    :hasFreeSpot="takeStore.freeSpot !== null"
     :liveStream="recorder.liveStream.value"
     :savedAnalysis="takeStore.analysis"
     :previewNote="previewNote"
@@ -121,6 +143,7 @@ async function handleUpload(file: File) {
     @stop="recorder.stop()"
     @cancel="recorder.cancel()"
     @upload="handleUpload"
+    @copyFrom="handleCopyFrom"
     @clear="takeStore.clear()"
     @keepBoth="takeStore.keepBoth()"
     @analyzed="takeStore.setAnalysis($event)"

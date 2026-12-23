@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  type CopySource,
+  useCopyFrom,
+} from '@/components/copy-from/useCopyFrom'
 import { isPlaybackQuietWhileMicOpen } from '@/utils/microphoneStream'
 import { frequencyToNote } from '@/utils/noteUtils'
 import {
@@ -50,6 +54,13 @@ const isPreparingToRecord = ref(false)
  * take, see handleRecord. */
 const isPreviewMicKeptThroughTake = ref(false)
 
+const {
+  sources: copySources,
+  isCopying,
+  errorKey: copyErrorKey,
+  copy,
+} = useCopyFrom('voiceEffects')
+
 void store.restore().finally(() => {
   isTakeRestored.value = true
 })
@@ -95,6 +106,7 @@ const previewLevel = computed(() => ({
  */
 async function handleRecord() {
   uploadErrorKey.value = null
+  copyErrorKey.value = null
   isPreviewMicKeptThroughTake.value =
     !isPlaybackQuietWhileMicOpen() && take.value === null
   isPreparingToRecord.value = true
@@ -109,6 +121,7 @@ async function handleRecord() {
 async function handleUpload(file: File) {
   const spot = selectedSpot.value
   uploadErrorKey.value = null
+  copyErrorKey.value = null
   isOpeningFile.value = true
   const result = await createUploadedTake(file)
   isOpeningFile.value = false
@@ -122,6 +135,11 @@ async function handleUpload(file: File) {
   if (recorder.status.value === 'idle') {
     store.setTake(result.take, spot)
   }
+}
+
+function handleCopyFrom(source: CopySource) {
+  uploadErrorKey.value = null
+  void copy(source, (copied) => store.addCopy(copied))
 }
 </script>
 
@@ -147,8 +165,12 @@ async function handleUpload(file: File) {
     :status="recorder.status.value"
     :elapsedMs="recorder.elapsedMs.value"
     :take="take"
-    :errorKey="uploadErrorKey ?? recorder.errorKey.value"
+    :errorKey="uploadErrorKey ?? copyErrorKey ?? recorder.errorKey.value"
     :isOpeningFile="isOpeningFile"
+    :copySources="copySources"
+    :isCopying="isCopying"
+    :canCopy="isTakeRestored"
+    :hasFreeSpot="store.freeSpot !== null"
     :liveStream="recorder.liveStream.value"
     :rendered="rendered"
     :isRendering="isRendering"
@@ -164,6 +186,7 @@ async function handleUpload(file: File) {
     @stop="recorder.stop()"
     @cancel="recorder.cancel()"
     @upload="handleUpload"
+    @copyFrom="handleCopyFrom"
     @clear="store.clear()"
     @keepBoth="store.keepBoth()"
   />

@@ -866,13 +866,13 @@
       "step4": "Skor akan hilang kalau kamu menghapus data browser atau menekan Hapus di sini. Ini tidak bisa dibatalkan."
     },
     "songAnalyser": {
-      "step1": "Tekan Rekam dan bernyanyilah. Garis yang bergerak menunjukkan mikrofon bisa mendengarmu.",
+      "step1": "Tekan Rekam dan bernyanyilah. Garis yang bergerak menunjukkan mikrofon bisa mendengarmu. Tekan Salin dari untuk memakai rekaman dari program lain.",
       "step2": "Tekan Berhenti, lalu putar rekamanmu atau unduh.",
       "step3": "Ketuk \"Lihat apa yang kamu nyanyikan\" untuk menganalisis rekamanmu. Kamu akan melihat nadamu, seperti apa kedengarannya, dan seberapa stabil kamu bernyanyi, beserta tips supaya makin bagus.",
       "step4": "Simpan sampai 3 rekaman: pilih + sebelum merekam lagi, atau ketuk Simpan keduanya setelahnya."
     },
     "voiceEffects": {
-      "step1": "Tekan Rekam lalu bernyanyi, atau buka rekaman.",
+      "step1": "Tekan Rekam lalu bernyanyi, atau buka rekaman. Tekan Salin dari untuk memakai rekaman dari program lain.",
       "step2": "Tekan Berhenti, lalu pilih efek. Geser penggeser untuk menambah atau mengurangi efeknya. Tambahkan gema atau ruangan di atasnya.",
       "step3": "Nada dasar, Setelan halus, Suara, Bas, Treble, dan Kecepatan bisa dipakai dengan efek apa pun. Kecepatan memutarnya lebih lambat atau lebih cepat, dengan nada yang sama.",
       "step4": "Geser ujung Bagian yang disimpan untuk memotong yang tidak kamu perlukan. Putar untuk mendengar hasilnya, lalu unduh yang kamu suka.",
@@ -880,7 +880,7 @@
     },
     "choirMaker": {
       "step1": "Pilih tempo dulu kalau kamu mau mengikuti ketukan, lalu tekan Dengarkan untuk mendengarnya. Titik-titik menunjukkannya saat kamu merekam, dan tombol Ketukan juga membunyikannya.",
-      "step2": "Tekan Rekam di sebuah trek dan bernyanyilah setelah hitungan mundur. Setelah tiap rekaman, muncul trek baru, sampai 6 trek.",
+      "step2": "Tekan Rekam di sebuah trek dan bernyanyilah setelah hitungan mundur. Setelah tiap rekaman, muncul trek baru, sampai 6 trek. Tekan Salin dari untuk memakai rekaman dari program lain.",
       "step3": "Rekam yang berikutnya sambil mendengar yang lain. Pakai headphone supaya mikrofon tidak ikut merekamnya.",
       "step4": "Geser trek untuk memindahkannya, atau geser ujungnya untuk memotongnya. Tombol − dan + memindahkannya sedikit saja. Suaranya jadi tidak pas di tengah? Geser posisi putar ke sana, pilih Bagi di sini di menu ⋮, lalu pindahkan bagian setelahnya.",
       "step5": "Nyalakan atau matikan trek, dan kecilkan yang terlalu keras. Tekan putar di sebuah trek untuk mendengar trek itu saja. Perlambat semuanya dengan tombol Kecepatan untuk mempelajari satu suara.",
@@ -1334,6 +1334,13 @@
       "sameNote": "Nada yang sama",
       "noNotes": "Tidak ada nada yang jelas di trek ini."
     }
+  },
+  "copyFrom": {
+    "label": "Salin dari",
+    "full": "Untuk menyalin, hapus satu rekaman dulu",
+    "tooLongItem": "{recording}: lebih dari {seconds} detik",
+    "tooLong": "Rekaman ini lebih dari {seconds} detik. Potong dulu.",
+    "failed": "Gagal menyalin rekaman ini. Coba yang lain."
   },
   "records": {
     "title": "Skor terbaik",

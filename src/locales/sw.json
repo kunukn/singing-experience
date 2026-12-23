@@ -866,13 +866,13 @@
       "step4": "Zitapotea ukifuta data ya kivinjari au ukibonyeza Futa hapa. Huwezi kuzirudisha."
     },
     "songAnalyser": {
-      "step1": "Bonyeza Rekodi na uimbe. Mstari unaosogea unaonyesha kwamba maikrofoni inakusikia.",
+      "step1": "Bonyeza Rekodi na uimbe. Mstari unaosogea unaonyesha kwamba maikrofoni inakusikia. Bonyeza Nakili kutoka ili kutumia rekodi ya programu nyingine.",
       "step2": "Bonyeza Simamisha, kisha cheza rekodi yako au uipakue.",
       "step3": "Gusa \"Tazama ulichoimba\" kuchambua rekodi yako. Utaona noti zako, inavyosikika na jinsi ulivyoimba kwa uthabiti, pamoja na vidokezo vya kuboresha.",
       "step4": "Weka hadi rekodi 3: chagua + kabla ya kurekodi tena, au gusa Weka zote mbili baadaye."
     },
     "voiceEffects": {
-      "step1": "Bonyeza Rekodi na uimbe, au fungua rekodi.",
+      "step1": "Bonyeza Rekodi na uimbe, au fungua rekodi. Bonyeza Nakili kutoka ili kutumia rekodi ya programu nyingine.",
       "step2": "Bonyeza Simamisha, kisha chagua doido. Sogeza kitelezi ili kuongeza au kupunguza. Ongeza mwangwi au chumba juu yake.",
       "step3": "Ufunguo, Urekebishaji mdogo, Sauti, Besi, Sauti za juu na Kasi zinafanya kazi na doido lolote. Kasi huicheza polepole au haraka zaidi, kwa noti zile zile.",
       "step4": "Sogeza ncha za Sehemu ya kubaki ili kukata usichohitaji. Icheze usikie inavyosikika, na upakue zile unazopenda.",
@@ -880,7 +880,7 @@
     },
     "choirMaker": {
       "step1": "Chagua tempo kwanza ukitaka mdundo wa kufuata, kisha bonyeza Sikiliza ili kuusikia. Nukta huuonyesha unaporekodi, na kitufe cha Mdundo hukuwezesha kuusikia pia.",
-      "step2": "Bonyeza Rekodi kwenye nafasi moja kisha uimbe baada ya hesabu ya kurudi nyuma. Nafasi mpya hutokea baada ya kila rekodi, hadi 6.",
+      "step2": "Bonyeza Rekodi kwenye nafasi moja kisha uimbe baada ya hesabu ya kurudi nyuma. Nafasi mpya hutokea baada ya kila rekodi, hadi 6. Bonyeza Nakili kutoka ili kutumia rekodi ya programu nyingine.",
       "step3": "Rekodi inayofuata huku ukisikiliza nyingine. Vaa vipokea sauti vya masikioni ili maikrofoni isizinase.",
       "step4": "Buruta rekodi ili kuisogeza, au buruta ncha zake ili kuikata. Vitufe vya − na + huisogeza kidogo tu. Uimbaji unapishana katikati? Sogeza mahali pa kucheza hadi hapo, chagua Gawa hapa kwenye menyu ya ⋮, kisha usogeze sehemu inayofuata.",
       "step5": "Washa au zima rekodi, na upunguze sauti ya ile iliyo kubwa mno. Bonyeza cheza kwenye rekodi ili uisikie hiyo tu. Zipunguze kasi zote kwa kitufe cha Kasi ili ujifunze sauti moja.",
@@ -1334,6 +1334,13 @@
       "sameNote": "Noti ileile",
       "noNotes": "Hakuna noti zinazosikika wazi katika rekodi hizi."
     }
+  },
+  "copyFrom": {
+    "label": "Nakili kutoka",
+    "full": "Ili kunakili, futa rekodi moja kwanza",
+    "tooLongItem": "{recording}: ndefu kuliko sekunde {seconds}",
+    "tooLong": "Rekodi hii ni ndefu kuliko sekunde {seconds}. Ipunguze kwanza.",
+    "failed": "Imeshindikana kunakili rekodi hii. Jaribu nyingine."
   },
   "records": {
     "title": "Alama bora",

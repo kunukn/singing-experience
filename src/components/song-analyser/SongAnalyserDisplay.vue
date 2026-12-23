@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { useFileDialog } from '@vueuse/core'
 
+import type { CopyErrorKey } from '@/components/copy-from/copyTake'
+import CopyFromButton from '@/components/copy-from/CopyFromButton.vue'
+import type { CopySource } from '@/components/copy-from/useCopyFrom'
 import type { FocusLevel } from '@/components/pitch-detector/focusLevel'
 import type { NoteInfo } from '@/utils/noteUtils'
 
@@ -34,9 +37,16 @@ type Props = {
   status: RecorderStatus
   elapsedMs: number
   take: Take | null
-  errorKey: RecorderErrorKey | UploadErrorKey | null
+  errorKey: RecorderErrorKey | UploadErrorKey | CopyErrorKey | null
   /* A picked file is being checked before it replaces the take. */
   isOpeningFile?: boolean
+  /* Recordings in other programs. Left out on the test page. */
+  copySources?: readonly CopySource[]
+  /* One of them is on its way here */
+  isCopying?: boolean
+  /* Saved takes are in, so an empty spot is really empty */
+  canCopy?: boolean
+  hasFreeSpot?: boolean
   liveStream?: MediaStream | null
   /* The test page supplies takes itself and never touches the microphone. */
   isSimulated?: boolean
@@ -54,7 +64,10 @@ type Props = {
   canKeepBoth?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), { filledSpots: () => [] })
+const props = withDefaults(defineProps<Props>(), {
+  filledSpots: () => [],
+  copySources: () => [],
+})
 
 const emit = defineEmits<{
   record: []
@@ -63,6 +76,7 @@ const emit = defineEmits<{
   cancel: []
   clear: []
   upload: [file: File]
+  copyFrom: [source: CopySource]
   analyzed: [analysis: TakeAnalysis]
   keepBoth: []
 }>()
@@ -203,7 +217,7 @@ function handleRecord() {
         severity="danger"
         rounded
         :loading="isBusy"
-        :disabled="isBusy || isOpeningFile"
+        :disabled="isBusy || isOpeningFile || isCopying"
         data-testid="recorder-record"
         @click="handleRecord"
       />
@@ -274,9 +288,17 @@ function handleRecord() {
         severity="secondary"
         rounded
         :loading="isOpeningFile"
-        :disabled="isBusy || isOpeningFile"
+        :disabled="isBusy || isOpeningFile || isCopying"
         data-testid="recorder-upload"
         @click="fileDialog.open()"
+      />
+      <CopyFromButton
+        v-if="!isRecording && copySources.length > 0"
+        :sources="copySources"
+        :isFull="!hasFreeSpot"
+        :isCopying="isCopying"
+        :disabled="isBusy || isOpeningFile || !canCopy"
+        @copyFrom="emit('copyFrom', $event)"
       />
       <PrimeButton
         v-if="take && !isRecording && !isBusy"
@@ -298,7 +320,7 @@ function handleRecord() {
       :filledSpots="filledSpots"
       :levels="spotLevels"
       :canKeepBoth="canKeepBoth"
-      :isLocked="status !== 'idle' || isOpeningFile"
+      :isLocked="status !== 'idle' || isOpeningFile || isCopying"
       @keepBoth="emit('keepBoth')"
     />
 

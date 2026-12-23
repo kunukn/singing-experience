@@ -46,6 +46,7 @@ declare module 'vue' {
     ClefIcon: typeof import('./components/icons/ClefIcon.vue')['default']
     ClefOption: typeof import('./components/generic/ClefOption.vue')['default']
     CollapsibleSection: typeof import('./components/generic/CollapsibleSection.vue')['default']
+    CopyFromButton: typeof import('./components/copy-from/CopyFromButton.vue')['default']
     DetectedToneCard: typeof import('./components/tone-detector/DetectedToneCard.vue')['default']
     DoReMiCompletePanel: typeof import('./components/do-re-mi/DoReMiCompletePanel.vue')['default']
     DoReMiDisplay: typeof import('./components/do-re-mi/DoReMiDisplay.vue')['default']
