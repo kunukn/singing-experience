@@ -221,11 +221,15 @@ describe('TakePlayer - play from the start', () => {
     vi.stubGlobal('AudioContext', FakeAudioContext)
   })
 
-  test('should be off at the start of a still take', async () => {
+  test('should play a still take that is already at the start', async () => {
     const wrapper = mountPlayer()
     await flushPromises()
 
-    expect(wrapper.get(FROM_START).attributes('disabled')).toBeDefined()
+    await wrapper.get(FROM_START).trigger('click')
+    await flushPromises()
+
+    expect(startOffsets).toEqual([0])
+    expect(wrapper.get(PLAY).attributes('data-playing')).toBe('true')
   })
 
   test('should play from the start after a pause partway', async () => {

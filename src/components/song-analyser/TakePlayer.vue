@@ -220,12 +220,8 @@ function releaseSlider() {
   heldSeconds.value = null
 }
 
-/* At the start and still, it would only do what Play does */
-const canPlayFromStart = computed(
-  () => isPlaying.value || positionSeconds.value > 0,
-)
-
-/* One tap, not a jump then Play: play() must run inside the tap */
+/* One tap, not a jump then Play: play() must run inside the tap. On whenever
+ * Play is, also at the start, where both do the same. */
 function playFromStart() {
   seekToSeconds(0)
   play()
@@ -262,7 +258,7 @@ defineExpose({ seekTo, pause })
       <PrimeButton
         icon="pi pi-replay"
         :aria-label="t('songAnalyser.playFromStart')"
-        :disabled="hasFailed || !canPlayFromStart"
+        :disabled="hasFailed"
         size="small"
         severity="secondary"
         text
