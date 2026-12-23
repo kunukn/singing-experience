@@ -4,11 +4,15 @@ import { useEventListener, useResizeObserver, useTimeoutFn } from '@vueuse/core'
 import { getGridMidis } from '@/utils/chartGrid'
 import { resolveCssColor, withAlpha } from '@/utils/cssColor'
 import { midiToNoteLabel } from '@/utils/noteUtils'
-import { directionalCleanColor } from '@/utils/pitchColors'
+import {
+  directionalCleanColor,
+  directionalTextColor,
+} from '@/utils/pitchColors'
 
 import {
   contentWidthFor,
   contentXToTime,
+  noteNameX,
   noteWithCentsLabel,
   pitchRangeForTake,
   scrollLeftToReveal,
@@ -40,6 +44,14 @@ const MIN_NOTE_HEIGHT_PX = 4
 const NOTE_CORNER_RADIUS_PX = 4
 const LABEL_FONT = '11px system-ui, sans-serif'
 const LABEL_HEIGHT_PX = 16
+/* A note's name inside the chart, the same size as in ChoirChart. The width
+ * fits "C♯4" with a little air. */
+const NOTE_NAME_FONT = '600 10px system-ui, sans-serif'
+const NOTE_NAME_WIDTH_PX = 24
+const NOTE_NAME_HEIGHT_PX = 10
+const NOTE_NAME_GAP_PX = 2
+/* Around each letter, so a name stays readable where a line runs through it. */
+const NOTE_NAME_HALO_PX = 1.5
 const LABEL_BACKING_OPACITY = 0.85
 /* Dims a trimmed-off part enough to read as cut, not so much its notes vanish. */
 const CUT_PART_OPACITY = 0.7
@@ -164,6 +176,10 @@ function semitoneHeight(): number {
   return Math.abs(midiToY(1) - midiToY(0))
 }
 
+function noteBlockHeight(): number {
+  return Math.max(MIN_NOTE_HEIGHT_PX, semitoneHeight() - 2)
+}
+
 function formatTime(ms: number): string {
   const totalSeconds = Math.round(ms / 1000)
   const seconds = String(totalSeconds % 60).padStart(2, '0')
@@ -198,6 +214,11 @@ function drawGrid(context: CanvasRenderingContext2D, width: number) {
   }
 }
 
+/* Kept inside the map at the very top */
+function noteLabelY(midi: number): number {
+  return Math.max(LABEL_HEIGHT_PX / 2, midiToY(midi))
+}
+
 /* Drawn after the notes, on a backing, so a long note can't hide its own label. */
 function drawNoteLabels(context: CanvasRenderingContext2D, width: number) {
   const { midiMin, midiMax } = pitchRange.value
@@ -213,7 +234,7 @@ function drawNoteLabels(context: CanvasRenderingContext2D, width: number) {
   context.textAlign = 'center'
 
   for (const midi of getGridMidis(midiMin, midiMax, MAP_HEIGHT_PX)) {
-    const y = Math.max(LABEL_HEIGHT_PX / 2, midiToY(midi))
+    const y = noteLabelY(midi)
 
     context.fillStyle = backing
     context.fillRect(
@@ -276,7 +297,7 @@ function drawNotes(
   width: number,
 ) {
   const axis = timeAxis.value
-  const height = Math.max(MIN_NOTE_HEIGHT_PX, semitoneHeight() - 2)
+  const height = noteBlockHeight()
 
   for (const note of props.notes) {
     const startX = timeToContentX(note.startMs, axis) - scrollLeft
@@ -343,6 +364,59 @@ function drawLine(
   }
 
   context.stroke()
+}
+
+/* Drawn after the lines, which would otherwise run through the names. */
+function drawNoteNames(
+  context: CanvasRenderingContext2D,
+  scrollLeft: number,
+  width: number,
+) {
+  const axis = timeAxis.value
+  const height = noteBlockHeight()
+  const { midiMin, midiMax } = pitchRange.value
+  const axisLabelYs = getGridMidis(midiMin, midiMax, MAP_HEIGHT_PX).map(
+    noteLabelY,
+  )
+
+  context.font = NOTE_NAME_FONT
+  context.textBaseline = 'alphabetic'
+  context.textAlign = isRtl.value ? 'right' : 'left'
+  context.strokeStyle = resolveCssColor('--p-content-background', '#ffffff')
+  context.lineWidth = NOTE_NAME_HALO_PX * 2
+  context.lineJoin = 'round'
+
+  for (const note of props.notes) {
+    const startX = timeToContentX(note.startMs, axis) - scrollLeft
+    const endX = timeToContentX(note.endMs, axis) - scrollLeft
+    const blockLeft = Math.min(startX, endX)
+    const blockRight = Math.max(startX, endX)
+    if (blockRight < 0 || blockLeft > width) continue
+
+    const y = midiToY(note.midi) - height / 2 - NOTE_NAME_GAP_PX
+    /* The labels down the side are drawn over the names, so a name keeps clear
+     * of them. Between two labels it can use their column too. */
+    const isBesideAxisLabel = axisLabelYs.some(
+      (labelY) =>
+        y > labelY - LABEL_HEIGHT_PX / 2 &&
+        y - NOTE_NAME_HEIGHT_PX < labelY + LABEL_HEIGHT_PX / 2,
+    )
+    const inset = isBesideAxisLabel ? NOTE_LABEL_WIDTH_PX : NOTE_NAME_HALO_PX
+    const x = noteNameX({
+      blockLeft,
+      blockRight,
+      plotLeft: isRtl.value ? 0 : inset,
+      plotRight: isRtl.value ? width - inset : width,
+      nameWidth: NOTE_NAME_WIDTH_PX,
+      isRtl: isRtl.value,
+    })
+    if (x === null) continue
+
+    const { label } = midiToNoteLabel(note.midi + (props.labelShift ?? 0))
+    context.strokeText(label, x, y)
+    context.fillStyle = directionalTextColor(note.centsFromGrid, isDark.value)
+    context.fillText(label, x, y)
+  }
 }
 
 /* A wash over the time outside the kept part, so it reads as cut away while
@@ -439,6 +513,7 @@ function draw() {
   context.strokeStyle = resolveCssColor('--p-text-color', '#888888')
   context.lineWidth = PITCH_LINE_WIDTH_PX
   drawLine(context, scrollLeft, width, props.pitchLine)
+  drawNoteNames(context, scrollLeft, width)
   drawCutParts(context, scrollLeft, width)
   context.restore()
 

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import {
   contentWidthFor,
   contentXToTime,
+  noteNameX,
   pitchRangeFor,
   pitchRangeForTake,
   scrollLeftToReveal,
@@ -93,5 +94,63 @@ describe('melodyMapGeometry', () => {
 
   test('pads a wide melody without forcing extra room', () => {
     expect(pitchRangeFor([48, 72])).toEqual({ midiMin: 46, midiMax: 74 })
+  })
+})
+
+describe('noteNameX', () => {
+  /* The axis labels take the first 34 px, or the last 34 px in RTL */
+  const plot = { plotLeft: 34, plotRight: 400, nameWidth: 24, isRtl: false }
+  const rtlPlot = { ...plot, plotLeft: 0, plotRight: 366, isRtl: true }
+
+  test.each([
+    { given: "at the block's start", left: 100, right: 200, expected: 100 },
+    {
+      given: 'on a block just wide enough',
+      left: 100,
+      right: 124,
+      expected: 100,
+    },
+    { given: 'not on a narrower block', left: 100, right: 123, expected: null },
+    {
+      given: "at the plot's edge once the start is off screen",
+      left: -50,
+      right: 200,
+      expected: 34,
+    },
+    {
+      given: 'not when too little of the block still shows',
+      left: -50,
+      right: 57,
+      expected: null,
+    },
+  ])('places a name $given', ({ left, right, expected }) => {
+    expect(noteNameX({ ...plot, blockLeft: left, blockRight: right })).toBe(
+      expected,
+    )
+  })
+
+  test.each([
+    {
+      given: "at the block's right edge",
+      left: 100,
+      right: 200,
+      expected: 200,
+    },
+    {
+      given: "at the plot's edge once the start is off screen",
+      left: 200,
+      right: 450,
+      expected: 366,
+    },
+    {
+      given: 'not when too little of the block still shows',
+      left: 343,
+      right: 450,
+      expected: null,
+    },
+  ])('places a name $given in RTL', ({ left, right, expected }) => {
+    expect(noteNameX({ ...rtlPlot, blockLeft: left, blockRight: right })).toBe(
+      expected,
+    )
   })
 })

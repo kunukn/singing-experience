@@ -88,6 +88,35 @@ export function contentXToTime(
   return (isRtl ? 1 - ratio : ratio) * durationMs
 }
 
+/*
+ * Where a note's name starts, just above its block: the block's left edge, or
+ * its right edge in RTL. A note that began off screen has its name at the
+ * plot's edge instead. null when what shows of the block is narrower than the
+ * name. Notes never overlap in time, so a name that fits its own block can't
+ * run into another.
+ */
+export function noteNameX({
+  blockLeft,
+  blockRight,
+  plotLeft,
+  plotRight,
+  nameWidth,
+  isRtl,
+}: {
+  blockLeft: number
+  blockRight: number
+  plotLeft: number
+  plotRight: number
+  nameWidth: number
+  isRtl: boolean
+}): number | null {
+  const left = isRtl ? blockLeft : Math.max(blockLeft, plotLeft)
+  const right = isRtl ? Math.min(blockRight, plotRight) : blockRight
+  if (right - left < nameWidth) return null
+
+  return isRtl ? right : left
+}
+
 /* The scrollLeft that shows a take's opening moment. */
 export function startScrollLeft(
   contentWidth: number,
