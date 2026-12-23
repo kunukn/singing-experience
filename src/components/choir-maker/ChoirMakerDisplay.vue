@@ -235,9 +235,7 @@ const downloadItems = computed<MenuItem[]>(() => [
       <PrimeButton
         icon="pi pi-replay"
         :aria-label="t('songAnalyser.playFromStart')"
-        :disabled="
-          !canPlay || (!player.isPlaying.value && player.positionMs.value === 0)
-        "
+        :disabled="!canPlay"
         size="small"
         severity="secondary"
         text
