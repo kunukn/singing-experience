@@ -1,5 +1,7 @@
+// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { effectScope, nextTick, ref, type EffectScope } from 'vue'
+import { TONE_PLAY_DURATION_S } from '@/constants/toneConstants'
 import { useScaleDetector, type ScaleDetectorResult } from './useScaleDetector'
 
 function createFakeDetection() {
@@ -207,5 +209,74 @@ describe('useScaleDetector - removing a wrong note', () => {
     tap(detector, C, E, G)
 
     expect(detector.chordFixes.value).toEqual([])
+  })
+})
+
+describe('useScaleDetector - a chord played for the user', () => {
+  const A4_HZ = 440
+  const A4_MIDI = 69
+
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+    })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  async function startVoice() {
+    const { detection, detector } = setup()
+    detector.toggleListening()
+    await vi.advanceTimersByTimeAsync(50)
+
+    /* What the mic reports while a steady A4 reaches it, sung or played. */
+    function hearA4(durationMs: number) {
+      detection.frequency.value = A4_HZ
+      detection.isClean.value = true
+      vi.advanceTimersByTime(durationMs)
+      detection.frequency.value = null
+      detection.isClean.value = false
+      vi.advanceTimersByTime(500)
+    }
+
+    return { detector, hearA4 }
+  }
+
+  const midisOf = (detector: ScaleDetectorResult) =>
+    detector.notes.value.map((note) => note.midi)
+
+  test('should not count the chord as sung, but count singing after it', async () => {
+    const { detector, hearA4 } = await startVoice()
+
+    detector.muteVoiceDuringTone()
+    hearA4(TONE_PLAY_DURATION_S * 1000)
+    expect(midisOf(detector)).toEqual([])
+
+    vi.advanceTimersByTime(1000)
+    hearA4(500)
+    expect(midisOf(detector)).toEqual([A4_MIDI])
+  })
+
+  test('should stay muted when a piano key is released while the chord rings', async () => {
+    const { detector, hearA4 } = await startVoice()
+
+    detector.muteVoiceDuringTone()
+    detector.pressPianoKey(60)
+    detector.releasePianoKey(60)
+    hearA4(TONE_PLAY_DURATION_S * 1000)
+
+    expect(midisOf(detector)).toEqual([60])
+  })
+
+  test('should stay muted when starting over while the chord rings', async () => {
+    const { detector, hearA4 } = await startVoice()
+
+    detector.muteVoiceDuringTone()
+    detector.reset()
+    hearA4(TONE_PLAY_DURATION_S * 1000)
+
+    expect(midisOf(detector)).toEqual([])
   })
 })

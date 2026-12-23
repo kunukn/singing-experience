@@ -94,6 +94,7 @@ const {
   toggleListening,
   pressPianoKey,
   releasePianoKey,
+  muteVoiceDuringTone,
   reset,
 } = detector
 
@@ -212,17 +213,17 @@ const piano = useTemplateRef<InstanceType<typeof PianoDisplay>>('piano')
 
 /* A tapped chord also sounds on the piano, from the bottom of its range, and
  * its keys glow — the blue strips say which notes belong to the chord, the
- * glow which keys are sounding. Only while stopped, so the detector never
- * hears it as sung notes. */
+ * glow which keys are sounding. The mic is muted meanwhile, so the detector
+ * never hears it as sung notes. */
 function playChord(chord: ChordSelection, bass: number | null) {
-  if (isListening.value) return
-
   const voicing = chordVoicing(
     chord.root,
     chord.type,
     bass,
     selectedRange.value.midiMin,
   )
+
+  muteVoiceDuringTone()
   for (const midi of voicing) void piano.value?.playKey(midi)
 }
 

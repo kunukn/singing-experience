@@ -4,6 +4,7 @@ import {
   type NoteEvent,
 } from '@/components/melody-writer/noteSegmenter'
 import type { PitchDetection } from '@/composables/detectionTypes'
+import { TONE_PLAY_DURATION_S } from '@/constants/toneConstants'
 import { detectChords, type ChordCandidate } from '@/utils/chordDetection'
 import { frequencyToMidi } from '@/utils/noteUtils'
 import {
@@ -37,9 +38,9 @@ const PIANO_MIN_NOTE_MS = 300
  */
 const VOICE_MIN_NOTE_MS = 200
 
-/* The mic ignores the voice this long after a key is released, so the
- * piano's own decay isn't heard back as a sung note (and its overtones as
- * wrong ones). */
+/* The mic ignores the voice this long after a key is released or a chord
+ * played for the user ends, so the piano's own decay isn't heard back as a
+ * sung note (and its overtones as wrong ones). */
 const PIANO_DEAF_MS = 600
 
 /* "Without G: Dm9" hints shown when nothing fits — a few is plenty, since
@@ -87,6 +88,8 @@ export function useScaleDetector({
   let pianoCapture = createPianoChordCapture({ minNoteMs: PIANO_MIN_NOTE_MS })
   /* performance.now() when the current set of notes began. */
   let originMs = performance.now()
+  /* On performance.now()'s clock, not nowMs()'s: Start over moves originMs,
+   * but a tone already ringing keeps ringing. */
   let voiceMutedUntilMs = 0
 
   const nowMs = () => performance.now() - originMs
@@ -101,7 +104,7 @@ export function useScaleDetector({
     () => {
       const timeMs = nowMs()
       const isPianoSounding =
-        pianoCapture.isAnyHeld() || timeMs < voiceMutedUntilMs
+        pianoCapture.isAnyHeld() || performance.now() < voiceMutedUntilMs
       const frequency = detection.frequency.value
       const midi =
         !isPianoSounding && detection.isClean.value && frequency !== null
@@ -311,15 +314,29 @@ export function useScaleDetector({
     const timeMs = nowMs()
     if (!pianoCapture.release(midi, timeMs)) return
 
-    voiceMutedUntilMs = timeMs + PIANO_DEAF_MS
+    muteVoiceFor(PIANO_DEAF_MS)
     pianoEvents.value = pianoCapture.snapshot()
+  }
+
+  /* Never shortens a mute already running: a key released while a chord
+   * rings must not let the rest of the chord in. */
+  function muteVoiceFor(durationMs: number) {
+    voiceMutedUntilMs = Math.max(
+      voiceMutedUntilMs,
+      performance.now() + durationMs,
+    )
+  }
+
+  /* Call when the app itself sounds a tone, so the mic doesn't hear it back
+   * as sung notes. Works while stopped too: Start may follow at once. */
+  function muteVoiceDuringTone() {
+    muteVoiceFor(TONE_PLAY_DURATION_S * 1000 + PIANO_DEAF_MS)
   }
 
   function reset() {
     segmenter = createNoteSegmenter()
     pianoCapture = createPianoChordCapture({ minNoteMs: PIANO_MIN_NOTE_MS })
     originMs = performance.now()
-    voiceMutedUntilMs = 0
     voiceEvents.value = []
     pianoEvents.value = []
     selection.value = null
@@ -347,6 +364,7 @@ export function useScaleDetector({
     toggleListening,
     pressPianoKey,
     releasePianoKey,
+    muteVoiceDuringTone,
     reset,
   }
 }
