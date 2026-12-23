@@ -786,16 +786,10 @@ function handleNotesMapSeek(timeMs: number) {
       </p>
 
       <!-- Pinned while the settings below scroll under it, so playing never
-           means reaching back up past Record again. Native sticky over the
-           document scroller; the fade lets what scrolls under dissolve. The
-           negative margins cancel the padding, so the spacing is unchanged.
-           Only the player: the downloads sit in the row below, as on a phone
-           they wrap under it and would pin a fifth of the screen -->
-      <div
-        v-if="rendered"
-        class="sticky top-0 z-10 -mx-4 -my-2 bg-(--p-content-background) px-4 py-2 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-(--p-content-background) after:to-transparent"
-        data-testid="effects-player-bar"
-      >
+           means reaching back up past Record again. Only the player: the
+           downloads sit in the row below, as on a phone they wrap under it
+           and would pin a fifth of the screen -->
+      <StickyBar v-if="rendered" data-testid="effects-player-bar">
         <TakePlayer
           ref="takePlayer"
           :key="take.recordedAt.getTime()"
@@ -812,7 +806,7 @@ function handleNotesMapSeek(timeMs: number) {
           :aria-busy="isRendering"
           @playheadChange="playerMs = $event"
         />
-      </div>
+      </StickyBar>
 
       <!-- Half the page's gap: as tall as the bar's fade, so it clears the
            buttons -->

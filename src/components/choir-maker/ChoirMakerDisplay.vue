@@ -1,13 +1,7 @@
 <script setup lang="ts">
-import type { MenuItem } from 'primevue/menuitem'
-
 import { useShowLiveNotes } from '@/components/song-analyser/liveNotesSetting'
 import LiveNoteReadout from '@/components/song-analyser/LiveNoteReadout.vue'
 import LiveWaveform from '@/components/song-analyser/LiveWaveform.vue'
-import {
-  formatClock,
-  formatFileSize,
-} from '@/components/song-analyser/recorderFormat'
 import {
   MAX_RECORDING_MS,
   type RecordingStopReason,
@@ -18,10 +12,10 @@ import type { Room } from '@/components/voice-effects/voiceEffects'
 import type { BeatPreview } from '@/composables/useBeatPreview'
 import type { NoteInfo } from '@/utils/noteUtils'
 
-import { CHOIR_MAKER_TEMPO, NO_BEAT } from './beat'
+import { NO_BEAT } from './beat'
 import ChoirChartSection from './ChoirChartSection.vue'
-import RoomPicker from './RoomPicker.vue'
-import SpeedPicker from './SpeedPicker.vue'
+import ChoirPlayerBar from './ChoirPlayerBar.vue'
+import ChoirToolbar from './ChoirToolbar.vue'
 import type { TrackRecordingState } from './TrackRow.vue'
 import { type Track, type TrackSettings, MAX_TRACKS } from './tracks'
 import TrackList from './TrackList.vue'
@@ -75,16 +69,11 @@ const sungNote = shallowRef<NoteInfo | null>(null)
 /* None changes identity while the page is open */
 const { player, recording, beatPreview } = props
 
-const {
-  isMaking,
-  hasFailed: hasDownloadFailed,
-  canDownload,
-  sizes,
-  download,
-} = useMixDownload(
+const mixDownload = useMixDownload(
   () => player.played.value.tracks,
   () => ({ room: room.value, roomAmount: roomAmount.value }),
 )
+const hasDownloadFailed = mixDownload.hasFailed
 
 const recordingState = computed<TrackRecordingState>(() => {
   if (!recording || recording.slot.value === null) return 'idle'
@@ -149,22 +138,10 @@ const stopMessageKey = computed(() => {
   return null
 })
 
-const timeLabel = computed(() =>
-  t('songAnalyser.recordingTime', {
-    elapsed: formatClock(playheadMs.value),
-    /* A take can run past the other tracks while it is recorded */
-    max: formatClock(Math.max(player.endMs.value, playheadMs.value)),
-  }),
-)
 /* The big button is for all tracks: while one plays alone, it brings the others
  * in */
 const isMixPlaying = computed(
   () => player.isPlaying.value && player.soloSlot.value === null,
-)
-/* The triangle's weight sits left of its box: 1px right looks centred.
- * Physical, not logical: the icon points right in RTL too. */
-const playIconClass = computed(() =>
-  isMixPlaying.value ? undefined : 'translate-x-px',
 )
 
 function toggleMix() {
@@ -191,22 +168,6 @@ function toggleTrack(slotIndex: number) {
   if (player.soloSlot.value === slotIndex) player.pause()
   else player.playOnly(slotIndex)
 }
-
-const downloadMenu = useTemplateRef('downloadMenu')
-const downloadItems = computed<MenuItem[]>(() => [
-  {
-    label: t('songAnalyser.downloadWithSize', {
-      size: formatFileSize(sizes.value.wav, locale.value),
-    }),
-    command: () => void download('wav'),
-  },
-  {
-    label: t('songAnalyser.smallFileEstimate', {
-      size: formatFileSize(sizes.value.small, locale.value),
-    }),
-    command: () => void download('small'),
-  },
-])
 </script>
 
 <template>
@@ -219,105 +180,34 @@ const downloadItems = computed<MenuItem[]>(() => [
       {{ hint }}
     </p>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <PrimeButton
-        :icon="isMixPlaying ? 'pi pi-pause' : 'pi pi-play'"
-        :iconClass="playIconClass"
-        :aria-label="t(isMixPlaying ? 'generic.pause' : 'generic.play')"
-        :disabled="!canPlay"
-        size="small"
-        severity="success"
-        rounded
-        data-testid="choir-maker-play"
-        :data-playing="isMixPlaying"
-        @click="toggleMix"
+    <StickyBar data-testid="choir-maker-player-bar">
+      <ChoirPlayerBar
+        :isPlaying="isMixPlaying"
+        :canPlay="canPlay"
+        :playheadMs="playheadMs"
+        :endMs="player.endMs.value"
+        @togglePlay="toggleMix"
+        @playFromStart="playFromStart"
       />
-      <PrimeButton
-        icon="pi pi-replay"
-        :aria-label="t('songAnalyser.playFromStart')"
-        :disabled="!canPlay"
-        size="small"
-        severity="secondary"
-        text
-        rounded
-        class="-ms-2"
-        data-testid="choir-maker-play-from-start"
-        @click="playFromStart"
-      />
-      <span
-        class="text-sm whitespace-nowrap text-(--p-text-muted-color) tabular-nums"
-        data-testid="choir-maker-time"
-        >{{ timeLabel }}</span
-      >
-      <TempoPicker
-        v-model="bpm"
-        :options="CHOIR_MAKER_TEMPO"
-        :beatPreview="beatPreview"
-        :isLocked="isTempoLocked"
-        :lockedHint="hasTracks ? t('choirMaker.tempoHint') : undefined"
-        :disabled="isBusy"
-        @listen="listenToBeat"
-      />
-      <ToggleIconButton
-        v-model="isBeatOn"
-        control="beat"
-        labelFrom="always"
-        :disabled="isBusy || bpm === NO_BEAT"
-        data-testid="choir-maker-hear-beat"
-      />
-      <ToggleIconButton
-        v-model="shouldHearTracks"
-        control="hearTracks"
-        labelFrom="always"
-        :disabled="isBusy"
-        data-testid="choir-maker-hear-tracks"
-      />
-      <ToggleIconButton
-        v-model="showLiveNotes"
-        control="liveNotes"
-        labelFrom="always"
-        data-testid="choir-maker-live-notes"
-      />
-      <!-- Locked during a take: switching the mic would stall the recording -->
-      <ToggleIconButton
-        v-if="previewLevel"
-        v-model="isPreviewEnabled"
-        control="seeMyVoice"
-        labelFrom="always"
-        :disabled="isBusy"
-        data-testid="choir-maker-preview"
-      />
-      <SpeedPicker
-        v-model="speed"
-        :isChanging="player.isChangingSpeed.value"
-        :disabled="isBusy"
-      />
-      <!-- Beside Download, which it is part of. Not heard during a take. -->
-      <RoomPicker
-        v-model:room="room"
-        v-model:roomAmount="roomAmount"
-        :disabled="isBusy"
-      />
-      <PrimeButton
-        :label="t('songAnalyser.download')"
-        icon="pi pi-download"
-        size="small"
-        severity="secondary"
-        rounded
-        :loading="isMaking"
-        :disabled="
-          !canDownload ||
-          isPreparing ||
-          player.isChangingSpeed.value ||
-          isBusy ||
-          isMaking
-        "
-        aria-haspopup="menu"
-        data-testid="choir-maker-download"
-        @click="downloadMenu?.toggle($event)"
-      />
-      <PrimeMenu ref="downloadMenu" :model="downloadItems" popup />
-    </div>
+    </StickyBar>
+
+    <ChoirToolbar
+      v-model:bpm="bpm"
+      v-model:isBeatOn="isBeatOn"
+      v-model:shouldHearTracks="shouldHearTracks"
+      v-model:speed="speed"
+      v-model:room="room"
+      v-model:roomAmount="roomAmount"
+      :beatPreview="beatPreview"
+      :mixDownload="mixDownload"
+      :hasTracks="hasTracks"
+      :isTempoLocked="isTempoLocked"
+      :isPreparing="isPreparing"
+      :isChangingSpeed="player.isChangingSpeed.value"
+      :isBusy="isBusy"
+      :hasVoicePreview="previewLevel !== undefined"
+      @listen="listenToBeat"
+    />
 
     <!-- Kept in place when hidden, so the tracks stay put as it comes and goes -->
     <PrimeMessage
@@ -423,11 +313,8 @@ const downloadItems = computed<MenuItem[]>(() => [
       :playheadMs="playheadMs"
       :soloSlot="player.soloSlot.value"
       :bpm="bpm"
-      :isPlaying="isMixPlaying"
-      :canPlay="canPlay"
       :isLocked="isBusy"
       @seek="player.seekTo"
-      @togglePlay="toggleMix"
     />
   </div>
 </template>

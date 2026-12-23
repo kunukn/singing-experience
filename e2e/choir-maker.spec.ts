@@ -379,15 +379,35 @@ test('the harmony chart follows the tracks it is drawn from', async ({
     )
     .toBeGreaterThan(0)
 
-  /* Tapping the chart scrolled the lanes away */
+  /* Tapping the chart scrolled the lanes away. Hovering brings each back out
+   * from under the pinned player too, which scrolling into view doesn't. */
   for (const slot of [0, 1]) {
     const block = row(page, slot).getByTestId('track-block')
-    await block.scrollIntoViewIfNeeded()
+    await block.hover()
     await drag(page, block, 120)
   }
   await expect
     .poll(async () => (await firstNote.boundingBox())!.x)
     .toBeGreaterThan(before.x)
+})
+
+test('Play stays in reach below the tracks on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 })
+  await openTracks(page)
+  const play = page.getByTestId('choir-maker-play')
+  const chartToggle = page.getByRole('button', { name: 'Harmony chart' })
+  await chartToggle.click()
+  await expect(page.getByTestId('choir-chart-note').first()).toBeVisible()
+
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  )
+
+  await expect(page.getByTestId('tempo-picker')).not.toBeInViewport()
+  /* Checked before the click, which would scroll to it */
+  await expect(play).toBeInViewport({ ratio: 1 })
+  await play.click()
+  await expect(play).toHaveAttribute('data-playing', 'true')
 })
 
 test('a copy of a track can be moved by itself', async ({ page }) => {

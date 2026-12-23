@@ -32,9 +32,6 @@ type Props = {
   /* The track playing alone */
   soloSlot: number | null
   bpm: number
-  /* All tracks are playing */
-  isPlaying: boolean
-  canPlay: boolean
   /* Something is being recorded */
   isLocked: boolean
 }
@@ -43,7 +40,6 @@ const props = defineProps<Props>()
 
 const emit = defineEmits<{
   seek: [ms: number]
-  togglePlay: []
 }>()
 
 /* Closed until asked for: finding the notes takes a moment */
@@ -154,54 +150,40 @@ const emptyLabel = computed(() => {
       <ChoirChartLegend />
     </template>
     <div v-if="isOpen" class="flex flex-col gap-2">
-      <div class="flex items-center gap-3">
-        <!-- The big Play button is off screen here on a phone -->
-        <PrimeButton
-          :icon="isPlaying ? 'pi pi-pause' : 'pi pi-play'"
-          :iconClass="isPlaying ? undefined : 'translate-x-px'"
-          :aria-label="t(isPlaying ? 'generic.pause' : 'generic.play')"
-          :disabled="!canPlay"
-          size="small"
-          severity="success"
-          rounded
-          data-testid="choir-chart-play"
-          @click="emit('togglePlay')"
-        />
-        <!-- min-h-15 = the notes (6) with their cents (4) + the harmony line (5),
-             so the chart stays put when the harmony comes and goes -->
-        <div
-          class="flex min-h-15 min-w-0 flex-col justify-center"
-          data-testid="choir-chart-now"
-        >
-          <p class="flex min-h-6 items-center gap-2 font-semibold">
-            <!-- The cents go below the name: beside it, six voices wouldn't fit
-                 on a phone. min-w-8 = the widest cents, so nothing shifts. -->
-            <span
-              v-for="{ slot, name, cents } in soundingLabels"
-              :key="slot"
-              class="flex min-w-8 flex-col"
-            >
-              <span :style="{ color: trackColors[slot] }">{{ name }}</span>
-              <span
-                class="text-xs font-normal text-(--p-text-muted-color) tabular-nums"
-                dir="ltr"
-                >{{ cents }}</span
-              >
-            </span>
-            <span
-              v-if="soundingLabels.length === 0"
-              class="text-sm font-normal text-(--p-text-muted-color)"
-              >{{ emptyLabel }}</span
-            >
-          </p>
-          <p
-            v-if="harmonyLabel"
-            class="text-sm"
-            data-testid="choir-chart-harmony"
+      <!-- min-h-15 = the notes (6) with their cents (4) + the harmony line (5),
+           so the chart stays put when the harmony comes and goes -->
+      <div
+        class="flex min-h-15 min-w-0 flex-col justify-center"
+        data-testid="choir-chart-now"
+      >
+        <p class="flex min-h-6 items-center gap-2 font-semibold">
+          <!-- The cents go below the name: beside it, six voices wouldn't fit
+               on a phone. min-w-8 = the widest cents, so nothing shifts. -->
+          <span
+            v-for="{ slot, name, cents } in soundingLabels"
+            :key="slot"
+            class="flex min-w-8 flex-col"
           >
-            {{ harmonyLabel }}
-          </p>
-        </div>
+            <span :style="{ color: trackColors[slot] }">{{ name }}</span>
+            <span
+              class="text-xs font-normal text-(--p-text-muted-color) tabular-nums"
+              dir="ltr"
+              >{{ cents }}</span
+            >
+          </span>
+          <span
+            v-if="soundingLabels.length === 0"
+            class="text-sm font-normal text-(--p-text-muted-color)"
+            >{{ emptyLabel }}</span
+          >
+        </p>
+        <p
+          v-if="harmonyLabel"
+          class="text-sm"
+          data-testid="choir-chart-harmony"
+        >
+          {{ harmonyLabel }}
+        </p>
       </div>
       <PrimeProgressBar
         :value="Math.round(progress * 100)"

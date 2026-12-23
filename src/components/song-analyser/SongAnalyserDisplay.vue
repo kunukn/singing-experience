@@ -335,15 +335,10 @@ function handleRecord() {
         {{ t(stopMessageKey) }}
       </p>
       <!-- Pinned while the results below scroll under it, so playing never
-           means reaching back up past Record again. Native sticky over the
-           document scroller; the fade lets what scrolls under dissolve. The
-           negative margins cancel the padding, so the spacing is unchanged.
-           Not on phones: the downloads wrap there, and the pinned block
-           would take a fifth of the screen -->
-      <div
-        class="-mx-4 -my-2 bg-(--p-content-background) px-4 py-2 xs:sticky xs:top-0 xs:z-10 xs:after:pointer-events-none xs:after:absolute xs:after:inset-x-0 xs:after:top-full xs:after:h-4 xs:after:bg-linear-to-b xs:after:from-(--p-content-background) xs:after:to-transparent"
-        data-testid="recorder-player-bar"
-      >
+           means reaching back up past Record again. Not on phones: the
+           downloads wrap there, and the pinned block would take a fifth of
+           the screen -->
+      <StickyBar isStaticOnPhone data-testid="recorder-player-bar">
         <TakePlayer
           ref="playerElement"
           :key="take.recordedAt.getTime()"
@@ -352,7 +347,7 @@ function handleRecord() {
           :recordedAt="take.recordedAt"
           @playheadChange="playheadMs = $event"
         />
-      </div>
+      </StickyBar>
       <TakeAnalysisPanel
         :key="`analysis-${take.recordedAt.getTime()}`"
         :blob="take.blob"
