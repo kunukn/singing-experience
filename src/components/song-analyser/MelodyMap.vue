@@ -44,10 +44,8 @@ const MIN_NOTE_HEIGHT_PX = 4
 const NOTE_CORNER_RADIUS_PX = 4
 const LABEL_FONT = '11px system-ui, sans-serif'
 const LABEL_HEIGHT_PX = 16
-/* A note's name inside the chart, the same size as in ChoirChart. The width
- * fits "C♯4" with a little air. */
+/* A note's name inside the chart, the same size as in ChoirChart */
 const NOTE_NAME_FONT = '600 10px system-ui, sans-serif'
-const NOTE_NAME_WIDTH_PX = 24
 const NOTE_NAME_HEIGHT_PX = 10
 const NOTE_NAME_GAP_PX = 2
 /* Around each letter, so a name stays readable where a line runs through it. */
@@ -402,17 +400,18 @@ function drawNoteNames(
         y - NOTE_NAME_HEIGHT_PX < labelY + LABEL_HEIGHT_PX / 2,
     )
     const inset = isBesideAxisLabel ? NOTE_LABEL_WIDTH_PX : NOTE_NAME_HALO_PX
+    const { label } = midiToNoteLabel(note.midi + (props.labelShift ?? 0))
     const x = noteNameX({
       blockLeft,
       blockRight,
       plotLeft: isRtl.value ? 0 : inset,
       plotRight: isRtl.value ? width - inset : width,
-      nameWidth: NOTE_NAME_WIDTH_PX,
+      /* Measured, as "F3" fits blocks that "G♯3" doesn't */
+      nameWidth: context.measureText(label).width,
       isRtl: isRtl.value,
     })
     if (x === null) continue
 
-    const { label } = midiToNoteLabel(note.midi + (props.labelShift ?? 0))
     context.strokeText(label, x, y)
     context.fillStyle = directionalTextColor(note.centsFromGrid, isDark.value)
     context.fillText(label, x, y)
