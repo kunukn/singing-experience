@@ -256,6 +256,10 @@ export default defineConfig(({ command, mode }) => {
            * social-preview.png is the link-share card: crawlers fetch it, the
            * app never shows it. */
           globIgnores: ['**/mediabunny-aac-encoder-*.js', 'social-preview.png'],
+          /* The service worker answers every page navigation with index.html, so
+           * without this sitemap.xml and robots.txt open as the app's not-found
+           * page. */
+          navigateFallbackDenylist: [/\.(?:xml|txt)$/],
           additionalManifestEntries: allSampleUrls.map((url) => ({
             url,
             revision: null,
