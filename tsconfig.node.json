@@ -19,5 +19,10 @@
     "noUncheckedSideEffectImports": true,
     "types": ["vitest/config"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e/**/*.ts"]
+  "include": [
+    "vite.config.ts",
+    "playwright.config.ts",
+    "playwright.pages.config.ts",
+    "e2e/**/*.ts"
+  ]
 }

@@ -7,6 +7,8 @@ const isCI = !!process.env.CI
 /** See https://playwright.dev/docs/test-configuration. */
 export default defineConfig({
   testDir: './e2e',
+  // Needs a built app: playwright.pages.config.ts.
+  testIgnore: 'pages/**',
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,

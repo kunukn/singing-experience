@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "vite --port 5555",
     "build": "vue-tsgo --project tsconfig.app.json && vite build",
+    "build:pages": "VITE_BASE_PATH=/singing-experience/ VITE_USE_HISTORY_ROUTING=0 npm run build",
     "build:preview": "npm run build && npm run preview",
     "build:validate": "npm run build && node scripts/validate-build.js",
     "preview": "vite preview",
@@ -22,6 +23,7 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "e2e": "playwright install chromium && playwright test",
+    "e2e:pages": "playwright install chromium && playwright test --config playwright.pages.config.ts",
     "e2e:ui": "playwright install chromium && playwright test --ui",
     "check": "node scripts/check.js",
     "licenses": "node scripts/third-party-licenses.js",
