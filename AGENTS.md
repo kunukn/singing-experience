@@ -319,7 +319,7 @@ const song = await songLibrary.fetchSong(songId)
 - Use Vitest for unit and integration tests (`*.test.ts`, `npm test`)
 - Use Playwright for flows that need a real browser: several pages, lazy loading, storage across a reload (`e2e/*.spec.ts`, `npm run e2e`, or `npm run e2e:ui` for UI mode)
 
-`npm run e2e` starts Vite on port 5555 or reuses a running `npm run dev`. It is not part of `npm run check`, the pre-push hook or CI, which only typecheck and lint the specs. Run it when you change a flow a spec covers. Specs never use the microphone: sung flows run on the `/_debug/` routes (see "Test Pages").
+`npm run e2e` starts Vite on port 5555 or reuses a running `npm run dev`. It is not part of `npm run check`, the pre-push hook or CI, which only typecheck and lint the specs. Run it when you change a flow a spec covers. The exception is `e2e/pages/` (`npm run e2e:pages`): CI runs it on the GitHub Pages build before deploying. Specs never use the microphone: sung flows run on the `/_debug/` routes (see "Test Pages").
 
 A test earns its place when a real bug turns it red and a harmless refactor doesn't. The rules for both kinds are in the path-scoped instructions below.
 

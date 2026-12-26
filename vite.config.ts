@@ -127,7 +127,7 @@ export default defineConfig(({ command, mode }) => {
     /*
      * Local dev, local preview, and Vercel all use base `/` with history routing.
      * The github.io deploy is the only target that needs hash routing under
-     * `/singing-experience/`; the deploy workflow sets VITE_BASE_PATH and
+     * `/singing-experience/`; `npm run build:pages` sets VITE_BASE_PATH and
      * VITE_USE_HISTORY_ROUTING=0 to opt in.
      */
     base: env.VITE_BASE_PATH ?? '/',

@@ -1,16 +1,25 @@
-name: CI
+name: CI/CD
 
+# A push to main that passes every job is published to GitHub Pages, the
+# mirror of syng.fun. Vercel deploys syng.fun itself.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
+permissions:
+  contents: read
+
+# Pushes to main wait for each other, so an older build never replaces a newer
+# one. A new push to a pull request cancels its previous run.
 concurrency:
   # head_ref is empty on push, so fall back to the pushed ref (refs/heads/main).
   group: ci-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# .github/ruleset-main.json requires the first two jobs by name.
 jobs:
   checks:
     name: Lint, Type Check & Tests
@@ -50,7 +59,6 @@ jobs:
   validate-build:
     name: Build & Validate
     runs-on: ubuntu-latest
-    needs: checks
 
     steps:
       - uses: actions/checkout@v6
@@ -70,3 +78,33 @@ jobs:
 
       - name: Validate build
         run: node scripts/validate-build.js
+
+      # Replaces dist/: from here on it holds the files that get deployed.
+      - name: Build for GitHub Pages
+        run: npm run build:pages
+
+      - name: Browser test of the GitHub Pages build
+        run: npm run e2e:pages
+
+      - name: Upload the site
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/main'
+    needs: [checks, validate-build]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

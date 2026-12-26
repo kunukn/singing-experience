@@ -1,5 +1,5 @@
 ---
-applyTo: 'e2e/**/*.ts,playwright.config.ts'
+applyTo: 'e2e/**/*.ts,playwright.config.ts,playwright.pages.config.ts'
 ---
 
 # E2E testing instructions
@@ -8,7 +8,8 @@ Playwright specs live in `e2e/*.spec.ts` and drive the real app in headless Chro
 
 - `npm run e2e` runs them. It starts Vite on port 5555, or reuses an `npm run dev` already there.
 - `npm run e2e:ui` opens Playwright's UI mode.
-- They are not part of `npm run check`, the pre-push hook or CI. `check` only typechecks and lints them. Run them when you change a flow a spec covers, and when you add a spec.
+- `npm run e2e:pages` tests the GitHub Pages build in `dist/` (specs in `e2e/pages/`, run `npm run build:pages` first). CI runs it before each deploy.
+- The other specs are not part of `npm run check`, the pre-push hook or CI. `check` only typechecks and lints them. Run them when you change a flow a spec covers, and when you add a spec.
 
 `*.spec.ts` means Playwright and `*.test.ts` means Vitest. Unit and component rules are in [test.instructions.md](test.instructions.md).
 
