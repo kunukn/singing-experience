@@ -5,6 +5,12 @@ import { effectScope, nextTick, reactive, type EffectScope } from 'vue'
 
 import { useTakePlayback } from './useTakePlayback'
 
+/*
+ * Taken now: the last close() comes a moment after the final test, when
+ * happy-dom may be gone and the global Event is one its EventTarget rejects.
+ */
+const DomEvent = Event
+
 /* The audio clock, in seconds. Only a test moves it. */
 let clock = 0
 let contexts: FakeAudioContext[] = []
@@ -60,7 +66,7 @@ class FakeAudioContext extends EventTarget {
 
   close() {
     this.state = 'closed'
-    this.dispatchEvent(new Event('statechange'))
+    this.dispatchEvent(new DomEvent('statechange'))
 
     return Promise.resolve()
   }
