@@ -389,21 +389,17 @@ onUnmounted(() => {
     <div
       class="flex w-full flex-wrap items-center gap-2 max-xs:gap-x-1.5 sm:gap-4"
     >
-      <!-- Phones: a row of its own, or the note range in the label is cut off.
-           Wider: shrinks rather than wrapping the row, but not past a readable
-           floor: a plain min-w-0 collapses it to a sliver once the toggles wrap.
+      <!-- A row of its own at every width, or the note range in the label is
+           cut off: from md up the toggles show their names, and the page
+           column stops growing.
            Shown on the focus tab too: it sets which notes the focus tab's
            note picker lists, so the singer must see it to change that. -->
-      <VoiceRangeSelect
-        v-model:rangeIndex="rangeIndex"
-        class="min-w-32 flex-1 max-xs:basis-full"
-      />
+      <VoiceRangeSelect v-model:rangeIndex="rangeIndex" class="w-full" />
 
       <!-- No label: this is a toolbar, not a settings grid (see AGENTS.md,
            Setting labels). The wrapper keeps the select's flex-1 from growing
-           it against the range select. min-w-28, not 30: the tone names are
-           short, and those 8px are what keep the longest voice-range label
-           from being clipped -->
+           it across the row. min-w-28, not 30: the tone names are short, and
+           those 8px are what keep Start on this row at 360px -->
       <div class="flex items-center">
         <ToneModeSelect v-model="toneMode" class="min-w-28 flex-1" />
       </div>
@@ -416,9 +412,8 @@ onUnmounted(() => {
 
       <!-- The focus tab has no use for these two, but hides them with
            `invisible` rather than v-if: they keep their space, so switching
-           tabs moves nothing in this row and the flex-1 range select keeps its
-           width. visibility: hidden also drops them from tab order and the
-           accessibility tree. -->
+           tabs moves nothing in this row. visibility: hidden also drops them
+           from tab order and the accessibility tree. -->
       <ToggleIconButton
         v-if="!disableIdlePreview"
         v-model="isDuetEnabled"
