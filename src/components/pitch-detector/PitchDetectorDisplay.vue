@@ -384,14 +384,19 @@ onUnmounted(() => {
       </PrimeTab>
     </PrimeTabList>
 
-    <div class="flex w-full flex-wrap items-center gap-2 sm:gap-4">
-      <!-- Shrinks rather than wrapping the row, but not past a readable floor:
-           a plain min-w-0 collapses it to a sliver once the toggles wrap.
+    <!-- The tighter phone gap keeps Start on the second row: in every language
+         at 393px, in the shorter ones at 360px -->
+    <div
+      class="flex w-full flex-wrap items-center gap-2 max-xs:gap-x-1.5 sm:gap-4"
+    >
+      <!-- Phones: a row of its own, or the note range in the label is cut off.
+           Wider: shrinks rather than wrapping the row, but not past a readable
+           floor: a plain min-w-0 collapses it to a sliver once the toggles wrap.
            Shown on the focus tab too: it sets which notes the focus tab's
            note picker lists, so the singer must see it to change that. -->
       <VoiceRangeSelect
         v-model:rangeIndex="rangeIndex"
-        class="min-w-32 flex-1"
+        class="min-w-32 flex-1 max-xs:basis-full"
       />
 
       <!-- No label: this is a toolbar, not a settings grid (see AGENTS.md,
