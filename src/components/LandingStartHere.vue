@@ -65,8 +65,10 @@ const shownPrograms = computed(() =>
 </template>
 
 <style scoped lang="css">
-/* Tighter than a full program card: three of these share one row from md up */
+/* Tighter than a full program card: three of these share one row from md up.
+   The start side keeps the full card padding, so the icons line up with the hero cards below */
 .start-here-card :deep(.p-card-body) {
-  padding: 0.75rem 1rem;
+  padding: 0.75rem;
+  padding-inline-start: 1.25rem;
 }
 </style>
