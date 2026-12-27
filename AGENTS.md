@@ -407,6 +407,10 @@ Workaround: <none, or a short note>
 
 After logging, mention the entry in your end-of-turn summary so the user knows it was captured. Do not apply the fix unless the user explicitly asks for it.
 
+### Work Log
+
+[docs/log.md](docs/log.md) is for what the commit message, the [decision records](docs/product/decisions/) and [docs/research/](docs/research/) don't say: a lesson, a failed attempt, a measurement. Add it under today's date at the top, in a line or two; most sessions need no entry. An investigation that needs more than that gets its own dated file in `docs/research/`, and a bug goes in `BUGS.md`. Read the log only when you need the history.
+
 ### i18n Copy & Translations
 
 Translation/i18n copy rules live in [.github/instructions/translation.instructions.md](.github/instructions/translation.instructions.md) (applies to `src/locales/*.json`).
