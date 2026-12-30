@@ -1,8 +1,8 @@
 <!--
-  Developer index, unlinked: every page under /_debug, read from the router so
-  a new debug page shows up here on its own. Each page describes itself with
-  `debugDescription` in its <route> block. Copy is English only on purpose:
-  only developers see it.
+  Developer index, linked from Settings on localhost only: every page under
+  /_debug, read from the router so a new debug page shows up here on its own.
+  Each page describes itself with `debugDescription` in its <route> block. Copy
+  is English only on purpose: only developers see it.
 -->
 <script setup lang="ts">
 import { games, hiddenPrograms, tools } from '@/constants/programs'

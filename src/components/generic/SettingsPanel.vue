@@ -8,6 +8,7 @@ import {
   PLAYBACK_VOLUME_STEP,
 } from '@/composables/useSettings'
 import { isGameRoute } from '@/constants/programs'
+import { isLocalhost } from '@/utils/isLocalhost'
 import { resetStoredSettings } from '@/utils/resetStoredSettings'
 /* Explicit import: the bundled PrimeVueResolver only knows the deprecated
  * `Sidebar`, not v4's `Drawer`, so `<PrimeDrawer>` won't auto-resolve. */
@@ -371,6 +372,16 @@ const REPO_URL = 'https://github.com/kunukn/singing-experience'
       <div
         class="flex flex-col items-end justify-center gap-3 text-xs leading-none text-(--p-text-muted-color)"
       >
+        <!-- The drawer outlives the page, so the link closes it -->
+        <RouterLink
+          v-if="isLocalhost"
+          to="/_debug"
+          class="-my-2 -ms-2 py-2 ps-2 hover:text-(--p-text-color)"
+          data-testid="settings-debug-pages"
+          @click="showSettings = false"
+        >
+          Debug pages
+        </RouterLink>
         <p>{{ t('settings.version') }}: {{ appVersion }}</p>
         <!-- Padding cancelled by a negative margin: a 32px tap target with no
              layout change. Only 8px of drawer padding below, so no taller. -->
